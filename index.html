@@ -861,8 +861,44 @@ item.dataset.nftAddress = nft.address;
             item.appendChild(name);
             const sellButton = document.createElement('button');
 sellButton.textContent = 'Sell';
-sellButton.onclick = () => {
-  alert('NFT selected: ' + nft.address);
+sellButton.onclick = async () => {
+  const price = prompt('Enter your selling price in TON:');
+
+  if (!price) return;
+
+  const initData = window.Telegram?.WebApp?.initData;
+
+  if (!initData) {
+    alert('Open TONBAY inside Telegram.');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/listings', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        initData,
+        nftAddress: nft.address,
+        walletAddress: wallet.account.address,
+        price
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Listing failed');
+    }
+
+    alert('Listing request created! ID: ' + data.listingId);
+
+  } catch (error) {
+    alert(error.message);
+  }
+};
 };
 item.appendChild(sellButton);
             inventory.appendChild(item);
