@@ -118,6 +118,6 @@ try {
 
   } catch (error) {
     console.error("Deposit creation error:", error);
-    return res.status(500).json({ error: "Could not create deposit" });
+    return res.status(500).json({ error: error.message || "Could not create deposit" });
   }
 }
