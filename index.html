@@ -835,6 +835,7 @@ if(
           nfts.forEach(nft=>{
 
             const item=document.createElement('div');
+item.dataset.nftAddress = nft.address;
             item.className='inventory-item';
 
             const imageUrl=nft.metadata?.image;
@@ -858,6 +859,12 @@ if(
             name.textContent=nft.metadata?.name || 'Unnamed NFT';
 
             item.appendChild(name);
+            const sellButton = document.createElement('button');
+sellButton.textContent = 'Sell';
+sellButton.onclick = () => {
+  alert('NFT selected: ' + nft.address);
+};
+item.appendChild(sellButton);
             inventory.appendChild(item);
 
           });
