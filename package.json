@@ -1,0 +1,9 @@
+{
+  "name": "tonbay",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@ton/ton": "^15.1.0",
+    "@ton/core": "^0.63.0"
+  }
+}
