@@ -152,7 +152,30 @@ tonConnectUI.onStatusChange(async wallet => {
       }
 
       const nfts = data.nft_items || [];
+const inventory = document.getElementById('my-inventory');
+inventory.innerHTML = '';
 
+if (nfts.length === 0) {
+  inventory.textContent = 'No NFTs found in this connected wallet.';
+} else {
+  nfts.forEach(nft => {
+    const item = document.createElement('div');
+    item.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px;background:#14233b;border-radius:12px';
+
+    const imageUrl = nft.metadata?.image;
+    if (typeof imageUrl === 'string' && imageUrl.startsWith('https://')) {
+      const image = document.createElement('img');
+      image.src = imageUrl;
+      image.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:10px';
+      item.appendChild(image);
+    }
+
+    const name = document.createElement('span');
+    name.textContent = nft.metadata?.name || 'Unnamed NFT';
+    item.appendChild(name);
+    inventory.appendChild(item);
+  });
+}
       walletStatus.textContent =
         `Wallet connected! Found ${nfts.length} NFTs in your wallet.`;
     } catch (error) {
