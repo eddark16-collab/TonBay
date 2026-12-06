@@ -42,7 +42,7 @@ function verifyTelegram(initData) {
   }
 }
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -80,7 +80,8 @@ export default async function handler(req, res) {
       }
     );
 
-    throw new Error("Could not create user account: " + await userResponse.text());
+        if (!userResponse.ok) {
+      throw new Error("Could not create user account: " + await userResponse.text());
     }
 
     const depositResponse = await fetch(
