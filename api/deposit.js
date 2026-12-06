@@ -80,8 +80,7 @@ export default async function handler(req, res) {
       }
     );
 
-    if (!userResponse.ok) {
-      throw new Error("Could not create user account");
+    throw new Error("Could not create user account: " + await userResponse.text());
     }
 
     const depositResponse = await fetch(
