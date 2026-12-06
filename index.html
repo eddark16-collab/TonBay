@@ -653,6 +653,38 @@ function setFilter(tag,button){
   button.classList.add('active');
 
   renderGifts();
+  async function loadMarketplace() {
+  const grid = document.getElementById('gift-grid');
+
+  try {
+    const response = await fetch('/api/marketplace');
+    const data = await response.json();
+
+    if (!response.ok) throw new Error();
+
+    data.listings.forEach(listing => {
+      const card = document.createElement('article');
+      card.className = 'gift-card';
+
+      const name = document.createElement('div');
+      name.className = 'gift-name';
+      name.textContent = 'TON NFT';
+
+      const price = document.createElement('div');
+      price.className = 'gift-price';
+      price.textContent =
+        (Number(listing.price_nano) / 1e9).toFixed(2) + ' TON';
+
+      card.append(name, price);
+      grid.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error('Marketplace loading failed:', error);
+  }
+}
+
+loadMarketplace();
 }
 
 /* MARKETPLACE */
