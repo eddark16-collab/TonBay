@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TONBAY — Telegram Gift Marketplace</title>
+ <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#070d1b;--panel:#111d33;--line:#203451;--blue:#168cff;--muted:#9bb0cc}
 *{box-sizing:border-box}
@@ -51,6 +52,7 @@ footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:#7f
  <div class="logo"><div class="mark">🎁</div><div class="brand">TON<span>BAY</span></div></div>
  <nav><a href="#home">Home</a><a href="#market">Marketplace</a><a href="#sell">Sell</a></nav>
  <div id="ton-connect"></div>
+ <a href="#profile" class="secondary">My Profile</a>
 </header>
 <main id="home">
  <section class="hero">
@@ -60,6 +62,22 @@ footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:#7f
  <section class="wallet-panel" aria-live="polite">
   <strong>TON wallet connection</strong>
   <div id="wallet-status">Wallet not connected. Use the Connect Wallet button above. Connecting does not list, sell, or transfer any NFT.</div>
+ </section>
+ <section id="profile" class="wallet-panel">
+  <h2>My Profile</h2>
+  <div style="display:flex;align-items:center;gap:15px;margin-top:18px">
+    <img id="telegram-photo"
+         src="https://placehold.co/80x80/203451/ffffff?text=User"
+         style="width:80px;height:80px;border-radius:50%;object-fit:cover">
+    <div>
+      <h3 id="telegram-name">Telegram User</h3>
+      <p id="telegram-username" style="color:#9bb0cc">Connect through Telegram</p>
+    </div>
+  </div>
+  <h3 style="margin-top:25px">My Inventory</h3>
+  <div id="my-inventory" style="color:#9bb0cc">
+    Connect your TON wallet to load your NFTs.
+  </div>
  </section>
  <section id="market">
   <div class="section-head"><h2>Explore gifts</h2><input id="search" class="search" placeholder="Search demo gifts..." oninput="render()"></div>
@@ -90,7 +108,26 @@ let current='All';
 function setFilter(tag,btn){current=tag;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
 function render(){const q=document.getElementById('search').value.toLowerCase();const list=gifts.filter(g=>(current==='All'||g.tag===current)&&g.name.toLowerCase().includes(q));document.getElementById('grid').innerHTML=list.map(g=>`<article class="card"><div class="art">${g.emoji}</div><div class="tag">${g.tag.toUpperCase()}</div><h3>${g.name}</h3><div class="price">◆ ${g.price}</div><button class="buy" onclick="alert('Demo listing only. Real checkout is not active yet.')">View gift</button></article>`).join('')||'<p>No gifts found.</p>'}
 render();
+const tg = window.Telegram?.WebApp;
 
+if (tg) {
+  tg.ready();
+  tg.expand();
+
+  const user = tg.initDataUnsafe?.user;
+
+  if (user) {
+    document.getElementById('telegram-name').textContent =
+      [user.first_name, user.last_name].filter(Boolean).join(' ');
+
+    document.getElementById('telegram-username').textContent =
+      user.username ? '@' + user.username : 'Telegram user';
+
+    if (user.photo_url) {
+      document.getElementById('telegram-photo').src = user.photo_url;
+    }
+  }
+}
 const walletStatus = document.getElementById('wallet-status');
 if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
   const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
