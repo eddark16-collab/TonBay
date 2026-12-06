@@ -718,6 +718,45 @@ function closeDeposit(){
   document.getElementById('deposit-modal').style.display='none';
 }
   
+async function startDeposit(){
+
+  const amount = Number(document.getElementById('deposit-amount').value);
+  const message = document.getElementById('deposit-message');
+
+  if(!Number.isFinite(amount) || amount < 0.1 || amount > 10000){
+    message.textContent = 'Enter an amount between 0.1 and 10000 TON.';
+    return;
+  }
+
+  const initData = window.Telegram?.WebApp?.initData;
+
+  if(!initData){
+    message.textContent = 'Please open TONBAY inside Telegram.';
+    return;
+  }
+
+  message.textContent = 'Creating deposit request...';
+
+  try{
+    const response = await fetch('/api/deposit', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({initData, amount})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'Deposit request failed.');
+    }
+
+    message.textContent = 'Deposit request created! Reference: ' + data.depositId;
+
+  }catch(error){
+    message.textContent = error.message || 'Something went wrong.';
+  }
+}
+  
 /* TELEGRAM PROFILE PHOTO AND USERNAME */
 
 const tg=window.Telegram?.WebApp;
