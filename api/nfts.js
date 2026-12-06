@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const rawAddress = `${workchain}:${account}`;
 
     const response = await fetch(
-      `https://tonapi.io/v2/accounts/${encodeURIComponent(rawAddress)}/nfts?limit=50`,
+      `https://tonapi.io/v2/accounts/${encodeURIComponent(rawAddress)}/nfts?limit=50&indirect_ownership=true`,
       {
         headers: {
           Authorization: `Bearer ${process.env.TONAPI_KEY}`
