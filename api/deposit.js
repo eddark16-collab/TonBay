@@ -1,4 +1,4 @@
-import crypto from "crypto";
+const crypto = require("crypto");
 
 function verifyTelegram(initData) {
   const params = new URLSearchParams(initData);
