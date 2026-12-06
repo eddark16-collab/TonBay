@@ -427,8 +427,7 @@ footer{
       alt="Your Telegram profile"
     >
 
-    <div class="balance" id="ton-balance">0 TON</div>
-
+    <button class="balance" id="ton-balance" onclick="openDeposit()">0 TON</button>
   </div>
 
   <div class="right-area">
@@ -442,7 +441,17 @@ footer{
   </div>
 
 </div>
-
+<!-- DEPOSIT WINDOW -->
+<div id="deposit-modal" style="display:none; position:fixed; inset:0; background:#000b; z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#10213a; border:1px solid #244365; border-radius:16px; padding:22px; width:100%; max-width:360px;">
+    <h2>Deposit TON</h2>
+    <p style="color:#91a9c7;">Enter the amount you want to deposit.</p>
+    <input id="deposit-amount" type="number" min="0.1" step="0.1" placeholder="Amount in TON" style="width:100%; padding:12px; border-radius:9px; margin-bottom:12px;">
+    <button onclick="startDeposit()" style="background:#2588ff; border:0; padding:12px; border-radius:9px; width:100%;">Continue</button>
+    <button onclick="closeDeposit()" style="background:#244365; border:0; padding:12px; border-radius:9px; width:100%; margin-top:8px;">Cancel</button>
+    <p id="deposit-message" style="color:#91a9c7; font-size:12px;"></p>
+  </div>
+</div>
 <!-- NAVIGATION -->
 
 <nav class="tabs">
@@ -701,7 +710,14 @@ function renderGifts(){
 }
 
 renderGifts();
+function openDeposit(){
+  document.getElementById('deposit-modal').style.display='flex';
+}
 
+function closeDeposit(){
+  document.getElementById('deposit-modal').style.display='none';
+}
+  
 /* TELEGRAM PROFILE PHOTO AND USERNAME */
 
 const tg=window.Telegram?.WebApp;
