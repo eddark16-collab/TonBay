@@ -97,10 +97,17 @@ module.exports = async function handler(req, res) {
       }
     );
 
-    const deposits = await depositResponse.json();
+    const depositText = await depositResponse.text();
+let deposits;
+
+try {
+  deposits = JSON.parse(depositText);
+} catch {
+  throw new Error("Supabase deposit error: " + depositText);
+}
 
     if (!depositResponse.ok || !deposits?.[0]?.id) {
-      throw new Error("Could not create deposit");
+      throw new Error("Could not create deposit: " + depositText);
     }
 
     return res.status(200).json({
