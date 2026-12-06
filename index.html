@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>TONBAY — Digital Assets</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root{
-      --bg:#101114;
-      --panel:#191a1f;
-      --panel2:#222329;
-      --line:#303138;
+      --bg:#121214;
+      --panel:#1b1c20;
+      --panel2:#25262c;
+      --line:#2f3038;
       --text:#f5f5f6;
       --muted:#92939c;
       --orange:#ff9d35;
@@ -25,59 +25,114 @@
     }
     button,input{font:inherit}
     button{cursor:pointer}
+
+    /* Compact header positioned below Telegram's native top bar */
     .topbar{
       position:sticky;
       top:0;
       z-index:10;
-      background:#17181df5;
+      background:#121214f5;
+      backdrop-filter:blur(8px);
       border-bottom:1px solid var(--line);
-      padding:64px 20px 12px;
+      padding: calc(var(--tg-content-safe-area-inset-top, 52px) + 6px) 14px 10px;
       display:flex;
       align-items:center;
       justify-content:space-between;
-      gap:12px;
+      gap:10px;
     }
-    .brand{
-      font-size:23px;
-      font-weight:900;
-      letter-spacing:-1px;
-    }
-    .brand span{color:var(--orange)}
     .user-area{
       display:flex;
       align-items:center;
-      gap:10px;
+      gap:8px;
+      min-width:0;
     }
     .avatar{
-      width:38px;
-      height:38px;
-      border-radius:50%;
+      width:34px;
+      height:34px;
+      border-radius:8px;
       object-fit:cover;
-      border:2px solid var(--orange);
-    }
-    .balance{
-      background:var(--panel2);
       border:1px solid var(--line);
-      border-radius:12px;
-      padding:9px 12px;
-      font-weight:800;
+      flex-shrink:0;
+    }
+    .balance-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:5px 8px;
+      font-weight:700;
+      font-size:13px;
       white-space:nowrap;
     }
-    #ton-connect{min-width:115px}
+    .diamond{
+      color:var(--orange);
+      font-size:12px;
+    }
+    .plus-btn{
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      border:0;
+      background:#2e3038;
+      color:#fff;
+      font-size:13px;
+      line-height:1;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+    }
+    .brand-tag{
+      font-size:13px;
+      font-weight:900;
+      letter-spacing:-0.4px;
+      color:var(--muted);
+      margin-left:2px;
+      white-space:nowrap;
+    }
+    .brand-tag span{color:var(--orange)}
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-shrink:0;
+    }
+    .icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:9px;
+      border:1px solid var(--line);
+      background:var(--panel);
+      color:var(--text);
+      font-size:15px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:0;
+    }
+    .icon-btn:hover{border-color:#454752}
+    #ton-connect{
+      display:flex;
+      align-items:center;
+    }
+
     .tabs{
       display:flex;
       gap:8px;
-      padding:13px 18px;
+      padding:10px 14px;
       background:var(--bg);
       border-bottom:1px solid var(--line);
       overflow-x:auto;
     }
     .tab{
       border:0;
-      background:var(--panel2);
+      background:var(--panel);
       color:#b8b9c1;
       border-radius:10px;
-      padding:10px 18px;
+      padding:9px 16px;
       font-weight:700;
       white-space:nowrap;
     }
@@ -88,22 +143,22 @@
     main{
       max-width:1100px;
       margin:auto;
-      padding:22px 18px 60px;
+      padding:16px 14px 60px;
     }
     .page-title{
-      font-size:27px;
+      font-size:24px;
       font-weight:850;
-      margin:8px 0 5px;
+      margin:4px 0 4px;
     }
     .subtitle{
       color:var(--muted);
-      margin:0 0 20px;
+      margin:0 0 16px;
       font-size:13px;
     }
     .tools{
       display:flex;
       gap:10px;
-      margin:18px 0;
+      margin:14px 0;
     }
     .search{
       flex:1;
@@ -111,8 +166,8 @@
       background:var(--panel);
       color:white;
       border:1px solid var(--line);
-      border-radius:12px;
-      padding:13px 15px;
+      border-radius:11px;
+      padding:11px 14px;
       outline:none;
     }
     .search:focus{border-color:var(--orange)}
@@ -120,15 +175,16 @@
       display:flex;
       gap:8px;
       overflow-x:auto;
-      padding:3px 0 15px;
+      padding:2px 0 14px;
     }
     .category{
       background:var(--panel);
       border:1px solid var(--line);
       color:#c6c6cd;
-      padding:9px 15px;
+      padding:8px 14px;
       border-radius:20px;
       white-space:nowrap;
+      font-size:13px;
     }
     .category.active{
       background:#3a2b1d;
@@ -138,37 +194,36 @@
     .market-grid{
       display:grid;
       grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:14px;
+      gap:12px;
     }
     .gift-card{
       background:var(--panel);
       border:1px solid var(--line);
-      border-radius:15px;
+      border-radius:14px;
       padding:10px;
       min-width:0;
       overflow:hidden;
     }
     .gift-art{
-      height:145px;
-      background:linear-gradient(145deg,#30313a,#202127);
-      border-radius:11px;
+      height:140px;
+      background:linear-gradient(145deg,#2e3038,#1d1e24);
+      border-radius:10px;
       display:flex;
       align-items:center;
       justify-content:center;
-      font-size:68px;
-      position:relative;
+      font-size:64px;
     }
     .gift-label{
       color:var(--orange);
       font-size:11px;
       font-weight:800;
-      margin-top:12px;
+      margin-top:10px;
       text-transform:uppercase;
     }
     .gift-name{
       font-size:15px;
       font-weight:800;
-      margin:5px 0 9px;
+      margin:4px 0 8px;
       overflow-wrap:anywhere;
     }
     .gift-bottom{
@@ -193,13 +248,13 @@
     .panel{
       background:var(--panel);
       border:1px solid var(--line);
-      border-radius:15px;
-      padding:17px;
-      margin-top:18px;
+      border-radius:14px;
+      padding:16px;
+      margin-top:14px;
     }
     .panel h2{
-      font-size:20px;
-      margin:0 0 12px;
+      font-size:18px;
+      margin:0 0 10px;
     }
     .status{
       color:var(--muted);
@@ -213,14 +268,14 @@
       gap:12px;
       background:var(--panel2);
       padding:10px;
-      border-radius:12px;
+      border-radius:11px;
       margin-top:10px;
     }
     .inventory-item img{
-      width:58px;
-      height:58px;
+      width:54px;
+      height:54px;
       object-fit:cover;
-      border-radius:9px;
+      border-radius:8px;
     }
     .inventory-name{font-weight:700}
     .action-list{
@@ -231,12 +286,109 @@
     .action-card{
       border:1px solid var(--line);
       background:var(--panel);
-      padding:17px;
+      padding:16px;
       border-radius:13px;
     }
-    .action-card strong{display:block;margin-bottom:5px}
+    .action-card strong{display:block;margin-bottom:4px}
     .action-card p{
       color:var(--muted);
       font-size:13px;
+      margin:0;
+    }
+    .notice{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:20px;
+      line-height:1.5;
+    }
+    .page{display:none}
+    .page.active{display:block}
+    footer{
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      text-align:center;
+      padding:20px;
+      font-size:12px;
+    }
 
-    
+    @media(max-width:760px){
+      .brand-tag{display:none}
+      .market-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+      }
+      .gift-art{height:125px;font-size:56px}
+      .gift-card{padding:8px}
+      .gift-name{font-size:14px}
+      .buy-button{padding:8px}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="user-area">
+      <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/25262c/ffffff?text=U" alt="Profile">
+      <div class="balance-pill" title="TON Balance">
+        <span class="diamond">❖</span>
+        <span id="ton-balance">0</span>
+        <button class="plus-btn" type="button" onclick="openWalletPage()" title="Wallet">+</button>
+      </div>
+      <div class="brand-tag">TON<span>BAY</span></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" type="button" onclick="switchToTab('market', 0)" title="Market">🎁</button>
+      <button class="icon-btn" type="button" onclick="switchToTab('storage', 1)" title="Storage">📦</button>
+      <button class="icon-btn" type="button" onclick="switchToTab('sell', 2)" title="Sell">🏷️</button>
+      <div id="ton-connect"></div>
+      <button class="icon-btn" type="button" onclick="switchToTab('profile', 3)" title="Profile">☰</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showPage('market',this)">Market</button>
+    <button class="tab" onclick="showPage('storage',this)">Storage</button>
+    <button class="tab" onclick="showPage('sell',this)">Sell</button>
+    <button class="tab" onclick="showPage('profile',this)">Profile</button>
+  </nav>
+
+  <main>
+    <!-- MARKET -->
+    <section class="page active" id="market">
+      <h1 class="page-title">Marketplace</h1>
+      <p class="subtitle">Discover and collect Telegram gifts on TONBAY.</p>
+      <div class="tools">
+        <input class="search" id="search" placeholder="Search by gift name..." oninput="renderGifts()">
+      </div>
+      <div class="categories">
+        <button class="category active" onclick="setFilter('All',this)">All</button>
+        <button class="category" onclick="setFilter('Rare',this)">Rare</button>
+        <button class="category" onclick="setFilter('Popular',this)">Popular</button>
+        <button class="category" onclick="setFilter('New',this)">New</button>
+      </div>
+      <div class="market-grid" id="gift-grid"></div>
+      <p class="notice">
+        Demo marketplace: these gifts and prices are examples only. Real purchases and sales are not active yet.
+      </p>
+    </section>
+
+    <!-- STORAGE -->
+    <section class="page" id="storage">
+      <h1 class="page-title">My Storage</h1>
+      <p class="subtitle">Your connected wallet collectibles.</p>
+      <div class="panel">
+        <h2>My Gifts</h2>
+        <div class="status" id="my-inventory">
+          Connect your TON wallet to load your NFTs.
+        </div>
+      </div>
+    </section>
+
+    <!-- SELL -->
+    <section class="page" id="sell">
+      <h1 class="page-title">Sell your gifts</h1>
+      <p class="subtitle">Prepare your collectibles for the marketplace.</p>
+      <div class="action-list">
+        <div class="action-card">
+          <strong>📤 Deposit gift</strong>
+          <p>
