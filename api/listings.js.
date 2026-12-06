@@ -82,7 +82,33 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "Invalid TON price" });
     }
 
-    const priceNano = toNano(amount);
+    const nftResponse = await fetch(
+  `https://tonapi.io/v2/nfts/${encodeURIComponent(nftAddress)}`,
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.TONAPI_KEY}`
+    }
+  }
+);
+
+if (!nftResponse.ok) {
+  return res.status(400).json({
+    error: "Could not verify NFT ownership."
+  });
+}
+
+const nftData = await nftResponse.json();
+
+if (
+  !nftData.owner ||
+  nftData.owner.address !== walletAddress
+) {
+  return res.status(403).json({
+    error: "This NFT does not belong to the connected wallet."
+  });
+}
+
+const priceNano = toNano(amount);
 
     if (BigInt(priceNano) <= 0n) {
       return res.status(400).json({ error: "Price must be greater than zero" });
