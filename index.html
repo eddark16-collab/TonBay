@@ -790,7 +790,7 @@ if(
   window.TON_CONNECT_UI.TonConnectUI
 ){
 
-  const tonConnectUI=new window.TON_CONNECT_UI.TonConnectUI({
+  window.tonConnectUI=new window.TON_CONNECT_UI.TonConnectUI({
 
     manifestUrl:'https://tonbay.vercel.app/tonconnect-manifest.json',
 
@@ -798,7 +798,7 @@ if(
 
   });
 
-  tonConnectUI.onStatusChange(async wallet=>{
+  window.tonConnectUI.onStatusChange(async wallet=>{
 
     if(wallet && wallet.account){
 
