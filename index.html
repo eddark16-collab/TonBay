@@ -97,13 +97,36 @@ if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
     manifestUrl: 'https://tonbay.vercel.app/tonconnect-manifest.json',
     buttonRootId: 'ton-connect'
   });
-  tonConnectUI.onStatusChange(wallet => {
-    if (wallet && wallet.account) {
-      walletStatus.textContent = 'Wallet connected: ' + wallet.account.address + '. No transaction has been requested.';
-    } else {
-      walletStatus.textContent = 'Wallet not connected. Use the Connect Wallet button above. Connecting does not list, sell, or transfer any NFT.';
+  
+tonConnectUI.onStatusChange(async wallet => {
+  if (wallet && wallet.account) {
+    walletStatus.textContent = 'Loading your TON NFTs...';
+
+    try {
+      const address = wallet.account.address;
+      const response = await fetch(
+        `/api/nfts?address=${encodeURIComponent(address)}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'NFT loading failed');
+      }
+
+      const nfts = data.nft_items || [];
+
+      walletStatus.textContent =
+        `Wallet connected! Found ${nfts.length} NFTs in your wallet.`;
+    } catch (error) {
+      walletStatus.textContent =
+        'Wallet connected, but NFTs could not be loaded. Please try again.';
     }
-  });
+  } else {
+    walletStatus.textContent = 'Wallet not connected.';
+  }
+});
+
 } else {
   walletStatus.textContent = 'Wallet connection library did not load. Refresh the page or try again later.';
 }
