@@ -3,110 +3,151 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TONBAY — Digital Assets</title>
+<title>TONBAY</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 :root{
-  --bg:#101114;
-  --panel:#191a1f;
-  --panel2:#222329;
-  --line:#303138;
-  --text:#f5f5f6;
-  --muted:#92939c;
-  --orange:#ff9d35;
-  --blue:#388cff;
+  --bg:#071426;
+  --panel:#10213a;
+  --panel2:#172d4b;
+  --line:#244365;
+  --text:#f5f8ff;
+  --muted:#91a9c7;
+  --blue:#2588ff;
+  --blue2:#176fd1;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font:15px system-ui,-apple-system,Segoe UI,sans-serif;
+  font-family:Arial,sans-serif;
 }
+
 button,input{font:inherit}
-button{cursor:pointer}
+
+/* TOP AREA - NO HEADER BACKGROUND OR EXTRA LAYER */
+
 .topbar{
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:#17181df5;
-  border-bottom:1px solid var(--line);
-  padding:12px 20px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
+  padding:65px 16px 18px;
+  background:transparent;
+  border:0;
 }
-.brand{
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:-1px;
-}
-.brand span{color:var(--orange)}
-.user-area{
+
+.left-area,.right-area{
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:12px;
 }
+
 .avatar{
-  width:38px;
-  height:38px;
+  width:42px;
+  height:42px;
   border-radius:50%;
   object-fit:cover;
-  border:2px solid var(--orange);
-}
-.balance{
+  border:2px solid var(--blue);
   background:var(--panel2);
-  border:1px solid var(--line);
+}
+
+.balance{
+  background:transparent;
+  border:1px solid var(--blue);
   border-radius:12px;
-  padding:9px 12px;
+  padding:10px 13px;
   font-weight:800;
   white-space:nowrap;
 }
-#ton-connect{min-width:115px}
+
+#ton-connect{
+  min-width:105px;
+}
+
+.settings-button{
+  background:var(--blue2);
+  border:1px solid var(--blue);
+  color:white;
+  border-radius:10px;
+  padding:10px 12px;
+  font-weight:700;
+}
+
+/* BLUE BUTTONS */
+
+button{
+  cursor:pointer;
+  color:white;
+}
+
+button:hover{
+  filter:brightness(1.15);
+}
+
+/* NAVIGATION */
+
 .tabs{
   display:flex;
-  gap:8px;
-  padding:13px 18px;
-  background:var(--bg);
-  border-bottom:1px solid var(--line);
+  gap:9px;
+  padding:13px 16px;
   overflow-x:auto;
+  background:transparent;
+  border-bottom:1px solid var(--line);
 }
+
 .tab{
-  border:0;
-  background:var(--panel2);
-  color:#b8b9c1;
+  background:#12345a;
+  border:1px solid #24588e;
   border-radius:10px;
-  padding:10px 18px;
+  padding:10px 16px;
   font-weight:700;
   white-space:nowrap;
 }
+
 .tab.active{
-  background:var(--orange);
-  color:#171717;
+  background:var(--blue);
+  border-color:var(--blue);
 }
+
+/* MAIN */
+
 main{
   max-width:1100px;
   margin:auto;
-  padding:22px 18px 60px;
+  padding:22px 16px 55px;
 }
+
+.page{display:none}
+.page.active{display:block}
+
 .page-title{
   font-size:27px;
-  font-weight:850;
+  font-weight:900;
   margin:8px 0 5px;
 }
+
 .subtitle{
   color:var(--muted);
-  margin:0 0 20px;
   font-size:13px;
+  margin:0 0 20px;
 }
+
+/* SEARCH */
+
 .tools{
   display:flex;
   gap:10px;
   margin:18px 0;
 }
+
 .search{
-  flex:1;
+  width:100%;
   min-width:0;
   background:var(--panel);
   color:white;
@@ -115,81 +156,93 @@ main{
   padding:13px 15px;
   outline:none;
 }
-.search:focus{border-color:var(--orange)}
+
+.search:focus{border-color:var(--blue)}
+
+/* CATEGORIES */
+
 .categories{
   display:flex;
-  gap:8px;
+  gap:9px;
   overflow-x:auto;
-  padding:3px 0 15px;
+  padding:3px 0 16px;
 }
+
 .category{
-  background:var(--panel);
-  border:1px solid var(--line);
-  color:#c6c6cd;
-  padding:9px 15px;
+  background:#12345a;
+  border:1px solid #24588e;
   border-radius:20px;
+  padding:9px 15px;
   white-space:nowrap;
 }
+
 .category.active{
-  background:#3a2b1d;
-  border-color:var(--orange);
-  color:#ffb66d;
+  background:var(--blue);
+  border-color:var(--blue);
 }
+
+/* MARKETPLACE */
+
 .market-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:14px;
 }
+
 .gift-card{
-  background:var(--panel);
+  min-width:0;
+  overflow:hidden;
+  background:linear-gradient(145deg,#132946,#0d1d34);
   border:1px solid var(--line);
   border-radius:15px;
   padding:10px;
-  min-width:0;
-  overflow:hidden;
 }
+
 .gift-art{
   height:145px;
-  background:linear-gradient(145deg,#30313a,#202127);
+  background:linear-gradient(145deg,#1d416a,#10233d);
   border-radius:11px;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:68px;
-  position:relative;
+  font-size:65px;
 }
+
 .gift-label{
-  color:var(--orange);
+  color:#55adff;
   font-size:11px;
   font-weight:800;
   margin-top:12px;
   text-transform:uppercase;
 }
+
 .gift-name{
   font-size:15px;
   font-weight:800;
-  margin:5px 0 9px;
-  overflow-wrap:anywhere;
+  margin:6px 0 10px;
 }
+
 .gift-bottom{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:5px;
+  gap:6px;
 }
+
 .gift-price{
   font-weight:850;
   font-size:14px;
 }
+
 .buy-button{
-  border:0;
-  background:var(--orange);
-  color:#171717;
+  background:var(--blue2);
+  border:1px solid var(--blue);
   border-radius:9px;
-  padding:8px 11px;
-  font-size:12px;
-  font-weight:850;
+  padding:8px 12px;
 }
+
+/* PANELS */
+
 .panel{
   background:var(--panel);
   border:1px solid var(--line);
@@ -197,16 +250,21 @@ main{
   padding:17px;
   margin-top:18px;
 }
+
 .panel h2{
   font-size:20px;
   margin:0 0 12px;
 }
+
 .status{
   color:var(--muted);
   font-size:13px;
-  line-height:1.5;
+  line-height:1.6;
   overflow-wrap:anywhere;
 }
+
+/* INVENTORY */
+
 .inventory-item{
   display:flex;
   align-items:center;
@@ -216,38 +274,57 @@ main{
   border-radius:12px;
   margin-top:10px;
 }
+
 .inventory-item img{
   width:58px;
   height:58px;
   object-fit:cover;
   border-radius:9px;
 }
+
 .inventory-name{font-weight:700}
+
+/* SELL */
+
 .action-list{
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:12px;
 }
+
 .action-card{
-  border:1px solid var(--line);
   background:var(--panel);
-  padding:17px;
+  border:1px solid var(--line);
   border-radius:13px;
+  padding:17px;
 }
-.action-card strong{display:block;margin-bottom:5px}
+
+.action-card strong{
+  display:block;
+  margin-bottom:7px;
+}
+
 .action-card p{
   color:var(--muted);
   font-size:13px;
   margin:0;
 }
+
+.action-card button{
+  margin-top:12px;
+  background:var(--blue2);
+  border:1px solid var(--blue);
+  border-radius:9px;
+  padding:9px 12px;
+}
+
 .notice{
   color:var(--muted);
   font-size:12px;
+  line-height:1.6;
   margin-top:22px;
-  line-height:1.5;
 }
-.page{display:none}
-.page.active{display:block}
+
 footer{
   border-top:1px solid var(--line);
   color:var(--muted);
@@ -255,79 +332,168 @@ footer{
   padding:22px;
   font-size:12px;
 }
+
+/* SETTINGS */
+
+.settings-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.settings-row:last-child{border-bottom:0}
+
+.settings-row span{
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* MOBILE */
+
 @media(max-width:760px){
+
   .topbar{
-    padding:52px 12px 12px;
+    padding:65px 12px 17px;
     gap:7px;
   }
-  .brand{font-size:19px}
-  .avatar{width:34px;height:34px}
-  .balance{font-size:12px;padding:8px}
-  #ton-connect{min-width:105px}
-  .tabs{padding:10px 12px}
-  main{padding:18px 12px 45px}
-  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .gift-art{height:125px;font-size:58px}
+
+  .left-area,.right-area{
+    gap:8px;
+  }
+
+  .avatar{
+    width:36px;
+    height:36px;
+  }
+
+  .balance{
+    font-size:12px;
+    padding:9px 9px;
+  }
+
+  #ton-connect{
+    min-width:90px;
+  }
+
+  .settings-button{
+    padding:9px 10px;
+    font-size:12px;
+  }
+
+  .tabs{
+    padding:10px 12px;
+  }
+
+  main{
+    padding:18px 12px 45px;
+  }
+
+  .market-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
   .gift-card{padding:8px}
+
+  .gift-art{
+    height:125px;
+    font-size:55px;
+  }
+
   .gift-name{font-size:14px}
+
   .buy-button{padding:8px}
+
+  .action-list{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<header class="topbar">
-  <div class="brand">TON<span>BAY</span></div>
+<!-- PROFILE AND WALLET AREA: NO EXTRA HEADER LAYER -->
 
-  <div class="user-area">
-    <img id="header-avatar"
+<div class="topbar">
+
+  <div class="left-area">
+
+    <img
+      id="header-avatar"
       class="avatar"
-      src="https://placehold.co/44x44/30313a/ffffff?text=U"
-      alt="Profile">
+      src="https://placehold.co/44x44/203451/ffffff?text=U"
+      alt="Your Telegram profile"
+    >
+
     <div class="balance" id="ton-balance">0 TON</div>
+
   </div>
 
-  <div id="ton-connect"></div>
-</header>
+  <div class="right-area">
+
+    <div id="ton-connect"></div>
+
+    <button class="settings-button" onclick="showPage('settings',this)">
+      ⚙
+    </button>
+
+  </div>
+
+</div>
+
+<!-- NAVIGATION -->
 
 <nav class="tabs">
+
   <button class="tab active" onclick="showPage('market',this)">Market</button>
   <button class="tab" onclick="showPage('storage',this)">Storage</button>
   <button class="tab" onclick="showPage('sell',this)">Sell</button>
   <button class="tab" onclick="showPage('profile',this)">Profile</button>
+
 </nav>
 
 <main>
 
   <!-- MARKET -->
+
   <section class="page active" id="market">
+
     <h1 class="page-title">Marketplace</h1>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
 
     <div class="tools">
-      <input class="search" id="search"
+      <input
+        class="search"
+        id="search"
         placeholder="Search gifts..."
-        oninput="renderGifts()">
+        oninput="renderGifts()"
+      >
     </div>
 
     <div class="categories">
+
       <button class="category active" onclick="setFilter('All',this)">All</button>
       <button class="category" onclick="setFilter('Rare',this)">Rare</button>
       <button class="category" onclick="setFilter('Popular',this)">Popular</button>
       <button class="category" onclick="setFilter('New',this)">New</button>
+
     </div>
 
     <div class="market-grid" id="gift-grid"></div>
 
     <p class="notice">
-      Demo marketplace: these gifts and prices are examples only.
-      Real purchases and sales are not active yet.
+      Demo marketplace. Gifts and prices are examples only.
+      Real purchases and payments are not active yet.
     </p>
+
   </section>
 
   <!-- STORAGE -->
+
   <section class="page" id="storage">
+
     <h1 class="page-title">My Storage</h1>
     <p class="subtitle">Your connected wallet collectibles.</p>
 
@@ -337,22 +503,28 @@ footer{
         Connect your TON wallet to load your NFTs.
       </div>
     </div>
+
   </section>
 
   <!-- SELL -->
+
   <section class="page" id="sell">
+
     <h1 class="page-title">Sell your gifts</h1>
     <p class="subtitle">Prepare your collectibles for the marketplace.</p>
 
     <div class="action-list">
+
       <div class="action-card">
         <strong>📤 Deposit gift</strong>
         <p>Gift deposits are not active yet.</p>
       </div>
+
       <div class="action-card">
         <strong>🏷️ Create listing</strong>
         <p>Listing gifts for sale is coming soon.</p>
       </div>
+
     </div>
 
     <div class="panel">
@@ -362,10 +534,13 @@ footer{
         choose a price and list it for other users.
       </p>
     </div>
+
   </section>
 
   <!-- PROFILE -->
+
   <section class="page" id="profile">
+
     <h1 class="page-title">My Profile</h1>
     <p class="subtitle">Your TONBAY account.</p>
 
@@ -377,11 +552,40 @@ footer{
     </div>
 
     <div class="panel">
-      <h2>Account</h2>
+      <h2>Telegram Account</h2>
       <p class="status" id="telegram-username">
         Open TONBAY inside Telegram to load your profile.
       </p>
     </div>
+
+  </section>
+
+  <!-- SETTINGS -->
+
+  <section class="page" id="settings">
+
+    <h1 class="page-title">Settings</h1>
+    <p class="subtitle">TONBAY preferences.</p>
+
+    <div class="panel">
+
+      <div class="settings-row">
+        <strong>Account</strong>
+        <span>Telegram</span>
+      </div>
+
+      <div class="settings-row">
+        <strong>Wallet</strong>
+        <span>TON Connect</span>
+      </div>
+
+      <div class="settings-row">
+        <strong>Theme</strong>
+        <span>Dark blue</span>
+      </div>
+
+    </div>
+
   </section>
 
 </main>
@@ -391,6 +595,9 @@ footer{
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 
 <script>
+
+/* DEMO GIFTS */
+
 const gifts = [
   {name:'Plush Pepe',emoji:'🐸',price:'12 TON',tag:'Rare'},
   {name:'Durov’s Cap',emoji:'🧢',price:'8 TON',tag:'Popular'},
@@ -402,9 +609,12 @@ const gifts = [
   {name:'Magic Potion',emoji:'🧪',price:'9 TON',tag:'Popular'}
 ];
 
-let currentFilter = 'All';
+let currentFilter='All';
+
+/* PAGE NAVIGATION */
 
 function showPage(page,button){
+
   document.querySelectorAll('.page').forEach(section=>{
     section.classList.remove('active');
   });
@@ -415,45 +625,60 @@ function showPage(page,button){
     tab.classList.remove('active');
   });
 
-  button.classList.add('active');
+  if(button && button.classList.contains('tab')){
+    button.classList.add('active');
+  }
+
 }
 
+/* FILTERS */
+
 function setFilter(tag,button){
-  currentFilter = tag;
+
+  currentFilter=tag;
 
   document.querySelectorAll('.category').forEach(category=>{
     category.classList.remove('active');
   });
 
   button.classList.add('active');
+
   renderGifts();
 }
 
-function renderGifts(){
-  const search = document.getElementById('search').value.toLowerCase();
+/* MARKETPLACE */
 
-  const filtered = gifts.filter(gift=>{
-    const matchesFilter =
-      currentFilter === 'All' || gift.tag === currentFilter;
-    const matchesSearch =
+function renderGifts(){
+
+  const search=document.getElementById('search').value.toLowerCase();
+
+  const filtered=gifts.filter(gift=>{
+
+    const matchesFilter=
+      currentFilter==='All' || gift.tag===currentFilter;
+
+    const matchesSearch=
       gift.name.toLowerCase().includes(search);
 
     return matchesFilter && matchesSearch;
+
   });
 
-  const grid = document.getElementById('gift-grid');
-  grid.innerHTML = '';
+  const grid=document.getElementById('gift-grid');
 
-  if(filtered.length === 0){
-    grid.textContent = 'No gifts found.';
+  grid.innerHTML='';
+
+  if(filtered.length===0){
+    grid.textContent='No gifts found.';
     return;
   }
 
   filtered.forEach(gift=>{
-    const card = document.createElement('article');
-    card.className = 'gift-card';
 
-    card.innerHTML = `
+    const card=document.createElement('article');
+    card.className='gift-card';
+
+    card.innerHTML=`
       <div class="gift-art">${gift.emoji}</div>
       <div class="gift-label">${gift.tag}</div>
       <div class="gift-name"></div>
@@ -463,124 +688,156 @@ function renderGifts(){
       </div>
     `;
 
-    card.querySelector('.gift-name').textContent = gift.name;
+    card.querySelector('.gift-name').textContent=gift.name;
 
-    card.querySelector('.buy-button').onclick = ()=>{
+    card.querySelector('.buy-button').onclick=()=>{
       alert('Demo listing only. Real purchases are not active yet.');
     };
 
     grid.appendChild(card);
+
   });
+
 }
 
 renderGifts();
 
-// Telegram profile and avatar
-const tg = window.Telegram?.WebApp;
+/* TELEGRAM PROFILE PHOTO AND USERNAME */
+
+const tg=window.Telegram?.WebApp;
 
 if(tg){
+
   tg.ready();
   tg.expand();
 
-  const user = tg.initDataUnsafe?.user;
+  const user=tg.initDataUnsafe?.user;
 
   if(user){
+
     if(user.photo_url){
-      document.getElementById('header-avatar').src = user.photo_url;
+      document.getElementById('header-avatar').src=user.photo_url;
     }
 
-    document.getElementById('telegram-username').textContent =
-      user.username ? '@' + user.username : 'Telegram user';
+    document.getElementById('telegram-username').textContent=
+      user.username ? '@'+user.username : 'Telegram user';
+
   }
+
 }
 
-// TON wallet connection
-const walletStatus = document.getElementById('wallet-status');
+/* TON CONNECT AND NFT INVENTORY */
 
-if(window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI){
+const walletStatus=document.getElementById('wallet-status');
 
-  const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+if(
+  window.TON_CONNECT_UI &&
+  window.TON_CONNECT_UI.TonConnectUI
+){
+
+  const tonConnectUI=new window.TON_CONNECT_UI.TonConnectUI({
+
     manifestUrl:'https://tonbay.vercel.app/tonconnect-manifest.json',
+
     buttonRootId:'ton-connect'
+
   });
 
   tonConnectUI.onStatusChange(async wallet=>{
 
     if(wallet && wallet.account){
 
-      walletStatus.textContent = 'Wallet connected. Loading NFTs...';
+      walletStatus.textContent='Wallet connected. Loading NFTs...';
 
-      const inventory = document.getElementById('my-inventory');
-      inventory.textContent = 'Loading your NFTs...';
+      const inventory=document.getElementById('my-inventory');
+
+      inventory.textContent='Loading your NFTs...';
 
       try{
-        const address = wallet.account.address;
 
-        const response = await fetch(
+        const address=wallet.account.address;
+
+        const response=await fetch(
           `/api/nfts?address=${encodeURIComponent(address)}`
         );
 
-        const data = await response.json();
+        const data=await response.json();
 
         if(!response.ok){
           throw new Error('NFT loading failed');
         }
 
-        const nfts = data.nft_items || [];
-        inventory.innerHTML = '';
+        const nfts=data.nft_items || [];
 
-        if(nfts.length === 0){
-          inventory.textContent =
-            'No NFTs found in this connected wallet.';
+        inventory.innerHTML='';
+
+        if(nfts.length===0){
+
+          inventory.textContent='No NFTs found in this connected wallet.';
+
         }else{
 
           nfts.forEach(nft=>{
-            const item = document.createElement('div');
-            item.className = 'inventory-item';
 
-            const imageUrl = nft.metadata?.image;
+            const item=document.createElement('div');
+            item.className='inventory-item';
 
-            if(typeof imageUrl === 'string' &&
-               imageUrl.startsWith('https://')){
+            const imageUrl=nft.metadata?.image;
 
-              const image = document.createElement('img');
-              image.src = imageUrl;
-              image.alt = 'NFT';
+            if(
+              typeof imageUrl==='string' &&
+              imageUrl.startsWith('https://')
+            ){
+
+              const image=document.createElement('img');
+              image.src=imageUrl;
+              image.alt='NFT';
+
               item.appendChild(image);
+
             }
 
-            const name = document.createElement('span');
-            name.className = 'inventory-name';
-            name.textContent =
-              nft.metadata?.name || 'Unnamed NFT';
+            const name=document.createElement('span');
+
+            name.className='inventory-name';
+            name.textContent=nft.metadata?.name || 'Unnamed NFT';
 
             item.appendChild(name);
             inventory.appendChild(item);
+
           });
+
         }
 
-        walletStatus.textContent =
+        walletStatus.textContent=
           `Wallet connected. Found ${nfts.length} NFTs.`;
 
       }catch(error){
 
-        inventory.textContent = 'Could not load NFTs. Please try again.';
-        walletStatus.textContent =
+        inventory.textContent='Could not load NFTs. Please try again.';
+        walletStatus.textContent=
           'Wallet connected, but NFTs could not be loaded.';
+
       }
 
     }else{
 
-      walletStatus.textContent = 'Wallet not connected.';
-      document.getElementById('my-inventory').textContent =
+      walletStatus.textContent='Wallet not connected.';
+
+      document.getElementById('my-inventory').textContent=
         'Connect your TON wallet to load your NFTs.';
+
     }
+
   });
 
 }else{
-  walletStatus.textContent =
+
+  walletStatus.textContent=
     'Wallet connection library did not load. Please refresh.';
+
 }
+
 </script>
 
 </body>
