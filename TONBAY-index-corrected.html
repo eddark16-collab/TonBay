@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TONBAY</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#071426;--panel:#10213a;--panel2:#172d4b;--line:#244365;--text:#f5f8ff;--muted:#91a9c7;--blue:#2588ff;--blue2:#176fd1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}button,input{font:inherit}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:90px 16px 18px;background:transparent;border:0}
+.left-area,.right-area{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);background:var(--panel2)}
+.balance{background:transparent;border:1px solid var(--blue);border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}
+#ton-connect{min-width:105px}.settings-button{background:var(--blue2);border:1px solid var(--blue);color:white;border-radius:10px;padding:10px 12px;font-weight:700}
+button{cursor:pointer;color:white}button:hover{filter:brightness(1.15)}
+.tabs{display:flex;gap:9px;padding:13px 16px;overflow-x:auto;background:transparent;border-bottom:1px solid var(--line)}
+.tab{background:#12345a;border:1px solid #24588e;border-radius:10px;padding:10px 16px;font-weight:700;white-space:nowrap}
+.tab.active{background:var(--blue);border-color:var(--blue)}
+main{max-width:1100px;margin:auto;padding:22px 16px 55px}.page{display:none}.page.active{display:block}
+.page-title{font-size:27px;font-weight:900;margin:8px 0 5px}.subtitle{color:var(--muted);font-size:13px;margin:0 0 20px}
+.tools{display:flex;gap:10px;margin:18px 0}.search{width:100%;min-width:0;background:var(--panel);color:white;border:1px solid var(--line);border-radius:12px;padding:13px 15px;outline:none}.search:focus{border-color:var(--blue)}
+.categories{display:flex;gap:9px;overflow-x:auto;padding:3px 0 16px}.category{background:#12345a;border:1px solid #24588e;border-radius:20px;padding:9px 15px;white-space:nowrap}.category.active{background:var(--blue);border-color:var(--blue)}
+.market-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.gift-card{min-width:0;overflow:hidden;background:linear-gradient(145deg,#132946,#0d1d34);border:1px solid var(--line);border-radius:15px;padding:10px}
+.gift-art{height:145px;background:linear-gradient(145deg,#1d416a,#10233d);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:65px}
+.gift-label{color:#55adff;font-size:11px;font-weight:800;margin-top:12px;text-transform:uppercase}
+.gift-name{font-size:15px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
+.gift-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px}.gift-price{font-weight:850;font-size:14px}
+.buy-button{background:var(--blue2);border:1px solid var(--blue);border-radius:9px;padding:8px 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:18px}.panel h2{font-size:20px;margin:0 0 12px}
+.status{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.inventory-item{display:flex;align-items:center;gap:12px;background:var(--panel2);padding:10px;border-radius:12px;margin-top:10px;flex-wrap:wrap}
+.inventory-item img{width:58px;height:58px;object-fit:cover;border-radius:9px}.inventory-name{font-weight:700;flex:1;overflow-wrap:anywhere}
+.inventory-item button{background:var(--blue2);border:1px solid var(--blue);border-radius:9px;padding:8px 12px}
+.action-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.action-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.action-card strong{display:block;margin-bottom:7px}.action-card p{color:var(--muted);font-size:13px;margin:0}
+.notice{color:var(--muted);font-size:12px;line-height:1.6;margin-top:22px}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:22px;font-size:12px}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.settings-row:last-child{border-bottom:0}.settings-row span{color:var(--muted);font-size:13px}
+@media(max-width:760px){.topbar{padding:65px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="left-area">
+    <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/203451/ffffff?text=U" alt="Your Telegram profile">
+    <button class="balance" id="ton-balance" onclick="openDeposit()">0 TON</button>
+  </div>
+  <div class="right-area">
+    <div id="ton-connect"></div>
+    <button class="settings-button" onclick="showPage('settings',this)">⚙</button>
+  </div>
+</div>
+
+<div id="deposit-modal" style="display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:22px;width:100%;max-width:360px;">
+    <h2>TON deposits</h2>
+    <p style="color:#91a9c7;">Deposits are not enabled yet.</p>
+    <button onclick="startDeposit()" style="background:#2588ff;border:0;padding:12px;border-radius:9px;width:100%;">Continue</button>
+    <button onclick="closeDeposit()" style="background:#244365;border:0;padding:12px;border-radius:9px;width:100%;margin-top:8px;">Close</button>
+    <p id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" onclick="showPage('market',this)">Market</button>
+  <button class="tab" onclick="showPage('storage',this)">Storage</button>
+  <button class="tab" onclick="showPage('sell',this)">Sell</button>
+  <button class="tab" onclick="showPage('profile',this)">Profile</button>
+</nav>
+
+<main>
+  <section class="page active" id="market">
+    <h1 class="page-title">Marketplace</h1>
+    <p class="subtitle">Discover and collect Telegram gifts.</p>
+    <div class="tools"><input class="search" id="search" placeholder="Search gifts..." oninput="renderGifts()"></div>
+    <div class="categories">
+      <button class="category active" onclick="setFilter('All',this)">All</button>
+      <button class="category" onclick="setFilter('Rare',this)">Rare</button>
+      <button class="category" onclick="setFilter('Popular',this)">Popular</button>
+      <button class="category" onclick="setFilter('New',this)">New</button>
+    </div>
+    <p class="status" id="market-status">Loading marketplace…</p>
+    <div class="market-grid" id="gift-grid"></div>
+    <p class="notice">Demo gifts and prices are examples only. Real purchases and payments are not active yet.</p>
+  </section>
+
+  <section class="page" id="storage">
+    <h1 class="page-title">My Storage</h1><p class="subtitle">Your connected wallet collectibles.</p>
+    <div class="panel"><h2>My Gifts</h2><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></div>
+  </section>
+
+  <section class="page" id="sell">
+    <h1 class="page-title">Sell your gifts</h1><p class="subtitle">Prepare your collectibles for the marketplace.</p>
+    <div class="action-list">
+      <div class="action-card"><strong>📤 Deposit gift</strong><p>Gift deposits are not active yet.</p></div>
+      <div class="action-card"><strong>🏷️ Create listing</strong><p>You can submit a listing request from an NFT in your storage. It will remain pending until secure escrow is built.</p></div>
+    </div>
+    <div class="panel"><h2>How it works</h2><p class="status">Connect your wallet, open Storage and choose Sell next to an NFT. A request is not a completed sale and will not make the NFT live on the marketplace.</p></div>
+  </section>
+
+  <section class="page" id="profile">
+    <h1 class="page-title">My Profile</h1><p class="subtitle">Your TONBAY account.</p>
+    <div class="panel"><h2>Wallet</h2><div class="status" id="wallet-status">Wallet not connected.</div></div>
+    <div class="panel"><h2>Telegram Account</h2><p class="status" id="telegram-username">Open TONBAY inside Telegram to load your profile.</p></div>
+  </section>
+
+  <section class="page" id="settings">
+    <h1 class="page-title">Settings</h1><p class="subtitle">TONBAY preferences.</p>
+    <div class="panel">
+      <div class="settings-row"><strong>Account</strong><span>Telegram</span></div>
+      <div class="settings-row"><strong>Wallet</strong><span>TON Connect</span></div>
+      <div class="settings-row"><strong>Theme</strong><span>Dark blue</span></div>
+      <div class="settings-row"><strong>Deposits</strong><span>Not enabled</span></div>
+    </div>
+  </section>
+</main>
+<footer>TONBAY · Digital Assets Marketplace</footer>
+
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<script>
+/* TONBAY MAIN SCRIPT */
+const gifts = [
+  {name:'Plush Pepe',emoji:'🐸',price:'12 TON',tag:'Rare'},
+  {name:'Durov’s Cap',emoji:'🧢',price:'8 TON',tag:'Popular'},
+  {name:'Signet Ring',emoji:'💍',price:'18 TON',tag:'Rare'},
+  {name:'Love Candle',emoji:'🕯️',price:'5 TON',tag:'New'},
+  {name:'Toy Bear',emoji:'🧸',price:'7 TON',tag:'Popular'},
+  {name:'Gem Signet',emoji:'💎',price:'22 TON',tag:'Rare'},
+  {name:'Berry Box',emoji:'🍓',price:'4 TON',tag:'New'},
+  {name:'Magic Potion',emoji:'🧪',price:'9 TON',tag:'Popular'}
+];
+
+let currentFilter = 'All';
+let activeListings = [];
+let connectedWallet = null;
+
+function showPage(page, button) {
+  document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+}
+
+function setFilter(tag, button) {
+  currentFilter = tag;
+  document.querySelectorAll('.category').forEach(category => category.classList.toggle('active', category === button));
+  renderGifts();
+}
+
+function createCard(name, label, price, emoji, buttonText, onClick) {
+  const card = document.createElement('article');
+  card.className = 'gift-card';
+
+  const art = document.createElement('div');
+  art.className = 'gift-art';
+  art.textContent = emoji;
+
+  const tag = document.createElement('div');
+  tag.className = 'gift-label';
+  tag.textContent = label;
+
+  const title = document.createElement('div');
+  title.className = 'gift-name';
+  title.textContent = name;
+
+  const bottom = document.createElement('div');
+  bottom.className = 'gift-bottom';
+
+  const amount = document.createElement('span');
+  amount.className = 'gift-price';
+  amount.textContent = price;
+
+  const button = document.createElement('button');
+  button.className = 'buy-button';
+  button.textContent = buttonText;
+  button.addEventListener('click', onClick);
+
+  bottom.append(amount, button);
+  card.append(art, tag, title, bottom);
+  return card;
+}
+
+function renderGifts() {
+  const grid = document.getElementById('gift-grid');
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  grid.replaceChildren();
+
+  const filteredGifts = gifts.filter(gift => {
+    const filterMatch = currentFilter === 'All' || gift.tag === currentFilter;
+    return filterMatch && gift.name.toLowerCase().includes(search);
+  });
+
+  filteredGifts.forEach(gift => {
+    grid.appendChild(createCard(
+      gift.name, 'Example · ' + gift.tag, gift.price, gift.emoji, 'View',
+      () => alert('This is a demo gift. Purchases are not enabled.')
+    ));
+  });
+
+  // Live NFT listings are shown only in the All category.
+  if (currentFilter === 'All') {
+    activeListings.filter(listing => {
+      const address = String(listing.nft_address || '').toLowerCase();
+      return address.includes(search) || 'ton nft'.includes(search);
+    }).forEach(listing => {
+      const nano = Number(listing.price_nano);
+      const price = Number.isFinite(nano) ? (nano / 1e9).toFixed(2) + ' TON' : 'Price unavailable';
+      const shortAddress = String(listing.nft_address || '').slice(0, 12);
+      grid.appendChild(createCard(
+        'TON NFT ' + shortAddress + '…', 'Active listing', price, '💎', 'Details',
+        () => alert('Purchases are not enabled yet. Do not send payment for this listing.')
+      ));
+    });
+  }
+
+  if (!grid.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'status';
+    empty.textContent = 'No matching gifts or listings found.';
+    grid.appendChild(empty);
+  }
+}
+
+async function loadMarketplace() {
+  const status = document.getElementById('market-status');
+  status.textContent = 'Loading live listings…';
+  try {
+    const response = await fetch('/api/marketplace');
+    const data = await response.json();
+    if (!response.ok || !Array.isArray(data.listings)) {
+      throw new Error(data.error || 'Could not load marketplace.');
+    }
+    activeListings = data.listings;
+    status.textContent = activeListings.length
+      ? 'Live listings loaded. Buying is not enabled yet. Demo gifts are examples only.'
+      : 'No active NFT listings yet. Demo gifts below are examples only.';
+    renderGifts();
+  } catch (error) {
+    console.error('Marketplace loading failed:', error);
+    status.textContent = 'Could not load live listings. Demo gifts below are examples only.';
+    renderGifts();
+  }
+}
+
+/* Deposits are intentionally disabled: the old endpoint only created a pending
+   database request and did not verify an on-chain TON payment. */
+function openDeposit() {
+  document.getElementById('deposit-message').textContent =
+    'TON deposits are not available yet. Do not send TON to TONBAY as a deposit.';
+  document.getElementById('deposit-modal').style.display = 'flex';
+}
+function closeDeposit() {
+  document.getElementById('deposit-modal').style.display = 'none';
+}
+async function startDeposit() {
+  document.getElementById('deposit-message').textContent =
+    'Deposits are disabled until secure blockchain payment verification is implemented. No payment has been requested.';
+}
+
+/* Telegram Mini App profile */
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user) {
+    const username = user.username ? '@' + user.username :
+      [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Telegram user';
+    document.getElementById('telegram-username').textContent = username;
+    if (user.photo_url) document.getElementById('header-avatar').src = user.photo_url;
+  }
+}
+
+/* NFT inventory */
+async function loadInventory(wallet) {
+  const inventory = document.getElementById('my-inventory');
+  const status = document.getElementById('wallet-status');
+
+  if (!wallet || !wallet.account) {
+    connectedWallet = null;
+    status.textContent = 'Wallet not connected.';
+    inventory.textContent = 'Connect your TON wallet to load your NFTs.';
+    return;
+  }
+
+  connectedWallet = wallet;
+  status.textContent = 'Wallet connected: ' + wallet.account.address;
+  inventory.textContent = 'Loading your NFTs…';
+
+  try {
+    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
+    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
+    inventory.replaceChildren();
+
+    if (!nfts.length) {
+      inventory.textContent = 'No NFTs found in this connected wallet. Telegram gifts that have not been exported to TON will not appear here.';
+      return;
+    }
+
+    nfts.forEach(nft => {
+      const item = document.createElement('div');
+      item.className = 'inventory-item';
+
+      const imageUrl = nft.metadata && nft.metadata.image;
+      if (typeof imageUrl === 'string' && /^https?:\/\//i.test(imageUrl)) {
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = 'NFT';
+        item.appendChild(image);
+      }
+
+      const name = document.createElement('span');
+      name.className = 'inventory-name';
+      name.textContent = (nft.metadata && nft.metadata.name) || 'Unnamed NFT';
+      item.appendChild(name);
+
+      const sellButton = document.createElement('button');
+      sellButton.textContent = 'Request listing';
+      sellButton.addEventListener('click', () => createListingRequest(nft));
+      item.appendChild(sellButton);
+      inventory.appendChild(item);
+    });
+  } catch (error) {
+    console.error('NFT loading failed:', error);
+    inventory.textContent = 'Could not load NFTs. Please try again later.';
+  }
+}
+
+/* Listing requests remain pending. No NFT transfer/escrow is performed here. */
+async function createListingRequest(nft) {
+  if (!connectedWallet || !connectedWallet.account) {
+    alert('Connect your TON wallet first.');
+    return;
+  }
+  const priceText = prompt('Enter your asking price in TON:');
+  if (priceText === null) return;
+  const price = Number(priceText);
+  if (!Number.isFinite(price) || price <= 0) {
+    alert('Enter a valid price greater than zero.');
+    return;
+  }
+  const initData = tg && tg.initData;
+  if (!initData) {
+    alert('Please open TONBAY inside Telegram.');
+    return;
+  }
+  if (!nft || !nft.address) {
+    alert('The NFT address is missing.');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/listings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        initData,
+        nftAddress: nft.address,
+        walletAddress: connectedWallet.account.address,
+        price: String(price)
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Listing request failed.');
+    alert('Listing request submitted and marked pending. It is NOT live for sale yet. No NFT has been transferred to escrow.');
+  } catch (error) {
+    console.error('Listing request failed:', error);
+    alert(error.message || 'Could not submit listing request.');
+  }
+}
+
+/* TON Connect */
+if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
+  try {
+    const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+      manifestUrl: 'https://tonbay.vercel.app/tonconnect-manifest.json',
+      buttonRootId: 'ton-connect'
+    });
+    tonConnectUI.onStatusChange(wallet => loadInventory(wallet));
+  } catch (error) {
+    console.error('TON Connect setup failed:', error);
+    document.getElementById('wallet-status').textContent = 'Wallet connection could not start. Please refresh.';
+  }
+} else {
+  document.getElementById('wallet-status').textContent =
+    'Wallet connection library did not load. Please refresh.';
+}
+
+/* Initial page render and marketplace load */
+renderGifts();
+loadMarketplace();
+</script>
+</body>
+</html>
