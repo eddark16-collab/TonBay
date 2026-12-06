@@ -7,8 +7,19 @@ export default async function handler(req, res) {
   }
 
   try {
+    const base64 = address.replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Buffer.from(base64, "base64");
+
+    if (bytes.length !== 36) {
+      return res.status(400).json({ error: "Invalid TON wallet address" });
+    }
+
+    const workchain = bytes.readInt8(1);
+    const account = bytes.subarray(2, 34).toString("hex");
+    const rawAddress = `${workchain}:${account}`;
+
     const response = await fetch(
-      `https://tonapi.io/v2/accounts/${encodeURIComponent(address)}/nfts?limit=50`,
+      `https://tonapi.io/v2/accounts/${encodeURIComponent(rawAddress)}/nfts?limit=50`,
       {
         headers: {
           Authorization: `Bearer ${process.env.TONAPI_KEY}`
