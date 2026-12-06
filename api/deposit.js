@@ -1,19 +1,23 @@
+
 const crypto = require("crypto");
 
 function verifyTelegram(initData) {
+  if (!initData || !process.env.TELEGRAM_BOT_TOKEN) return null;
+
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
-
   if (!hash) return null;
 
   params.delete("hash");
 
   const authDate = Number(params.get("auth_date"));
-  if (!authDate || Date.now() / 1000 - authDate > 86400) {
+  const now = Math.floor(Date.now() / 1000);
+
+  if (!authDate || now - authDate > 3600 || authDate > now + 60) {
     return null;
   }
 
-  const dataCheckString = [...params.entries()]
+  const data = [...params.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
@@ -23,13 +27,13 @@ function verifyTelegram(initData) {
     .update(process.env.TELEGRAM_BOT_TOKEN)
     .digest();
 
-  const expectedHash = crypto
+  const expected = crypto
     .createHmac("sha256", secret)
-    .update(dataCheckString)
+    .update(data)
     .digest("hex");
 
   const a = Buffer.from(hash, "hex");
-  const b = Buffer.from(expectedHash, "hex");
+  const b = Buffer.from(expected, "hex");
 
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
     return null;
@@ -59,20 +63,30 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "Invalid deposit amount" });
     }
 
+    const wallet = process.env.TONBAY_WALLET_ADDRESS;
+    const supabase = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!wallet || !supabase || !serviceKey) {
+      return res.status(500).json({ error: "Server configuration missing" });
+    }
+
     const amountNano = Math.round(amount * 1e9);
 
     const headers = {
-      apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "return=representation"
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json"
     };
 
     const userResponse = await fetch(
-      `${process.env.SUPABASE_URL}/rest/v1/tonbay_users?on_conflict=telegram_id`,
+      `${supabase}/rest/v1/tonbay_users?on_conflict=telegram_id`,
       {
         method: "POST",
-        headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
+        headers: {
+          ...headers,
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
         body: JSON.stringify({
           telegram_id: user.id,
           username: user.username || null
@@ -80,44 +94,46 @@ module.exports = async function handler(req, res) {
       }
     );
 
-        if (!userResponse.ok) {
-      throw new Error("Could not create user account: " + await userResponse.text());
+    if (!userResponse.ok) {
+      throw new Error("Could not create user account");
     }
 
     const depositResponse = await fetch(
-      `${process.env.SUPABASE_URL}/rest/v1/tonbay_deposits`,
+      `${supabase}/rest/v1/tonbay_deposits`,
       {
         method: "POST",
-        headers,
+        headers: {
+          ...headers,
+          Prefer: "return=representation"
+        },
         body: JSON.stringify({
           telegram_id: user.id,
           amount_nano: amountNano,
+          wallet_address: wallet,
           status: "pending"
         })
       }
     );
 
-    const depositText = await depositResponse.text();
-let deposits;
-
-try {
-  deposits = JSON.parse(depositText);
-} catch {
-  throw new Error("Supabase deposit error: " + depositText);
-}
+    const deposits = await depositResponse.json();
 
     if (!depositResponse.ok || !deposits?.[0]?.id) {
-      throw new Error("Could not create deposit: " + depositText);
+      throw new Error("Could not create deposit request");
     }
 
     return res.status(200).json({
+      success: true,
       depositId: deposits[0].id,
       amountNano,
-      status: "pending"
+      receivingWallet: wallet,
+      status: "pending",
+      message: "Deposit request created. Payment is not yet verified."
     });
 
   } catch (error) {
-    console.error("Deposit creation error:", error);
-    return res.status(500).json({ error: error.message || "Could not create deposit" });
+    console.error("Deposit error:", error);
+    return res.status(500).json({
+      error: error.message || "Could not create deposit"
+    });
   }
-}
+};
