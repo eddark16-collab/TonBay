@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TONBAY — Telegram Gift Marketplace</title>
+<style>
+:root{color-scheme:dark;--bg:#070d1b;--panel:#111d33;--line:#203451;--blue:#168cff;--muted:#9bb0cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#102c58 0,transparent 38%),var(--bg);color:#f5f8ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1180px)/2));position:sticky;top:0;background:#080f1deF;backdrop-filter:blur(14px);z-index:2}
+.brand{font-size:25px;font-weight:850;letter-spacing:-1px}.brand span{color:#168cff}.logo{display:flex;align-items:center;gap:10px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#35caff,#075eea);display:grid;place-items:center;font-size:21px}
+nav{display:flex;gap:22px;color:#c6d5ea}nav a{color:inherit;text-decoration:none}.wallet,.primary{border:0;background:linear-gradient(100deg,#168cff,#0867ed);color:white;font-weight:700;padding:12px 18px;border-radius:13px}
+main{max-width:1180px;margin:auto;padding:35px 22px 70px}.hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:25px;padding:40px 0 48px}.eyebrow{color:#52b7ff;font-weight:700;letter-spacing:2px;font-size:12px}h1{font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-2px;margin:13px 0}.hero p{color:var(--muted);font-size:18px}.hero-art{min-height:230px;border:1px solid #1b477b;border-radius:28px;background:radial-gradient(circle at 50% 40%,#124e9b,#0b1b34 65%);display:grid;place-items:center;font-size:110px;box-shadow:0 20px 70px #006eff22}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.secondary{padding:12px 18px;border:1px solid #365273;color:#dbeaff;border-radius:13px;text-decoration:none}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:10px 0 18px}h2{font-size:25px;margin:0}.search{background:#101d32;border:1px solid var(--line);border-radius:12px;color:white;padding:12px 14px;width:min(280px,55vw)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}.filter{background:#101d32;color:#c9d8ec;border:1px solid var(--line);padding:9px 14px;border-radius:30px}.filter.active{background:#0b68d8;color:white;border-color:#168cff}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{background:linear-gradient(160deg,#14233b,#0d1729);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}.art{height:145px;border-radius:13px;background:radial-gradient(circle,#254b78,#111e34);display:grid;place-items:center;font-size:76px}.tag{font-size:11px;color:#6fc1ff;margin-top:13px}.card h3{margin:5px 0;font-size:17px}.price{color:#d5e6ff;font-weight:750;margin:9px 0 13px}.buy{width:100%;padding:11px;border:0;border-radius:11px;background:#087cf5;color:white;font-weight:700}
+.note{color:#8197b5;font-size:12px;margin-top:24px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:38px}.feature{border:1px solid var(--line);border-radius:16px;padding:18px;background:#0e192b}.feature b{display:block;margin-bottom:5px}.feature span{color:var(--muted);font-size:13px}
+footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:#7f94b1;font-size:12px}
+@media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding:25px 0 35px}.hero-art{min-height:170px;font-size:80px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.search{width:100%}header{padding:0 18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><div class="mark">🎁</div><div class="brand">TON<span>BAY</span></div></div>
+ <nav><a href="#home">Home</a><a href="#market">Marketplace</a><a href="#sell">Sell</a></nav>
+ <button class="wallet" onclick="alert('Wallet connection will be added in the next development step.')">Connect Wallet</button>
+</header>
+<main id="home">
+ <section class="hero">
+  <div><div class="eyebrow">TELEGRAM COLLECTIBLES MARKETPLACE</div><h1>Trade Telegram gifts on <span style="color:#168cff">TONBAY</span></h1><p>Discover collectibles, explore listings and build your collection.</p><div class="actions"><a class="primary" href="#market" style="text-decoration:none">Explore marketplace →</a><a class="secondary" href="#sell">How selling works</a></div></div>
+  <div class="hero-art">🎁</div>
+ </section>
+ <section id="market">
+  <div class="section-head"><h2>Explore gifts</h2><input id="search" class="search" placeholder="Search gifts..." oninput="render()"></div>
+  <div class="filters"><button class="filter active" onclick="setFilter('All',this)">All gifts</button><button class="filter" onclick="setFilter('Rare',this)">Rare</button><button class="filter" onclick="setFilter('Popular',this)">Popular</button><button class="filter" onclick="setFilter('New',this)">New</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Demo listings and prices only. No real gifts are for sale and no payments are processed yet.</p>
+ </section>
+ <section class="features" id="sell">
+  <div class="feature">🔎 <b>Discover collectibles</b><span>Browse gift listings in one place.</span></div>
+  <div class="feature">🛍️ <b>Buy and sell</b><span>Marketplace trading flow will be connected next.</span></div>
+  <div class="feature">🔐 <b>Wallet-ready design</b><span>TON Connect integration is a future step.</span></div>
+ </section>
+</main>
+<footer>TONBAY · Telegram Gift Marketplace</footer>
+<script>
+const gifts=[
+ {name:'Plush Pepe',emoji:'🐸',price:'12 TON',tag:'Rare'},
+ {name:'Durov’s Cap',emoji:'🧢',price:'8 TON',tag:'Popular'},
+ {name:'Signet Ring',emoji:'💍',price:'18 TON',tag:'Rare'},
+ {name:'Love Candle',emoji:'🕯️',price:'5 TON',tag:'New'},
+ {name:'Toy Bear',emoji:'🧸',price:'7 TON',tag:'Popular'},
+ {name:'Gem Signet',emoji:'💎',price:'22 TON',tag:'Rare'},
+ {name:'Berry Box',emoji:'🍓',price:'4 TON',tag:'New'},
+ {name:'Magic Potion',emoji:'🧪',price:'9 TON',tag:'Popular'}
+];
+let current='All';
+function setFilter(tag,btn){current=tag;document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function render(){const q=document.getElementById('search').value.toLowerCase();const list=gifts.filter(g=>(current==='All'||g.tag===current)&&(g.name.toLowerCase().includes(q)));document.getElementById('grid').innerHTML=list.map(g=>`<article class="card"><div class="art">${g.emoji}</div><div class="tag">${g.tag.toUpperCase()}</div><h3>${g.name}</h3><div class="price">◆ ${g.price}</div><button class="buy" onclick="alert('This is a preview. Real checkout will be added after backend and wallet integration.')">View gift</button></article>`).join('')||'<p>No gifts found.</p>'}
+render();
+</script>
+</body>
+</html>
