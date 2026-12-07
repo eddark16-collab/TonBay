@@ -13,6 +13,8 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
+  const update = req.body || {};
+
   console.log("TONBAY: Telegram update types", Object.keys(update));
 
   if (update.business_connection) {
@@ -24,8 +26,7 @@ module.exports = async (req, res) => {
 
     console.log("TONBAY: Business message received", {
       hasGift: Boolean(message.gift),
-      hasUniqueGift: Boolean(message.unique_gift),
-      chatId: message.chat?.id
+      hasUniqueGift: Boolean(message.unique_gift)
     });
   }
 
