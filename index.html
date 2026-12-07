@@ -140,7 +140,57 @@ const gifts = [
 let currentFilter = 'All';
 let activeListings = [];
 let connectedWallet = null;
+async function loadMyListings() {
+  const status = document.getElementById("my-listings-status");
+  const container = document.getElementById("my-listings");
 
+  if (!tg || !tg.initData) {
+    status.textContent = "Open TONBAY inside Telegram to load your listings.";
+    return;
+  }
+
+  status.textContent = "Loading your listings...";
+  container.replaceChildren();
+
+  try {
+    const response = await fetch("/api/my-listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Could not load listings");
+    }
+
+    if (!data.listings || data.listings.length === 0) {
+      status.textContent = "You don't have any listings yet.";
+      return;
+    }
+
+    status.textContent = `${data.listings.length} listing(s) found.`;
+
+    data.listings.forEach(listing => {
+      const item = document.createElement("div");
+      item.className = "inventory-item";
+
+      const title = document.createElement("strong");
+      title.textContent = `${(Number(listing.price_nano) / 1e9).toFixed(2)} TON`;
+
+      const details = document.createElement("p");
+      details.className = "status";
+      details.textContent =
+        `Status: ${listing.status} · NFT: ${listing.nft_address}`;
+
+      item.append(title, details);
+      container.appendChild(item);
+    });
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
 function showPage(page, button) {
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
