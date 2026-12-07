@@ -232,41 +232,42 @@ function createCard(name, label, price, emoji, buttonText, onClick) {
   return card;
 }
 
+
 function renderGifts() {
   const grid = document.getElementById('gift-grid');
   const search = document.getElementById('search').value.trim().toLowerCase();
+
   grid.replaceChildren();
 
-  const filteredGifts = gifts.filter(gift => {
-    const filterMatch = currentFilter === 'All' || gift.tag === currentFilter;
-    return filterMatch && gift.name.toLowerCase().includes(search);
-  });
+  activeListings.filter(listing => {
+    const address = String(listing.nft_address || '').toLowerCase();
+    return address.includes(search) || 'ton nft'.includes(search);
+  }).forEach(listing => {
+    const nano = Number(listing.price_nano);
+    const price = Number.isFinite(nano)
+      ? (nano / 1e9).toFixed(2) + ' TON'
+      : 'Price unavailable';
 
-  filteredGifts.forEach(gift => {
+    const shortAddress = String(listing.nft_address || '').slice(0, 12);
+
     grid.appendChild(createCard(
-      gift.name, 'Example · ' + gift.tag, gift.price, gift.emoji, 'View',
-      () => alert('This is a demo gift. Purchases are not enabled.')
+      'TON NFT ' + shortAddress + '…',
+      'Active listing',
+      price,
+      '💎',
+      'Details',
+      () => alert('Purchases are not enabled yet. Do not send payment for this listing.')
     ));
   });
 
-  // Live NFT listings are shown only in the All category.
-  if (currentFilter === 'All') {
-    activeListings.filter(listing => {
-      const address = String(listing.nft_address || '').toLowerCase();
-      return address.includes(search) || 'ton nft'.includes(search);
-    }).forEach(listing => {
-      const nano = Number(listing.price_nano);
-      const price = Number.isFinite(nano) ? (nano / 1e9).toFixed(2) + ' TON' : 'Price unavailable';
-      const shortAddress = String(listing.nft_address || '').slice(0, 12);
-      grid.appendChild(createCard(
-        'TON NFT ' + shortAddress + '…', 'Active listing', price, '💎', 'Details',
-        () => alert('Purchases are not enabled yet. Do not send payment for this listing.')
-      ));
-    });
+  if (!grid.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'status';
+    empty.textContent = 'No NFT listings available right now.';
+    grid.appendChild(empty);
   }
-
-  empty.textContent = 'No NFT listings available right now.';
 }
+
 
 async function loadMarketplace() {
   const status = document.getElementById('market-status');
