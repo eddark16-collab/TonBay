@@ -1,17 +1,21 @@
 
 const crypto = require("crypto");
+const { Address } = require("@ton/core");
 
 function verifyTelegram(initData) {
+  if (!process.env.TELEGRAM_BOT_TOKEN) return null;
+
   const params = new URLSearchParams(initData || "");
   const hash = params.get("hash");
 
-  if (!hash) return null;
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
 
   params.delete("hash");
 
   const authDate = Number(params.get("auth_date"));
+  const now = Math.floor(Date.now() / 1000);
 
-  if (!authDate || Date.now() / 1000 - authDate > 86400) {
+  if (!authDate || authDate > now + 30 || now - authDate > 300) {
     return null;
   }
 
@@ -45,11 +49,11 @@ function verifyTelegram(initData) {
 }
 
 function toNano(amount) {
-  const parts = amount.split(".");
-  const whole = parts[0];
-  const fraction = (parts[1] || "").padEnd(9, "0");
-
-  return (BigInt(whole) * 1000000000n + BigInt(fraction)).toString();
+  const [whole, fraction = ""] = amount.split(".");
+  return (
+    BigInt(whole) * 1000000000n +
+    BigInt(fraction.padEnd(9, "0"))
+  ).toString();
 }
 
 module.exports = async function handler(req, res) {
@@ -61,57 +65,70 @@ module.exports = async function handler(req, res) {
     const user = verifyTelegram(req.body?.initData);
 
     if (!user?.id) {
-      return res.status(401).json({
-        error: "Telegram verification failed"
-      });
+      return res.status(401).json({ error: "Telegram verification failed" });
     }
 
     const nftAddress = String(req.body?.nftAddress || "").trim();
     const walletAddress = String(req.body?.walletAddress || "").trim();
     const amount = String(req.body?.price || "").trim();
 
+    if (!process.env.TONAPI_KEY ||
+        !process.env.SUPABASE_URL ||
+        !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return res.status(500).json({ error: "Marketplace service is not configured" });
+    }
+
     if (nftAddress.length < 10 || nftAddress.length > 128) {
       return res.status(400).json({ error: "Invalid NFT address" });
     }
 
-    if (walletAddress.length < 10 || walletAddress.length > 128) {
-      return res.status(400).json({ error: "Invalid wallet address" });
+    let normalizedNftAddress;
+    let normalizedWalletAddress;
+
+    try {
+      normalizedNftAddress = Address.parse(nftAddress).toRawString();
+      normalizedWalletAddress = Address.parse(walletAddress).toRawString();
+    } catch {
+      return res.status(400).json({ error: "Invalid TON address" });
     }
 
     if (!/^\d+(\.\d{1,9})?$/.test(amount)) {
       return res.status(400).json({ error: "Invalid TON price" });
     }
 
-    const nftResponse = await fetch(
-  `https://tonapi.io/v2/nfts/${encodeURIComponent(nftAddress)}`,
-  {
-    headers: {
-      Authorization: `Bearer ${process.env.TONAPI_KEY}`
-    }
-  }
-);
-
-if (!nftResponse.ok) {
-  return res.status(400).json({
-    error: "Could not verify NFT ownership."
-  });
-}
-
-const nftData = await nftResponse.json();
-
-if (
-  !nftData.owner ||
-  nftData.owner.address !== walletAddress
-) {
-  return res.status(403).json({
-    error: "This NFT does not belong to the connected wallet."
-  });
-}
-
-const priceNano = toNano(amount);
+    const priceNano = toNano(amount);
 
     if (BigInt(priceNano) <= 0n) {
       return res.status(400).json({ error: "Price must be greater than zero" });
+    }
+
+    const nftResponse = await fetch(
+      `https://tonapi.io/v2/nfts/${encodeURIComponent(normalizedNftAddress)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${process.env.TONAPI_KEY}`
+        }
+      }
+    );
+
+    if (!nftResponse.ok) {
+      return res.status(400).json({ error: "Could not verify NFT ownership" });
+    }
+
+    const nftData = await nftResponse.json();
+
+    let ownerAddress;
+
+    try {
+      ownerAddress = Address.parse(nftData.owner?.address).toRawString();
+    } catch {
+      return res.status(403).json({ error: "NFT ownership could not be verified" });
+    }
+
+    if (ownerAddress !== normalizedWalletAddress) {
+      return res.status(403).json({
+        error: "This NFT does not belong to the connected wallet."
+      });
     }
 
     const headers = {
@@ -127,9 +144,9 @@ const priceNano = toNano(amount);
         method: "POST",
         headers,
         body: JSON.stringify({
-          nft_address: nftAddress,
+          nft_address: normalizedNftAddress,
           seller_telegram_id: user.id,
-          seller_wallet_address: walletAddress,
+          seller_wallet_address: normalizedWalletAddress,
           price_nano: priceNano,
           status: "pending"
         })
@@ -139,14 +156,17 @@ const priceNano = toNano(amount);
     const result = await response.json();
 
     if (!response.ok || !result?.[0]?.id) {
-      throw new Error("Could not create listing request");
+      console.error("Listing database error:", result);
+      return res.status(409).json({
+        error: "Could not create listing. This NFT may already have an open listing."
+      });
     }
 
     return res.status(200).json({
       success: true,
       listingId: result[0].id,
       status: "pending",
-      message: "Listing request created. NFT ownership and escrow verification are still required."
+      message: "Ownership verified. Listing remains pending until secure NFT custody is implemented."
     });
 
   } catch (error) {
@@ -157,4 +177,3 @@ const priceNano = toNano(amount);
     });
   }
 };
-
