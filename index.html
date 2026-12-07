@@ -76,12 +76,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
     <h1 class="page-title">Marketplace</h1>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="tools"><input class="search" id="search" placeholder="Search gifts..." oninput="renderGifts()"></div>
-    <div class="categories">
-      <button class="category active" onclick="setFilter('All',this)">All</button>
-      <button class="category" onclick="setFilter('Rare',this)">Rare</button>
-      <button class="category" onclick="setFilter('Popular',this)">Popular</button>
-      <button class="category" onclick="setFilter('New',this)">New</button>
-    </div>
+<div class="categories">
+  <button class="category active">All listings</button>
+</div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
     <p class="notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
