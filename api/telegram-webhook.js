@@ -13,7 +13,7 @@ module.exports = async (req, res) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  const update = req.body || {};
+  console.log("TONBAY: Telegram update types", Object.keys(update));
 
   if (update.business_connection) {
     console.log("TONBAY: Business connection update received");
