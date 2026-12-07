@@ -284,13 +284,11 @@ async function loadMarketplace() {
     }
     activeListings = data.listings;
     status.textContent = activeListings.length
-      ? 'Live listings loaded. Buying is not enabled yet. Demo gifts are examples only.'
-      : 'No active NFT listings yet. Demo gifts below are examples only.';
-    renderGifts();
+  ? 'Live NFT listings loaded. Buying is not enabled yet.'
+  : 'No active NFT listings yet.';    renderGifts();
   } catch (error) {
     console.error('Marketplace loading failed:', error);
-    status.textContent = 'Could not load live listings. Demo gifts below are examples only.';
-    renderGifts();
+    status.textContent = 'Could not load live listings. Please try again later.';    renderGifts();
   }
 }
 
