@@ -1,22 +1,32 @@
 
-export default async function handler(req, res) {
-  const address = req.query.address;
+const { Address } = require("@ton/core");
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "GET") {
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
+  }
+
+  const address = String(req.query.address || "").trim();
 
   if (!address) {
-    return res.status(400).json({ error: "Wallet address is required" });
+    return res.status(400).json({
+      error: "Wallet address is required"
+    });
+  }
+
+  if (!process.env.TONAPI_KEY) {
+    console.error("TONAPI_KEY is missing");
+
+    return res.status(500).json({
+      error: "NFT service is not configured"
+    });
   }
 
   try {
-    const base64 = address.replace(/-/g, "+").replace(/_/g, "/");
-    const bytes = Buffer.from(base64, "base64");
-
-    if (bytes.length !== 36) {
-      return res.status(400).json({ error: "Invalid TON wallet address" });
-    }
-
-    const workchain = bytes.readInt8(1);
-    const account = bytes.subarray(2, 34).toString("hex");
-    const rawAddress = `${workchain}:${account}`;
+    // Parse and validate friendly or raw TON addresses.
+    const rawAddress = Address.parse(address).toRawString();
 
     const response = await fetch(
       `https://tonapi.io/v2/accounts/${encodeURIComponent(rawAddress)}/nfts?limit=50&indirect_ownership=true`,
@@ -27,14 +37,23 @@ export default async function handler(req, res) {
       }
     );
 
-    const data = await response.json();
-
     if (!response.ok) {
-      return res.status(response.status).json(data);
+      console.error("TonAPI NFT error:", response.status);
+
+      return res.status(502).json({
+        error: "Could not load wallet NFTs"
+      });
     }
 
+    const data = await response.json();
+
     return res.status(200).json(data);
+
   } catch (error) {
-    return res.status(500).json({ error: "Unable to load NFTs" });
+    console.error("NFT endpoint error:", error.message);
+
+    return res.status(400).json({
+      error: "Invalid TON wallet address or NFT request failed"
+    });
   }
-}
+};
