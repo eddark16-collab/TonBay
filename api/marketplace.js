@@ -6,22 +6,41 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    console.error("Marketplace: Missing Supabase environment variables");
+    return res.status(500).json({
+      error: "Marketplace configuration error"
+    });
+  }
+
   try {
     const response = await fetch(
-      `${process.env.SUPABASE_URL}/rest/v1/tonbay_listings?status=active&select=id,nft_address,seller_wallet_address,price_nano,created_at&order=created_at.desc`,
+      `${supabaseUrl}/rest/v1/tonbay_listings?status=eq.active&select=id,nft_address,seller_wallet_address,price_nano,created_at&order=created_at.desc`,
       {
         headers: {
-          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`
         }
       }
     );
 
-    const listings = await response.json();
+    const body = await response.text();
 
     if (!response.ok) {
-      throw new Error("Could not load listings");
+      console.error("Marketplace Supabase error:", {
+        status: response.status,
+        body
+      });
+
+      return res.status(500).json({
+        error: "Could not load marketplace"
+      });
     }
+
+    const listings = JSON.parse(body);
 
     return res.status(200).json({
       success: true,
@@ -29,7 +48,7 @@ module.exports = async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error("Marketplace error:", error);
+    console.error("Marketplace error:", error.message);
 
     return res.status(500).json({
       error: "Could not load marketplace"
