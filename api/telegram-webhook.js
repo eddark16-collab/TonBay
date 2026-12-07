@@ -3,29 +3,35 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  const token = process.env.TELEGRAM_BOT_TOKEN;
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
 
-  if (
-    !secret ||
-    req.headers["x-telegram-bot-api-secret-token"] !== secret
-  ) {
-    return res.status(401).json({ error: "Unauthorized" });
+  if (!token || !secret) {
+    return res.status(500).json({ error: "Missing Telegram environment variables" });
   }
 
-  const update = req.body || {};
+  const webhookUrl = "https://tonbay.vercel.app/api/telegram-webhook";
 
-  if (update.business_connection) {
-    console.log("TONBAY: Business connection update received");
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/setWebhook`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: webhookUrl,
+          secret_token: secret,
+          allowed_updates: [
+            "business_connection",
+            "business_message"
+          ]
+        })
+      }
+    );
+
+    const result = await response.json();
+    return res.status(response.ok ? 200 : 502).json(result);
+  } catch (error) {
+    return res.status(500).json({ error: "Webhook registration failed" });
   }
-
-  if (update.business_message) {
-    const message = update.business_message;
-
-    console.log("TONBAY: Business message received", {
-      hasGift: Boolean(message.gift),
-      hasUniqueGift: Boolean(message.unique_gift)
-    });
-  }
-
-  return res.status(200).json({ ok: true });
 };
