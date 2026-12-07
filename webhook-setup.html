@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TONBAY Webhook Setup</title>
+</head>
+<body>
+  <h2>TONBAY Webhook Setup</h2>
+  <input
+    id="secret"
+    type="password"
+    placeholder="Enter TONBAY setup secret"
+    style="width:100%;padding:12px;box-sizing:border-box"
+  >
+  <button onclick="register()" style="padding:12px;margin-top:12px">
+    Register Telegram Webhook
+  </button>
+  <pre id="result"></pre>
+
+  <script>
+    async function register() {
+      const secret = document.getElementById("secret").value;
+      const output = document.getElementById("result");
+
+      if (!secret) {
+        output.textContent = "Enter your setup secret first.";
+        return;
+      }
+
+      output.textContent = "Registering...";
+
+      try {
+        const response = await fetch("/api/register-webhook", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + secret
+          }
+        });
+
+        const result = await response.json();
+        output.textContent = JSON.stringify(result, null, 2);
+      } catch (error) {
+        output.textContent = "Request failed. Please try again.";
+      }
+    }
+  </script>
+</body>
+</html>
