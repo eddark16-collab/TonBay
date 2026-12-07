@@ -265,12 +265,7 @@ function renderGifts() {
     });
   }
 
-  if (!grid.children.length) {
-    const empty = document.createElement('p');
-    empty.className = 'status';
-    empty.textContent = 'No matching gifts or listings found.';
-    grid.appendChild(empty);
-  }
+  empty.textContent = 'No NFT listings available right now.';
 }
 
 async function loadMarketplace() {
