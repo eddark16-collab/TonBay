@@ -291,8 +291,8 @@ function renderGifts() {
   grid.replaceChildren();
 
   activeListings.filter(listing => {
-    const address = String(listing.nft_address || '').toLowerCase();
-    return address.includes(search) || 'ton nft'.includes(search);
+    const name = String(listing.nft_name || listing.name || listing.nft_address || '').toLowerCase();
+    return name.includes(search) || String(listing.nft_address || '').toLowerCase().includes(search);
   }).forEach(listing => {
     const nano = Number(listing.price_nano);
     const price = Number.isFinite(nano)
