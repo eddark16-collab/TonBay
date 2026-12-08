@@ -299,7 +299,34 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   return card;
 }
 
+function openNftDetails(listing, price) {
+  document.getElementById('details-title').textContent =
+    listing.nft_name || 'TON NFT';
 
+  const image = document.getElementById('details-image');
+
+  if (listing.nft_image) {
+    image.src = listing.nft_image;
+    image.style.display = 'block';
+  } else {
+    image.style.display = 'none';
+  }
+
+  document.getElementById('details-address').textContent =
+    'NFT address: ' + listing.nft_address;
+
+  document.getElementById('details-seller').textContent =
+    'Seller: ' + listing.seller_wallet_address;
+
+  document.getElementById('details-price').textContent =
+    'Price: ' + price;
+
+  document.getElementById('nft-details-modal').style.display = 'flex';
+}
+
+function closeNftDetails() {
+  document.getElementById('nft-details-modal').style.display = 'none';
+}
 function renderGifts() {
   const grid = document.getElementById('gift-grid');
   const search = document.getElementById('search').value.trim().toLowerCase();
@@ -324,12 +351,7 @@ function renderGifts() {
   '💎',
   listing.nft_image,
   'Details',
-  () => alert(
-  `NFT: ${listing.nft_name || 'TON NFT'}
-Address: ${listing.nft_address}
-Seller: ${listing.seller_wallet_address}
-Price: ${price}`
-)
+  () => openNftDetails(listing, price)
     ));
   });
 
