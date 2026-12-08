@@ -21,13 +21,67 @@ main{max-width:1100px;margin:auto;padding:22px 16px 55px}.page{display:none}.pag
 .page-title{font-size:27px;font-weight:900;margin:8px 0 5px}.subtitle{color:var(--muted);font-size:13px;margin:0 0 20px}
 .tools{display:flex;gap:10px;margin:18px 0}.search{width:100%;min-width:0;background:var(--panel);color:white;border:1px solid var(--line);border-radius:12px;padding:13px 15px;outline:none}.search:focus{border-color:var(--blue)}
 .categories{display:flex;gap:9px;overflow-x:auto;padding:3px 0 16px}.category{background:#12345a;border:1px solid #24588e;border-radius:20px;padding:9px 15px;white-space:nowrap}.category.active{background:var(--blue);border-color:var(--blue)}
-.market-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.gift-card{min-width:0;overflow:hidden;background:linear-gradient(145deg,#132946,#0d1d34);border:1px solid var(--line);border-radius:15px;padding:10px}
-.gift-art{height:145px;background:linear-gradient(145deg,#1d416a,#10233d);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:65px}
-.gift-label{color:#55adff;font-size:11px;font-weight:800;margin-top:12px;text-transform:uppercase}
-.gift-name{font-size:15px;font-weight:800;margin:6px 0 10px;overflow-wrap:anywhere}
-.gift-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px}.gift-price{font-weight:850;font-size:14px}
-.buy-button{background:var(--blue2);border:1px solid var(--blue);border-radius:9px;padding:8px 12px}
+.market-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+  margin-top:18px;
+}
+.gift-card{
+  min-width:0;
+  overflow:hidden;
+  background:#111e32;
+  border:1px solid #263b57;
+  border-radius:18px;
+  padding:10px;
+  transition:transform .2s,border-color .2s;
+}
+
+.gift-card:hover{
+  transform:translateY(-3px);
+  border-color:#398cff;
+}
+.gift-art{
+  height:180px;
+  background:linear-gradient(145deg,#203b60,#101c30);
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:68px;
+}
+.gift-label{
+  color:#70b6ff;
+  font-size:10px;
+  font-weight:800;
+  margin-top:13px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+  .gift-name{
+  font-size:15px;
+  font-weight:800;
+  margin:7px 0 13px;
+  overflow-wrap:anywhere;
+  }
+  .gift-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.gift-price{
+  font-weight:850;
+  font-size:15px;
+}
+  .buy-button{
+  background:#2588ff;
+  border:0;
+  border-radius:10px;
+  padding:9px 13px;
+  font-weight:700;
+  }
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-top:18px}.panel h2{font-size:20px;margin:0 0 12px}
 .status{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .inventory-item{display:flex;align-items:center;gap:12px;background:var(--panel2);padding:10px;border-radius:12px;margin-top:10px;flex-wrap:wrap}
