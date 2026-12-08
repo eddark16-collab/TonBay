@@ -250,17 +250,33 @@ function setFilter(tag, button) {
   renderGifts();
 }
 
-function createCard(name, label, price, emoji, buttonText, onClick) {
+function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   const card = document.createElement('article');
   card.className = 'gift-card';
 
   const art = document.createElement('div');
   art.className = 'gift-art';
+  if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
+  const image = document.createElement('img');
+  image.src = imageUrl;
+  image.alt = name;
+  image.style.width = '100%';
+  image.style.height = '100%';
+  image.style.objectFit = 'cover';
+  image.style.borderRadius = '13px';
+
+  image.onerror = () => {
+    art.textContent = emoji;
+  };
+
+  art.appendChild(image);
+} else {
+  art.textContent = emoji;
+  }
   art.textContent = emoji;
 
   const tag = document.createElement('div');
   tag.className = 'gift-label';
-  tag.textContent = label;
 
   const title = document.createElement('div');
   title.className = 'gift-name';
@@ -302,11 +318,12 @@ function renderGifts() {
     const shortAddress = String(listing.nft_address || '').slice(0, 12);
 
     grid.appendChild(createCard(
-      'TON NFT ' + shortAddress + '…',
-      'Active listing',
-      price,
-      '💎',
-      'Details',
+  listing.nft_name || 'TON NFT ' + shortAddress + '…',
+  'Active listing',
+  price,
+  '💎',
+  listing.nft_image,
+  'Details',
       () => alert('Purchases are not enabled yet. Do not send payment for this listing.')
     ));
   });
