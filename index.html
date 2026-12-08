@@ -324,7 +324,12 @@ function renderGifts() {
   '💎',
   listing.nft_image,
   'Details',
-      () => alert('Purchases are not enabled yet. Do not send payment for this listing.')
+  () => alert(
+  `NFT: ${listing.nft_name || 'TON NFT'}
+Address: ${listing.nft_address}
+Seller: ${listing.seller_wallet_address}
+Price: ${price}`
+)
     ));
   });
 
