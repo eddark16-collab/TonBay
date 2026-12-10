@@ -97,6 +97,44 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 </style>
 </head>
 <body>
+  <div id="welcome-screen" style="
+position:fixed;
+inset:0;
+z-index:10000;
+background:linear-gradient(160deg,#071426,#102d50,#071426);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:30px;
+text-align:center;
+">
+  <div style="font-size:75px;margin-bottom:25px;">💎</div>
+
+  <h1 style="font-size:42px;font-weight:900;letter-spacing:3px;margin:0;">
+    TONBAY
+  </h1>
+
+  <p style="color:#70b6ff;font-size:17px;font-weight:bold;letter-spacing:2px;">
+    DISCOVER. TRADE. COLLECT.
+  </p>
+
+  <p style="color:#91a9c7;line-height:1.6;max-width:290px;margin:20px 0 35px;">
+    Explore the world of Telegram NFT gifts.
+    Discover rare collectibles and premium digital assets.
+  </p>
+
+  <button onclick="enterMarketplace()" style="
+    background:#2588ff;
+    border:0;
+    border-radius:12px;
+    padding:16px 30px;
+    font-size:15px;
+    font-weight:900;
+  ">
+    EXPLORE TONBAY →
+  </button>
+  </div>
 <div class="topbar">
   <div class="left-area">
     <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/203451/ffffff?text=U" alt="Your Telegram profile">
@@ -174,9 +212,19 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
       <div class="settings-row"><strong>Deposits</strong><span>Not enabled</span></div>
     </div>
   </section>
+<div id="nft-details-modal" style="display:none;position:fixed;inset:0;background:#000c;z-index:9999;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:20px;width:100%;max-width:380px;">
+    <h2 id="details-title">NFT Details</h2>
+    <img id="details-image" style="display:none;width:100%;border-radius:12px;margin-bottom:12px;">
+    <p id="details-address" class="status"></p>
+    <p id="details-seller" class="status"></p>
+    <p id="details-price" class="status"></p>
+    <button onclick="closeNftDetails()" style="background:#2588ff;border:0;padding:12px;border-radius:9px;width:100%;">Close</button>
+  </div>
+</div>
+
 </main>
 <footer>TONBAY · Digital Assets Marketplace</footer>
-
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script>
 /* TONBAY MAIN SCRIPT */
@@ -235,7 +283,11 @@ async function loadMyListings() {
   } catch (error) {
     status.textContent = error.message;
   }
-}
+  function enterMarketplace() {
+  document.getElementById('welcome-screen').style.display = 'none';
+  showPage('market', document.querySelector('.tabs .tab'));
+  loadMarketplace();
+  }
 function showPage(page, button)
 {
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
@@ -266,7 +318,7 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   image.style.borderRadius = '13px';
 
   image.onerror = () => {
-    art.textContent = emoji;
+    const tag = document.createElement('div');
   };
 
   art.appendChild(image);
