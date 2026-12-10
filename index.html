@@ -501,7 +501,6 @@ if (tg) {
 }
 
 /* NFT inventory */
-/* NFT inventory */
 async function loadInventory(wallet) {
   const inventory = document.getElementById('my-inventory');
   const status = document.getElementById('wallet-status');
@@ -561,7 +560,7 @@ async function loadInventory(wallet) {
     console.error('NFT loading failed:', error);
     inventory.textContent = 'Could not load NFTs. Please try again later.';
   }
-}  
+}
 /* Listing requests remain pending. No NFT transfer/escrow is performed here. */
 async function createListingRequest(nft) {
   if (!connectedWallet || !connectedWallet.account) {
@@ -596,12 +595,47 @@ async function createListingRequest(nft) {
         price: String(price)
       })
     });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Listing request failed.');
-    alert('Listing request submitted and marked pending. It is NOT live for sale yet. No NFT has been transferred to escrow.');
+    const data =  = await response.json();
+
+    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
+
+    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
+    inventory.replaceChildren();
+
+    if (!nfts.length) {
+      inventory.textContent = 'No NFTs found in this connected wallet.';
+      return;
+    }
+
+    nfts.forEach(nft => {
+      const item = document.createElement('div');
+      item.className = 'inventory-item';
+
+      const imageUrl = nft.metadata && nft.metadata.image;
+
+      if (typeof imageUrl === 'string' && /^https?:\/\//i.test(imageUrl)) {
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = 'NFT';
+        item.appendChild(image);
+      }
+
+      const name = document.createElement('span');
+      name.className = 'inventory-name';
+      name.textContent = (nft.metadata && nft.metadata.name) || 'Unnamed NFT';
+      item.appendChild(name);
+
+      const sellButton = document.createElement('button');
+      sellButton.textContent = 'Request listing';
+      sellButton.addEventListener('click', () => createListingRequest(nft));
+      item.appendChild(sellButton);
+
+      inventory.appendChild(item);
+    });
+
   } catch (error) {
-    console.error('Listing request failed:', error);
-    alert(error.message || 'Could not submit listing request.');
+    console.error('NFT loading failed:', error);
+    inventory.textContent = 'Could not load NFTs. Please try again later.';
   }
 }
 
