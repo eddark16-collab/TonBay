@@ -493,26 +493,37 @@ if (tg) {
 }
 
 /* NFT inventory */
-async function loadInventory(wallet) {
-  const inventory = document.getElementById('my-inventory');
-  const status = document.getElementById('wallet-status');
+async function loadMarketplace() {
+  const status = document.getElementById('market-status');
 
-  if (!wallet || !wallet.account) {
-    connectedWallet = null;
-    status.textContent = 'Wallet not connected.';
-    inventory.textContent = 'Connect your TON wallet to load your NFTs.';
-    return;
-  }
-
-  connectedWallet = wallet;
-  status.textContent = 'Wallet connected: ' + wallet.account.address;
-  inventory.textContent = 'Loading your NFTs…';
+  document.getElementById('loading-screen').style.display = 'flex';
+  status.textContent = 'Loading live listings…';
 
   try {
-    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
+    const response = await fetch('/api/marketplace');
     const data = await response.json();
 
-    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
+    if (!response.ok || !Array.isArray(data.listings)) {
+      throw new Error(data.error || 'Could not load marketplace.');
+    }
 
-    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
-    inve
+    activeListings = data.listings;
+    status.textContent = activeListings.length
+      ? 'Live NFT listings loaded. Buying is not enabled yet.'
+      : 'No active NFT listings yet.';
+
+    renderGifts();
+  } catch (error) {
+    console.error('Marketplace loading failed:', error);
+    status.textContent = 'Could not load live listings. Please try again later.';
+    renderGifts();
+  } finally {
+    document.getElementById('loading-screen').style.display = 'none';
+  }
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    enterMarketplace();
+  }, 900);
+});
