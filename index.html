@@ -254,8 +254,8 @@ const gifts = [];
 let currentFilter = 'All';
 let activeListings = [];
 let connectedWallet = null;
+
 async function loadMyListings() {
-  document.getElementById('loading-screen').style.display = 'flex';
   const status = document.getElementById("my-listings-status");
   const container = document.getElementById("my-listings");
 
@@ -305,11 +305,13 @@ async function loadMyListings() {
   } catch (error) {
     status.textContent = error.message;
   }
-  function enterMarketplace() {
+}
+
+function enterMarketplace() {
   document.getElementById('welcome-screen').style.display = 'none';
   showPage('market', document.querySelector('.tabs .tab'));
   loadMarketplace();
-  }
+}
 function showPage(page, button)
 {
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
@@ -347,8 +349,7 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
 } else {
   art.textContent = emoji;
   }
-  art.textContent = emoji;
-
+  
   const tag = document.createElement('div');
   tag.className = 'gift-label';
 
@@ -438,27 +439,38 @@ function renderGifts() {
 }
 
 
+
 async function loadMarketplace() {
   const status = document.getElementById('market-status');
+
+  document.getElementById('loading-screen').style.display = 'flex';
   status.textContent = 'Loading live listings…';
+
   try {
     const response = await fetch('/api/marketplace');
     const data = await response.json();
+
     if (!response.ok || !Array.isArray(data.listings)) {
       throw new Error(data.error || 'Could not load marketplace.');
     }
+
     activeListings = data.listings;
+
     status.textContent = activeListings.length
-  ? 'Live NFT listings loaded. Buying is not enabled yet.'
-  : 'No active NFT listings yet.';    renderGifts();
+      ? 'Live NFT listings loaded. Buying is not enabled yet.'
+      : 'No active NFT listings yet.';
+
+    renderGifts();
+
   } catch (error) {
     console.error('Marketplace loading failed:', error);
-    status.textContent = 'Could not load live listings. Please try again later.';    renderGifts();
-    finally {
+    status.textContent = 'Could not load live listings. Please try again later.';
+    renderGifts();
+
+  } finally {
     document.getElementById('loading-screen').style.display = 'none';
   }
-  }
-
+}
 /* Deposits are intentionally disabled: the old endpoint only created a pending
    database request and did not verify an on-chain TON payment. */
 function openDeposit() {
