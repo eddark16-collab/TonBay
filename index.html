@@ -128,16 +128,6 @@ text-align:center;
     Discover rare collectibles and premium digital assets.
   </p>
 
-  <button onclick="enterMarketplace()" style="
-    background:#2588ff;
-    border:0;
-    border-radius:12px;
-    padding:16px 30px;
-    font-size:15px;
-    font-weight:900;
-  ">
-    EXPLORE TONBAY →
-  </button>
   </div>
   <div id="loading-screen" style="
 display:none;
@@ -519,4 +509,10 @@ async function loadInventory(wallet) {
   inventory.textContent = 'Loading your NFTs…';
 
   try {
-    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.acco
+    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
+
+    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
+    inve
