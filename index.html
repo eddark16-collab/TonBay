@@ -94,6 +94,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 .settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .settings-row:last-child{border-bottom:0}.settings-row span{color:var(--muted);font-size:13px}
 @media(max-width:760px){.topbar{padding:65px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
+@keyframes loading {
+  from { width: 10%; }
+  to { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -134,6 +138,23 @@ text-align:center;
   ">
     EXPLORE TONBAY →
   </button>
+  </div>
+  <div id="loading-screen" style="
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:#071426;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+">
+  <div style="font-size:65px;">💎</div>
+  <h2 style="letter-spacing:3px;">TONBAY</h2>
+  <p style="color:#70b6ff;">Loading marketplace...</p>
+  <div style="width:150px;height:4px;background:#244365;border-radius:10px;overflow:hidden;">
+    <div style="width:45%;height:100%;background:#2588ff;animation:loading 1s infinite alternate;"></div>
+  </div>
   </div>
 <div class="topbar">
   <div class="left-area">
@@ -234,6 +255,7 @@ let currentFilter = 'All';
 let activeListings = [];
 let connectedWallet = null;
 async function loadMyListings() {
+  document.getElementById('loading-screen').style.display = 'flex';
   const status = document.getElementById("my-listings-status");
   const container = document.getElementById("my-listings");
 
@@ -432,8 +454,10 @@ async function loadMarketplace() {
   } catch (error) {
     console.error('Marketplace loading failed:', error);
     status.textContent = 'Could not load live listings. Please try again later.';    renderGifts();
+    finally {
+    document.getElementById('loading-screen').style.display = 'none';
   }
-}
+  }
 
 /* Deposits are intentionally disabled: the old endpoint only created a pending
    database request and did not verify an on-chain TON payment. */
