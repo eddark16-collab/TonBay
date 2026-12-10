@@ -342,7 +342,8 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   image.style.borderRadius = '13px';
 
   image.onerror = () => {
-    const tag = document.createElement('div');
+    image.remove();
+    art.textContent = emoji;
   };
 
   art.appendChild(image);
@@ -352,6 +353,7 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   
   const tag = document.createElement('div');
   tag.className = 'gift-label';
+  tag.textContent = label;
 
   const title = document.createElement('div');
   title.className = 'gift-name';
@@ -517,148 +519,4 @@ async function loadInventory(wallet) {
   inventory.textContent = 'Loading your NFTs…';
 
   try {
-    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
-    const data = await response.json();
-
-    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
-
-    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
-    inventory.replaceChildren();
-
-    if (!nfts.length) {
-      inventory.textContent = 'No NFTs found in this connected wallet.';
-      return;
-    }
-
-    nfts.forEach(nft => {
-      const item = document.createElement('div');
-      item.className = 'inventory-item';
-
-      const imageUrl = nft.metadata && nft.metadata.image;
-
-      if (typeof imageUrl === 'string' && /^https?:\/\//i.test(imageUrl)) {
-        const image = document.createElement('img');
-        image.src = imageUrl;
-        image.alt = 'NFT';
-        item.appendChild(image);
-      }
-
-      const name = document.createElement('span');
-      name.className = 'inventory-name';
-      name.textContent = (nft.metadata && nft.metadata.name) || 'Unnamed NFT';
-      item.appendChild(name);
-
-      const sellButton = document.createElement('button');
-      sellButton.textContent = 'Request listing';
-      sellButton.addEventListener('click', () => createListingRequest(nft));
-      item.appendChild(sellButton);
-
-      inventory.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error('NFT loading failed:', error);
-    inventory.textContent = 'Could not load NFTs. Please try again later.';
-  }
-}
-/* Listing requests remain pending. No NFT transfer/escrow is performed here. */
-async function createListingRequest(nft) {
-  if (!connectedWallet || !connectedWallet.account) {
-    alert('Connect your TON wallet first.');
-    return;
-  }
-  const priceText = prompt('Enter your asking price in TON:');
-  if (priceText === null) return;
-  const price = Number(priceText);
-  if (!Number.isFinite(price) || price <= 0) {
-    alert('Enter a valid price greater than zero.');
-    return;
-  }
-  const initData = tg && tg.initData;
-  if (!initData) {
-    alert('Please open TONBAY inside Telegram.');
-    return;
-  }
-  if (!nft || !nft.address) {
-    alert('The NFT address is missing.');
-    return;
-  }
-
-  try {
-    const response = await fetch('/api/listings', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        initData,
-        nftAddress: nft.address,
-        walletAddress: connectedWallet.account.address,
-        price: String(price)
-      })
-    });
-    const data =  = await response.json();
-
-    if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
-
-    const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
-    inventory.replaceChildren();
-
-    if (!nfts.length) {
-      inventory.textContent = 'No NFTs found in this connected wallet.';
-      return;
-    }
-
-    nfts.forEach(nft => {
-      const item = document.createElement('div');
-      item.className = 'inventory-item';
-
-      const imageUrl = nft.metadata && nft.metadata.image;
-
-      if (typeof imageUrl === 'string' && /^https?:\/\//i.test(imageUrl)) {
-        const image = document.createElement('img');
-        image.src = imageUrl;
-        image.alt = 'NFT';
-        item.appendChild(image);
-      }
-
-      const name = document.createElement('span');
-      name.className = 'inventory-name';
-      name.textContent = (nft.metadata && nft.metadata.name) || 'Unnamed NFT';
-      item.appendChild(name);
-
-      const sellButton = document.createElement('button');
-      sellButton.textContent = 'Request listing';
-      sellButton.addEventListener('click', () => createListingRequest(nft));
-      item.appendChild(sellButton);
-
-      inventory.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error('NFT loading failed:', error);
-    inventory.textContent = 'Could not load NFTs. Please try again later.';
-  }
-}
-
-/* TON Connect */
-if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
-  try {
-    const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: 'https://tonbay.vercel.app/tonconnect-manifest.json',
-      buttonRootId: 'ton-connect'
-    });
-    tonConnectUI.onStatusChange(wallet => loadInventory(wallet));
-  } catch (error) {
-    console.error('TON Connect setup failed:', error);
-    document.getElementById('wallet-status').textContent = 'Wallet connection could not start. Please refresh.';
-  }
-} else {
-  document.getElementById('wallet-status').textContent =
-    'Wallet connection library did not load. Please refresh.';
-}
-
-
-renderGifts();
-
-</script>
-</body>
-</html>
+    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.acco
