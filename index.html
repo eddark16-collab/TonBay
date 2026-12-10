@@ -95,8 +95,60 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 .settings-row:last-child{border-bottom:0}.settings-row span{color:var(--muted);font-size:13px}
 @media(max-width:760px){.topbar{padding:65px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
 </style>
+  
+#tonbay-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, #123b70, #020914);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+#tonbay-splash .logo {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  text-shadow: 0 0 30px #268cff;
+}
+#tonbay-splash .tagline {
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+#tonbay-splash .loader {
+  width: 150px;
+  height: 3px;
+  margin-top: 35px;
+  background: #244466;
+  overflow: hidden;
+}
+#tonbay-splash .loader span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #45a5ff;
+  animation: tonbay-loading 1.2s infinite ease-in-out;
+}
+@keyframes tonbay-loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(350%); }
+}
+  
 </head>
 <body>
+  
+<div id="tonbay-splash">
+  <div class="logo">TONBAY</div>
+  <div class="tagline">THE BIGGEST NFT MARKETPLACE</div>
+  <div class="loader"><span></span></div>
+</div>
+  
 <div class="topbar">
   <div class="left-area">
     <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/203451/ffffff?text=U" alt="Your Telegram profile">
@@ -532,6 +584,17 @@ if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
 /* Initial page render and marketplace load */
 renderGifts();
 loadMarketplace();
+  
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('tonbay-splash');
+    if (splash) {
+      splash.style.opacity = '0';
+      setTimeout(() => splash.remove(), 600);
+    }
+  }, 2500);
+});
+  
 </script>
 </body>
 </html>
