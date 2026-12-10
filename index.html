@@ -522,8 +522,4 @@ async function loadMarketplace() {
   }
 }
 
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    enterMarketplace();
-  }, 900);
-});
+setTimeout(enterMarketplace, 900);
