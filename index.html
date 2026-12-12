@@ -114,26 +114,18 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
   box-shadow: 0 5px 25px #0008;
 }
 
-.bottom-tabs {
-  position: fixed;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: calc(100% - 28px);
-  max-width: 520px;
+.bottom-tabs .tab {
+  flex: 1;
   display: flex;
-  justify-content: space-around;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 9px;
-  background: rgba(18, 39, 65, 0.68);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(130, 190, 255, 0.22);
-  border-radius: 35px;
-  z-index: 9998;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.35),
-              inset 0 1px 1px rgba(255,255,255,0.12);
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border: 0;
+  border-radius: 25px;
+  background: transparent;
+  font-size: 11px;
 }
 
 .bottom-tabs .tab.active {
