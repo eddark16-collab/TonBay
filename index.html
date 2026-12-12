@@ -94,6 +94,55 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 .settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .settings-row:last-child{border-bottom:0}.settings-row span{color:var(--muted);font-size:13px}
 @media(max-width:760px){.topbar{padding:65px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
+/* TONBAY BOTTOM NAVIGATION */
+.bottom-tabs {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 520px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 5px;
+  padding: 9px;
+  background: #172d4b;
+  border: 1px solid #31547d;
+  border-radius: 35px;
+  z-index: 9998;
+  box-shadow: 0 5px 25px #0008;
+}
+
+.bottom-tabs .tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border: 0;
+  border-radius: 25px;
+  background: transparent;
+  font-size: 11px;
+}
+
+.bottom-tabs .tab.active {
+  background: #2588ff;
+}
+
+.tab-icon {
+  font-size: 21px;
+}
+
+main {
+  padding-bottom: 110px;
+}
+
+footer {
+  margin-bottom: 100px;
+}
 </style>
 </head>
 <body>
