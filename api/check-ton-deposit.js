@@ -58,6 +58,23 @@ function rawAddress(value) {
 function getComment(message) {
   if (!message) return null;
 
+  if (typeof message.message === "string") {
+    return message.message;
+  }
+
+  if (typeof message.comment === "string") {
+    return message.comment;
+  }
+
+  const body = message.decoded_body;
+
+  if (body && typeof body.text === "string") return body.text;
+  if (body && typeof body.comment === "string") return body.comment;
+
+  return null;
+}
+  if (!message) return null;
+
   if (typeof message.comment === "string") {
     return message.comment;
   }
