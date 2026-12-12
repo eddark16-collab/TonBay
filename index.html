@@ -118,11 +118,23 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
   </div>
 </div>
 
-<nav class="tabs">
-  <button class="tab active" onclick="showPage('market',this)">Market</button>
-  <button class="tab" onclick="showPage('storage',this)">Storage</button>
-  <button class="tab" onclick="showPage('sell',this)">Sell</button>
-  <button class="tab" onclick="showPage('profile',this)">Profile</button>
+<nav class="tabs bottom-tabs">
+  <button class="tab active" onclick="showPage('market',this)">
+    <span class="tab-icon">🛍️</span>
+    <span>Market</span>
+  </button>
+  <button class="tab" onclick="showPage('storage',this)">
+    <span class="tab-icon">🎁</span>
+    <span>Storage</span>
+  </button>
+  <button class="tab" onclick="showPage('sell',this)">
+    <span class="tab-icon">💎</span>
+    <span>Sell</span>
+  </button>
+  <button class="tab" onclick="showPage('profile',this)">
+    <span class="tab-icon">👤</span>
+    <span>Profile</span>
+  </button>
 </nav>
 
 <main>
