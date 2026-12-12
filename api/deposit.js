@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 
 function verifyTelegram(initData) {
@@ -73,6 +72,9 @@ module.exports = async function handler(req, res) {
 
     const amountNano = Math.round(amount * 1e9);
 
+    // Unique payment reference for this deposit.
+    const memo = "TONBAY-" + crypto.randomBytes(16).toString("hex");
+
     const headers = {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
@@ -110,6 +112,7 @@ module.exports = async function handler(req, res) {
           telegram_id: user.id,
           amount_nano: amountNano,
           wallet_address: wallet,
+          memo,
           status: "pending"
         })
       }
@@ -126,6 +129,7 @@ module.exports = async function handler(req, res) {
       depositId: deposits[0].id,
       amountNano,
       receivingWallet: wallet,
+      memo,
       status: "pending",
       message: "Deposit request created. Payment is not yet verified."
     });
@@ -133,7 +137,7 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error("Deposit error:", error);
     return res.status(500).json({
-      error: error.message || "Could not create deposit"
+      error: "Could not create deposit"
     });
   }
 };
