@@ -73,6 +73,14 @@ function getComment(message) {
 
   return null;
 }
+
+  const body = message.decoded_body;
+
+  if (body && typeof body.text === "string") return body.text;
+  if (body && typeof body.comment === "string") return body.comment;
+
+  return null;
+}
   if (!message) return null;
 
   if (typeof message.comment === "string") {
