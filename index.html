@@ -394,6 +394,29 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #invite-info summary{cursor:pointer;color:#77dcff}
 #backing{font-size:13px;line-height:1.5}
 #market .status:empty{display:none}
+/* Profile header: readable controls over bright mountain artwork. */
+body:has(#profile.active) .profile-brand {
+  gap:8px; padding:8px 12px; border-radius:16px;
+  background:linear-gradient(145deg,#102f4bed,#06182bea);
+  border:1px solid #69cfff80; color:#fff;
+  font-size:clamp(20px,5.8vw,26px); font-weight:800; line-height:1.15;
+  text-shadow:0 2px 5px #00101f; box-shadow:0 4px 16px #00152c70,inset 0 1px 0 #ffffff20;
+  white-space:nowrap;
+}
+body:has(#profile.active) .profile-brand svg {
+  width:26px; height:26px; flex-shrink:0; stroke-width:2.4;
+  color:#79e6ff; filter:drop-shadow(0 0 5px #00aaff);
+}
+body:has(#profile.active) .topbar .settings-button {
+  width:46px; height:46px; padding:0; border-radius:15px;
+  background:linear-gradient(145deg,#123b60f5,#071b30ed);
+  border:1px solid #69cfff99; color:#fff;
+  box-shadow:0 4px 16px #00152c80,inset 0 1px 0 #ffffff25;
+}
+body:has(#profile.active) .topbar .settings-button svg {
+  width:27px; height:27px; stroke-width:2.3;
+  filter:drop-shadow(0 0 4px #38baff88);
+}
 </style>
 <link rel="stylesheet" href="/insights.css?v=2">
 </head>
