@@ -442,6 +442,22 @@ body:has(#profile.active) .topbar .settings-button svg {
 </style>
 <style>body:has(#profile.active) .profile-brand{display:none}</style>
 <style>body:has(#profile.active) .topbar.topbar{box-sizing:border-box;left:0;right:0;width:100%;display:flex!important;justify-content:flex-end!important;padding:var(--header-top) var(--header-side) var(--header-bottom)}body:has(#profile.active) .topbar.topbar .right-area{position:static!important;display:flex!important;width:100%;margin:0;justify-content:flex-end!important}body:has(#profile.active) .topbar.topbar .settings-button{margin-left:auto!important}</style>
+<style id="tonbay-button-motion">
+button:enabled,[role="button"]:not([aria-disabled="true"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:enabled:active,[role="button"]:not([aria-disabled="true"]):active{filter:brightness(1.18) drop-shadow(0 0 6px #10bcff80)}
+@media(prefers-reduced-motion:no-preference){
+button:enabled,[role="button"]:not([aria-disabled="true"]){transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
+button:enabled:active,[role="button"]:not([aria-disabled="true"]):active{scale:.95;transition-duration:55ms}
+}
+</style>
+<script>
+document.addEventListener('click',function(e){
+ const b=e.target.closest?.('button,[role="button"]');
+ if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ b.getAnimations().filter(a=>a.id==='tonbay-tap').forEach(a=>a.cancel());
+ const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:'none'}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
+},true);
+</script>
 </head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
