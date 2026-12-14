@@ -399,44 +399,54 @@ footer {
   </section>
 
 <section class="page" id="profile">
+<section class="page" id="profile">
   <div class="profile-hero">
     <div class="profile-cover"></div>
+
     <img id="profile-avatar" class="profile-avatar"
       src="https://placehold.co/120x120/203451/ffffff?text=U" alt="Profile">
-    <h1 id="telegram-username" class="profile-name">Telegram user</h1>
-    <p class="profile-member">TONBAY Member</p>
+
+    <div class="profile-name-row">
+      <h1 id="telegram-username" class="profile-name">Telegram user</h1>
+      <span class="profile-verified">✓</span>
+    </div>
+
+    <p class="profile-member">TonBay Member</p>
 
     <div class="profile-stats">
       <div class="profile-stat">
-        <span>💎</span>
-        <div><strong>TON</strong><small>Wallet</small></div>
+        <span class="profile-stat-icon ton-symbol">◇</span>
+        <div>
+          <strong id="profile-ton-balance">0 TON</strong>
+          <small>Balance</small>
+        </div>
       </div>
+
       <div class="profile-stat">
-        <span>🎁</span>
-        <div><strong>My Gifts</strong><small>Collectibles</small></div>
+        <span class="profile-stat-icon">🎁</span>
+        <div>
+          <strong id="profile-gift-count">0</strong>
+          <small>Gifts</small>
+        </div>
       </div>
     </div>
-    <p class="status" id="wallet-status">Wallet not connected.</p>
+
+    <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
   <div class="profile-shortcuts">
     <div class="profile-shortcut">🎁<strong>My Gifts</strong></div>
-    <div class="profile-shortcut">🏷️<strong>Listings</strong></div>
+    <div class="profile-shortcut">◇<strong>Listings</strong></div>
     <div class="profile-shortcut">⇄<strong>Transactions</strong></div>
   </div>
 
   <div class="profile-invite">
     <span>👥</span>
-    <div><strong>Invite Friends</strong>
-      <p>Referral rewards coming soon</p>
+    <div>
+      <strong>Invite Friends</strong>
+      <p>Earn TON &amp; exclusive gifts</p>
     </div>
     <span>›</span>
-  </div>
-
-  <div class="panel">
-    <h2>My Listings</h2>
-    <p class="status" id="my-listings-status">Loading your listings...</p>
-    <div id="my-listings"></div>
   </div>
 </section>
 
