@@ -6,9 +6,18 @@ function storageStatus(message) {
   if(message) clearTimeout(storageTimer);
 }
 
-function toggleGiftHelp(open=byId('gift-help').hidden) {
-  byId('gift-help').hidden=!open;
-  byId('add-gift').setAttribute('aria-expanded',String(open));
+function toggleGiftHelp(open=!byId('gift-help').open) {
+  const dialog=byId('gift-help');
+  if(open){if(byId('gift-storage').hidden)return;if(!dialog.open)dialog.showModal();}
+  else if(dialog.open)dialog.close();
+  dialog.onclose=()=>byId('add-gift').setAttribute('aria-expanded','false');
+  byId('add-gift').setAttribute('aria-expanded',String(dialog.open));
+}
+function openGiftRecipient(){
+  if(byId('gift-storage').hidden)return;
+  const url='https://t.me/TONBAYGifts';
+  if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);
+  else window.open(url,'_blank','noopener');
 }
 
 function openTransfers() {
@@ -97,7 +106,7 @@ function renderStorage() {
       }
       adminNode(empty,'strong','Your storage is empty');
       adminNode(empty,'span','Give your first collectible a home!');
-      adminNode(empty,'button','Deposit Gift',()=>{toggleGiftHelp(true);byId('gift-help').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+      adminNode(empty,'button','Deposit Gift',()()=>toggleGiftHelp(true));
     }
   }
   for(const g of items) storageCard(grid,g);
