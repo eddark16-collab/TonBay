@@ -18,10 +18,11 @@ async function updateInsights(){
   stats.hot.forEach((h,i)=>{
    const chip=adminNode(rail,'button','',()=>{
     resetFilters();
-    if([...byId('by-collection').options].some(o=>o.value===h.name)){
-      byId('by-collection').value=h.name;
+    const gift=offers.find(g=>trait(g,'collection')===h.name);
+    if(gift){
+      byId('by-collection').value=collectionKey(gift);
       byId('more-filters').hidden=false;
-      renderGifts();
+      loadCatalog();changeCollection();
       byId('gift-grid').scrollIntoView({block:'start'});
     }else alert('No active listings in '+h.name+'.');
    });
