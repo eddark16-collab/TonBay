@@ -1,17 +1,66 @@
 let member={stars:[],bids:[]},onlyFavorites=false,hubSeq=0,rankSeq=0;
 const filterKeys=['collection','model','backdrop','symbol'];
 function trait(g,k){return g.traits?.[k] || (k==='collection'?g.slug.split('-')[0]:'')}
+let catalog=[],catalogTraits={},catalogRequest=0,catalogLoaded=false;
+const normGift=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function collectionKey(g){return normGift(g.slug.split('-')[0])}
 function controls(){
+ const chosen=byId('by-collection').value;
  for(const key of filterKeys){
   const el=byId('by-'+key),last=el.value;
+  const local=offers.filter(g=>!chosen||collectionKey(g)===chosen);
+  const options=new Map();
+  if(key==='collection'){
+   for(const c of catalog)options.set(c.slug,c.name);
+   for(const g of offers)options.set(collectionKey(g),trait(g,key));
+  }else{
+   for(const g of local){const t=trait(g,key);if(t)options.set(t,t)}
+   for(const t of catalogTraits[chosen]?.[key]||[])options.set(t,t);
+  }
+  if(last&&!options.has(last))options.set(last,last);
   el.length=1;
-  const options=new Set(offers.map(g=>trait(g,key)).filter(Boolean));
-  for(const t of [...options].sort()) el.add(new Option(t,t));
-  if(options.has(last)) el.value=last;
+  for(const [v,t] of [...options].sort((a,b)=>a[1].localeCompare(b[1])))el.add(new Option(t,v));
+  el.value=last;
  }
 }
+async function loadCatalog(){
+ if(catalogLoaded)return;
+ try{
+  const r=await fetch('/gift-catalog.json');if(!r.ok)throw Error();
+  catalog=await r.json();catalogLoaded=true;controls();
+  byId('catalog-status').textContent=catalog.length+' catalog collections · Select a collection for attributes';
+ }catch{byId('catalog-status').textContent='Catalog unavailable · Local listings still work'}
+}
+async function changeCollection(){
+ const key=byId('by-collection').value,seq=++catalogRequest;
+ for(const k of filterKeys.slice(1))byId('by-'+k).value='';
+ controls();renderGifts();
+ if(!key)return;
+ const c=catalog.find(x=>x.slug===key);
+ if(!c)return;
+ byId('catalog-status').textContent='Loading collection attributes…';
+ try{
+  const r=await fetch('/api/gifts?catalog='+encodeURIComponent(key));if(!r.ok)throw Error();
+  const data=await r.json();catalogTraits[key]=data;
+  if(seq!==catalogRequest)return;
+  controls();byId('catalog-status').textContent='Catalog attributes · Only listed gifts can be bought';
+ }catch{if(seq===catalogRequest)byId('catalog-status').textContent='External attributes unavailable · Showing local attributes'}
+}
+function advancedActive(){return ['by-min','by-max','by-rarity','by-number','by-color'].some(k=>byId(k)?.value)}
+function colorFamily(v){
+ if(!Number.isInteger(v)||v<0||v>16777215)return '';
+ const r=v>>16,g=v>>8&255,b=v&255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+ if(max<65)return 'Black';if(d<35)return max>210?'White':'Gray';
+ let h=(max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60;h=(h+360)%360;
+ return h<15||h>=345?'Red':h<45?'Orange':h<70?'Yellow':h<165?'Green':h<200?'Cyan':h<255?'Blue':h<290?'Purple':'Pink';
+}
 function selectGifts(){
- const filtered=offers.filter(g=>(!onlyFavorites||member.stars.includes(g.id))&&filterKeys.every(k=>!byId('by-'+k).value||trait(g,k)===byId('by-'+k).value));
+ controls();
+ const val=k=>byId(k)?.value||'';
+ const filtered=offers.filter(g=>(!onlyFavorites||member.stars.includes(g.id))&&filterKeys.every(k=>!val('by-'+k)||(k==='collection'?collectionKey(g):trait(g,k))===val('by-'+k))&&
+ (!val('by-min')||Number(g.price)/1e9>=Number(val('by-min')))&&(!val('by-max')||Number(g.price)/1e9<=Number(val('by-max')))&&
+ (!val('by-rarity')||(g.traits?.rarity!=null&&g.traits.rarity<=Number(val('by-rarity'))))&&
+ (!val('by-number')||g.slug.split('-').at(-1)===val('by-number'))&&(!val('by-color')||colorFamily(g.traits?.color)===val('by-color')));
  const sort=byId('gift-sort').value;
  const rarity=g=>g.traits?.rarity??Infinity;
  if(sort==='rare')filtered.sort((a,b)=>rarity(a)-rarity(b));
@@ -19,7 +68,8 @@ function selectGifts(){
  return filtered;
 }
 function resetFilters(){
- for(const k of filterKeys)byId('by-'+k).value='';
+ ++catalogRequest;
+ for(const k of [...filterKeys,'min','max','rarity','number','color'])byId('by-'+k).value='';
  byId('search').value='';
  byId('gift-sort').value='asc';
  onlyFavorites=false;
