@@ -81,7 +81,7 @@ function renderStorage() {
       const art=adminNode(empty,'div','');art.className='storage-pepe-art';
       const player=adminNode(art,'div','');player.className='pepe-nft-player';
       const fallback=document.createElement('img');fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
-      const heart=adminNode(art,'span','❤️');heart.className='pepe-nft-heart';heart.setAttribute('aria-hidden','true');
+
       if(window.lottie&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         const animation=window.lottie.loadAnimation({container:player,renderer:'svg',loop:true,autoplay:true,path:'https://cdn.changes.tg/gifts/models/Plush%20Pepe/lottie/Original.json'});
         animation.addEventListener('DOMLoaded',()=>fallback.remove());
