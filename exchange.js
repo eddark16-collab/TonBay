@@ -148,22 +148,20 @@ function giftArtwork(g,art){
   play.className='play-gift';play.ariaLabel='Play animation';
  }
 }
-function decorateGift(g,card,own){
+function decorateGift(g,card){
  const art=card.querySelector('.gift-art'),t=g.traits||{};
  giftArtwork(g,art);
- const open=()=>giftDetails(g,own);
+ const open=()=>giftDetails(g,false);
  art.onclick=e=>{if(!e.target.closest('button'))open()};
  const title=card.querySelector('.gift-name');
  title.replaceChildren();
  adminNode(title,'button',g.slug+'  ›',open);
  if(g.offer)adminNode(card,'button','Share',()=>shareListing(g)).className='listing-share';
- if(!own){
-  const liked=member.stars.includes(g.id);
-  const heart=adminNode(art,'button',liked?'♥':'♡',()=>syncMember('favorite',{id:g.id,on:!liked}));
-  heart.className='heart';heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(liked));
-  const bid=adminNode(card,'button','Make offer',()=>bidAction('bid',g));
-  bid.className='make-offer';
- }
+ const liked=member.stars.includes(g.id);
+ const heart=adminNode(art,'button',liked?'♥':'♡',()=>syncMember('favorite',{id:g.id,on:!liked}));
+ heart.className='heart';heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(liked));
+ const bid=adminNode(card,'button','Make offer',()=>bidAction('bid',g));
+ bid.className='make-offer';
  const details=[t.model,t.backdrop,t.symbol].filter(Boolean);
  if(t.rarity!=null)details.push('Model '+t.rarity/10+'%');
  const prices=[...offers,...storedGifts].filter(x=>x.price&&trait(x,'collection')===trait(g,'collection')).map(x=>x.price);

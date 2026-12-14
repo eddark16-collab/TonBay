@@ -1,0 +1,70 @@
+/* Storage uses the marketplace grid and TonBay's shared button styles. */
+.storage-heading,.storage-heading button:not([hidden]),.storage-heading h1 {
+  display:flex; align-items:center; gap:8px;
+}
+.storage-heading h1 { margin:0 auto 0 0; font-size:24px }
+#storage-count {
+  font:600 13px system-ui; padding:3px 8px; color:#9dddff;
+  background:#123351; border:1px solid #27577a; border-radius:10px;
+}
+.storage-heading button { padding:0 12px; font-size:14px; border-radius:14px }
+.storage-heading svg,#storage-tools svg { width:18px; height:18px }
+#storage-refresh { width:42px; padding:0; justify-content:center; color:#91e6ff }
+#storage-refresh:disabled { opacity:.6 }
+#storage-status:empty { display:none }
+#gift-help { margin-top:14px }
+#gift-help p { line-height:1.6; color:#c1dcf7; margin:8px 0 12px }
+#gift-help button { font-size:14px }
+#storage .tools { position:relative; align-items:center; margin:14px 0 0 }
+#storage .tools svg { position:absolute; left:14px; color:#92b7d7; pointer-events:none }
+#storage-search { padding:12px 12px 12px 42px; font-size:16px; appearance:none }
+#storage-search::placeholder { color:var(--muted) }
+#storage .filter-grid { grid-template-columns:44px repeat(2,minmax(0,1fr)) }
+#storage select { text-overflow:ellipsis; color-scheme:dark }
+.storage-sort { position:relative; display:grid; place-items:center }
+.storage-sort select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.storage-sort:focus-within,#storage select:focus-visible { outline:2px solid #62e6ff }
+#storage .filter-grid .filtered { border-color:#1ebfff; color:#8de6ff; background:#0d395e }
+#stored-grid { margin-top:14px; gap:12px }
+#stored-grid .gift-card { display:flex; flex-direction:column }
+#stored-grid .gift-art { height:auto; aspect-ratio:1; flex:none }
+:is(#stored-grid,#gift-inspector) .play-gift { font-size:0 }
+:is(#stored-grid,#gift-inspector) .play-gift::after {
+  content:''; display:block; margin:auto; width:0; border:6px solid transparent;
+  border-left:10px solid currentColor; border-right:0; transform:translateX(1px);
+}
+#stored-grid .gift-name { margin:8px 3px 10px }
+#stored-grid .gift-name button {
+  display:block; width:100%; padding:0; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; line-height:1.35; font-size:clamp(14px,4.1vw,17px);
+}
+#stored-grid .serial { display:block; margin-top:2px; font-size:13px; color:#9ebada; font-weight:500 }
+#stored-grid .gift-bottom { margin-top:auto; flex-wrap:nowrap }
+#stored-grid .gift-bottom button {
+  padding:5px; border-radius:14px; font-size:14px; min-width:0;
+  overflow-wrap:anywhere; line-height:1.2; white-space:normal;
+}
+#stored-grid .gift-bottom button:first-child { flex:1 }
+#stored-grid .gift-bottom .category { color:#bce6ff; font-size:13px }
+#stored-grid .gift-bottom .storage-more { width:40px; font-size:18px; padding-bottom:10px }
+#stored-grid .gift-bottom .countdown { font-variant-numeric:tabular-nums; color:#ffd99e }
+.countdown svg { width:14px; height:14px; vertical-align:-2px; margin-right:4px }
+#storage .panel { padding:0 14px; margin-top:14px }
+#storage .panel summary { padding:15px 0; cursor:pointer; font-weight:700; font-size:15px }
+#storage .panel[open] { padding-bottom:14px }
+#storage .panel[open] .panel { padding:14px }
+#delivery-count { margin-left:4px; color:#79dfff; font-size:13px }
+#inspector-body .storage-info { font-size:14px; line-height:1.5; margin:12px 0; color:#bddaf7 }
+.storage-info a { display:block; padding:8px 0 }
+#inspector-actions .deposit-action { width:auto }
+@media(max-width:360px){
+  #stored-grid { gap:8px }
+  #stored-grid .gift-card { padding:6px }
+  #stored-grid .gift-bottom .storage-more { width:36px }
+  #stored-grid .gift-bottom .category { font-size:12px; padding-inline:2px }
+  .storage-heading button { gap:4px; padding-inline:8px }
+}
+@media(prefers-reduced-motion:no-preference){
+  #storage-refresh:disabled svg { animation:storage-spin 1s linear infinite }
+  @keyframes storage-spin { to { transform:rotate(360deg) } }
+}

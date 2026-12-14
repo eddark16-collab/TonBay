@@ -1,6 +1,6 @@
 const {db}=require('../lib/ton');
 const verify=require('../lib/telegram');
-const {account,inventory,availability,enabled,custody,findGift}=require('../lib/gifts');
+const {account,inventory,availability,enabled,custody,findGift,storageDates}=require('../lib/gifts');
 
 function transferError(gift, manuallyVerified) {
   if (!gift) return 'Gift could not be verified in the @TONBAYGifts inventory.';
@@ -39,13 +39,16 @@ module.exports=async(req,res)=>{
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const live=await custody();
-      await inventory(live.id);
-      const [mine,market,queue,verification]=await Promise.all([
-        db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields),
+      const storage=req.body.storage===true;
+      const [rows,market,queue,verification]=await Promise.all([
+        db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
         db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
         admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
         admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[] 
       ]);
+      if(storage) await storageDates(live.id,rows);
+      else await inventory(live.id);
+      const mine=rows.map(({receipt,...gift})=>gift);
       return res.json({enabled:true,mine,market,admin,queue,verification});
     }
     const uuid=x=>typeof x==='string' && /^[a-f0-9-]{36}$/.test(x);

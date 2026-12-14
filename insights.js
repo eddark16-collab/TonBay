@@ -138,7 +138,8 @@ async function giftDetails(g,own){
    adminNode(actions,'button','Buy',()=>{dialog.close();tradeGift(g,'buy')}).className='buy-button';
   }
  }
- actions.hidden=!g.offer;
+ if(own) storageDetails(g,body,actions,dialog);
+ actions.hidden=!actions.children.length;
  if(!dialog.open)dialog.showModal();
  body.scrollTop=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.querySelector('.play-gift')?.click();
