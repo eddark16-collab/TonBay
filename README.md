@@ -58,3 +58,25 @@ Verify on TON after 30 seconds. Reconcile any interrupted signing manually befor
 releasing funds. Dashboard users include accounts with a top-up request or gift
 activity. Fees are gross seller commissions, before any operating expenses.
 Test with node test/admin.cjs and node db/test-market.cjs.
+
+## Exchange
+Install db/exchange.sql once, last, after admin and delivery. It extends the balance,
+history and admin functions. Do not rerun older setup scripts on a live database.
+Keep the Telegram main Mini App configured for ?startapp=ref_UUID links.
+The first signed launch sets the invitation. Preexisting users are ineligible.
+One inviter per sale earns 10% of the actual fee rounded down in nanoton.
+Buyer referral takes priority, then seller. Neither participant can earn on that sale.
+A self-referral check cannot detect all coordinated activity across multiple accounts.
+
+Offers hold available funds for 24 hours. Unlisting or selling closes competing offers.
+Reconciliation includes active offers and unpaid withdrawals in liabilities.
+Wallet balances include unrelated transfers and exclude network costs already spent.
+Investigate any shortfall before approving withdrawals. The log starts with this update.
+
+Users opt into direct Telegram messages from Profile. The bot needs write access.
+Authenticated visits and actions drain the database outbox, up to five events per batch.
+There is no always-on worker. Retries stop after four attempts or one day.
+Telegram sends may repeat after an ambiguous network failure. Never settle using a message.
+Rankings use UTC calendar periods, pseudonymous tags and completed TON trades.
+Media previews use Telegram sticker thumbnails and optional TGS in an isolated player.
+Run node test/community.cjs, node test/manual-gifts.cjs, node test/admin.cjs and node db/test-market.cjs.

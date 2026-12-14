@@ -17,6 +17,11 @@ async function readiness(state) {
 const handle = endpoint(async (body,uid,res) => {
   const fail=error=>res.status(400).json({error});
   const admin=uid===8176178257;
+  const payout=(proof=null)=>db('rpc/tb_payout','POST',{actor:uid,ref:body.id,op:body.action,proof});
+  if(body.action==='reserves'){
+    if(!admin) return res.status(403).json({error:'Admin access required.'});
+    return res.json(await require('../lib/community').reserves(uid,wallet));
+  }
   if (['dashboard','claimPayout','declinePayout','checkPayout'].includes(body.action)) {
     if (!admin) return res.status(403).json({error:'Admin access required.'});
     if (body.action==='dashboard') {
@@ -30,8 +35,7 @@ const handle = endpoint(async (body,uid,res) => {
     if (body.action!=='checkPayout') {
       const claim=body.action==='claimPayout';
       if(claim && body.source!==wallet.toRawString()) return fail('Connect the receiving wallet.');
-      const [p]=await db('tonbay_payouts?id=eq.'+body.id+'&status=eq.queued','PATCH',
-        claim?{status:'signing',claimed_at:new Date().toISOString()}:{status:'cancelled'});
+      const [p]=await payout();
       if(!p) return fail('Request changed. Refresh the queue.');
       if(!claim) return res.json({result:'cancelled'});
       return res.json({message:{address:p.destination,amount:String(p.amount),
@@ -59,7 +63,7 @@ const handle = endpoint(async (body,uid,res) => {
     if (typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id)) return fail('Invalid reference.');
     const path='tonbay_payouts?id=eq.'+body.id+(body.action==='checkPayout'?'':'&telegram_id=eq.'+uid);
     if (body.action==='cancelWithdrawal') {
-      const [row]=await db(path+'&status=eq.queued','PATCH',{status:'cancelled'});
+      const [row]=await payout();
       return row?res.json({result:'cancelled'}):fail('Already processed. Refresh history.');
     }
     const [p]=await db(path+'&status=eq.signing');
@@ -75,7 +79,8 @@ const handle = endpoint(async (body,uid,res) => {
       });
     });
     if (!paid) return fail('Payment not verified yet. Check again later.');
-    await db(path+'&status=eq.signing','PATCH',{status:'paid',tx_hash:paid.hash});
+    const [saved]=await payout(paid.hash);
+    if (!saved) return fail('Refresh payout status.');
     return res.json({result:'verified'});
   }
   const state = await db('rpc/tonbay_topup_state','POST',{uid});

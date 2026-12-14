@@ -356,6 +356,44 @@ body.wallet-confirming .bottom-tabs { display:none !important }
   }
   @keyframes tonSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 }
+#market .tools{display:flex;gap:8px;margin:14px 0 8px}
+#market .search{min-width:0;flex:1}
+.market-nav,.filter-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.market-nav{grid-template-columns:repeat(3,minmax(0,1fr));background:#081827;border:1px solid #183754;border-radius:16px;padding:4px;margin-top:18px}
+.market-nav button,.filter-grid>*,#fav-toggle,#floor-strip button,.make-offer,#bid-list button,#invite-info button,#alert-switch,.market-empty button,.reset-filter{
+ background:#112843;border:1px solid #23496b;color:#cfe9ff;border-radius:12px;font:600 13px system-ui;padding:10px;min-width:0;cursor:pointer}
+.filter-grid>*{min-height:42px}
+.market-nav button{border:1px solid transparent;background:none;padding:10px 3px;color:#95b2cc}
+.market-nav [aria-pressed=true],#alert-switch[aria-pressed=true],#bid-list button:first-of-type,#invite-share{
+ background:linear-gradient(115deg,#0f3258,#04558b);color:#fff;border:1px solid #1ebfff;box-shadow:inset -5px 0 14px #00aaff66,0 0 10px #009fff33}
+#filter-control{display:flex;align-items:center;justify-content:center;gap:8px}
+#filter-control svg{width:16px;height:16px}
+#fav-toggle{width:48px;font-size:20px}
+#fav-toggle[aria-pressed=true],.heart[aria-pressed=true]{color:#ff759f;border-color:#bb537a}
+#floor-strip{display:flex;gap:8px;overflow:auto}
+#floor-strip button,.reset-filter{margin-top:10px;white-space:nowrap;font-size:12px;color:#72dcff}
+.market-empty{grid-column:1/-1;text-align:center;background:radial-gradient(ellipse at top,#14365a,#0b1b30);border:1px solid #234565;border-radius:20px;padding:30px 12px}
+.market-empty span{display:block;margin:8px 0 16px;font-size:13px;color:#a8bfd8}
+.gift-art{position:relative;overflow:hidden}
+.gift-art iframe,.gift-model{height:90%;width:90%;object-fit:contain;border:0}
+.gift-art iframe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gift-art:has(iframe) img{opacity:0}
+.gift-art button{position:absolute;right:6px;top:6px;z-index:1;background:#06192cca;color:white;border:1px solid #ffffff38;border-radius:50%;width:34px;height:34px;font-size:21px}
+.gift-art .play-gift{left:6px;font-size:13px}
+.gift-card .gift-name{margin:4px 0}
+.traits{color:#a3bfdb;font-size:12px;line-height:1.5;margin-bottom:10px}
+.traits strong{display:block;color:#75d9ff;font-weight:500}
+.make-offer{width:100%;margin:10px 0}
+.gift-card>a{display:block;font-size:12px;text-align:center;margin:6px}
+#ranked article,#bid-list article{padding:14px;border:1px solid #224564;border-radius:16px;margin:9px 0;background:#0e233c}
+#ranked article{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+#ranked article:first-child{border-color:#d5ae69}
+#bid-list small,#ranked span{color:#71d8ff}
+#bid-list strong{display:block;margin-top:6px}
+#bid-list button{margin:4px}
+#invite-info summary{cursor:pointer;color:#77dcff}
+#backing{font-size:13px;line-height:1.5}
+#market .status:empty{display:none}
 </style>
 </head>
 <body>
@@ -425,14 +463,40 @@ body.wallet-confirming .bottom-tabs { display:none !important }
   <section class="page active" id="market">
     <h1 class="page-title">Marketplace</h1>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
-    <div class="tools"><input class="search" id="search" placeholder="Search gifts..." oninput="renderGifts()"></div>
-<div class="categories">
-  <button class="category active">All listings</button>
-</div>
+    <div class="market-nav">
+      <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
+      <button id="switch-bids" onclick="marketTab('bids')">Offers</button>
+      <button id="switch-board" onclick="marketTab('board')">Top 100</button>
+    </div>
+    <div id="market-bids" hidden>
+      <p id="bid-hold" class="status"></p><div id="bid-list"></div>
+    </div>
+    <div id="market-board" hidden>
+      <div class="filter-grid">
+        <select id="rank-period" onchange="ranks()" aria-label="Period"><option value="week">This week</option><option value="month">This month</option></select>
+        <select id="rank-side" onchange="ranks()" aria-label="Traders"><option value="all">All traders</option><option value="buyers">Buyers</option><option value="sellers">Sellers</option></select>
+      </div>
+      <p class="status">Ranked by TON volume · UTC</p><div id="ranked"></div>
+    </div>
+    <div id="market-browse">
+    <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="renderGifts()">
+      <button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">♥</button>
+    </div>
+    <div class="filter-grid">
+      <button id="filter-control" onclick="byId('more-filters').hidden=!byId('more-filters').hidden"><i data-lucide="sliders-horizontal"></i> Filters</button>
+      <select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
+    </div>
+    <div id="more-filters" hidden><div class="filter-grid">
+      <select id="by-collection" aria-label="Collection" onchange="renderGifts()"><option value="">Collection</option></select>
+      <select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select>
+      <select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select>
+      <select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select>
+    </div><button class="reset-filter" onclick="resetFilters()">Clear filters</button></div>
+    <div id="floor-strip"></div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
     <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
-    <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
+    <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
   <section class="page" id="storage">
     <h1 class="page-title">My Storage</h1><p class="subtitle">Your connected wallet collectibles.</p>
@@ -489,7 +553,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 
   <details id="admin-panel" hidden>
     <summary>Admin panel</summary>
-    <div id="admin-summary"></div>
+    <div id="admin-summary"></div><div id="backing"></div>
     <button class="deposit-action" onclick="loadAdmin()">Refresh panel</button>
     <p role="status" id="admin-status"></p>
     <button class="deposit-action" id="admin-delivery" onclick="byId('storage-tab').click()">Gift transfers</button>
@@ -502,21 +566,32 @@ body.wallet-confirming .bottom-tabs { display:none !important }
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
-    <div class="profile-shortcut"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></div>
+    <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
 
   <div id="profile-listings" hidden>
     <p id="my-listings-status" role="status"></p>
     <div id="my-listings"></div>
   </div>
-  <div class="profile-invite">
+  <div class="profile-invite" onclick="byId('invite-info').open=true;byId('invite-info').scrollIntoView()">
     <i data-lucide="users"></i>
     <div>
       <strong>Invite Friends</strong>
-      <p>Earn TON &amp; exclusive gifts</p>
+      <p>Earn 10% of the trading fee</p>
     </div>
     <i data-lucide="chevron-right"></i>
   </div>
+<details id="invite-info" class="panel">
+  <summary>Referral rewards</summary>
+  <p id="invite-stats">Open in Telegram to load rewards.</p>
+  <p class="status">Invite new users. Earn 10% of the 2% seller fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade.</p>
+  <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
+  <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
+</details>
+<div class="panel">
+ <div class="settings-row"><strong>Telegram alerts</strong><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
+ <small>Payments, gift sales and offers. Start the bot to receive messages.</small>
+</div>
 </section>
 
   <section class="page" id="settings">
@@ -533,6 +608,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/exchange.js?v=1"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
 const gifts = [];
@@ -599,6 +675,7 @@ function showPage(page, button)
   window.scrollTo(0, 0);
   if (tg?.initData) {
     refreshGifts();
+    syncMember();
     refreshBalance().catch(()=>{});
   }
 }
@@ -639,7 +716,6 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
 } else {
   art.textContent = emoji;
   }
-  art.textContent = emoji;
 
   const tag = document.createElement('div');
   tag.className = 'gift-label';
@@ -699,8 +775,24 @@ function renderGifts() {
 
   grid.replaceChildren();
 
-  giftCards(offers,grid,false,search);
+  const visible=selectGifts();
+  giftCards(visible,grid,false,search);
+  const floors=byId('floor-strip');
+  floors.replaceChildren();
+  const totals=new Map();
+  for(const g of [...offers,...storedGifts])if(g.price){
+    const name=trait(g,'collection');
+    totals.set(name,Math.min(totals.get(name)??Infinity,g.price));
+  }
+  for(const [name,price] of totals){
+    if(!offers.some(g=>trait(g,'collection')===name))continue;
+    const chip=adminNode(floors,'button',name+' · Floor '+formatTon(price),()=>{
+      byId('by-collection').value=name;byId('more-filters').hidden=false;renderGifts();
+    });
+    chip.title='Lowest listing on TonBay';
+  }
   activeListings.filter(listing => {
+    if(onlyFavorites||filterKeys.some(k=>byId('by-'+k).value))return false;
     const name = String(listing.nft_name || listing.name || listing.nft_address || '').toLowerCase();
     return name.includes(search) || String(listing.nft_address || '').toLowerCase().includes(search);
   }).forEach(listing => {
@@ -725,7 +817,11 @@ function renderGifts() {
   if (!grid.children.length) {
     const empty = document.createElement('p');
     empty.className = 'status';
-    empty.textContent = 'No matching listings.';
+    empty.className='market-empty';
+    adminNode(empty,'strong',onlyFavorites?'No saved listings':offers.length?'No matching gifts':'No gifts listed yet');
+    adminNode(empty,'span',onlyFavorites?'Tap the heart on a gift to save it.':offers.length?'Try another search or clear the filters.':'Your listed collectibles will appear here.');
+    if(offers.length||onlyFavorites)adminNode(empty,'button','Clear filters',resetFilters);
+    else adminNode(empty,'button','Open Storage',()=>byId('storage-tab').click());
     grid.appendChild(empty);
   }
 }
@@ -743,7 +839,7 @@ async function loadMarketplace() {
     activeListings = data.listings;
     status.textContent = activeListings.length
   ? 'External NFT listings are view-only.'
-  : 'No external NFT listings yet.';    renderGifts();
+  : '';    renderGifts();
   } catch (error) {
     console.error('Marketplace loading failed:', error);
     status.textContent = 'Could not load live listings. Please try again later.';    renderGifts();
@@ -761,6 +857,7 @@ async function depositApi(body, route='deposit') {
   });
   const data = await response.json();
   if (!response.ok) throw Error(data.error || 'Deposit service unavailable.');
+  if(['withdraw','checkPayout','cancelWithdrawal','verifyWithdrawal','declinePayout'].includes(body.action)||data.status==='confirmed')dispatchAlerts();
   return data;
 }
 function formatTon(nano) {
@@ -864,6 +961,7 @@ function pager(box,page,size,total,set){
 }
 async function loadAdmin(){
   const version=++adminLoad;
+  reconcile();
   const status=byId('admin-status'),stats=byId('admin-summary'),queue=byId('admin-payouts'),users=byId('admin-users');
   status.textContent='Updating…';
   for(const el of [stats,queue,users]) el.replaceChildren();
@@ -1210,6 +1308,7 @@ async function giftRequest(data) {
   });
   const result=await response.json();
   if (!response.ok) throw Error(result.error || 'Unable to check gifts.');
+  if(result.result==='ok')dispatchAlerts();
   return result;
 }
 function deliveryButton(parent,gift,action,label) {
@@ -1262,6 +1361,7 @@ function giftCards(items,grid,own,search='') {
     const price=gift.price?formatTon(gift.price):'In storage';
     const card=createCard(gift.slug,'Telegram',price,'🎁',null,
       {list:'Sell',cancel:'Unlist',buy:'Buy'}[action],()=>tradeGift(gift,action));
+    decorateGift(gift,card,own);
     if(own && !gift.offer){
       if(gift.delivery==='stored') deliveryButton(card,gift,'request','Withdraw gift');
       else {
@@ -1291,6 +1391,7 @@ async function refreshGifts() {
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
     offers=data.market||[];
+    controls();
     byId('gift-storage').hidden=!marketReady;
     byId('market-disclosure').hidden=!marketReady;
     byId('market-notice').hidden=marketReady;
@@ -1330,11 +1431,12 @@ async function tradeGift(gift,action) {
     else if (action==='buy') byId('storage-tab').click();
   } catch(e) { alert(e.message); }
   finally {
-    await Promise.allSettled([refreshBalance(),refreshGifts()]);
+    await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);
     trading=false;
   }
 }
 
+if(tg?.initData){syncMember();dispatchAlerts()}
 refreshGifts();
 /* Initial page render and marketplace load */
 renderGifts();

@@ -4,19 +4,24 @@ const {account,inventory,availability,enabled,custody,findGift}=require('../lib/
 
 module.exports=async(req,res)=>{
   if (req.method==='GET') {
+    if(req.query?.media) return require('../lib/media')(req,res);
     res.setHeader('Cache-Control','public, s-maxage=120');
     return res.json(await availability());
   }
   res.setHeader('Cache-Control','no-store');
   if (req.method!=='POST') return res.status(405).end();
-  if (!enabled) return res.json({enabled:false});
+
   const {initData,action,id,offer,nano,ref}=req.body || {};
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    const {community,flush}=require('../lib/community');
+    if(['hub','board','alerts','favorite'].includes(action)) return await community(req.body,uid,res);
+    if(action==='flush'){await flush();return res.json({ok:true})}
+    if (!enabled) return res.json({enabled:false});
     const admin=String(uid)===account;
     if (action==='read') {
-      const fields='select=id,slug,price,offer,delivery,request_id';
+      const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const live=await custody();
       await inventory(live.id);
       const [mine,market,queue]=await Promise.all([
@@ -27,6 +32,20 @@ module.exports=async(req,res)=>{
       return res.json({enabled:true,mine,market,admin,queue});
     }
     const uuid=x=>typeof x==='string' && /^[a-f0-9-]{36}$/.test(x);
+    if (['bid','cancelBid','acceptBid','declineBid'].includes(action)){
+      if(!uuid(id)||!uuid(ref)||typeof nano!=='string'||!/^[1-9]\d{0,13}$/.test(nano))
+        return res.status(400).json({error:'Invalid offer.'});
+      if(action==='bid'||action==='acceptBid'){
+        const [g]=await db('tonbay_gifts?id=eq.'+id);
+        if(!g?.offer || (action==='acceptBid'&&g.owner_id!==uid))return res.status(409).json({error:'Listing changed.'});
+        const live=await custody();
+        const gift=await findGift(live.id,g.receipt,g.slug);
+        if(!gift?.can_be_transferred || gift.next_transfer_date>Date.now()/1000)
+          return res.status(409).json({error:'Transfer unavailable.'});
+      }
+      const result=await db('rpc/tb_bid','POST',{person:uid,item_id:id,op:action,token:ref,price_nano:nano});
+      return res.json({enabled:true,result});
+    }
     if (['request','undo','approve','decline','finish'].includes(action)) {
       if (!uuid(id) || (action!=='request'&&!uuid(ref))) return res.status(400).json({error:'Invalid request.'});
       if (!admin && !['request','undo'].includes(action)) return res.status(403).json({error:'Custodian only.'});

@@ -6,9 +6,9 @@ const id=crypto.randomUUID();
 const source=ton.Address.parse('UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc').toRawString();
 let claims=0;
 ton.db=async(path,method,payload)=>{
- assert.equal(path,'tonbay_payouts?id=eq.'+id+'&status=eq.queued');
- assert.equal(method,'PATCH');
- assert.equal(payload.status,'signing');
+ assert.equal(path,'rpc/tb_payout');
+ assert.equal(method,'POST');
+ assert.equal(payload.op,'claimPayout');assert.equal(payload.actor,8176178257);assert.equal(payload.ref,id);
  return claims++?[]:[{id,destination:'test',amount:100000000}];
 };
 const api=require('../api/deposit');
@@ -20,7 +20,7 @@ function call(uid,action){
  return api({method:'POST',body:{initData:params.toString(),uid:8176178257,id,source,action}},res);
 }
 (async()=>{
- for(const op of ['claimPayout','checkPayout','declinePayout','dashboard'])
+ for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves'])
   assert.equal((await call(123,op)).code,403);
  assert.equal(claims,0);
  const first=await call(8176178257,'claimPayout');

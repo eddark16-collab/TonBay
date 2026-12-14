@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:">
+<style>body{margin:0;overflow:hidden}canvas{height:100vh;width:100vw}</style>
+<script src="https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie_light_canvas.min.js"></script>
+<script>
+addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||!window.lottie)return;
+ lottie.loadAnimation({container:document.body,renderer:'canvas',loop:true,autoplay:true,animationData:e.data});
+});
+</script>

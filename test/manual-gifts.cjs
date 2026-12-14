@@ -2,11 +2,11 @@ const assert=require('node:assert/strict');
 const ton=require('../lib/ton');
 let credits=0, view=true;
 const user={id:8176178257,username:'TONBAYGifts'};
-const item={type:'unique',owned_gift_id:'receipt',gift:{name:'Star-42'},sender_user:{id:123}};
+const item={type:'unique',owned_gift_id:'receipt',gift:{name:'Star-42',model:{name:'Ice',rarity_per_mille:17,sticker:{is_animated:true,file_id:'abc',thumbnail:{file_id:'def'}}}},sender_user:{id:123}};
 ton.db=async(path,method,body)=>{
  if(path==='tonbay_gifts'){
    assert.equal(body.owner_id,123);
-   credits++;
+   assert.equal(body.traits.model,'Ice');assert.equal(body.traits.rarity,17);assert.equal(body.thumb,'def');assert.equal(body.animation,'abc');credits++;
    return [];
  }
  return [{id:'connection'}];
