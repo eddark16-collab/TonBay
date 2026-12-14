@@ -114,6 +114,9 @@ main{max-width:1100px;margin:auto;padding:22px 16px 55px}.page{display:none}.pag
 footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:22px;font-size:12px}
 .settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .settings-row:last-child{border-bottom:0}.settings-row span{color:var(--muted);font-size:13px}
+#settings .wallet-settings{flex-wrap:wrap;gap:12px}
+#settings .wallet-settings>div:first-child{display:grid;gap:4px;flex:1;min-width:120px}
+#settings #ton-connect{min-width:0;max-width:100%;margin-left:auto;flex:0 1 auto}
 @media(max-width:760px){.topbar{padding:115px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
 /* TONBAY BOTTOM NAVIGATION */
 .bottom-tabs {
@@ -473,7 +476,6 @@ document.addEventListener('click',function(e){
     <button class="balance" id="ton-balance" onclick="openDeposit()">— TON</button>
   </div>
   <div class="right-area">
-    <div id="ton-connect"></div>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
@@ -740,7 +742,7 @@ document.addEventListener('click',function(e){
     <h1 class="page-title">Settings</h1><p class="subtitle">TONBAY preferences.</p>
     <div class="panel">
       <div class="settings-row"><strong>Account</strong><span>Telegram</span></div>
-      <div class="settings-row"><strong>Wallet</strong><span>TON Connect</span></div>
+      <div class="settings-row wallet-settings"><div><strong>TON Wallet</strong><span>Manage your connected wallet</span></div><div id="ton-connect"></div></div>
       <div class="settings-row"><strong>Theme</strong><span>Dark blue</span></div>
       <div class="settings-row"><strong>Deposits</strong><span id="deposit-status">Unavailable</span></div>
     </div>
@@ -1121,7 +1123,13 @@ async function showHistory(offset=0) {
 async function requestWithdrawal(){
   if(sending) return;
   const account=tonConnectUI?.account;
-  if(!account||account.chain!=='-239') return alert('Connect a TON mainnet wallet first.');
+  if(!account){
+    if(!tonConnectUI) return alert('Wallet connection unavailable.');
+    closeDeposit();
+    try { await tonConnectUI.openModal(); } catch { await openDeposit(); }
+    return;
+  }
+  if(account.chain!=='-239') return alert('Connect a TON mainnet wallet first.');
   const amount=byId('deposit-amount').value.trim().replace(',','.');
   if(!amount) return alert('Enter a TON amount.');
   const destination=account.address;
