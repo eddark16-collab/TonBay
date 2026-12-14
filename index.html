@@ -224,19 +224,48 @@ footer {
     <div class="panel"><h2>How it works</h2><p class="status">Connect your wallet, open Storage and choose Sell next to an NFT. A request is not a completed sale and will not make the NFT live on the marketplace.</p></div>
   </section>
 
-  <section class="page" id="profile">
-    <h1 class="page-title">My Profile</h1><p class="subtitle">Your TONBAY account.</p>
-    <div class="panel"><h2>Wallet</h2><div class="status" id="wallet-status">Wallet not connected.</div></div>
-    <div class="panel">
-  <h2>Telegram Account</h2>
-  <p class="status" id="telegram-username">Loading Telegram profile...</p>
+<section class="page" id="profile">
+  <h1 class="page-title">My Profile</h1>
+  <p class="subtitle">Your TONBAY account overview.</p>
+
+  <div class="panel">
+    <h2>👤 My Account</h2>
+    <p class="status" id="telegram-username">Loading Telegram profile...</p>
+    <p class="status" id="wallet-status">Wallet not connected.</p>
+  </div>
+
+  <div class="panel">
+    <h2>💎 My TON Wallet</h2>
+    <h1>TON</h1>
+    <p class="status">Your wallet balance will appear here.</p>
+    <button class="buy-button" onclick="openDeposit()">Deposit</button>
+  </div>
+
+  <div class="action-list">
+    <div class="action-card">
+      <strong>🎁 My Gifts</strong>
+      <p>View your NFT gifts.</p>
     </div>
-<div class="panel">
-  <h2>My Listings</h2>
-  <p class="status" id="my-listings-status">Loading your listings...</p>
-  <div id="my-listings"></div>
-</div>
-  </section>
+    <div class="action-card">
+      <strong>🏷️ My Listings</strong>
+      <p>Manage your sale requests.</p>
+    </div>
+    <div class="action-card">
+      <strong>📊 Statistics</strong>
+      <p>Your marketplace activity.</p>
+    </div>
+    <div class="action-card">
+      <strong>⚙️ Settings</strong>
+      <p>Account preferences.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>My Listings</h2>
+    <p class="status" id="my-listings-status">Loading your listings...</p>
+    <div id="my-listings"></div>
+  </div>
+</section>
 
   <section class="page" id="settings">
     <h1 class="page-title">Settings</h1><p class="subtitle">TONBAY preferences.</p>
