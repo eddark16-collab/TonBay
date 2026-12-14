@@ -281,7 +281,7 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 #profile-ton-balance { overflow-wrap:anywhere; font-size:clamp(13px,4cqw,20px) }
 .profile-stat > div { min-width:0 }
 .profile-stat-icon { flex-shrink:0 }
-#ton-balance { padding:5px 10px 5px 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:48vw;white-space:normal;overflow-wrap:anywhere }
+#ton-balance,#header-tier { padding:5px 10px 5px 5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:48vw;white-space:normal;overflow-wrap:anywhere }
 #ton-balance #header-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;object-fit:cover}
 #ton-balance-value{min-width:0;text-align:left}
 .gift-bottom { flex-wrap:wrap; gap:6px }
@@ -483,10 +483,10 @@ document.addEventListener('click',function(e){
 #filter-picker-close{width:42px;height:42px;display:grid;place-items:center}
 #filter-picker button:focus-visible,#more-filters button:focus-visible{outline:2px solid #1ebfff;outline-offset:2px}
 #filter-picker input:focus{outline:none;border-color:#1ebfff}
-#header-tier{display:flex;align-items:center;gap:8px;padding:6px 10px}#header-tier span{display:grid;gap:2px}#header-tier small{font-size:10px;color:#a3bfdb}#header-tier strong{font-size:13px}#header-tier svg{width:20px;color:#75d9ff}
+#header-tier{box-sizing:border-box;min-height:40px}#header-tier span{display:block}#header-tier strong{font:inherit;color:inherit}#header-tier .tier-badge{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:50%;color:var(--tier-color,#a3bfdb);background:color-mix(in srgb,var(--tier-color,#a3bfdb) 16%,transparent)}#header-tier .tier-badge svg{width:19px;height:19px;color:inherit}
 .topbar .settings-button{display:none!important}body:has(#profile.active) .topbar .settings-button{display:grid!important}body:has(#profile.active) #ton-balance{display:none!important}
 body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;background:linear-gradient(155deg,#0b2947,#071e36) padding-box,linear-gradient(165deg,#317bb4,#0b2745 49%,#1a4264) border-box;border:1.5px solid transparent;border-radius:16px;box-shadow:inset 0 1px 9px #1874bf26,0 5px 14px #0002;padding:0;width:40px;height:40px;min-width:40px;min-height:40px;font-size:20px;color:#75d9ff}body:has(#profile.active) .topbar .settings-button svg{width:20px;height:20px;filter:none}
-#header-tier{color:var(--tier-color,#a3bfdb);border-color:var(--tier-color,#317bb4)}#header-tier svg{color:inherit}#tier-dialog{width:min(90vw,380px);box-sizing:border-box;background:#0c2035;color:#e4f2ff;border:1px solid #31577b;border-radius:22px;padding:18px;max-height:80dvh;overflow:auto}#tier-dialog::backdrop{background:#020a14c9}#tier-dialog header{display:flex;justify-content:space-between;align-items:center}#tier-hero{text-align:center;padding:20px;color:var(--tier-color,#a3bfdb)}#tier-hero svg{width:54px;height:54px}#tier-progress{width:100%;accent-color:var(--tier-color,#75d9ff)}#tier-levels>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #23496b;border-radius:12px;margin-top:7px;background:#112843}#tier-levels small{margin-left:auto;color:#a3bfdb}
+#tier-dialog{width:min(90vw,380px);box-sizing:border-box;background:#0c2035;color:#e4f2ff;border:1px solid #31577b;border-radius:22px;padding:18px;max-height:80dvh;overflow:auto}#tier-dialog::backdrop{background:#020a14c9}#tier-dialog header{display:flex;justify-content:space-between;align-items:center}#tier-hero{text-align:center;padding:20px;color:var(--tier-color,#a3bfdb)}#tier-hero svg{width:54px;height:54px}#tier-progress{width:100%;accent-color:var(--tier-color,#75d9ff)}#tier-levels>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #23496b;border-radius:12px;margin-top:7px;background:#112843}#tier-levels small{margin-left:auto;color:#a3bfdb}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -501,7 +501,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   
   <div class="left-area">
     
-    <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i><span><small>Member tier</small><strong id="header-tier-value">—</strong></span></button>
+    <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><span class="tier-badge"><i data-lucide="shield"></i></span><span><strong id="header-tier-value">—</strong></span></button>
   </div>
   <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
