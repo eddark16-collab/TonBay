@@ -459,7 +459,19 @@ document.addEventListener('click',function(e){
  const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:'none'}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
 },true);
 </script>
-</head>
+<style>
+#more-filters .filter-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-width:0}
+#more-filters .filter-picker-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#more-filters select[hidden]{display:none!important}
+#filter-picker{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:80dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:1px solid #244663;border-radius:22px 22px 0 0;background:#0c2035;color:#e4f2ff;overflow:hidden}
+#filter-picker::backdrop{background:#020a14b8}
+#filter-picker .picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#filter-picker button,#filter-picker input{box-sizing:border-box;background:#112b46;color:#e4f2ff;border:1px solid #254966;border-radius:12px;padding:12px;font:inherit}
+#filter-picker input{width:100%;margin-bottom:10px}
+#filter-picker-list{display:grid;gap:6px;max-height:50dvh;overflow:auto;overscroll-behavior:contain}
+#filter-picker-list button{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:44px}
+#filter-picker-list button[aria-selected=true]{border-color:#43caff;color:#73d9ff;background:#153b59}
+</style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
 <div class="splash-snow" aria-hidden="true"><span style="left:0%;font-size:7px;--duration:5s;--delay:-0s">❄</span><span style="left:37%;font-size:9px;--duration:6s;--delay:-1.7s">·</span><span style="left:74%;font-size:11px;--duration:7s;--delay:-3.4s">·</span><span style="left:11%;font-size:13px;--duration:8s;--delay:-5.1s">❄</span><span style="left:48%;font-size:15px;--duration:9s;--delay:-6.8s">·</span><span style="left:85%;font-size:7px;--duration:10s;--delay:-8.5s">·</span><span style="left:22%;font-size:9px;--duration:11s;--delay:-0.1999999999999993s">❄</span><span style="left:59%;font-size:11px;--duration:5s;--delay:-1.9000000000000004s">·</span><span style="left:96%;font-size:13px;--duration:6s;--delay:-3.5999999999999996s">·</span><span style="left:33%;font-size:15px;--duration:7s;--delay:-5.299999999999999s">❄</span><span style="left:70%;font-size:7px;--duration:8s;--delay:-7s">·</span><span style="left:7%;font-size:9px;--duration:9s;--delay:-8.7s">·</span><span style="left:44%;font-size:11px;--duration:10s;--delay:-0.3999999999999986s">❄</span><span style="left:81%;font-size:13px;--duration:11s;--delay:-2.099999999999998s">·</span><span style="left:18%;font-size:15px;--duration:5s;--delay:-3.8000000000000007s">·</span><span style="left:55%;font-size:7px;--duration:6s;--delay:-5.5s">❄</span><span style="left:92%;font-size:9px;--duration:7s;--delay:-7.199999999999999s">·</span><span style="left:29%;font-size:11px;--duration:8s;--delay:-8.899999999999999s">·</span><span style="left:66%;font-size:13px;--duration:9s;--delay:-0.5999999999999979s">❄</span><span style="left:3%;font-size:15px;--duration:10s;--delay:-2.299999999999997s">·</span><span style="left:40%;font-size:7px;--duration:11s;--delay:-4s">·</span><span style="left:77%;font-size:9px;--duration:5s;--delay:-5.699999999999996s">❄</span><span style="left:14%;font-size:11px;--duration:6s;--delay:-7.399999999999999s">·</span><span style="left:51%;font-size:13px;--duration:7s;--delay:-9.100000000000001s">·</span></div>
@@ -1607,5 +1619,35 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
-</body>
+<dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
+<script>
+(function(){
+ const dialog=document.getElementById('filter-picker'),search=document.getElementById('filter-picker-search'),list=document.getElementById('filter-picker-list');
+ let active=null;
+ function draw(){
+ if(!active)return;
+ const q=search.value.trim().toLowerCase();list.replaceChildren();
+ for(const option of active.options){
+ if(!option.text.toLowerCase().includes(q))continue;
+ const b=document.createElement('button');b.type='button';b.setAttribute('aria-selected',String(option.selected));
+ const label=document.createElement('span');label.textContent=option.value?option.text:'All '+active.getAttribute('aria-label').toLowerCase();b.append(label);
+ if(option.selected){const tick=document.createElement('span');tick.textContent='✓';b.append(tick)}
+ b.onclick=()=>{active.value=option.value;const selected=active;dialog.close();selected.dispatchEvent(new Event('change',{bubbles:true}));sync()};list.append(b);
+ }
+ if(!list.children.length)list.textContent='No matching options';
+ }
+ const pairs=[];
+ function sync(){for(const [select,button] of pairs){button.firstChild.textContent=select.selectedOptions[0]?.text||select.getAttribute('aria-label')}if(dialog.open)draw()}
+ for(const select of document.querySelectorAll('#more-filters select')){
+ const button=document.createElement('button');button.type='button';button.className='filter-picker-trigger';button.setAttribute('aria-haspopup','dialog');
+ const label=document.createElement('span'),arrow=document.createElement('span');arrow.textContent='⌄';button.append(label,arrow);
+ select.hidden=true;select.after(button);pairs.push([select,button]);
+ button.onclick=()=>{active=select;document.getElementById('filter-picker-title').textContent=select.getAttribute('aria-label');search.value='';draw();dialog.showModal()};
+ select.addEventListener('change',sync);new MutationObserver(sync).observe(select,{childList:true,subtree:true});
+ }
+ document.getElementById('filter-picker-close').onclick=()=>dialog.close();search.oninput=draw;
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)dialog.close()}});
+ document.addEventListener('click',()=>queueMicrotask(sync));sync();
+})();
+</script></body>
 </html>
