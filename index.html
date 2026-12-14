@@ -501,6 +501,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 @keyframes tierEmblemEnter{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @keyframes tierContentEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
+#tier-dialog{--tier-top:max(115px,calc(var(--safe,0px) + 12px));--tier-bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px) + 12px));position:fixed;inset:var(--tier-top) 0 var(--tier-bottom);margin:auto;width:min(calc(100vw - 32px),400px);height:fit-content;max-height:min(72dvh,calc(100dvh - var(--tier-top) - var(--tier-bottom)));overflow-y:auto;overscroll-behavior:contain;padding:12px}
+#tier-hero{padding:14px 10px;margin-bottom:8px}.tier-emblem{width:68px;height:68px;margin-bottom:8px}.tier-card{padding:10px;margin:8px 0}#tier-dialog header{margin-bottom:10px}.tier-section-heading{margin-top:14px}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
