@@ -1,8 +1,12 @@
 const {db}=require('../lib/ton');
 const verify=require('../lib/telegram');
-const {enabled,custody,findGift}=require('../lib/gifts');
+const {availability,enabled,custody,findGift}=require('../lib/gifts');
 
 module.exports=async(req,res)=>{
+  if (req.method==='GET') {
+    res.setHeader('Cache-Control','public, s-maxage=120');
+    return res.json(await availability());
+  }
   res.setHeader('Cache-Control','no-store');
   if (req.method!=='POST') return res.status(405).end();
   if (!enabled) return res.json({enabled:false});
