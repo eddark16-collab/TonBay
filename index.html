@@ -293,6 +293,37 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #admin-panel button{padding:11px;margin:6px 4px 4px 0;border:1px solid #31618d;background:#173d61;color:white;border-radius:12px}
 #admin-search{display:flex;align-items:center;gap:6px}
 #admin-search input{min-width:0;flex:1}
+#deposit-modal{position:fixed;inset:0;z-index:9999;background:#010713cb;align-items:center;justify-content:center;padding:14px}
+#deposit-modal #ton-sheet{width:min(100%,390px);display:flex;flex-direction:column;background:#102139;border:1px solid #28415e;border-radius:24px;padding:18px;max-height:min(82dvh,calc(100dvh - 92px));overflow:hidden;color:#f5faff;box-shadow:0 20px 60px #0006}
+#ton-sheet [hidden],#ton-sheet[data-view=deposit] .ton-out,#ton-sheet[data-view=withdraw] .ton-in{display:none!important}
+#ton-sheet header,#ton-sheet label,.ton-total,.ton-input,#pending-list button{display:flex;align-items:center;justify-content:space-between}
+#ton-sheet header,#ton-sheet label{font-size:14px;color:#bfd0e3}
+#ton-sheet button{box-shadow:none;text-shadow:none;cursor:pointer;border:none;background:none;color:inherit;min-height:40px;border-radius:12px;font-size:14px;font-weight:600;padding:0 9px}
+#ton-sheet header button{background:#20344d;width:40px;border-radius:50%;font-size:25px;line-height:1}
+.ton-total{justify-content:flex-start;gap:10px;font-size:clamp(22px,7vw,31px);letter-spacing:-.6px;overflow-wrap:anywhere;margin:3px 0 20px}
+.ton-total svg{flex-shrink:0}
+.ton-switch{display:grid;grid-template-columns:repeat(3,1fr);background:#08172a;border-radius:15px;padding:4px}
+#ton-sheet .ton-switch button{font-size:13px;padding:0;color:#a9bed6}
+#ton-sheet .ton-switch [aria-pressed=true]{background:#214364;color:#fff}
+#ton-body{overflow:auto;overscroll-behavior:contain;min-height:0;margin-top:16px;overflow-wrap:anywhere}
+#ton-sheet small,#deposit-message,#ton-form>div:not(.ton-input),#wallet-history{font-size:13px;color:#aac0d9;line-height:1.45}
+.ton-input{margin:8px 0 10px;background:#09192d;border:1px solid #315170;border-radius:14px;padding:0 15px;color:#70cfff}
+.ton-input b{flex:none;white-space:nowrap}
+#ton-sheet[data-view=withdraw] #pending-shortcut{display:none}
+#ton-pending summary{color:#ffd591;cursor:pointer;padding:8px 0 12px;font-size:14px}
+.ton-input:focus-within{border-color:#4dbbff}
+#ton-sheet #deposit-amount{width:100%;min-width:0;color:white;font-size:23px;background:none;margin:0;padding:14px 0;border:none;outline:none}
+#ton-sheet .deposit-action{margin:15px 0 0;background:#41baff;color:#04182a;width:100%;font-size:16px;font-weight:700;height:48px}
+#ton-sheet button:disabled{opacity:.5}
+#ton-sheet #pending-shortcut{width:100%;margin-top:8px;font-size:13px;color:#ffd591;background:#ffc26b0d}
+#deposit-message{margin:10px 0 0}
+#deposit-message:empty,#pending-list:empty{display:none}
+#ton-sheet #pending-list{max-height:none;margin:0;overflow:visible}
+#ton-sheet #pending-list button{width:100%;font-size:13px;background:#192f48;color:#eee;margin-bottom:6px;gap:6px;text-align:left;padding:10px}
+#pending-list b{color:#6ccfff}
+#ton-sheet h4{margin:14px 0 8px}
+#wallet-history p{border-top:1px solid #27405b;padding-top:10px}
+@media(max-height:520px){#deposit-modal #ton-sheet{max-height:92dvh;overflow:auto}#ton-body{overflow:visible;flex-shrink:0}}
 </style>
 </head>
 <body>
@@ -308,27 +339,35 @@ body.wallet-confirming .bottom-tabs { display:none !important }
   </div>
 </div>
 
-<div id="deposit-modal" style="display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:22px;width:100%;max-width:360px;">
-    <h2>TON balance</h2>
-    <p id="wallet-total"></p>
-    <details ontoggle="if(this.open) showHistory()">
-      <summary style="cursor:pointer;padding:12px 0;color:#65ceff">Transaction history</summary>
-      <div id="wallet-history" style="overflow-wrap:anywhere;font-size:13px"></div>
-    </details>
-    <label for="deposit-amount">Amount in TON</label>
-    <input class="search" id="deposit-amount" inputmode="decimal" placeholder="0.1 – 10000" maxlength="15">
-    <p id="deposit-disclosure">TON mainnet only. Funds go to TonBay. Gift purchases unavailable. Network fees apply.</p>
-    <button id="deposit-start" disabled onclick="startDeposit()" class="deposit-action deposit-primary">Continue to wallet</button>
-    <button id="withdraw" class="deposit-action" onclick="requestWithdrawal()">Withdraw TON</button>
-    <small>Manual approval · minimum 0.1 TON. Funds are reserved until paid or cancelled. Cancel queued requests in history.</small>
-    <button id="wallet-open" style="display:none" class="deposit-action deposit-primary">Open wallet</button>
-    <button onclick="closeDeposit()" class="deposit-action">Close</button>
-    <div id="pending-list"></div>
-    <p role="status" id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
+<div id="deposit-modal" style="display:none" role="dialog" aria-modal="true" aria-label="TON balance">
+  <div id="ton-sheet" data-view="deposit">
+    <header><span>Available balance</span><button aria-label="Close" onclick="closeDeposit()">×</button></header>
+    <div class="ton-total"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#159eeb"/><path d="M7 10 Q6 8 9 8 H23 Q26 8 25 10 L16 25 Z M16 8V25" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg><strong id="wallet-total">— TON</strong></div>
+    <div class="ton-switch">
+      <button data-mode="deposit" onclick="walletView('deposit')">Deposit</button>
+      <button data-mode="withdraw" onclick="walletView('withdraw')">Withdraw</button>
+      <button data-mode="history" onclick="walletView('history')">History</button>
+    </div>
+    <div id="ton-body">
+      <div id="ton-form">
+        <label for="deposit-amount">Amount <small>Min 0.1 TON</small></label>
+        <div class="ton-input"><input id="deposit-amount" inputmode="decimal" placeholder="0.00" maxlength="15" autocomplete="off"><b>TON</b></div>
+        <div class="ton-in">TON mainnet only. Network fees apply.</div>
+        <div class="ton-out">Manual approval. Funds are reserved until paid or cancelled in History.</div>
+        <button id="deposit-start" disabled onclick="startDeposit()" class="ton-in deposit-action">Continue to wallet</button>
+        <button id="wallet-open" style="display:none" class="ton-in deposit-action">Open wallet</button>
+        <button id="withdraw" class="ton-out deposit-action" onclick="requestWithdrawal()">Withdraw TON</button>
+        <button id="pending-shortcut" hidden onclick="byId('ton-pending').open=true;walletView('history')"></button>
+      </div>
+      <p role="status" id="deposit-message"></p>
+      <div id="ton-activity" hidden>
+        <details id="ton-pending"><summary id="pending-caption"></summary><div id="pending-list"></div></details>
+        <h4>Transactions</h4>
+        <div id="wallet-history"></div>
+      </div>
+    </div>
   </div>
 </div>
-
 <nav class="tabs bottom-tabs">
   <button class="tab active" onclick="showPage('market',this)">
     <i data-lucide="store"></i>
@@ -696,6 +735,20 @@ function formatTon(nano) {
   const digits = String(nano).padStart(10,'0');
   return (digits.slice(0,-9)+'.'+digits.slice(-9)).replace(/0+$/,'').replace(/\.$/,'')+' TON';
 }
+function walletView(view){
+  const sheet=byId('ton-sheet');
+  if(view!==sheet.dataset.view){
+    if(cancelPreparation) cancelPreparation();
+    byId('deposit-amount').value='';
+    notifyDeposit('');
+  }
+  sheet.dataset.view=view;
+  sheet.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)));
+  byId('ton-form').hidden=view==='history';
+  byId('ton-activity').hidden=view!=='history';
+  byId('ton-body').scrollTop=0;
+  if(view==='history') showHistory();
+}
 let historyVersion=0;
 async function showHistory(offset=0) {
   const version=++historyVersion;
@@ -752,8 +805,8 @@ async function requestWithdrawal(){
   button.disabled=true;
   try {
     await depositApi({action:'withdraw',amount,destination});
-    byId('wallet-history').parentElement.open=true;
-    notifyDeposit('Withdrawal queued. Check history for updates.');
+    walletView('history');
+    notifyDeposit('Withdrawal queued.');
   } catch(e){alert(e.message+' Check history before retrying.')}
   finally {await refreshBalance().catch(()=>showHistory());button.disabled=false}
 }
@@ -846,30 +899,40 @@ async function refreshBalance() {
   const state = await depositApi({action:'state'});
   byId('admin-panel').hidden=!state.admin;
   const balance = formatTon(state.nano);
-  byId('wallet-total').textContent='Available · '+balance;
-  if (byId('wallet-history').parentElement.open) showHistory();
+  byId('wallet-total').textContent=balance;
+  if (!byId('ton-activity').hidden) showHistory();
   byId('profile-ton-balance').textContent = byId('ton-balance').textContent = balance;
   byId('deposit-status').textContent = state.enabled ? 'TON mainnet' : 'Unavailable';
   byId('deposit-start').disabled = !state.enabled || sending;
+  const shortcut=byId('pending-shortcut');
+  shortcut.hidden=byId('ton-pending').hidden=!state.pending.length;
+  byId('pending-caption').textContent='Pending deposits ('+state.pending.length+')';
+  shortcut.textContent=state.pending.length+' pending · Check before paying again ›';
   const list = byId('pending-list');
   list.replaceChildren();
   for (const entry of state.pending) {
     const button = document.createElement('button');
-    button.className='deposit-action';
-    button.textContent='Check '+formatTon(entry.amount_nano)+' · '+new Date(entry.created_at).toLocaleString();
+    const info=document.createElement('span');
+    info.textContent=formatTon(entry.amount_nano)+' · '+new Date(entry.created_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const check=document.createElement('b');
+    check.textContent='Check';
+    button.append(info,check);
     button.onclick=()=>checkPayment(entry.id,0);
     list.append(button);
   }
   return state;
 }
 async function openDeposit() {
+  walletView('deposit');
+  byId('ton-pending').open=false;
+  byId('deposit-amount').value='';
   byId('deposit-modal').style.display='flex';
   byId('deposit-start').disabled=true;
   notifyDeposit('Checking availability…');
   try {
     const state = await refreshBalance();
     notifyDeposit(!state.enabled ? 'Deposits are not active.' :
-      state.pending.length ? 'Check previous requests below. Do not pay twice.' : '');
+      '');
     if (state.pending.length && !polling) checkPayment(state.pending[0].id,0);
   } catch(e) { notifyDeposit(e.message); }
 }
@@ -887,7 +950,7 @@ async function checkPayment(depositId, attempts) {
       notifyDeposit('Payment confirmed. Your balance has been updated.');
       return;
     }
-    notifyDeposit('Awaiting confirmation. Do not send again. You can check later from Balance.');
+    if(!sending && byId('ton-sheet').dataset.view==='history') notifyDeposit('Awaiting confirmation. Do not resend.');
   } catch(e) { notifyDeposit('Verification unavailable. Check later. Do not send again.'); }
   finally { checking=false; }
   if (attempts>0) polling=setTimeout(()=>checkPayment(depositId,attempts-1),10000);
@@ -958,6 +1021,8 @@ async function startDeposit() {
     byId('deposit-start').disabled=false;
   }
   byId('deposit-modal').style.display='flex';
+  byId('ton-pending').open=true;
+  walletView('history');
   notifyDeposit('Checking wallet response…');
   await refreshBalance().catch(()=>{});
   checkPayment(request.id,18);
@@ -1197,9 +1262,6 @@ async function refreshGifts() {
     byId('gift-storage').hidden=!marketReady;
     byId('market-disclosure').hidden=!marketReady;
     byId('market-notice').hidden=marketReady;
-    byId('deposit-disclosure').textContent=marketReady?
-      'TON mainnet only. Purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. Network fees apply.':
-      'TON mainnet only. Gift purchases unavailable. Network fees apply.';
     if (marketReady) {
       byId('profile-gift-count').textContent=storedGifts.length;
       const grid=byId('stored-grid');
