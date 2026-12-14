@@ -541,6 +541,25 @@ footer {
     font-size: 12px;
   }
 }
+  
+/* FINAL TONBAY MOUNTAIN COVER FIX */
+#profile .profile-cover {
+  height: 190px !important;
+  min-height: 190px;
+  background-image:
+    linear-gradient(rgba(0,35,75,.08),rgba(0,20,45,.25)),
+    url("https://www.fluxys.com/-/media/project/fluxys/public/corporate/fluxyscom/content/hero/rebrand-hero-images/fluxswiss-landing-page.jpg?hash=A7704E5368DF543192337DA7A46DB6AD&w=1700") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+#profile .profile-cover::before,
+#profile .profile-cover::after {
+  display: none !important;
+  content: none !important;
+}
+
 </style>
 </head>
 <body>
