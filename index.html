@@ -220,20 +220,20 @@ main:has(#profile.active) {
   border:1.5px solid transparent; border-radius:clamp(14px,5cqw,25px);
   box-shadow:inset 0 1px 9px #1874bf26,0 5px 14px #0002;
 }
-.profile-stat { flex:1; min-width:0; min-height:19cqw; gap:2.5cqw; text-align:left }
+.profile-stat { flex:1; min-width:0; min-height:max(48px,15cqw); gap:2cqw; text-align:left }
 .profile-stat strong,.profile-invite strong { font-size:1.28em }
 .profile-stat small { display:block; margin-top:4px; font-size:1em; color:#caddf3 }
 .profile-stat-icon {
-  display:grid; place-items:center; width:11cqw; height:11cqw; border-radius:50%;
+  display:grid; place-items:center; width:9cqw; height:9cqw; border-radius:50%;
   background:#07417a; box-shadow:0 0 14px #009dff40;
 }
 .ton-symbol { background:#009aff }
-#profile svg { width:7cqw; height:7cqw; filter:drop-shadow(0 0 7px #00acff) }
-.profile-shortcuts { gap:3cqw; margin:6cqw 0 }
-.profile-shortcut { flex:1; padding:0; min-width:0; flex-direction:column; gap:2cqw; height:23cqw; font-size:min(3.58cqw,16px) }
+#profile svg { width:6cqw; height:6cqw; filter:drop-shadow(0 0 7px #00acff) }
+.profile-shortcuts { gap:3cqw; margin:4cqw 0 }
+.profile-shortcut { flex:1; padding:0; min-width:0; flex-direction:column; gap:1.5cqw; height:max(48px,18cqw); font-size:min(3.58cqw,16px) }
 .profile-shortcut svg { color:#62e6ff }
 .profile-invite {
-  justify-content:flex-start; text-align:left; gap:3cqw; padding:4cqw;
+  justify-content:flex-start; text-align:left; gap:3cqw; padding:2.5cqw;
 }
 .profile-invite,.category.active,.buy-button,.inventory-item button,.deposit-primary,
 #ton-connect button[data-tc-connect-button] {
@@ -243,7 +243,7 @@ main:has(#profile.active) {
   box-shadow:inset -9px 0 18px #00aeff87,4px 0 15px #009fff54;
 }
 .profile-invite p { margin:4px 0 0; color:#d0e6ff }
-.profile-invite svg:first-child { color:#20baff; width:10cqw; height:9cqw }
+.profile-invite svg:first-child { color:#20baff; width:8cqw; height:7.2cqw }
 .profile-invite svg:last-child { margin-left:auto }
 #profile-listings { text-align:left; overflow-wrap:anywhere; margin:18px 0 }
 .bottom-tabs {
