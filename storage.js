@@ -79,7 +79,15 @@ function renderStorage() {
     } else {
       empty.classList.add('storage-pepe-empty');
       const art=adminNode(empty,'div','');art.className='storage-pepe-art';
-      art.innerHTML=`<svg viewBox="0 0 220 180" width="180" height="148" role="img" aria-label="A happy Pepe frog holding a heart"><defs><radialGradient id="pepeGlow"><stop stop-color="#38aaff" stop-opacity=".22"/><stop offset="1" stop-color="#38aaff" stop-opacity="0"/></radialGradient></defs><ellipse cx="110" cy="95" rx="105" ry="85" fill="url(#pepeGlow)"/><g class="pepe-bob" stroke="#183c2b" stroke-width="3" stroke-linejoin="round"><path d="M52 169 Q48 124 78 112 L142 112 Q173 125 170 169Z" fill="#3879ac"/><path d="M46 82 Q35 56 56 39 Q68 28 85 40 Q109 22 132 40 Q151 27 166 44 Q183 62 174 85 Q185 112 160 127 Q111 147 61 124 Q38 109 46 82Z" fill="#76ad49"/><path d="M49 76 Q49 44 77 46 Q99 45 105 73 Q77 83 49 76Z M115 73 Q121 45 146 46 Q169 48 171 76 Q143 83 115 73Z" fill="#eaf0cf"/><g class="pepe-eyes" fill="#182b22" stroke="none"><ellipse cx="82" cy="65" rx="6" ry="10"/><ellipse cx="139" cy="65" rx="6" ry="10"/></g><path d="M48 95 Q75 108 110 102 Q144 108 174 95 Q166 124 111 127 Q57 124 48 95Z" fill="#b6c96a"/><path d="M56 101 Q111 124 166 101" fill="none" stroke="#684b34" stroke-width="5" stroke-linecap="round"/><g class="pepe-heart"><path d="M110 158 C95 145 69 131 69 111 C69 90 95 85 110 104 C125 85 151 90 151 111 C151 131 125 145 110 158Z" fill="#f64d68" stroke="#a52e48"/><path d="M79 110 Q80 99 92 99" stroke="#ffb1bd" stroke-width="4" fill="none" stroke-linecap="round"/></g><path d="M52 131 Q62 116 79 124 Q91 132 84 143 Q73 152 58 145Z M168 131 Q158 116 141 124 Q129 132 136 143 Q147 152 162 145Z" fill="#76ad49"/></g></svg>`;
+      const player=adminNode(art,'div','');player.className='pepe-nft-player';
+      const fallback=document.createElement('img');fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
+      const heart=adminNode(art,'span','❤️');heart.className='pepe-nft-heart';heart.setAttribute('aria-hidden','true');
+      if(window.lottie&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const animation=window.lottie.loadAnimation({container:player,renderer:'svg',loop:true,autoplay:true,path:'https://cdn.changes.tg/gifts/models/Plush%20Pepe/lottie/Original.json'});
+        animation.addEventListener('DOMLoaded',()=>fallback.remove());
+        const observer=new MutationObserver(()=>{if(!player.isConnected){animation.destroy();observer.disconnect();}});
+        observer.observe(grid,{childList:true});
+      }
       adminNode(empty,'strong','Your storage is empty');
       adminNode(empty,'span','Give your first collectible a home!');
       adminNode(empty,'button','Deposit Gift',()=>{toggleGiftHelp(true);byId('gift-help').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
