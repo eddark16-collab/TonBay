@@ -607,6 +607,136 @@ footer {
   content: none !important;
 }
 
+/* TONBAY FINAL PROFILE DESIGN */
+#profile .profile-hero {
+  position:relative!important;
+  overflow:hidden!important;
+  padding:0 16px 18px!important;
+  border:1px solid rgba(75,174,235,.28)!important;
+  border-radius:28px!important;
+  background:
+    linear-gradient(to bottom,
+      rgba(3,20,42,.02) 0%,
+      rgba(3,20,42,.08) 34%,
+      rgba(3,20,42,.55) 57%,
+      #071d30 78%,
+      #071d30 100%),
+    url("./profile-mountains.png") center top / 100% 330px no-repeat!important;
+}
+
+#profile .profile-cover {
+  height:118px!important;
+  margin:0 -16px!important;
+  background:none!important;
+}
+
+#profile .profile-cover::before,
+#profile .profile-cover::after {
+  display:none!important;
+  content:none!important;
+}
+
+#profile .profile-avatar {
+  display:block!important;
+  width:96px!important;
+  height:96px!important;
+  margin:-48px auto 0!important;
+  border:4px solid #32c5ff!important;
+  box-shadow:0 0 18px rgba(35,184,255,.48)!important;
+}
+
+#profile .profile-name-row {
+  justify-content:center!important;
+  gap:8px!important;
+  margin-top:12px!important;
+}
+
+#profile .profile-name {
+  font-size:24px!important;
+  line-height:1.2!important;
+  margin:0!important;
+}
+
+#profile .profile-member {
+  margin:8px 0 18px!important;
+  font-size:16px!important;
+}
+
+#profile .profile-stats {
+  gap:10px!important;
+}
+
+#profile .profile-stat {
+  min-height:78px!important;
+  padding:10px 9px!important;
+  gap:9px!important;
+  border-radius:19px!important;
+}
+
+#profile .profile-stat-icon {
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  flex-basis:44px!important;
+  font-size:23px!important;
+}
+
+#profile .profile-stat strong {font-size:16px!important}
+#profile .profile-stat small {font-size:12px!important}
+
+#profile .profile-shortcuts {
+  gap:9px!important;
+  margin:18px 0!important;
+}
+
+#profile .profile-shortcut {
+  min-height:92px!important;
+  padding:10px 5px!important;
+  gap:8px!important;
+  border-radius:19px!important;
+  font-size:27px!important;
+}
+
+#profile .profile-shortcut strong {
+  font-size:12px!important;
+}
+
+#profile .profile-invite {
+  min-height:76px!important;
+  padding:13px 14px!important;
+  margin:16px 0!important;
+  gap:11px!important;
+  border-radius:20px!important;
+}
+
+#profile .profile-invite > span {font-size:25px!important}
+#profile .profile-invite strong {font-size:17px!important}
+#profile .profile-invite p {
+  margin:3px 0 0!important;
+  font-size:12px!important;
+}
+
+@media(max-width:420px) {
+  #profile .profile-hero {background-size:100% 310px!important}
+  #profile .profile-cover {height:108px!important}
+  #profile .profile-avatar {
+    width:88px!important;
+    height:88px!important;
+    margin-top:-44px!important;
+  }
+  #profile .profile-stat {
+    min-height:72px!important;
+    padding:8px 7px!important;
+  }
+  #profile .profile-stat-icon {
+    width:39px!important;
+    height:39px!important;
+    min-width:39px!important;
+    flex-basis:39px!important;
+  }
+  #profile .profile-shortcut {min-height:84px!important}
+}
+
 </style>
 </head>
 <body>
