@@ -359,7 +359,9 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #filter-control{display:flex;align-items:center;justify-content:center;gap:8px}
 #filter-control svg{width:16px;height:16px}
 #market .search,#fav-toggle{height:44px}
-#fav-toggle{flex:0 0 44px;display:grid;place-items:center;padding:0}
+#fav-toggle{box-sizing:border-box;flex:0 0 44px;width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;max-height:44px;align-self:center;display:grid;place-items:center;padding:0;margin:0}
+#market .tools{align-items:center}
+#market .tools .search{box-sizing:border-box;width:0;flex:1 1 0;min-width:0;height:44px}
 #fav-toggle[aria-pressed=true],.heart[aria-pressed=true]{color:#ff759f;border-color:#bb537a}
 #floor-strip{display:flex;gap:8px;overflow:auto}
 #floor-strip button,.reset-filter{margin-top:10px;white-space:nowrap;font-size:12px;color:#72dcff}
