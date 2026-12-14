@@ -415,6 +415,10 @@ body:has(#profile.active) .profile-brand svg {
 body:has(#profile.active) .topbar .settings-button svg {
   filter:drop-shadow(0 1px 3px #00152caa);
 }
+#ton-sheet .transaction-support{padding:8px 0 14px;color:#b6cde6;font-size:13px;line-height:1.6}
+#ton-sheet .transaction-support summary,#ton-sheet .transaction-support a{color:#78dcff;cursor:pointer}
+#ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
+#ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
 <link rel="stylesheet" href="/insights.css?v=2">
 <style>
@@ -956,6 +960,45 @@ function walletView(view){
   if(view==='history') showHistory();
 }
 let historyVersion=0;
+const transactionStatuses = {
+  confirmed: 'Deposit confirmed',
+  queued: 'Awaiting approval',
+  signing: 'Awaiting payout verification',
+  paid: 'Payout verified',
+  cancelled: 'Cancelled · funds released',
+  completed: 'Trade completed',
+  credited: 'Reward credited'
+};
+function addTransactionSupport(container, reference) {
+  if (!reference) return;
+  const report = document.createElement('details');
+  report.className = 'transaction-support';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Report a problem';
+  const instructions = document.createElement('div');
+  instructions.textContent = 'Send this reference and a short description to TonBay support.';
+  const code = document.createElement('code');
+  code.textContent = reference;
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  container.append(report);
+  report.append(summary, instructions, code, copy);
+  copy.textContent = 'Copy reference';
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(reference);
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Select and copy the reference above';
+    }
+  };
+  const contact = document.createElement('a');
+  contact.href = 'https://t.me/TONBAYGifts';
+  contact.target = '_blank';
+  contact.rel = 'noopener';
+  contact.textContent = 'Open support chat';
+  report.append(contact);
+}
 async function showHistory(offset=0) {
   const version=++historyVersion;
   const list=byId('wallet-history');
@@ -974,7 +1017,7 @@ async function showHistory(offset=0) {
     for(const r of rows){
       const line=document.createElement('p');
       line.textContent=r.kind+' · '+(r.status==='cancelled'?'':r.delta<0?'−':'+')+
-        formatTon(Math.abs(r.delta))+' · '+r.status+' · '+new Date(r.at_time).toLocaleString()+
+        formatTon(Math.abs(r.delta))+' · '+(transactionStatuses[r.status] || r.status)+' · '+new Date(r.at_time).toLocaleString()+
         (r.detail?' · '+r.detail:'')+(r.fee?' · Fee '+formatTon(r.fee):'');
       list.append(line);
       if(r.hash){
@@ -994,6 +1037,7 @@ async function showHistory(offset=0) {
           await refreshBalance().catch(()=>showHistory());
         });
       }
+      addTransactionSupport(list,r.id);
     }
     if(offset) button('Newer',()=>showHistory(offset-20));
     if(rows.length===20) button('Older',()=>showHistory(offset+20));
@@ -1126,6 +1170,7 @@ async function refreshBalance() {
     button.append(info,check);
     button.onclick=()=>checkPayment(entry.id,0);
     list.append(button);
+    addTransactionSupport(list,entry.id);
   }
   return state;
 }
