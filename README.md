@@ -34,5 +34,21 @@ Only incoming unique transfers with matching private message sender,
 owned gift identifier and known sender in business inventory can be credited.
 Hidden senders, upgrades, regular gifts, blockchain NFTs and old transfers
 require manual review. A transfer lock prevents listing or buying. Purchases
-transfer the internal Storage entitlement only. Trades currently have no fee.
+transfer the internal Storage entitlement only. Sales credit the seller the gross price less 2% rounded down to whole nanoton in fees.
+The fee stays in the receiving wallet. Track it with select sum(fee) from public.tonbay_trades.
+Reapply db/market.sql after any db/ton.sql installation.
+
+## Manual TON withdrawals
+Use the Supabase SQL Editor as the project owner. Review queued requests with
+select id,destination,amount,created_at from public.tonbay_payouts where status='queued' order by created_at;
+Amounts are in nanoton. Check the destination, liquidity and fees. Claim one request with
+select public.tonbay_claim('REQUEST_UUID');
+Only a returned link authorizes a new payment. NULL means stop. Sign once from
+the configured receiving wallet using the exact transfer link, including TBOUT comment.
+Pay network fees separately. Never resend after an uncertain result.
+The recipient can select Check payout in Transaction history after 30 seconds.
+If a payment fails or falls outside the last 100 destination transactions, reconcile
+the original transaction and memo on chain before manually updating its status.
+Never release a reservation while a signed transfer could still execute.
+Queued withdrawals can be cancelled by the requester.
 Test with @electric-sql/pglite installed via node db/test-market.cjs.

@@ -271,7 +271,7 @@ main:has(#profile.active) {
 .topbar .settings-button { display:grid; place-items:center; min-width:40px; min-height:40px }
 .categories { padding:10px 12px 16px; margin:0 -12px }
 button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
-#deposit-modal > div { max-height:76dvh; overflow:auto }
+#deposit-modal > div { max-height:76dvh; overflow-y:auto; overflow:auto }
 #deposit-start:disabled { opacity:.5; cursor:default }
 #pending-list { margin-top:12px; max-height:120px; overflow:auto }
 #deposit-amount { margin-top:8px; font-size:16px }
@@ -300,11 +300,18 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 
 <div id="deposit-modal" style="display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:22px;width:100%;max-width:360px;">
-    <h2>TON deposits</h2>
+    <h2>TON balance</h2>
+    <p id="wallet-total"></p>
+    <details ontoggle="if(this.open) showHistory()">
+      <summary style="cursor:pointer;padding:12px 0;color:#65ceff">Transaction history</summary>
+      <div id="wallet-history" style="overflow-wrap:anywhere;font-size:13px"></div>
+    </details>
     <label for="deposit-amount">Amount in TON</label>
     <input class="search" id="deposit-amount" inputmode="decimal" placeholder="0.1 – 10000" maxlength="15">
-    <p id="deposit-disclosure">TON mainnet only. Funds go to TonBay. Purchases and withdrawals are unavailable. Network fees apply.</p>
+    <p id="deposit-disclosure">TON mainnet only. Funds go to TonBay. Gift purchases unavailable. Network fees apply.</p>
     <button id="deposit-start" disabled onclick="startDeposit()" class="deposit-action deposit-primary">Continue to wallet</button>
+    <button id="withdraw" class="deposit-action" onclick="requestWithdrawal()">Withdraw TON</button>
+    <small>Manual approval · minimum 0.1 TON. Funds are reserved until paid or cancelled. Cancel queued requests in history.</small>
     <button id="wallet-open" style="display:none" class="deposit-action deposit-primary">Open wallet</button>
     <button onclick="closeDeposit()" class="deposit-action">Close</button>
     <div id="pending-list"></div>
@@ -343,7 +350,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 </div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
-    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Withdrawals unavailable. External NFTs are view-only.</p>
+    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals unavailable. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
 
   <section class="page" id="storage">
@@ -369,7 +376,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
       src="https://placehold.co/120x120/203451/ffffff?text=U" alt="Profile">
 
     <div class="profile-name-row">
-      <h1 id="telegram-username" class="profile-name">Telegram user</h1>
+      <h1 id="telegram-username" class="profile-name">Telegram user</h1><small id="profile-id"></small>
       <span class="profile-verified">✓</span>
     </div>
 
@@ -664,9 +671,72 @@ function formatTon(nano) {
   const digits = String(nano).padStart(10,'0');
   return (digits.slice(0,-9)+'.'+digits.slice(-9)).replace(/0+$/,'').replace(/\.$/,'')+' TON';
 }
+let historyVersion=0;
+async function showHistory(offset=0) {
+  const version=++historyVersion;
+  const list=byId('wallet-history');
+  list.textContent='Loading…';
+  try {
+    const rows=await depositApi({action:'history',offset});
+    if(version!==historyVersion) return;
+    list.textContent=rows.length?'':'No transactions on this page.';
+    function button(label,fn) {
+      const b=document.createElement('button');
+      b.className='deposit-action';
+      b.textContent=label;
+      b.onclick=()=>{b.disabled=true;fn()};
+      list.append(b);
+    }
+    for(const r of rows){
+      const line=document.createElement('p');
+      line.textContent=r.kind+' · '+(r.status==='cancelled'?'':r.delta<0?'−':'+')+
+        formatTon(Math.abs(r.delta))+' · '+r.status+' · '+new Date(r.at_time).toLocaleString()+
+        (r.detail?' · '+r.detail:'')+(r.fee?' · Fee '+formatTon(r.fee):'');
+      list.append(line);
+      if(r.hash){
+        const link=document.createElement('a');
+        link.href='https://tonviewer.com/transaction/'+r.hash;
+        link.textContent='View transaction ↗';
+        link.style.color='#65ceff';
+        link.target='_blank';
+        link.rel='noopener';
+        list.append(link);
+      }
+      if(r.status==='queued'||r.status==='signing'){
+        const cancel=r.status==='queued';
+        button(cancel?'Cancel withdrawal':'Check payout',async()=>{
+          try {await depositApi({action:cancel?'cancelWithdrawal':'verifyWithdrawal',id:r.id})}
+          catch(e){alert(e.message)}
+          await refreshBalance().catch(()=>showHistory());
+        });
+      }
+    }
+    if(offset) button('Newer',()=>showHistory(offset-20));
+    if(rows.length===20) button('Older',()=>showHistory(offset+20));
+  } catch(e){if(version===historyVersion) list.textContent=e.message}
+}
+async function requestWithdrawal(){
+  if(sending) return;
+  const account=tonConnectUI?.account;
+  if(!account||account.chain!=='-239') return alert('Connect a TON mainnet wallet first.');
+  const amount=byId('deposit-amount').value.trim().replace(',','.');
+  if(!amount) return alert('Enter a TON amount.');
+  const destination=account.address;
+  if(!confirm('Reserve '+amount+' TON for manual payout to your connected wallet? Check the address carefully.\n'+destination)) return;
+  const button=byId('withdraw');
+  button.disabled=true;
+  try {
+    await depositApi({action:'withdraw',amount,destination});
+    byId('wallet-history').parentElement.open=true;
+    notifyDeposit('Withdrawal queued. Check history for updates.');
+  } catch(e){alert(e.message+' Check history before retrying.')}
+  finally {await refreshBalance().catch(()=>showHistory());button.disabled=false}
+}
 async function refreshBalance() {
   const state = await depositApi({action:'state'});
   const balance = formatTon(state.nano);
+  byId('wallet-total').textContent='Available · '+balance;
+  if (byId('wallet-history').parentElement.open) showHistory();
   byId('profile-ton-balance').textContent = byId('ton-balance').textContent = balance;
   byId('deposit-status').textContent = state.enabled ? 'TON mainnet' : 'Unavailable';
   byId('deposit-start').disabled = !state.enabled || sending;
@@ -796,6 +866,7 @@ if (tg) {
     const username = user.username ? '@' + user.username :
       [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Telegram user';
     document.getElementById('telegram-username').textContent = username;
+    byId('profile-id').textContent='Telegram ID · '+user.id;
     if (user.photo_url) {
   document.getElementById('header-avatar').src = user.photo_url;
   document.getElementById('profile-avatar').src = user.photo_url;
@@ -961,8 +1032,8 @@ async function refreshGifts() {
     byId('market-disclosure').hidden=!marketReady;
     byId('market-notice').hidden=marketReady;
     byId('deposit-disclosure').textContent=marketReady?
-      'TON mainnet only. Purchases stay in TonBay Storage. Withdrawals are unavailable. Network fees apply.':
-      'TON mainnet only. Purchases and withdrawals are unavailable. Network fees apply.';
+      'TON mainnet only. Purchases stay in TonBay Storage. Gift withdrawals unavailable. Network fees apply.':
+      'TON mainnet only. Gift purchases unavailable. Network fees apply.';
     if (marketReady) {
       byId('profile-gift-count').textContent=storedGifts.length;
       const grid=byId('stored-grid');
@@ -987,7 +1058,7 @@ async function tradeGift(gift,action) {
     if (nano==='0' || BigInt(nano)>10000000000000n) return alert('Invalid TON price.');
   }
   if (action!=='cancel' && !confirm((action==='buy'?'Buy ':'List ')+gift.slug+' for '+formatTon(nano)+
-      '? The buyer receives the gift in TonBay Storage. TON and gift withdrawals are unavailable.')) return;
+      '? The buyer receives the gift in TonBay Storage. Gift withdrawals unavailable.'+(action==='list'?' Seller fee 2%. You receive '+formatTon(BigInt(nano)-BigInt(nano)/50n):''))) return;
   trading=true;
   try {
     const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
