@@ -16,6 +16,12 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='overview')return res.json(await db('rpc/tb_overview','POST',{person:uid}));
+    if(action==='prices'){
+      if(!require('../lib/community').uuid(id))return res.status(400).json({error:'Invalid gift.'});
+      const prices=await db('rpc/tb_prices','POST',{person:uid,item:id});
+      return prices?res.json(prices):res.status(404).json({error:'Gift unavailable. Refresh the market.'});
+    }
     if(['hub','board','alerts','favorite'].includes(action)) return await community(req.body,uid,res);
     if(action==='flush'){await flush();return res.json({ok:true})}
     if (!enabled) return res.json({enabled:false});

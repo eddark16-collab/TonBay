@@ -80,3 +80,11 @@ Telegram sends may repeat after an ambiguous network failure. Never settle using
 Rankings use UTC calendar periods, pseudonymous tags and completed TON trades.
 Media previews use Telegram sticker thumbnails and optional TGS in an isolated player.
 Run node test/community.cjs, node test/manual-gifts.cjs, node test/admin.cjs and node db/test-market.cjs.
+
+## TonBay 2.0 insights
+Apply db/insights.sql after db/exchange.sql. Rankings here use rolling 24-hour
+completed sales volume. The portfolio values stored gifts at current TonBay
+collection floors, including own offers. Unpriced holdings are excluded.
+Resale profit deducts purchase cost and seller fees only when a prior purchase
+exists on TonBay. Charts show up to 50 latest sales. Shared sale_UUID links
+target a specific listing in the Telegram main Mini App and expire on relisting.

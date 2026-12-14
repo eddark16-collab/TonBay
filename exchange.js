@@ -116,8 +116,9 @@ async function bidAction(action,b){
  finally{await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);trading=false}
 }
 const giftColor=(v,fallback)=>Number.isInteger(v)&&v>=0&&v<=16777215?'#'+v.toString(16).padStart(6,'0'):fallback;
-function decorateGift(g,card,own){
- const art=card.querySelector('.gift-art'),t=g.traits||{};
+function giftArtwork(g,art){
+ art.textContent='🎁';
+ const t=g.traits||{};
  art.style.background='radial-gradient(circle,'+giftColor(t.color,'#275686')+','+giftColor(t.edge,'#0d223c')+')';
  if(t.preview){
   const img=new Image();
@@ -146,6 +147,16 @@ function decorateGift(g,card,own){
   });
   play.className='play-gift';play.ariaLabel='Play animation';
  }
+}
+function decorateGift(g,card,own){
+ const art=card.querySelector('.gift-art'),t=g.traits||{};
+ giftArtwork(g,art);
+ const open=()=>giftDetails(g,own);
+ art.onclick=e=>{if(!e.target.closest('button'))open()};
+ const title=card.querySelector('.gift-name');
+ title.replaceChildren();
+ adminNode(title,'button',g.slug+'  ›',open);
+ if(g.offer)adminNode(card,'button','Share',()=>shareListing(g)).className='listing-share';
  if(!own){
   const liked=member.stars.includes(g.id);
   const heart=adminNode(art,'button',liked?'♥':'♡',()=>syncMember('favorite',{id:g.id,on:!liked}));

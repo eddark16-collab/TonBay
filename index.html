@@ -395,12 +395,13 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #backing{font-size:13px;line-height:1.5}
 #market .status:empty{display:none}
 </style>
+<link rel="stylesheet" href="/insights.css?v=2">
 </head>
 <body>
 <div class="topbar">
   <div class="profile-brand"><i data-lucide="gem"></i>TonBay</div>
   <div class="left-area">
-    <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/203451/ffffff?text=U" alt="Your Telegram profile">
+    <img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile">
     <button class="balance" id="ton-balance" onclick="openDeposit()">— TON</button>
   </div>
   <div class="right-area">
@@ -479,6 +480,8 @@ body.wallet-confirming .bottom-tabs { display:none !important }
       <p class="status">Ranked by TON volume · UTC</p><div id="ranked"></div>
     </div>
     <div id="market-browse">
+    <p id="expired-link" hidden>This listing has ended or is no longer available.</p>
+    <div id="trending" hidden><strong>Trending collections</strong><small>24h volume</small><div id="hot-list"></div></div>
     <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="renderGifts()">
       <button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">♥</button>
     </div>
@@ -521,7 +524,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 
 
     <img id="profile-avatar" class="profile-avatar"
-      src="https://placehold.co/120x120/203451/ffffff?text=U" alt="Profile">
+      src="/tonbay-icon.png" alt="Profile">
 
     <div class="profile-name-row">
       <h1 id="telegram-username" class="profile-name">Telegram user</h1><small id="profile-id"></small>
@@ -563,6 +566,7 @@ body.wallet-confirming .bottom-tabs { display:none !important }
     <form id="admin-search"><input class="search" type="search" placeholder="Telegram ID" inputmode="numeric" aria-label="Telegram ID" maxlength="19"><button>Search</button></form>
     <div id="admin-users"></div>
   </details>
+  <div id="portfolio">Loading portfolio…</div>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -604,11 +608,16 @@ body.wallet-confirming .bottom-tabs { display:none !important }
     </div>
   </section>
 </main>
+<dialog id="gift-inspector" aria-labelledby="inspector-title">
+  <header><strong id="inspector-title"></strong><button autofocus aria-label="Close details" onclick="byId('gift-inspector').close()">×</button></header>
+  <div id="inspector-body"></div><div id="inspector-actions"></div>
+</dialog>
 <footer>TONBAY · Digital Assets Marketplace</footer>
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="/exchange.js?v=1"></script>
+  <script src="/insights.js?v=2"></script>
+  <script src="/exchange.js?v=2"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
 const gifts = [];
@@ -1174,6 +1183,7 @@ if (tg) {
     document.getElementById('telegram-username').textContent = username;
     byId('profile-id').textContent='Telegram ID · '+user.id;
     if (user.photo_url) {
+  for (const id of ['header-avatar','profile-avatar']) byId(id).onerror=function(){this.onerror=null;this.src='/tonbay-icon.png'};
   document.getElementById('header-avatar').src = user.photo_url;
   document.getElementById('profile-avatar').src = user.photo_url;
 }
@@ -1381,6 +1391,7 @@ function giftCards(items,grid,own,search='') {
   }
 }
 async function refreshGifts() {
+  updateInsights();
   if (!tg?.initData) return;
   try {
     const data=await giftRequest({action:'read'});
@@ -1403,6 +1414,7 @@ async function refreshGifts() {
       if (!storedGifts.length) grid.textContent='No verified Telegram gifts yet.';
     }
     renderGifts();
+    if(marketReady)openShared();
   } catch {
     byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
     byId('gift-storage').hidden=true;

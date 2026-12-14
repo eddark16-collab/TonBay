@@ -1,0 +1,164 @@
+let overviewRequest=0,priceRequest=0,openedLink=false;
+const tonValue=n=>n==null?'—':String(n).startsWith('-')?'−'+formatTon(String(n).slice(1)):formatTon(n);
+function metric(box,name,value){
+ const cell=adminNode(box,'div','');
+ adminNode(cell,'small',name);
+ adminNode(cell,'strong',value);
+}
+async function updateInsights(){
+ if(!tg?.initData)return;
+ const seq=++overviewRequest;
+ const trend=byId('trending'),portfolio=byId('portfolio');
+ try{
+  const stats=await giftRequest({action:'overview'});
+  if(seq!==overviewRequest)return;
+  const rail=byId('hot-list');
+  rail.replaceChildren();
+  trend.hidden=!stats.hot.length;
+  stats.hot.forEach((h,i)=>{
+   const chip=adminNode(rail,'button','',()=>{
+    resetFilters();
+    if([...byId('by-collection').options].some(o=>o.value===h.name)){
+      byId('by-collection').value=h.name;
+      byId('more-filters').hidden=false;
+      renderGifts();
+      byId('gift-grid').scrollIntoView({block:'start'});
+    }else alert('No active listings in '+h.name+'.');
+   });
+   adminNode(chip,'small','#'+(i+1)+'  ·  '+h.sales+(h.sales===1?' sale':' sales'));
+   adminNode(chip,'strong',h.name);
+   adminNode(chip,'span',formatTon(h.nano));
+  });
+  portfolio.replaceChildren();
+  const top=adminNode(portfolio,'div','');
+  top.className='portfolio-top';
+  adminNode(top,'span','Portfolio');
+  adminNode(top,'button',stats.count+' gifts  ↗',()=>byId('storage-tab').click());
+  adminNode(portfolio,'small','Estimated value · TonBay floors');
+  adminNode(portfolio,'strong',stats.count?tonValue(stats.estimate):'0 TON').className='portfolio-sum';
+  adminNode(portfolio,'small',stats.priced+' of '+stats.count+' gifts priced · Includes your listings');
+  const grid=adminNode(portfolio,'div','');
+  grid.className='metrics';
+  metric(grid,'Net sales',tonValue(stats.proceeds));
+  metric(grid,'Resale profit',tonValue(stats.profit));
+  adminNode(portfolio,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known TonBay purchase prices only.');
+ }catch{
+  if(seq!==overviewRequest)return;
+  trend.hidden=true;
+  portfolio.textContent='Portfolio unavailable. ';
+  adminNode(portfolio,'button','Retry',updateInsights);
+ }
+}
+function shareListing(g){
+ if(!g.offer||!member.link)return alert('Share link unavailable. Reopen TonBay in Telegram.');
+ const url=new URL(member.link);
+ url.searchParams.set('startapp','sale_'+g.offer);
+ const link='https://t.me/share/url?url='+encodeURIComponent(url.href)+'&text='+encodeURIComponent(g.slug+' · '+formatTon(g.price)+' on TonBay');
+ if(tg?.openTelegramLink)tg.openTelegramLink(link);
+ else window.open(link,'_blank','noopener');
+}
+function openShared(){
+ if(openedLink)return;
+ const param=new URLSearchParams(tg.initData).get('start_param')||'';
+ if(!/^sale_[a-f0-9-]{36}$/.test(param))return;
+ openedLink=true;
+ const offer=param.slice(5);
+ const g=[...offers,...storedGifts].find(x=>x.offer===offer);
+ if(g)giftDetails(g,storedGifts.includes(g));
+ else byId('expired-link').hidden=false;
+}
+function plotSales(container,points){
+ container.replaceChildren();
+ if(!points.length){adminNode(container,'p','No TonBay sales recorded yet.');return}
+ const values=points.map(p=>p[1]);
+ const times=points.map(p=>Date.parse(p[0]));
+ const low=Math.min(...values),high=Math.max(...values);
+ const range=times.at(-1)-times[0];
+ const coords=points.map((p,i)=>[points.length===1?150:10+280*(range?(times[i]-times[0])/range:i/(points.length-1)),high===low?57:100-86*(p[1]-low)/(high-low)]);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 300 115');
+ svg.setAttribute('role','img');
+ svg.setAttribute('aria-label',points.length+' sales from '+formatTon(low)+' to '+formatTon(high));
+ function shape(tag,attrs){
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const k in attrs)el.setAttribute(k,attrs[k]);
+  svg.append(el);return el;
+ }
+ for(const y of [14,57,100])shape('line',{x1:0,x2:300,y1:y,y2:y,stroke:'#234361','stroke-dasharray':'4 4'});
+ if(points.length>1){
+  shape('polygon',{points:'10,110 '+coords.join(' ')+' 290,110',fill:'#13b9ff1c'});
+  shape('polyline',{points:coords.join(' '),fill:'none',stroke:'#48d9ff','stroke-linejoin':'round','stroke-width':2.5});
+ }
+ coords.forEach(([cx,cy],i)=>shape('circle',{cx,cy,r:i===points.length-1?4:2,fill:'#8df4ff'}));
+ const readout=adminNode(container,'p','');
+ function show(i){readout.textContent=formatTon(values[i])+' · '+new Date(times[i]).toLocaleString()}
+ show(values.length-1);
+ container.append(svg);
+ if(values.length>1){
+  const slider=adminNode(container,'input','');
+  slider.type='range';slider.min=0;slider.max=values.length-1;slider.value=slider.max;
+  slider.setAttribute('aria-label','Select sale');
+  const highlight=shape('circle',{r:5,stroke:'#fff',fill:'#109cff'});
+  slider.oninput=()=>{
+   const i=Number(slider.value);
+   show(i);highlight.setAttribute('cx',coords[i][0]);highlight.setAttribute('cy',coords[i][1]);
+  };
+  slider.oninput();
+ }
+ adminNode(container,'small',values.length+' latest sales · Low '+formatTon(low)+' · High '+formatTon(high));
+}
+async function giftDetails(g,own){
+ const seq=++priceRequest;
+ const dialog=byId('gift-inspector'),body=byId('inspector-body');
+ body.replaceChildren();
+ byId('inspector-title').textContent=g.slug;
+ const art=adminNode(body,'div','');
+ art.className='gift-art';
+ giftArtwork(g,art);
+ const metrics=adminNode(body,'div','');
+ metrics.className='metrics';
+ metric(metrics,'Listed price',tonValue(g.price));
+ metric(metrics,'Collection floor','…');
+ const floor=metrics.lastChild.lastChild;
+ for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
+   if(!trait(g,key))continue;
+   const line=adminNode(body,'div','');
+   line.className='attr-line';
+   adminNode(line,'span',label);
+   adminNode(line,'strong',trait(g,key)+(key==='model'&&g.traits?.rarity!=null?' · '+g.traits.rarity/10+'%':''));
+ }
+ const chart=adminNode(body,'div','Loading sales…');
+ chart.className='sale-chart';
+ const actions=byId('inspector-actions');
+ actions.replaceChildren();
+ if(g.offer){
+  adminNode(actions,'button','Share',()=>shareListing(g));
+  if(!own){
+   adminNode(actions,'button','Offer',()=>{dialog.close();bidAction('bid',g)});
+   adminNode(actions,'button','Buy',()=>{dialog.close();tradeGift(g,'buy')}).className='buy-button';
+  }
+ }
+ actions.hidden=!g.offer;
+ if(!dialog.open)dialog.showModal();
+ body.scrollTop=0;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.querySelector('.play-gift')?.click();
+ try{
+  const data=await giftRequest({action:'prices',id:g.id});
+  if(seq!==priceRequest||!dialog.open)return;
+  floor.textContent=tonValue(data.floor);
+  chart.replaceChildren();
+  adminNode(chart,'strong','Price history');
+  const tabs=adminNode(chart,'div','');
+  tabs.className='chart-tabs';
+  const plot=adminNode(chart,'div','');
+  for(const key of ['gift','collection']){
+   const button=adminNode(tabs,'button',key==='gift'?'This gift':'Collection',()=>{
+    for(const child of tabs.children)child.setAttribute('aria-pressed',String(child===button));
+    plotSales(plot,data[key]);
+   });
+  }
+  tabs.firstChild.click();
+ }catch(e){
+  floor.textContent='—';chart.textContent=e.message;
+ }
+}
