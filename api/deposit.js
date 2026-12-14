@@ -1,143 +1,48 @@
-const crypto = require("crypto");
+const {randomBytes} = require('node:crypto');
+const {Address,amount,comment,db,history,decode,endpoint} = require('../lib/ton');
 
-function verifyTelegram(initData) {
-  if (!initData || !process.env.TELEGRAM_BOT_TOKEN) return null;
+const configured = 'UQCSAM1bDlPglUndDM8NcMtVjDryprjQ_Y3VLU-NcRtKp9rE';
+const wallet = Address.parse(configured);
 
-  const params = new URLSearchParams(initData);
-  const hash = params.get("hash");
-  if (!hash) return null;
-
-  params.delete("hash");
-
-  const authDate = Number(params.get("auth_date"));
-  const now = Math.floor(Date.now() / 1000);
-
-  if (!authDate || now - authDate > 3600 || authDate > now + 60) {
-    return null;
-  }
-
-  const data = [...params.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}=${value}`)
-    .join("\n");
-
-  const secret = crypto
-    .createHmac("sha256", "WebAppData")
-    .update(process.env.TELEGRAM_BOT_TOKEN)
-    .digest();
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(data)
-    .digest("hex");
-
-  const a = Buffer.from(hash, "hex");
-  const b = Buffer.from(expected, "hex");
-
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(params.get("user"));
-  } catch {
-    return null;
-  }
+async function readiness(state) {
+  if (state.receiver !== configured || !process.env.TONAPI_KEY ||
+      process.env.TONBAY_DEPOSITS_ENABLED === 'false') return null;
+  const [latest] = await history(wallet,'limit=1&sort_order=desc');
+  if (latest?.end_status !== 'active') return null;
+  const tx = decode(latest);
+  if (tx.endStatus !== 'active' || tx.address !== BigInt('0x'+wallet.hash.toString('hex'))) return null;
+  return tx;
 }
 
-module.exports = async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
-  }
+const handle = endpoint(async (body,uid,res) => {
+  const state = await db('rpc/tonbay_topup_state','POST',{uid});
+  const latest = await readiness(state).catch(()=>null);
+  const enabled = Boolean(latest);
+  if (body.action === 'state') return res.json({nano:state.nano,pending:state.pending,enabled});
+  if (!enabled) return res.status(503).json({error:'Receiving wallet or deposits not active.'});
+  const nano = amount(body.amount);
+  if (!nano) return res.status(400).json({error:'Enter 0.1–10000 TON, up to 9 decimals.'});
+  if (state.pending.some(p=>Date.parse(p.created_at)>Date.now()-15000))
+    return res.status(429).json({error:'Check your last payment before trying again.'});
+  const memo = 'TONBAY-'+randomBytes(16).toString('hex');
+  const [row] = await db('tonbay_topups','POST',{
+    telegram_id:uid,amount_nano:nano,recipient:wallet.toRawString(),
+    after_lt:latest.lt.toString(),memo
+  });
+  if (!row?.id || row.memo !== memo) throw Error('Request not saved');
+  res.json({id:row.id,message:{address:wallet.toString({bounceable:false}),
+    amount:nano,payload:comment(memo).toBoc().toString('base64')}});
+});
 
+// Public availability only. No account, key or balance is exposed.
+module.exports = async (req,res) => {
+  if (req.method !== 'GET') return handle(req,res);
+  res.setHeader('Cache-Control','public, s-maxage=60');
   try {
-    const user = verifyTelegram(req.body?.initData);
-    const amount = Number(req.body?.amount);
-
-    if (!user?.id) {
-      return res.status(401).json({ error: "Telegram verification failed" });
-    }
-
-    if (!Number.isFinite(amount) || amount < 0.1 || amount > 10000) {
-      return res.status(400).json({ error: "Invalid deposit amount" });
-    }
-
-    const wallet = process.env.TONBAY_WALLET_ADDRESS;
-    const supabase = process.env.SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!wallet || !supabase || !serviceKey) {
-      return res.status(500).json({ error: "Server configuration missing" });
-    }
-
-    const amountNano = Math.round(amount * 1e9);
-
-    // Unique payment reference for this deposit.
-    const memo = "TONBAY-" + crypto.randomBytes(16).toString("hex");
-
-    const headers = {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json"
-    };
-
-    const userResponse = await fetch(
-      `${supabase}/rest/v1/tonbay_users?on_conflict=telegram_id`,
-      {
-        method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "resolution=merge-duplicates,return=minimal"
-        },
-        body: JSON.stringify({
-          telegram_id: user.id,
-          username: user.username || null
-        })
-      }
-    );
-
-    if (!userResponse.ok) {
-      throw new Error("Could not create user account");
-    }
-
-    const depositResponse = await fetch(
-      `${supabase}/rest/v1/tonbay_deposits`,
-      {
-        method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({
-          telegram_id: user.id,
-          amount_nano: amountNano,
-          wallet_address: wallet,
-          memo,
-          status: "pending"
-        })
-      }
-    );
-
-    const deposits = await depositResponse.json();
-
-    if (!depositResponse.ok || !deposits?.[0]?.id) {
-      throw new Error("Could not create deposit request");
-    }
-
-    return res.status(200).json({
-      success: true,
-      depositId: deposits[0].id,
-      amountNano,
-      receivingWallet: wallet,
-      memo,
-      status: "pending",
-      message: "Deposit request created. Payment is not yet verified."
-    });
-
-  } catch (error) {
-    console.error("Deposit error:", error);
-    return res.status(500).json({
-      error: "Could not create deposit"
-    });
+    const state = await db('rpc/tonbay_topup_state','POST',{uid:0});
+    const active = Boolean(await readiness(state).catch(()=>null)) && Boolean(process.env.TELEGRAM_BOT_TOKEN);
+    res.json({ledger:state.receiver === configured,active});
+  } catch {
+    res.json({ledger:false,active:false});
   }
 };

@@ -271,6 +271,14 @@ main:has(#profile.active) {
 .topbar .settings-button { display:grid; place-items:center; min-width:40px; min-height:40px }
 .categories { padding:10px 12px 16px; margin:0 -12px }
 button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
+#deposit-modal > div { max-height:76dvh; overflow:auto }
+#deposit-start:disabled { opacity:.5; cursor:default }
+#pending-list { margin-top:12px; max-height:120px; overflow:auto }
+#deposit-amount { margin-top:8px; font-size:16px }
+#profile-ton-balance { overflow-wrap:anywhere; font-size:clamp(13px,4cqw,20px) }
+.profile-stat > div { min-width:0 }
+.profile-stat-icon { flex-shrink:0 }
+#ton-balance { max-width:26vw; white-space:normal; overflow-wrap:anywhere }
 </style>
 </head>
 <body>
@@ -278,7 +286,7 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
   <div class="profile-brand"><i data-lucide="gem"></i>TonBay</div>
   <div class="left-area">
     <img id="header-avatar" class="avatar" src="https://placehold.co/44x44/203451/ffffff?text=U" alt="Your Telegram profile">
-    <button class="balance" id="ton-balance" onclick="openDeposit()">0 TON</button>
+    <button class="balance" id="ton-balance" onclick="openDeposit()">— TON</button>
   </div>
   <div class="right-area">
     <div id="ton-connect"></div>
@@ -289,10 +297,13 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 <div id="deposit-modal" style="display:none;position:fixed;inset:0;background:#000b;z-index:9999;align-items:center;justify-content:center;padding:20px;">
   <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:22px;width:100%;max-width:360px;">
     <h2>TON deposits</h2>
-    <p style="color:#91a9c7;">Deposits are not enabled yet.</p>
-    <button onclick="startDeposit()" class="deposit-action deposit-primary">Continue</button>
+    <label for="deposit-amount">Amount in TON</label>
+    <input class="search" id="deposit-amount" inputmode="decimal" placeholder="0.1 – 10000" maxlength="15">
+    <p>TON mainnet only. Funds go to TonBay. Purchases and withdrawals are unavailable. Network fees apply.</p>
+    <button id="deposit-start" disabled onclick="startDeposit()" class="deposit-action deposit-primary">Continue to wallet</button>
     <button onclick="closeDeposit()" class="deposit-action">Close</button>
-    <p id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
+    <div id="pending-list"></div>
+    <p role="status" id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
   </div>
 </div>
 
@@ -358,13 +369,13 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
     <p class="profile-member">TonBay Member</p>
 
     <div class="profile-stats">
-      <div class="profile-stat">
+      <button class="profile-stat" onclick="openDeposit()">
         <span class="profile-stat-icon ton-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21 3 5Q2 3 5 3H19Q22 3 21 5L12 21V3"/></svg></span>
         <div>
-          <strong id="profile-ton-balance">0 TON</strong>
-          <small>Balance</small>
+          <strong id="profile-ton-balance">— TON</strong>
+          <small>Balance +</small>
         </div>
-      </div>
+      </button>
 
       <div class="profile-stat">
         <span class="profile-stat-icon"><i data-lucide="gift"></i></span>
@@ -404,7 +415,7 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
       <div class="settings-row"><strong>Account</strong><span>Telegram</span></div>
       <div class="settings-row"><strong>Wallet</strong><span>TON Connect</span></div>
       <div class="settings-row"><strong>Theme</strong><span>Dark blue</span></div>
-      <div class="settings-row"><strong>Deposits</strong><span>Not enabled</span></div>
+      <div class="settings-row"><strong>Deposits</strong><span id="deposit-status">Unavailable</span></div>
     </div>
   </section>
 </main>
@@ -624,19 +635,100 @@ async function loadMarketplace() {
   }
 }
 
-/* Deposits are intentionally disabled: the old endpoint only created a pending
-   database request and did not verify an on-chain TON payment. */
-function openDeposit() {
-  document.getElementById('deposit-message').textContent =
-    'TON deposits are not available yet. Do not send TON to TONBAY as a deposit.';
-  document.getElementById('deposit-modal').style.display = 'flex';
+const byId = id => document.getElementById(id);
+let tonConnectUI, polling, checking = false, sending = false;
+const notifyDeposit = text => { byId('deposit-message').textContent = text; };
+
+async function depositApi(body, route='deposit') {
+  const response = await fetch('/api/'+route,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...body,initData:tg?.initData})
+  });
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error || 'Deposit service unavailable.');
+  return data;
 }
-function closeDeposit() {
-  document.getElementById('deposit-modal').style.display = 'none';
+function formatTon(nano) {
+  const digits = String(nano).padStart(10,'0');
+  return (digits.slice(0,-9)+'.'+digits.slice(-9)).replace(/0+$/,'').replace(/\.$/,'')+' TON';
+}
+async function refreshBalance() {
+  const state = await depositApi({action:'state'});
+  const balance = formatTon(state.nano);
+  byId('profile-ton-balance').textContent = byId('ton-balance').textContent = balance;
+  byId('deposit-status').textContent = state.enabled ? 'TON mainnet' : 'Unavailable';
+  byId('deposit-start').disabled = !state.enabled || sending;
+  const list = byId('pending-list');
+  list.replaceChildren();
+  for (const entry of state.pending) {
+    const button = document.createElement('button');
+    button.className='deposit-action';
+    button.textContent='Check '+formatTon(entry.amount_nano)+' · '+new Date(entry.created_at).toLocaleString();
+    button.onclick=()=>checkPayment(entry.id,0);
+    list.append(button);
+  }
+  return state;
+}
+async function openDeposit() {
+  byId('deposit-modal').style.display='flex';
+  byId('deposit-start').disabled=true;
+  notifyDeposit('Checking availability…');
+  try {
+    const state = await refreshBalance();
+    notifyDeposit(!state.enabled ? 'Deposits are not active.' :
+      state.pending.length ? 'Check previous requests below. Do not pay twice.' : '');
+    if (state.pending.length && !polling) checkPayment(state.pending[0].id,0);
+  } catch(e) { notifyDeposit(e.message); }
+}
+function closeDeposit() { byId('deposit-modal').style.display='none'; }
+async function checkPayment(depositId, attempts) {
+  if (checking) return;
+  clearTimeout(polling);
+  polling=null;
+  checking=true;
+  try {
+    const result=await depositApi({depositId},'check-ton-deposit');
+    if (result.status==='confirmed') {
+      await refreshBalance();
+      notifyDeposit('Payment confirmed. Your balance has been updated.');
+      return;
+    }
+    notifyDeposit('Awaiting confirmation. Do not send again. You can check later from Balance.');
+  } catch(e) { notifyDeposit('Verification unavailable. Check later. Do not send again.'); }
+  finally { checking=false; }
+  if (attempts>0) polling=setTimeout(()=>checkPayment(depositId,attempts-1),10000);
 }
 async function startDeposit() {
-  document.getElementById('deposit-message').textContent =
-    'Deposits are disabled until secure blockchain payment verification is implemented. No payment has been requested.';
+  if (sending) return;
+  if (!tonConnectUI) return notifyDeposit('Wallet connection unavailable.');
+  if (!tonConnectUI.connected) {
+    closeDeposit();
+    try { await tonConnectUI.openModal(); } catch { await openDeposit(); }
+    return;
+  }
+  if (tonConnectUI.account?.chain !== '-239') return notifyDeposit('Connect a TON mainnet wallet.');
+  const amount=byId('deposit-amount').value.trim().replace(',','.');
+  sending=true;
+  byId('deposit-start').disabled=true;
+  notifyDeposit('Preparing payment…');
+  let request;
+  try {
+    request=await depositApi({amount});
+    closeDeposit();
+    await tonConnectUI.sendTransaction({
+      validUntil:Math.floor(Date.now()/1000)+300,network:'-239',
+      from:tonConnectUI.account.address,messages:[request.message]
+    });
+  } catch(e) {
+    if (!request) return notifyDeposit(e.message);
+  } finally {
+    sending=false;
+    byId('deposit-start').disabled=false;
+  }
+  byId('deposit-modal').style.display='flex';
+  notifyDeposit('Checking wallet response…');
+  await refreshBalance().catch(()=>{});
+  checkPayment(request.id,18);
 }
 
 /* Telegram Mini App profile */
@@ -762,7 +854,7 @@ async function createListingRequest(nft) {
 /* TON Connect */
 if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
   try {
-    const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+    tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
       manifestUrl: 'https://tonbay.vercel.app/tonconnect-manifest.json',
       buttonRootId: 'ton-connect'
     });
@@ -775,6 +867,10 @@ if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
   document.getElementById('wallet-status').textContent =
     'Wallet connection library did not load. Please refresh.';
 }
+
+if (tg?.initData) refreshBalance().then(state=>{
+  if (state.pending.length) checkPayment(state.pending[0].id, 0);
+}).catch(()=>{ byId('deposit-status').textContent='Unavailable'; });
 
 /* Initial page render and marketplace load */
 renderGifts();
