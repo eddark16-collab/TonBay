@@ -48,3 +48,13 @@ the original transaction and memo on chain before manually updating its status.
 Never release a reservation while a signed transfer could still execute.
 Queued withdrawals can be cancelled by the requester.
 Test with @electric-sql/pglite installed via node db/test-market.cjs.
+
+## Profile admin panel
+Install db/admin.sql after db/delivery.sql. Only the authenticated @TONBAYGifts
+account (8176178257) may access dashboard data and review queued TON payouts.
+The admin must connect the configured receiving wallet and sign once.
+Both the SQL claim and the app lock the same queued row. Use one method only.
+Verify on TON after 30 seconds. Reconcile any interrupted signing manually before
+releasing funds. Dashboard users include accounts with a top-up request or gift
+activity. Fees are gross seller commissions, before any operating expenses.
+Test with node test/admin.cjs and node db/test-market.cjs.

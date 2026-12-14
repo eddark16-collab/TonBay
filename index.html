@@ -283,6 +283,16 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 .gift-card { overflow-wrap:anywhere }
 body.wallet-confirming .bottom-tabs { display:none !important }
 #ton-connect-ui { position:relative; z-index:10001 }
+#admin-panel{margin:16px 0;padding:16px;border:1px solid #28547b;border-radius:18px;background:#0e2036;text-align:left;overflow-wrap:anywhere}
+#admin-panel summary{cursor:pointer;font-weight:800;color:#70dcff}
+#admin-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+#admin-summary>div,#admin-panel article{padding:12px;background:#162f4b;border-radius:12px}
+#admin-panel article{margin:8px 0;font-size:14px;line-height:1.6}
+#admin-panel small,#admin-status{color:#adc5df;font-size:12px}
+#admin-panel strong,#admin-panel code{display:block}
+#admin-panel button{padding:11px;margin:6px 4px 4px 0;border:1px solid #31618d;background:#173d61;color:white;border-radius:12px}
+#admin-search{display:flex;align-items:center;gap:6px}
+#admin-search input{min-width:0;flex:1}
 </style>
 </head>
 <body>
@@ -406,6 +416,18 @@ body.wallet-confirming .bottom-tabs { display:none !important }
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
+  <details id="admin-panel" hidden>
+    <summary>Admin panel</summary>
+    <div id="admin-summary"></div>
+    <button class="deposit-action" onclick="loadAdmin()">Refresh panel</button>
+    <p role="status" id="admin-status"></p>
+    <button class="deposit-action" id="admin-delivery" onclick="byId('storage-tab').click()">Gift transfers</button>
+    <h3>TON withdrawals</h3>
+    <div id="admin-payouts"></div>
+    <h3>Users</h3>
+    <form id="admin-search"><input class="search" type="search" placeholder="Telegram ID" inputmode="numeric" aria-label="Telegram ID" maxlength="19"><button>Search</button></form>
+    <div id="admin-users"></div>
+  </details>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -735,8 +757,94 @@ async function requestWithdrawal(){
   } catch(e){alert(e.message+' Check history before retrying.')}
   finally {await refreshBalance().catch(()=>showHistory());button.disabled=false}
 }
+let adminPage=0,payoutPage=0,adminSearch='',adminLoad=0,paying=false;
+byId('admin-panel').ontoggle=()=>{if(byId('admin-panel').open)loadAdmin()};
+byId('admin-search').onsubmit=event=>{
+  event.preventDefault();
+  adminSearch=event.target.querySelector('input').value.trim();
+  adminPage=0;
+  loadAdmin();
+};
+function adminNode(parent,tag,label,click){
+  const node=document.createElement(tag);
+  node.textContent=label;
+  if(click) node.onclick=click;
+  parent.append(node);
+  return node;
+}
+function pager(box,page,size,total,set){
+  const row=adminNode(box,'div','');
+  if(page) adminNode(row,'button','Previous',()=>{set(page-1);loadAdmin()});
+  if((page+1)*size<total) adminNode(row,'button','Next',()=>{set(page+1);loadAdmin()});
+}
+async function loadAdmin(){
+  const version=++adminLoad;
+  const status=byId('admin-status'),stats=byId('admin-summary'),queue=byId('admin-payouts'),users=byId('admin-users');
+  status.textContent='Updating…';
+  for(const el of [stats,queue,users]) el.replaceChildren();
+  try {
+    const d=await depositApi({action:'dashboard',page:adminPage,payoutPage,search:adminSearch});
+    if(version!==adminLoad) return;
+    status.textContent='All time · Updated '+new Date().toLocaleTimeString();
+    for(const [title,val] of [['Sales volume',formatTon(d.volume)],['Fees earned',formatTon(d.fees)],['Deposits',formatTon(d.deposits)],['Paid out',formatTon(d.paid)],['Users',d.users],['Sales',d.sales]]){
+      const cell=adminNode(stats,'div','');
+      adminNode(cell,'small',title);
+      adminNode(cell,'strong',val);
+    }
+    byId('admin-delivery').textContent='Gift transfers · '+d.deliveries+' pending ↗';
+    if(!d.pending) queue.textContent='No pending TON withdrawals.';
+    for(const p of d.payouts){
+      const row=adminNode(queue,'article','');
+      adminNode(row,'strong',formatTon(p.nano)+' · '+p.status);
+      adminNode(row,'p','ID '+p.requester+' · '+new Date(p.created_at).toLocaleString());
+      adminNode(row,'code',p.destination);
+      if(p.status==='queued'){
+        adminNode(row,'button','Review & sign',()=>payoutAction('claimPayout',p,d));
+        adminNode(row,'button','Decline',()=>payoutAction('declinePayout',p,d));
+      } else {
+        adminNode(row,'p','Check the transfer before taking further action. Never resend. Memo TBOUT-'+p.id);
+        adminNode(row,'button','Verify on TON',()=>payoutAction('checkPayout',p,d));
+      }
+    }
+    pager(queue,payoutPage,10,d.pending,n=>payoutPage=n);
+    if(!d.matches) users.textContent='No matching users.';
+    for(const m of d.members){
+      const row=adminNode(users,'article','');
+      adminNode(row,'strong',(m.username?'@'+m.username+' · ':'')+m.id);
+      adminNode(row,'div',formatTon(m.nano)+' available · '+m.gifts+' gifts');
+    }
+    pager(users,adminPage,20,d.matches,n=>adminPage=n);
+  } catch(e){if(version===adminLoad) status.textContent=e.message}
+}
+async function payoutAction(action,p,d){
+  if(paying||sending) return;
+  const claim=action==='claimPayout';
+  const connected=()=>tonConnectUI?.account?.chain==='-239' && tonConnectUI.account.address===d.source;
+  if(claim&&!connected()) return alert('Connect the TonBay mainnet wallet first: '+d.wallet);
+  if(action!=='checkPayout'&&!confirm((claim?'Pay ':'Decline ')+formatTon(p.nano)+' for ID '+p.requester+'?\n'+p.destination+
+    (claim?'\nThis locks the request. Sign once. If interrupted, reconcile manually.':'\nFunds return to the user balance.')))return;
+  paying=true;
+  try{
+    const result=await depositApi({action,id:p.id,source:d.source});
+    if(claim){
+      if(!connected()||result.message.address!==p.destination||result.message.amount!==p.nano)
+        throw Error('Details changed. Reconcile the locked request.');
+      document.body.classList.add('wallet-confirming');
+      await tonConnectUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,network:'-239',from:d.source,messages:[result.message]});
+      alert('Submitted. Wait at least 30 seconds and select Verify on TON.');
+    }else alert(action==='checkPayout'?'Payment verified.':'Request declined.');
+  }catch(e){alert(claim?'Check wallet and request status. Do not resend. Unresolved locks need manual review.':e.message)}
+  finally{
+    document.body.classList.remove('wallet-confirming');
+    paying=false;
+    payoutPage=0;
+    await loadAdmin();
+    refreshBalance().catch(()=>{});
+  }
+}
 async function refreshBalance() {
   const state = await depositApi({action:'state'});
+  byId('admin-panel').hidden=!state.admin;
   const balance = formatTon(state.nano);
   byId('wallet-total').textContent='Available · '+balance;
   if (byId('wallet-history').parentElement.open) showHistory();

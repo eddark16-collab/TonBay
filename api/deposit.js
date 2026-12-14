@@ -16,6 +16,28 @@ async function readiness(state) {
 
 const handle = endpoint(async (body,uid,res) => {
   const fail=error=>res.status(400).json({error});
+  const admin=uid===8176178257;
+  if (['dashboard','claimPayout','declinePayout','checkPayout'].includes(body.action)) {
+    if (!admin) return res.status(403).json({error:'Admin access required.'});
+    if (body.action==='dashboard') {
+      const {page=0,payoutPage=0,search=''}=body;
+      if (![page,payoutPage].every(n=>Number.isInteger(n)&&n>=0&&n<1000000) ||
+        typeof search!=='string'||!/^\d{0,19}$/.test(search)) return fail('Invalid search or page.');
+      const stats=await db('rpc/tonbay_dashboard','POST',{actor:uid,page_no:page,payout_page:payoutPage,search_id:search});
+      return res.json({...stats,source:wallet.toRawString(),wallet:configured});
+    }
+    if (typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id)) return fail('Invalid request.');
+    if (body.action!=='checkPayout') {
+      const claim=body.action==='claimPayout';
+      if(claim && body.source!==wallet.toRawString()) return fail('Connect the receiving wallet.');
+      const [p]=await db('tonbay_payouts?id=eq.'+body.id+'&status=eq.queued','PATCH',
+        claim?{status:'signing',claimed_at:new Date().toISOString()}:{status:'cancelled'});
+      if(!p) return fail('Request changed. Refresh the queue.');
+      if(!claim) return res.json({result:'cancelled'});
+      return res.json({message:{address:p.destination,amount:String(p.amount),
+        payload:comment('TBOUT-'+p.id).toBoc().toString('base64')}});
+    }
+  }
   if (body.action==='history') {
     const skip_rows=body.offset??0;
     if (!Number.isSafeInteger(skip_rows)||skip_rows<0) return fail('Invalid page.');
@@ -33,9 +55,9 @@ const handle = endpoint(async (body,uid,res) => {
     if (result!=='queued') return fail(result==='pending'?'Withdrawal already pending.':'Insufficient TON.');
     return res.json({result});
   }
-  if (['cancelWithdrawal','verifyWithdrawal'].includes(body.action)) {
+  if (['cancelWithdrawal','verifyWithdrawal','checkPayout'].includes(body.action)) {
     if (typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id)) return fail('Invalid reference.');
-    const path='tonbay_payouts?id=eq.'+body.id+'&telegram_id=eq.'+uid;
+    const path='tonbay_payouts?id=eq.'+body.id+(body.action==='checkPayout'?'':'&telegram_id=eq.'+uid);
     if (body.action==='cancelWithdrawal') {
       const [row]=await db(path+'&status=eq.queued','PATCH',{status:'cancelled'});
       return row?res.json({result:'cancelled'}):fail('Already processed. Refresh history.');
@@ -59,7 +81,7 @@ const handle = endpoint(async (body,uid,res) => {
   const state = await db('rpc/tonbay_topup_state','POST',{uid});
   const latest = await readiness(state).catch(()=>null);
   const enabled = Boolean(latest);
-  if (body.action === 'state') return res.json({nano:state.nano,pending:state.pending,enabled});
+  if (body.action === 'state') return res.json({nano:state.nano,pending:state.pending,enabled,admin});
   if (!enabled) return res.status(503).json({error:'Receiving wallet or deposits not active.'});
   const nano = amount(body.amount);
   if (!nano) return res.status(400).json({error:'Enter 0.1–10000 TON, up to 9 decimals.'});
