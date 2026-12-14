@@ -685,8 +685,9 @@ if (tg) {
     const username = user.username ? '@' + user.username :
       [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Telegram user';
     document.getElementById('telegram-username').textContent = username;
-    if (user.photo_url) document.getElementById('header-avatar').src = user.photo_url;
-  }
+    if (user.photo_url) {
+  document.getElementById('header-avatar').src = user.photo_url;
+  document.getElementById('profile-avatar').src = user.photo_url;
 }
 
 /* NFT inventory */
