@@ -201,6 +201,133 @@ footer {
 #profile .action-card {
   padding: 16px;
 }
+  /* TONBAY NEW PROFILE DESIGN */
+#profile .profile-hero {
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:20px 14px;
+  border-radius:26px;
+  background:linear-gradient(180deg,#07558a,#0b2945 75%);
+  border:1px solid #17618c;
+}
+
+#profile .profile-cover {
+  height:95px;
+  margin:-20px -14px 0;
+  background:linear-gradient(135deg,#087fbd,#13bafa,#092b50);
+}
+
+#profile .profile-avatar {
+  width:110px;
+  height:110px;
+  object-fit:cover;
+  border-radius:50%;
+  border:4px solid #36baff;
+  margin-top:-55px;
+  position:relative;
+  background:#163653;
+}
+
+#profile .profile-name {
+  font-size:25px;
+  margin:12px 0 5px;
+}
+
+#profile .profile-member {
+  color:#c5e5ff;
+  margin-bottom:22px;
+}
+
+#profile .profile-stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+#profile .profile-stat {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 9px;
+  border-radius:20px;
+  background:#102f4d;
+  text-align:left;
+}
+
+#profile .profile-stat span {
+  font-size:30px;
+}
+
+#profile .profile-stat strong,
+#profile .profile-stat small {
+  display:block;
+}
+
+#profile .profile-stat strong {
+  font-size:16px;
+}
+
+#profile .profile-stat small {
+  color:#b5cce2;
+  font-size:12px;
+}
+
+#profile .profile-shortcuts {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:24px 0;
+}
+
+#profile .profile-shortcut {
+  min-height:125px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  border:1px solid #294968;
+  border-radius:22px;
+  background:linear-gradient(145deg,#142e49,#0c1e32);
+  color:#65caff;
+  font-size:35px;
+  text-align:center;
+}
+
+#profile .profile-shortcut strong {
+  color:white;
+  font-size:14px;
+}
+
+#profile .profile-invite {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:20px 16px;
+  margin:22px 0;
+  border:1px solid #168ac4;
+  border-radius:22px;
+  background:linear-gradient(100deg,#102c49,#075078);
+}
+
+#profile .profile-invite span {
+  font-size:30px;
+}
+
+#profile .profile-invite strong {
+  font-size:17px;
+}
+
+#profile .profile-invite p {
+  color:#c2d9ed;
+  font-size:12px;
+  margin:5px 0 0;
+}
+
+#profile .profile-invite span:last-child {
+  margin-left:auto;
+}
 </style>
 </head>
 <body>
@@ -273,39 +400,39 @@ footer {
   </section>
 
 <section class="page" id="profile">
-  <h1 class="page-title">My Profile</h1>
-  <p class="subtitle">Your TONBAY account overview.</p>
+<section class="page" id="profile">
+  <div class="profile-hero">
+    <div class="profile-cover"></div>
+    <img id="profile-avatar" class="profile-avatar"
+      src="https://placehold.co/120x120/203451/ffffff?text=U" alt="Profile">
+    <h1 id="telegram-username" class="profile-name">Telegram user</h1>
+    <p class="profile-member">TONBAY Member</p>
 
-  <div class="panel">
-    <h2>👤 My Account</h2>
-    <p class="status" id="telegram-username">Loading Telegram profile...</p>
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <span>💎</span>
+        <div><strong>TON</strong><small>Wallet</small></div>
+      </div>
+      <div class="profile-stat">
+        <span>🎁</span>
+        <div><strong>My Gifts</strong><small>Collectibles</small></div>
+      </div>
+    </div>
     <p class="status" id="wallet-status">Wallet not connected.</p>
   </div>
 
-  <div class="panel">
-    <h2>💎 My TON Wallet</h2>
-    <h1>TON</h1>
-    <p class="status">Your wallet balance will appear here.</p>
-    <button class="buy-button" onclick="openDeposit()">Deposit</button>
+  <div class="profile-shortcuts">
+    <div class="profile-shortcut">🎁<strong>My Gifts</strong></div>
+    <div class="profile-shortcut">🏷️<strong>Listings</strong></div>
+    <div class="profile-shortcut">⇄<strong>Transactions</strong></div>
   </div>
 
-  <div class="action-list">
-    <div class="action-card">
-      <strong>🎁 My Gifts</strong>
-      <p>View your NFT gifts.</p>
+  <div class="profile-invite">
+    <span>👥</span>
+    <div><strong>Invite Friends</strong>
+      <p>Referral rewards coming soon</p>
     </div>
-    <div class="action-card">
-      <strong>🏷️ My Listings</strong>
-      <p>Manage your sale requests.</p>
-    </div>
-    <div class="action-card">
-      <strong>📊 Statistics</strong>
-      <p>Your marketplace activity.</p>
-    </div>
-    <div class="action-card">
-      <strong>⚙️ Settings</strong>
-      <p>Account preferences.</p>
-    </div>
+    <span>›</span>
   </div>
 
   <div class="panel">
