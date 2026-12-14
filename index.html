@@ -13,7 +13,28 @@
 .avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--blue);background:var(--panel2)}
 .balance{background:transparent;border:1px solid var(--blue);border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}
 #ton-connect{min-width:105px}.settings-button{background:var(--blue2);border:1px solid var(--blue);color:white;border-radius:10px;padding:10px 12px;font-weight:700}
-button{cursor:pointer;color:white}button:hover{filter:brightness(1.15)}
+button{cursor:pointer;color:white}
+@media (hover:hover) {
+  button:enabled:hover { filter:brightness(1.12) }
+}
+:is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled {
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:filter 180ms ease-out, box-shadow 180ms ease-out;
+}
+:is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled:active {
+  filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);
+  transition-duration:35ms;
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled {
+    transition:scale 210ms cubic-bezier(.2,.85,.3,1.2), filter 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  :is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled:active {
+    scale:.95;
+    transition-duration:55ms;
+  }
+}
 .tabs{display:flex;gap:9px;padding:13px 16px;overflow-x:auto;background:transparent;border-bottom:1px solid var(--line)}
 .tab{background:#12345a;border:1px solid #24588e;border-radius:10px;padding:10px 16px;font-weight:700;white-space:nowrap}
 .tab.active{background:var(--blue);border-color:var(--blue)}
