@@ -519,6 +519,9 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 .sell-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}.sell-summary div{display:grid;gap:6px}.sell-summary small{font-size:11px;color:#a3bfdb}.sell-summary strong{font-size:20px}.sell-deposit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}.sell-tabs{display:flex;gap:6px;margin:14px 0}.sell-tabs button{flex:1;min-width:0;font-size:12px}
  
 #tier-dialog > header{position:sticky;top:-12px;z-index:10;background:#0b2038;margin:-12px -12px 8px;padding:12px;border-radius:20px 20px 0 0;box-shadow:0 5px 12px #07152655}#tier-dialog > header .tier-close{flex-shrink:0}
+
+#profile #invite-info,#profile .profile-alert-card{background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:18px;padding:13px;margin:12px 0;text-align:left;box-shadow:inset 0 1px 8px #218cce12}
+#profile #invite-info summary,.profile-alert-head{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;color:#eaf5ff}#profile #invite-info summary::-webkit-details-marker{display:none}.profile-mini-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#123d62,#0b2744);border:1px solid #28628c;color:#75d9ff}.profile-mini-icon svg{width:21px;height:21px}.profile-mini-copy{display:grid;gap:4px;flex:1;min-width:0}.profile-mini-copy strong{font-size:14px}.profile-mini-copy small,.profile-alert-note{font-size:11px;color:#a3bfdb;line-height:1.4}.referral-chevron{width:18px;color:#75d9ff;transition:transform .2s}#invite-info[open] .referral-chevron{transform:rotate(180deg)}#profile #invite-info[open] summary{margin-bottom:12px}#profile .profile-alert-note{display:block;margin:10px 0 0 51px}#profile #alert-switch{min-width:54px;min-height:34px;border-radius:12px;font-size:12px;padding:6px 10px}#profile #alert-switch[aria-pressed=true]{background:linear-gradient(115deg,#10416a,#0879ad);border-color:#48cfff;box-shadow:0 0 10px #00aaff40}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -752,15 +755,15 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <i data-lucide="chevron-right"></i>
   </div>
 <details id="invite-info" class="panel">
-  <summary>Referral rewards</summary>
+  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Referral rewards</strong><small>Track your invite earnings</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
   <p class="status">Invite new users. Earn 10% of the 2% seller fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade.</p>
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
-<div class="panel">
- <div class="settings-row"><strong>Telegram alerts</strong><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
- <small>Payments, gift sales and offers. Start the bot to receive messages.</small>
+<div class="panel profile-alert-card">
+ <div class="profile-alert-head"><span class="profile-mini-icon"><i data-lucide="bell-ring"></i></span><span class="profile-mini-copy"><strong>Telegram alerts</strong><small>Payments, sales &amp; offers</small></span><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
+ <small class="profile-alert-note">Start the bot to receive notifications.</small>
 </div>
 </section>
 
