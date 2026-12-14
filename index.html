@@ -417,8 +417,28 @@ body:has(#profile.active) .topbar .settings-button svg {
 }
 </style>
 <link rel="stylesheet" href="/insights.css?v=2">
+<style>
+#tonbay-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#08265c 0%,#040b24 45%,#020719 80%);color:#fff;text-align:center;transition:opacity .35s ease;isolation:isolate}
+#tonbay-splash::after{content:"";position:absolute;z-index:-1;width:150%;height:30%;bottom:-19%;border-radius:50%;background:#006cff;box-shadow:0 -6px 45px #00baff;transform:rotate(-8deg)}
+#tonbay-splash .splash-art{width:min(48vw,190px);height:auto;filter:drop-shadow(0 0 24px #006aff88)}
+#tonbay-splash .splash-name{font-size:clamp(42px,12vw,66px);font-weight:900;letter-spacing:-2px;margin:18px 0 4px}
+#tonbay-splash .splash-name span{color:#00baff}
+#tonbay-splash .splash-tag{font-size:11px;letter-spacing:3px;color:#c2cce2}
+#tonbay-splash .splash-spin{width:38px;height:38px;border:4px solid #123367;border-top-color:#00caff;border-left-color:white;border-radius:50%;margin:44px 0 14px;animation:tonbay-spin .8s linear infinite}
+#tonbay-splash .splash-loading{font-size:15px;color:#dceaff}
+#tonbay-splash.splash-done{opacity:0;pointer-events:none}
+@keyframes tonbay-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#tonbay-splash{transition:none}#tonbay-splash .splash-spin{animation:none}}
+</style>
 </head>
 <body>
+<div id="tonbay-splash" role="status" aria-label="Loading TonBay">
+<svg class="splash-art" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="splash-bag" x2="1" y2="1"><stop stop-color="#00d5ff"/><stop offset="1" stop-color="#2634ee"/></linearGradient></defs><ellipse cx="100" cy="116" rx="96" ry="37" transform="rotate(-24 100 116)" fill="none" stroke="#00baff" stroke-width="3"/><path d="M48 66H150L168 174Q168 184 156 184H39Q27 184 30 172Z" fill="url(#splash-bag)" stroke="#72dfff" stroke-width="2"/><path d="M72 73V46a28 28 0 0 1 56 0v27" fill="none" stroke="#a2dfff" stroke-width="10" stroke-linecap="round"/><path d="M66 99H135Q142 99 138 107L102 158 63 107Q59 99 66 99ZM102 101V158" fill="none" stroke="white" stroke-width="7" stroke-linejoin="round"/></svg>
+<div class="splash-name">Ton<span>Bay</span></div><div class="splash-tag">THE TON MARKETPLACE</div><div class="splash-spin"></div><div class="splash-loading">Loading TonBay...</div>
+</div>
+<script>
+(function(){var done=false;function dismiss(){if(done)return;done=true;var el=document.getElementById('tonbay-splash');if(el){el.classList.add('splash-done');setTimeout(function(){el.remove()},400)}}window.tonbaySplashDone=dismiss;setTimeout(dismiss,4500)})();
+</script>
 <div class="topbar">
   <div class="profile-brand"><i data-lucide="gem"></i>TonBay</div>
   <div class="left-area">
@@ -1460,10 +1480,11 @@ async function tradeGift(gift,action) {
 }
 
 if(tg?.initData){syncMember();dispatchAlerts()}
-refreshGifts();
+const initialGifts=refreshGifts();
 /* Initial page render and marketplace load */
 renderGifts();
-loadMarketplace();
+const initialMarket=loadMarketplace();
+Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
 </body>
