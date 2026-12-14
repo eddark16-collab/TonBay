@@ -281,7 +281,9 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 #profile-ton-balance { overflow-wrap:anywhere; font-size:clamp(13px,4cqw,20px) }
 .profile-stat > div { min-width:0 }
 .profile-stat-icon { flex-shrink:0 }
-#ton-balance { max-width:26vw; white-space:normal; overflow-wrap:anywhere }
+#ton-balance { display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:48vw;white-space:normal;overflow-wrap:anywhere }
+#ton-balance svg{flex:0 0 20px;filter:drop-shadow(0 0 5px #00aeff60)}
+#ton-balance-value{min-width:0;text-align:left}
 .gift-bottom { flex-wrap:wrap; gap:6px }
 .gift-card { overflow-wrap:anywhere }
 body.wallet-confirming .bottom-tabs { display:none !important }
@@ -495,7 +497,7 @@ document.addEventListener('click',function(e){
   
   <div class="left-area">
     <img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile">
-    <button class="balance" id="ton-balance" onclick="openDeposit()">— TON</button>
+    <button class="balance" id="ton-balance" onclick="openDeposit()"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#159eeb"/><path d="M7 10 Q6 8 9 8 H23 Q26 8 25 10 L16 25 Z M16 8V25" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg><span id="ton-balance-value">— TON</span></button>
   </div>
   <div class="right-area">
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
@@ -1210,7 +1212,7 @@ async function refreshBalance() {
   const balance = formatTon(state.nano);
   byId('wallet-total').textContent=balance;
   if (!byId('ton-activity').hidden) showHistory();
-  byId('profile-ton-balance').textContent = byId('ton-balance').textContent = balance;
+  byId('profile-ton-balance').textContent = byId('ton-balance-value').textContent = balance;
   byId('deposit-status').textContent = state.enabled ? 'TON mainnet' : 'Unavailable';
   byId('deposit-start').disabled = !state.enabled || sending;
   const shortcut=byId('pending-shortcut');
