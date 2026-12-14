@@ -434,6 +434,12 @@ body:has(#profile.active) .topbar .settings-button svg {
 @keyframes splash-progress{from{transform:scaleX(.08)}to{transform:scaleX(.95)}}
 @media(prefers-reduced-motion:reduce){#tonbay-splash{transition:none}#tonbay-splash .splash-snow span,#tonbay-splash .splash-progress i{animation:none}}
 </style>
+<style>
+.profile-name-row.profile-name-row{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px auto 0;max-width:92%}
+.profile-name-row .profile-name{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(19px,5.8cqw,26px);font-weight:700;letter-spacing:-.55px;line-height:1.2;text-align:center;min-width:0}
+.profile-name-row .profile-verified{flex:none;font-size:12px;line-height:19px;width:19px;height:19px;padding:0;text-align:center;border-radius:50%}
+.profile-telegram-id{display:block;text-align:center;margin:5px auto 14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;line-height:1.4;color:#a9c8df;letter-spacing:.15px}
+</style>
 </head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -572,11 +578,10 @@ body:has(#profile.active) .topbar .settings-button svg {
       src="/tonbay-icon.png" alt="Profile">
 
     <div class="profile-name-row">
-      <h1 id="telegram-username" class="profile-name">Telegram user</h1><small id="profile-id"></small>
+      <h1 id="telegram-username" class="profile-name">Telegram user</h1>
       <span class="profile-verified">✓</span>
     </div>
-
-    <p class="profile-member">TonBay Member</p>
+    <small id="profile-id" class="profile-telegram-id"></small>
 
     <div class="profile-stats">
       <button class="profile-stat" onclick="openDeposit()">
