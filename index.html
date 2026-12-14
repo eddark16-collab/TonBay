@@ -557,15 +557,20 @@ document.addEventListener('click',function(e){
       </button>
     </div>
     <div class="filter-grid">
-      <button id="filter-control" onclick="byId('more-filters').hidden=!byId('more-filters').hidden"><i data-lucide="sliders-horizontal"></i> Filters</button>
+      <button id="filter-control" onclick="byId('more-filters').hidden=!byId('more-filters').hidden;if(!byId('more-filters').hidden)loadCatalog()"><i data-lucide="sliders-horizontal"></i> Filters</button>
       <select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
     </div>
     <div id="more-filters" hidden><div class="filter-grid">
-      <select id="by-collection" aria-label="Collection" onchange="renderGifts()"><option value="">Collection</option></select>
+      <select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select>
       <select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select>
       <select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select>
       <select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select>
-    </div><button class="reset-filter" onclick="resetFilters()">Clear filters</button></div>
+    <select id="by-color" aria-label="Backdrop color" onchange="renderGifts()"><option value="">Any color</option><option>Red</option><option>Orange</option><option>Yellow</option><option>Green</option><option>Cyan</option><option>Blue</option><option>Purple</option><option>Pink</option><option>Black</option><option>White</option><option>Gray</option></select>
+<select id="by-rarity" aria-label="Model rarity" onchange="renderGifts()"><option value="">Any rarity</option><option value="5">≤ 0.5%</option><option value="10">≤ 1%</option><option value="20">≤ 2%</option><option value="50">≤ 5%</option></select>
+<input id="by-min" type="number" min="0" step="any" placeholder="Min TON" aria-label="Minimum price" oninput="renderGifts()">
+<input id="by-max" type="number" min="0" step="any" placeholder="Max TON" aria-label="Maximum price" oninput="renderGifts()">
+<input id="by-number" type="number" min="1" step="1" placeholder="Gift number" aria-label="Gift number" oninput="renderGifts()">
+</div><p class="status" id="catalog-status" aria-live="polite">Catalog loads when filters open.</p><button class="reset-filter" onclick="resetFilters()">Clear filters</button></div>
     <div id="floor-strip"></div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
@@ -758,7 +763,7 @@ document.addEventListener('click',function(e){
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=3"></script>
-  <script src="/exchange.js?v=3a"></script>
+  <script src="/exchange.js?v=4catalog"></script>
   <script src="/storage.js?v=1"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
@@ -945,12 +950,12 @@ function renderGifts() {
   for(const [name,price] of totals){
     if(!offers.some(g=>trait(g,'collection')===name))continue;
     const chip=adminNode(floors,'button',name+' · Floor '+formatTon(price),()=>{
-      byId('by-collection').value=name;byId('more-filters').hidden=false;renderGifts();
+      byId('by-collection').value=collectionKey(offers.find(g=>trait(g,'collection')===name));byId('more-filters').hidden=false;loadCatalog();changeCollection();
     });
     chip.title='Lowest listing on TonBay';
   }
   activeListings.filter(listing => {
-    if(onlyFavorites||filterKeys.some(k=>byId('by-'+k).value))return false;
+    if(onlyFavorites||advancedActive()||filterKeys.some(k=>byId('by-'+k).value))return false;
     const name = String(listing.nft_name || listing.name || listing.nft_address || '').toLowerCase();
     return name.includes(search) || String(listing.nft_address || '').toLowerCase().includes(search);
   }).forEach(listing => {
@@ -1520,7 +1525,7 @@ function giftLink(parent,gift) {
 }
 function giftCards(items,grid,search) {
   for (const gift of items) {
-    if (!gift.slug.toLowerCase().includes(search)) continue;
+    if (![gift.slug,...filterKeys.map(k=>trait(gift,k))].some(v=>String(v).toLowerCase().includes(search))) continue;
     const card=createCard(gift.slug,'Telegram',formatTon(gift.price),'🎁',null,'Buy',()=>tradeGift(gift,'buy'));
     decorateGift(gift,card);
     giftLink(card,gift);
