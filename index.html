@@ -212,9 +212,30 @@ footer {
 }
 
 #profile .profile-cover {
-  height:95px;
+  height:125px;
   margin:-20px -14px 0;
-  background:linear-gradient(135deg,#087fbd,#13bafa,#092b50);
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 70% 15%,rgba(150,220,255,.8),transparent 35%),
+    linear-gradient(180deg,#39a9e8 0%,#12618f 55%,#092b50 100%);
+}
+
+#profile .profile-cover::before,
+#profile .profile-cover::after {
+  content:"";
+  position:absolute;
+  inset:0;
+}
+
+#profile .profile-cover::before {
+  background:#174e78;
+  clip-path:polygon(0 100%,0 75%,18% 35%,30% 65%,48% 20%,70% 75%,85% 38%,100% 72%,100% 100%);
+}
+
+#profile .profile-cover::after {
+  background:linear-gradient(145deg,#8bc9e8,#276b99 65%);
+  clip-path:polygon(0 100%,22% 58%,38% 83%,58% 43%,78% 88%,92% 57%,100% 72%,100% 100%);
 }
 
 #profile .profile-avatar {
