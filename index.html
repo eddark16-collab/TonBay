@@ -169,7 +169,7 @@ body:has(#profile.active) .topbar {
 .profile-brand { align-items:center; gap:7px; font-size:22px; font-weight:bold }
 body:has(#profile.active) .profile-brand { display:flex }
 .profile-brand svg { color:#30caff; filter:drop-shadow(0 0 6px #008aff) }
-body:has(#profile.active) .settings-button { background:none; border:none; font-size:26px; padding:5px }
+.topbar .settings-button { background:none; border:none; font-size:26px; padding:5px }
 main:has(#profile.active) {
   width:var(--width); padding:0 0 calc(110px + env(safe-area-inset-bottom));
   container-type:inline-size;
@@ -192,10 +192,11 @@ main:has(#profile.active) {
 .profile-verified { background:#108fff; border-radius:40%; font-weight:bold; padding:1px 4px }
 .profile-member { margin:2.5cqw 0 5cqw; color:#d9e9ff; font-size:1.06em }
 .profile-stats { gap:4cqw }
-.profile-stat,.profile-shortcut,.profile-invite {
+.profile-stat,.profile-shortcut,.profile-invite,
+.inventory-item,.balance,.category,.action-card,.buy-button,.inventory-item button,.deposit-action {
   background:linear-gradient(155deg,#0b2947,#071e36) padding-box,
     linear-gradient(165deg,#317bb4,#0b2745 49%,#1a4264) border-box;
-  border:1.5px solid transparent; border-radius:5cqw;
+  border:1.5px solid transparent; border-radius:clamp(14px,5cqw,25px);
   box-shadow:inset 0 1px 9px #1874bf26,0 5px 14px #0002;
 }
 .profile-stat { flex:1; min-width:0; min-height:19cqw; gap:2.5cqw; text-align:left }
@@ -212,23 +213,43 @@ main:has(#profile.active) {
 .profile-shortcut svg { color:#62e6ff }
 .profile-invite {
   justify-content:flex-start; text-align:left; gap:3cqw; padding:4cqw;
+}
+.profile-invite,.category.active,.buy-button,.inventory-item button,.deposit-primary,
+#ton-connect button[data-tc-connect-button] {
+  border:2px solid transparent;
   background:linear-gradient(100deg,#082039,#083964) padding-box,
     linear-gradient(115deg,#316ea1,#009ffb 70%,#39ffff) border-box;
-  border-width:2px; box-shadow:inset -9px 0 18px #00aeff87,4px 0 15px #009fff54;
+  box-shadow:inset -9px 0 18px #00aeff87,4px 0 15px #009fff54;
 }
 .profile-invite p { margin:4px 0 0; color:#d0e6ff }
 .profile-invite svg:first-child { color:#20baff; width:10cqw; height:9cqw }
 .profile-invite svg:last-child { margin-left:auto }
 #profile-listings { text-align:left; overflow-wrap:anywhere; margin:18px 0 }
-body:has(#profile.active) .bottom-tabs {
-  width:calc(var(--width)*.89); background:#081b30; padding:5px; border-radius:24px;
+.bottom-tabs {
+  width:min(89vw,454px); background:#081b30; padding:5px; border-radius:24px;
   border-color:#16334d; box-shadow:0 5px 20px #010a14;
 }
-body:has(#profile.active) .tab { color:#c1dcf7; font-size:13px; font-weight:400; border-radius:19px }
-body:has(#profile.active) .tab.active {
+.bottom-tabs .tab { color:#c1dcf7; font-size:13px; font-weight:400; border-radius:19px }
+.bottom-tabs .tab.active {
   background:radial-gradient(ellipse at bottom,#0077ce,#062547 72%); color:white;
   box-shadow:inset 0 -2px 5px #008cff80; filter:drop-shadow(0 0 6px #007fff42);
 }
+.balance,.category,.buy-button,.inventory-item button,.deposit-action {
+  border-radius:16px; min-height:40px; font-weight:700;
+}
+.deposit-action { width:100%; padding:12px }
+.deposit-action + .deposit-action { margin-top:8px }
+.action-card,.inventory-item { border-radius:19px }
+.action-card svg { display:block; margin-bottom:12px; color:#62e6ff; filter:drop-shadow(0 0 7px #00acff) }
+#ton-connect button[data-tc-connect-button] { border-radius:16px }
+@media(max-width:365px) {
+  .topbar { flex-wrap:wrap }
+  .topbar .right-area { gap:3px }
+  #ton-connect button[data-tc-connect-button] { padding-inline:8px }
+}
+.topbar .settings-button { display:grid; place-items:center; min-width:40px; min-height:40px }
+.categories { padding:10px 12px 16px; margin:0 -12px }
+button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 </style>
 </head>
 <body>
@@ -240,7 +261,7 @@ body:has(#profile.active) .tab.active {
   </div>
   <div class="right-area">
     <div id="ton-connect"></div>
-    <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)">⚙</button>
+    <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
 
@@ -248,8 +269,8 @@ body:has(#profile.active) .tab.active {
   <div style="background:#10213a;border:1px solid #244365;border-radius:16px;padding:22px;width:100%;max-width:360px;">
     <h2>TON deposits</h2>
     <p style="color:#91a9c7;">Deposits are not enabled yet.</p>
-    <button onclick="startDeposit()" style="background:#2588ff;border:0;padding:12px;border-radius:9px;width:100%;">Continue</button>
-    <button onclick="closeDeposit()" style="background:#244365;border:0;padding:12px;border-radius:9px;width:100%;margin-top:8px;">Close</button>
+    <button onclick="startDeposit()" class="deposit-action deposit-primary">Continue</button>
+    <button onclick="closeDeposit()" class="deposit-action">Close</button>
     <p id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
   </div>
 </div>
@@ -295,8 +316,8 @@ body:has(#profile.active) .tab.active {
   <section class="page" id="sell">
     <h1 class="page-title">Sell your gifts</h1><p class="subtitle">Prepare your collectibles for the marketplace.</p>
     <div class="action-list">
-      <div class="action-card"><strong>📤 Deposit gift</strong><p>Gift deposits are not active yet.</p></div>
-      <div class="action-card"><strong>🏷️ Create listing</strong><p>You can submit a listing request from an NFT in your storage. It will remain pending until secure escrow is built.</p></div>
+      <div class="action-card"><strong><i data-lucide="upload"></i>Deposit gift</strong><p>Gift deposits are not active yet.</p></div>
+      <div class="action-card"><strong><i data-lucide="tag"></i>Create listing</strong><p>You can submit a listing request from an NFT in your storage. It will remain pending until secure escrow is built.</p></div>
     </div>
     <div class="panel"><h2>How it works</h2><p class="status">Connect your wallet, open Storage and choose Sell next to an NFT. A request is not a completed sale and will not make the NFT live on the marketplace.</p></div>
   </section>
