@@ -17,20 +17,20 @@ button{cursor:pointer;color:white}
 @media (hover:hover) {
   button:enabled:hover { filter:brightness(1.12) }
 }
-:is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled {
+:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled {
   -webkit-tap-highlight-color:transparent;
   touch-action:manipulation;
   transition:filter 180ms ease-out, box-shadow 180ms ease-out;
 }
-:is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled:active {
+:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled:active {
   filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);
   transition-duration:35ms;
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled {
+  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled {
     transition:scale 210ms cubic-bezier(.2,.85,.3,1.2), filter 180ms ease-out, box-shadow 180ms ease-out;
   }
-  :is(.topbar,.bottom-tabs,main,#deposit-modal) button:enabled:active {
+  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled:active {
     scale:.95;
     transition-duration:55ms;
   }
@@ -466,7 +466,7 @@ document.addEventListener('click',function(e){
 #filter-picker{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:80dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:1px solid #244663;border-radius:22px 22px 0 0;background:#0c2035;color:#e4f2ff;overflow:hidden}
 #filter-picker::backdrop{background:#020a14b8}
 #filter-picker .picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#filter-picker button,#filter-picker input{box-sizing:border-box;background:#112b46;color:#e4f2ff;border:1px solid #254966;border-radius:12px;padding:12px;font:inherit}
+#filter-picker button,#filter-picker input{box-sizing:border-box;background:#112843;color:#cfe9ff;border:1px solid #23496b;border-radius:12px;padding:10px;font:600 13px system-ui}
 #filter-picker input{width:100%;margin-bottom:10px}
 #filter-picker-list{display:grid;gap:6px;max-height:50dvh;overflow:auto;overscroll-behavior:contain}
 #filter-picker-list button{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:44px}
@@ -474,7 +474,11 @@ document.addEventListener('click',function(e){
 #filter-picker-list .option-art{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#19354e;display:grid;place-items:center;overflow:hidden}
 #filter-picker-list .option-art img{width:100%;height:100%;object-fit:contain}
 #filter-picker-list .option-rarity{font-size:12px;color:#8eb4d0;margin-left:auto;padding-left:8px}
-#filter-picker-list button[aria-selected=true]{border-color:#43caff;color:#73d9ff;background:#153b59}
+#filter-picker-list button[aria-selected=true],#more-filters .filter-picker-trigger[data-selected=true]{background:linear-gradient(115deg,#0f3258,#04558b);color:#fff;border:1px solid #1ebfff;box-shadow:inset -5px 0 14px #00aaff66,0 0 10px #009fff33}
+#filter-picker-list{padding:5px;gap:8px}
+#filter-picker-close{width:42px;height:42px;display:grid;place-items:center}
+#filter-picker button:focus-visible,#more-filters button:focus-visible{outline:2px solid #1ebfff;outline-offset:2px}
+#filter-picker input:focus{outline:none;border-color:#1ebfff}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -1665,7 +1669,7 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
  if(!list.children.length)list.textContent='No matching options';
  }
  const pairs=[];
- function sync(){for(const [select,button] of pairs){button.firstChild.textContent=select.selectedOptions[0]?.text||select.getAttribute('aria-label')}if(dialog.open)draw()}
+ function sync(){for(const [select,button] of pairs){{button.firstChild.textContent=select.selectedOptions[0]?.text||select.getAttribute('aria-label');button.dataset.selected=String(!!select.value)}}if(dialog.open)draw()}
  for(const select of document.querySelectorAll('#more-filters select')){
  const button=document.createElement('button');button.type='button';button.className='filter-picker-trigger';button.setAttribute('aria-haspopup','dialog');
  const label=document.createElement('span'),arrow=document.createElement('span');arrow.textContent='⌄';button.append(label,arrow);
