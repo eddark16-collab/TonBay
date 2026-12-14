@@ -107,6 +107,7 @@ async function syncMember(action='hub',opts={}){
   if(version!==hubSeq)return;
   if(!Array.isArray(data.bids))throw Error('Reopen TonBay in Telegram.');
   member=data;
+  window.renderMemberTier?.(data.volume);
   byId('invite-stats').textContent=data.friends+' joined · '+formatTon(data.earned)+' earned';
   byId('invite-copy').disabled=!data.link;
   byId('invite-share').disabled=!data.link;
