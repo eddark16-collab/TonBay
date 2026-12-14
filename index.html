@@ -440,6 +440,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 .profile-name-row .profile-verified{flex:none;font-size:12px;line-height:19px;width:19px;height:19px;padding:0;text-align:center;border-radius:50%}
 .profile-telegram-id{display:block;text-align:center;margin:5px auto 14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;line-height:1.4;color:#a9c8df;letter-spacing:.15px}
 </style>
+<style>body:has(#profile.active) .profile-brand{display:none}</style>
 </head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -451,7 +452,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 (function(){var done=false;function dismiss(){if(done)return;done=true;var el=document.getElementById('tonbay-splash');if(el){el.classList.add('splash-done');setTimeout(function(){el.remove()},400)}}window.tonbaySplashDone=dismiss;setTimeout(dismiss,4500)})();
 </script>
 <div class="topbar">
-  <div class="profile-brand"><i data-lucide="gem"></i>TonBay</div>
+  
   <div class="left-area">
     <img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile">
     <button class="balance" id="ton-balance" onclick="openDeposit()">— TON</button>
