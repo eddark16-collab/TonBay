@@ -106,7 +106,7 @@ function renderStorage() {
       }
       adminNode(empty,'strong','Your storage is empty');
       adminNode(empty,'span','Give your first collectible a home!');
-      adminNode(empty,'button','Deposit Gift',()()=>toggleGiftHelp(true));
+      adminNode(empty,'button','Deposit Gift',()=>toggleGiftHelp(true));
     }
   }
   for(const g of items) storageCard(grid,g);
