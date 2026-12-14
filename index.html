@@ -1228,6 +1228,8 @@ async function payoutAction(action,p,d){
 async function refreshBalance() {
   const state = await depositApi({action:'state'});
   byId('admin-panel').hidden=!state.admin;
+  window.tierAdmin=state.admin===true;
+  window.renderMemberTier?.(window.tierVolume);
   if(!state.admin && byId('admin').classList.contains('active')) byId('profile-tab').click();
   const balance = formatTon(state.nano);
   byId('wallet-total').textContent=balance;
@@ -1709,14 +1711,16 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
 <script>
 const tierLevels=[['Bronze',0,'#cd9160','shield'],['Silver',100,'#c5d5e5','shield-check'],['Gold',500,'#ffce54','award'],['Platinum',2000,'#5debd9','gem'],['Diamond',5000,'#55baff','diamond'],['Legend',20000,'#cb85ff','crown']];
 window.renderMemberTier=function(volume){
- const valid=typeof volume==='string'&&/^\d+$/.test(volume),n=valid?BigInt(volume):0n;
+ window.tierVolume=volume;
+ const admin=window.tierAdmin===true,hasVolume=typeof volume==='string'&&/^\d+$/.test(volume),valid=admin||hasVolume,n=hasVolume?BigInt(volume):0n;
  let index=0;for(let i=0;i<tierLevels.length;i++)if(n>=BigInt(tierLevels[i][1])*1000000000n)index=i;
+ if(admin)index=tierLevels.length-1;
  const [name,min,color,icon]=tierLevels[index],next=tierLevels[index+1],header=document.getElementById('header-tier'),dialog=document.getElementById('tier-dialog');
  for(const el of [header,dialog])el.style.setProperty('--tier-color',valid?color:'#a3bfdb');
  document.getElementById('header-tier-value').textContent=valid?name:'—';
  document.getElementById('tier-name').textContent=valid?name+' Member':'Membership';
- document.getElementById('tier-volume').textContent=valid?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
- document.getElementById('tier-next').textContent=!valid?'Reopen TonBay to refresh.':next?formatTon(BigInt(next[1])*1000000000n-n)+' to unlock '+next[0]:'Highest tier unlocked';
+ document.getElementById('tier-volume').textContent=hasVolume?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
+ document.getElementById('tier-next').textContent=admin?'Legend status granted to administrator':!valid?'Reopen TonBay to refresh.':next?formatTon(BigInt(next[1])*1000000000n-n)+' to unlock '+next[0]:'Highest tier unlocked';
  document.getElementById('tier-progress').value=!valid?0:next?Number(n-BigInt(min)*1000000000n)/((next[1]-min)*1e9)*100:100;
  document.getElementById('tier-rank').textContent=valid?'LEVEL '+(index+1)+' / '+tierLevels.length:'MEMBER STATUS';
  document.getElementById('tier-percent').textContent=valid?Math.floor(document.getElementById('tier-progress').value)+'%':'—';
