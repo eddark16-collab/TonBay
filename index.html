@@ -515,6 +515,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #gift-help{position:fixed;inset:max(110px,calc(var(--safe,0px) + 12px)) 0 16px;margin:auto;width:min(calc(100vw - 32px),380px);max-height:65dvh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #24577e;border-radius:22px;background:#0b2038;color:#eaf5ff;box-shadow:0 15px 50px #0008}#gift-help::backdrop{background:#020b17b8}.gift-deposit-head{display:flex;align-items:center;justify-content:space-between}.gift-deposit-head button{width:36px;height:36px;padding:0;display:grid;place-items:center}.gift-deposit-icon{display:grid;place-items:center;width:60px;height:60px;margin:12px auto 6px;border-radius:20px;background:#123b60;color:#75d9ff}.gift-deposit-icon svg{width:30px;height:30px}.gift-deposit-intro{text-align:center;margin:8px 0 14px}.gift-deposit-step{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px}.gift-deposit-step b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#16466d;color:#8bdcff}.gift-deposit-note{font-size:11px;color:#a3bfdb;line-height:1.5}.gift-deposit-primary{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
  
 #storage .market-empty .storage-deposit-cta{background:linear-gradient(115deg,#0f3258,#04558b);border:1.5px solid #42c9ff;box-shadow:inset 0 0 10px #39baff38,0 0 15px #219bff40;color:#fff;border-radius:16px;padding:11px 22px;min-height:42px;font-weight:600}#storage .market-empty .storage-deposit-cta:active{transform:scale(.96)}
+ 
+.sell-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}.sell-summary div{display:grid;gap:6px}.sell-summary small{font-size:11px;color:#a3bfdb}.sell-summary strong{font-size:20px}.sell-deposit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}.sell-tabs{display:flex;gap:6px;margin:14px 0}.sell-tabs button{flex:1;min-width:0;font-size:12px}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -682,12 +684,13 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   </section>
 
   <section class="page" id="sell">
-    <h1 class="page-title">Sell your gifts</h1><p class="subtitle">Prepare your collectibles for the marketplace.</p>
-    <div class="action-list">
-      <div class="action-card"><strong><i data-lucide="upload"></i>Deposit gift</strong><p id="gift-instructions">Open Storage to check gift availability.</p></div>
-      <div class="action-card"><strong><i data-lucide="tag"></i>Create listing</strong><p>You can submit a listing request from an NFT in your storage. It will remain pending until secure escrow is built.</p></div>
-    </div>
-    <div class="panel"><h2>How it works</h2><p class="status">Connect your wallet, open Storage and choose Sell next to an NFT. A request is not a completed sale and will not make the NFT live on the marketplace.</p></div>
+    <h1 class="page-title">Sell your gifts</h1><p class="subtitle">List your collectibles on TonBay.</p>
+    <div class="action-card sell-summary"><div><small>Available to sell</small><strong id="sell-available">—</strong></div><div><small>Active listings</small><strong id="sell-listed">—</strong></div><div><small>Trading fee</small><strong>2%</strong></div></div>
+    <button class="buy-button sell-deposit" onclick="byId('storage-tab').click();openSellDeposit()"><i data-lucide="plus"></i> Deposit Gift</button>
+    <p id="gift-instructions" hidden></p>
+    <div class="sell-tabs"><button class="category active" id="sell-ready-tab" onclick="setSellMode('ready')">Available</button><button class="category" id="sell-listed-tab" onclick="setSellMode('listed')">Listed</button><button class="category" id="sell-locked-tab" onclick="setSellMode('locked')">Locked</button></div>
+    <p id="sell-status" class="status" role="status">Loading gifts…</p>
+    <div class="market-grid" id="sell-grid"></div>
   </section>
 
 <section class="page" id="profile">
@@ -1624,7 +1627,8 @@ async function refreshGifts() {
     byId('market-notice').hidden=marketReady;
     if (marketReady) {
       byId('profile-gift-count').textContent=storedGifts.length;
-      if(storage) updateStorage();
+      if(storage){updateStorage();if(sellDepositPending){sellDepositPending=false;toggleGiftHelp(true);}}
+      if(byId('sell').classList.contains('active'))renderSell();
     }
     renderGifts();
     if(marketReady)openShared();
@@ -1633,9 +1637,22 @@ async function refreshGifts() {
     byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
     if(storage) storageStatus('Could not verify gifts. Do not send gifts. Tap refresh to retry.');
     byId('market-status').textContent='Could not refresh Telegram gifts.';
+    if(byId('sell').classList.contains('active'))byId('sell-status').textContent='Could not verify gifts. Reopen Sell to retry.';
   } finally {
     if(seq===giftRead) byId('storage-refresh').disabled=false;
   }
+}
+let sellMode='ready',sellDepositPending=false;
+function openSellDeposit(){sellDepositPending=true;if(!byId('gift-storage').hidden){sellDepositPending=false;toggleGiftHelp(true);}}
+function setSellMode(mode){sellMode=mode;for(const key of ['ready','listed','locked'])byId('sell-'+key+'-tab').classList.toggle('active',key===mode);renderSell();}
+function renderSell(){
+ const grid=byId('sell-grid');grid.replaceChildren();
+ const ready=storedGifts.filter(g=>giftState(g)==='stored'),listed=storedGifts.filter(g=>giftState(g)==='listed'),locked=storedGifts.filter(g=>giftState(g)==='locked');
+ byId('sell-available').textContent=ready.length;byId('sell-listed').textContent=listed.length;
+ const items={ready,listed,locked}[sellMode];
+ byId('sell-status').textContent=marketReady?(items.length?'':'No gifts in this category.'): 'Gift verification unavailable.';
+ if(!marketReady)return;
+ for(const g of items){storageCard(grid,g);if(sellMode==='listed'){const card=grid.lastElementChild;const button=adminNode(card,'button','Unlist',()=>tradeGift(g,'cancel'));button.className='category sell-deposit';}}
 }
 async function tradeGift(gift,action) {
   if (trading) return;
