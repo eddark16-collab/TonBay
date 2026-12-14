@@ -1517,7 +1517,7 @@ let storedGifts=[], offers=[], marketReady=false, trading=false;
 async function giftRequest(data) {
   const response=await fetch('/api/gifts',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({...data,initData:tg.initData})
+    signal:AbortSignal.timeout(20000),body:JSON.stringify({...data,initData:tg.initData})
   });
   const result=await response.json();
   if (!response.ok) throw Error(result.error || 'Unable to check gifts.');
@@ -1597,7 +1597,7 @@ function giftCards(items,grid,search) {
 }
 let giftRead=0;
 async function refreshGifts() {
-  updateInsights();
+  try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}
   if (!tg?.initData) return;
   const seq=++giftRead;
   const storage=byId('storage').classList.contains('active');
