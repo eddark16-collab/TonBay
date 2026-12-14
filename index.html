@@ -483,6 +483,8 @@ document.addEventListener('click',function(e){
 #filter-picker-close{width:42px;height:42px;display:grid;place-items:center}
 #filter-picker button:focus-visible,#more-filters button:focus-visible{outline:2px solid #1ebfff;outline-offset:2px}
 #filter-picker input:focus{outline:none;border-color:#1ebfff}
+#header-tier{display:flex;align-items:center;gap:8px;padding:6px 10px}#header-tier span{display:grid;gap:2px}#header-tier small{font-size:10px;color:#a3bfdb}#header-tier strong{font-size:13px}#header-tier svg{width:20px;color:#75d9ff}
+.topbar .settings-button{display:none!important}body:has(#profile.active) .topbar .settings-button{display:grid!important}body:has(#profile.active) #ton-balance{display:none!important}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -497,9 +499,9 @@ document.addEventListener('click',function(e){
   
   <div class="left-area">
     
-    <button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
+    <div class="balance" id="header-tier"><i data-lucide="shield"></i><span><small>Member tier</small><strong id="header-tier-value">—</strong></span></div>
   </div>
-  <div class="right-area">
+  <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
