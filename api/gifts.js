@@ -20,15 +20,24 @@ module.exports=async(req,res)=>{
       if(!c)return res.status(400).json({error:'Unknown collection'});
       try{
         const name=c.name.replace(/s$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-        let data;
+        let data, resolved;
         for(const slug of [...new Set([key,name])]){
           const r=await fetch('https://api.changes.tg/gift/'+encodeURIComponent(slug),{signal:AbortSignal.timeout(3500)});
-          if(r.ok){data=await r.json();break}
+          if(r.ok){data=await r.json();resolved=slug;break}
         }
         if(!data)throw Error();
-        const result={};
+        const result={visuals:{model:{},backdrop:{},symbol:{}}};
         for(const [k,p] of [['model','models'],['backdrop','backdrops'],['symbol','symbols']]){
           if(!Array.isArray(data[p]))throw Error();
+          for(const x of data[p]){
+            if(!x||typeof x!=='object')continue;
+            const label=x.telegramName||x.name;
+            if(typeof label!=='string'||typeof x.name!=='string')continue;
+            const v={rarity:Number.isFinite(x.rarityPermille)?x.rarityPermille:null};
+            if(k!=='backdrop')v.image='https://api.changes.tg/'+k+'/'+encodeURIComponent(resolved)+'/'+encodeURIComponent(x.name)+'.png?size=128';
+            else v.colors=x.colors||x;
+            if(!Object.hasOwn(result.visuals[k],label))Object.defineProperty(result.visuals[k],label,{value:v,enumerable:true});
+          }
           result[k]=[...new Set(data[p].map(x=>typeof x==='string'?x:x.telegramName||x.name).filter(x=>typeof x==='string'&&x.length<=150))];
         }
         res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=86400');
