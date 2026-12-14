@@ -360,27 +360,27 @@ footer {
   box-shadow: 0 10px 30px #0008;
 }
 
+
 #profile .profile-cover {
-  height: 155px;
-  margin: 0 -18px;
+  height: 150px;
+  margin: -20px -14px 0;
   position: relative;
   overflow: hidden;
+  border-radius: 24px 24px 0 0;
   background:
-    radial-gradient(ellipse at 50% 90%,#35d9ff 0%,transparent 32%),
-    linear-gradient(165deg,transparent 48%,#07304c 49%),
-    linear-gradient(175deg,transparent 58%,#0b4263 59%),
-    linear-gradient(180deg,#078bc5,#07517e);
+    linear-gradient(
+      180deg,
+      rgba(0, 100, 190, 0.08),
+      rgba(0, 24, 52, 0.38)
+    ),
+    url("https://www.fluxys.com/-/media/project/fluxys/public/corporate/fluxyscom/content/hero/rebrand-hero-images/fluxswiss-landing-page.jpg?hash=A7704E5368DF543192337DA7A46DB6AD&w=1700")
+    center 48% / cover no-repeat;
 }
 
 #profile .profile-cover::before,
 #profile .profile-cover::after {
-  content: "";
-  position: absolute;
-  left: -10%;
-  width: 120%;
-  height: 90px;
-  bottom: -45px;
-  border-radius: 50% 50% 0 0;
+  content: none;
+}
 }
 
 #profile .profile-cover::before {
