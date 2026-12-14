@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
   background: #172d4b;
   border: 1px solid #31547d;
   border-radius: 35px;
-  z-index: 9998;
+  z-index: 10;
   box-shadow: 0 5px 25px #0008;
 }
 
@@ -281,6 +281,8 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 #ton-balance { max-width:26vw; white-space:normal; overflow-wrap:anywhere }
 .gift-bottom { flex-wrap:wrap; gap:6px }
 .gift-card { overflow-wrap:anywhere }
+body.wallet-confirming .bottom-tabs { display:none !important }
+#ton-connect-ui { position:relative; z-index:10001 }
 </style>
 </head>
 <body>
@@ -303,6 +305,7 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
     <input class="search" id="deposit-amount" inputmode="decimal" placeholder="0.1 – 10000" maxlength="15">
     <p id="deposit-disclosure">TON mainnet only. Funds go to TonBay. Purchases and withdrawals are unavailable. Network fees apply.</p>
     <button id="deposit-start" disabled onclick="startDeposit()" class="deposit-action deposit-primary">Continue to wallet</button>
+    <button id="wallet-open" style="display:none" class="deposit-action deposit-primary">Open wallet</button>
     <button onclick="closeDeposit()" class="deposit-action">Close</button>
     <div id="pending-list"></div>
     <p role="status" id="deposit-message" style="color:#91a9c7;font-size:12px;"></p>
@@ -689,7 +692,8 @@ async function openDeposit() {
     if (state.pending.length && !polling) checkPayment(state.pending[0].id,0);
   } catch(e) { notifyDeposit(e.message); }
 }
-function closeDeposit() { byId('deposit-modal').style.display='none'; }
+let cancelPreparation;
+function closeDeposit() { cancelPreparation?.(); byId('deposit-modal').style.display='none'; }
 async function checkPayment(depositId, attempts) {
   if (checking) return;
   clearTimeout(polling);
@@ -722,8 +726,45 @@ async function startDeposit() {
   notifyDeposit('Preparing payment…');
   let request;
   try {
-    request=await depositApi({amount});
+    const sender=tonConnectUI.account.address;
+    const input=byId('deposit-amount');
+    input.readOnly=true;
+    const proceed=await new Promise((resolve,reject)=>{
+      const button=byId('wallet-open');
+      let timer;
+      function finish(ok,error) {
+        if (!cancelPreparation) return;
+        cancelPreparation=null;
+        clearTimeout(timer);
+        button.onclick=null;
+        button.style.display='none';
+        input.readOnly=false;
+        byId('deposit-start').style.display='';
+        if (error) reject(error);
+        else resolve(ok);
+      }
+      const cancel=cancelPreparation=()=>finish(false);
+      depositApi({amount}).then(row=>{
+        if (cancelPreparation!==cancel) return;
+        request=row;
+        byId('deposit-start').style.display='none';
+        button.textContent='Open wallet · '+formatTon(row.message.amount);
+        button.style.display='block';
+        button.onclick=()=>finish(true);
+        notifyDeposit('Tap Open wallet, then confirm once in your wallet.');
+        timer=setTimeout(()=>{
+          finish(false);
+          notifyDeposit('Request expired before opening wallet.');
+        },120000);
+      }).catch(e=>{if(cancelPreparation===cancel) finish(false,e)});
+    });
+    if (!proceed) return;
+    if (tonConnectUI.account?.address!==sender || tonConnectUI.account?.chain!=='-239')
+      return notifyDeposit('Wallet changed. Check the connected wallet.');
     closeDeposit();
+    document.body.classList.add('wallet-confirming');
+    clearTimeout(polling);
+    polling=setTimeout(()=>checkPayment(request.id,18),10000);
     await tonConnectUI.sendTransaction({
       validUntil:Math.floor(Date.now()/1000)+300,network:'-239',
       from:tonConnectUI.account.address,messages:[request.message]
@@ -731,6 +772,7 @@ async function startDeposit() {
   } catch(e) {
     if (!request) return notifyDeposit(e.message);
   } finally {
+    document.body.classList.remove('wallet-confirming');
     sending=false;
     byId('deposit-start').disabled=false;
   }
