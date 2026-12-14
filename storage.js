@@ -79,7 +79,14 @@ function renderStorage() {
     } else {
       empty.classList.add('storage-pepe-empty');
       const art=adminNode(empty,'div','');art.className='storage-pepe-art';
+      const sparkles=adminNode(art,'div','');sparkles.className='pepe-sparkles';sparkles.setAttribute('aria-hidden','true');
+      for(let i=0;i<5;i++) adminNode(sparkles,'span','✦');
       const player=adminNode(art,'div','');player.className='pepe-nft-player';
+      art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Play with Plush Pepe');
+      const bounce=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;art.classList.remove('pepe-tapped');void art.offsetWidth;art.classList.add('pepe-tapped');};
+      art.addEventListener('click',bounce);
+      art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bounce();}});
+      art.addEventListener('animationend',e=>{if(e.animationName==='pepeTap')art.classList.remove('pepe-tapped');});
       const fallback=document.createElement('img');fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
 
       if(window.lottie&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
