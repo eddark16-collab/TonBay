@@ -158,7 +158,7 @@ footer {
 .profile-brand { display:none }
 body:has(#profile.active) {
   --width:min(100vw,510px);
-  --safe:max(env(safe-area-inset-top),var(--tg-content-safe-area-inset-top,0px));
+  --safe:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)));
   background:#020e1c;
   padding-top:var(--safe);
 }
@@ -601,6 +601,10 @@ async function startDeposit() {
 /* Telegram Mini App profile */
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
+  // Some mobile clients report zero even when Telegram overlays its controls.
+  if (["android", "android_x", "ios"].includes(tg.platform)) {
+    document.documentElement.style.setProperty("--telegram-controls", "48px");
+  }
   tg.ready();
   tg.expand();
   const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
