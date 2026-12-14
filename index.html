@@ -418,15 +418,17 @@ body:has(#profile.active) .topbar .settings-button svg {
 </style>
 <link rel="stylesheet" href="/insights.css?v=2">
 <style>
-#tonbay-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#07143c,#040b29 55%,#02071c);color:white;text-align:center;transition:opacity .35s;isolation:isolate}
-#tonbay-splash::after{content:"";position:absolute;z-index:-1;width:150%;height:26%;bottom:-19%;border-radius:50%;background:#0759c8;box-shadow:0 -4px 32px #00baff;transform:rotate(-9deg)}
-#tonbay-splash .splash-art{width:132px;height:132px;object-fit:contain;border-radius:24px;filter:drop-shadow(0 0 14px #00baff33)}
-#tonbay-splash .splash-name{font-size:34px;font-weight:900;letter-spacing:-1px;margin:12px 0 24px}
-#tonbay-splash .splash-name span{color:#00caff}
-#tonbay-splash .splash-progress{width:112px;height:5px;border-radius:10px;background:#14305c;overflow:hidden}
-#tonbay-splash .splash-progress i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#007cff,#73faff);border-radius:10px;animation:splash-progress 4.5s ease-out both}
+#tonbay-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#07143b,#030922 70%);color:white;text-align:center;transition:opacity .35s;isolation:isolate}
+#tonbay-splash::before,#tonbay-splash::after{content:"";position:absolute;z-index:-1;width:160%;height:32%;border-radius:50%;background:linear-gradient(170deg,#001044,#0052dc 45%,#00baff 49%,#003ba8 51%,#020b32 80%);box-shadow:0 0 28px #006aff;transform:rotate(-24deg)}
+#tonbay-splash::before{top:-27%;left:-65%;border-bottom:1px solid #66edff}
+#tonbay-splash::after{bottom:-24%;right:-55%;border-top:1px solid #66edff}
+#tonbay-splash .splash-art{width:118px;height:118px;object-fit:contain;border-radius:22px;mix-blend-mode:lighten;filter:drop-shadow(0 0 8px #00baff44)}
+#tonbay-splash .splash-name{font-size:36px;font-weight:900;letter-spacing:-1.5px;margin:4px 0 30px;line-height:1}
+#tonbay-splash .splash-name span{color:#00d9f5}
+#tonbay-splash .splash-progress{width:140px;height:10px;padding:2px;border:1px solid #1671c8;border-radius:12px;background:#061b45;box-sizing:border-box}
+#tonbay-splash .splash-progress i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#008cff,#9bffff);box-shadow:0 0 8px #00caff;border-radius:10px;animation:splash-progress 4.5s ease-out both}
 #tonbay-splash .splash-snow{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-#tonbay-splash .splash-snow span{position:absolute;top:-25px;color:#d8f5ff;text-shadow:0 0 6px #81caff;animation:splash-fall var(--duration) linear infinite;animation-delay:var(--delay);opacity:.65}
+#tonbay-splash .splash-snow span{position:absolute;top:-25px;color:#d8f5ff;text-shadow:0 0 7px #81caff;animation:splash-fall var(--duration) linear infinite;animation-delay:var(--delay);opacity:.75}
 #tonbay-splash.splash-done{opacity:0;pointer-events:none}
 @keyframes splash-fall{to{transform:translate(25px,110vh) rotate(180deg)}}
 @keyframes splash-progress{from{transform:scaleX(.08)}to{transform:scaleX(.95)}}
