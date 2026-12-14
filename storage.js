@@ -32,6 +32,7 @@ function updateStorage() {
   for(const name of [...collections].sort()) select.add(new Option(name,name));
   if(collections.has(last)) select.value=last;
   byId('storage-tools').hidden=!storedGifts.length;
+  byId('add-gift').hidden=!storedGifts.length;
   byId('storage-count').textContent=storedGifts.length;
   renderStorage();
   const admin=byId('gift-admin');
@@ -106,7 +107,7 @@ function renderStorage() {
       }
       adminNode(empty,'strong','Your storage is empty');
       adminNode(empty,'span','Give your first collectible a home!');
-      adminNode(empty,'button','Deposit Gift',()=>toggleGiftHelp(true));
+      const deposit=adminNode(empty,'button','Deposit Gift',()=>toggleGiftHelp(true));deposit.className='buy-button storage-deposit-cta';
     }
   }
   for(const g of items) storageCard(grid,g);
