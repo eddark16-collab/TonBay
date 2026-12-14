@@ -1604,10 +1604,10 @@ function giftCards(items,grid,search) {
 }
 let giftRead=0;
 async function refreshGifts() {
-  try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}
   if (!tg?.initData) return;
   const seq=++giftRead;
   const storage=byId('storage').classList.contains('active');
+  if(!storage){try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}}
   byId('storage-refresh').disabled=true;
   if(!storage || byId('gift-storage').hidden) storageStatus('Loading gifts…');
   try {
@@ -1632,8 +1632,7 @@ async function refreshGifts() {
       if(storage){updateStorage();if(sellDepositPending){sellDepositPending=false;toggleGiftHelp(true);}}
       if(byId('sell').classList.contains('active'))renderSell();
     }
-    renderGifts();
-    if(marketReady)openShared();
+    if(!storage){renderGifts();if(marketReady)openShared();}
   } catch {
     if(seq!==giftRead) return;
     byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
