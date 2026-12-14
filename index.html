@@ -470,6 +470,10 @@ document.addEventListener('click',function(e){
 #filter-picker input{width:100%;margin-bottom:10px}
 #filter-picker-list{display:grid;gap:6px;max-height:50dvh;overflow:auto;overscroll-behavior:contain}
 #filter-picker-list button{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;min-height:44px}
+#filter-picker-list .option-main{display:flex;align-items:center;gap:10px;min-width:0}
+#filter-picker-list .option-art{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#19354e;display:grid;place-items:center;overflow:hidden}
+#filter-picker-list .option-art img{width:100%;height:100%;object-fit:contain}
+#filter-picker-list .option-rarity{font-size:12px;color:#8eb4d0;margin-left:auto;padding-left:8px}
 #filter-picker-list button[aria-selected=true]{border-color:#43caff;color:#73d9ff;background:#153b59}
 </style></head>
 <body>
@@ -1624,13 +1628,37 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
 (function(){
  const dialog=document.getElementById('filter-picker'),search=document.getElementById('filter-picker-search'),list=document.getElementById('filter-picker-list');
  let active=null;
+ const palette={Red:'#e94e55',Orange:'#f5a044',Yellow:'#f3d54e',Green:'#43b97d',Cyan:'#47c9db',Blue:'#4689e9',Purple:'#9465db',Pink:'#e77bb8',Black:'#16191e',White:'#f2f4f6',Gray:'#89929d'};
+ function hex(v){return Number.isInteger(v)&&v>=0&&v<=16777215?'#'+v.toString(16).padStart(6,'0'):typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:null}
+ function artwork(option){
+  const key=active.id.slice(3),value=option.value,chosen=byId('by-collection').value;
+  if(!value)return null;
+  const meta=catalogTraits[chosen]?.visuals?.[key]?.[value];
+  const art=document.createElement('span');art.className='option-art';
+  let url=meta?.image;
+  if(key==='collection'&&/^[a-z0-9]+$/.test(value))url='https://nft.fragment.com/gift/'+value+'-1.webp';
+  const local=offers.find(g=>(!chosen||collectionKey(g)===chosen)&&trait(g,key)===value);
+  if(key==='model'&&!url&&local?.traits?.preview)url='/api/gifts?media='+encodeURIComponent(local.id)+'&kind=thumb';
+  if(key==='color'||key==='backdrop'){
+   const c=meta?.colors||{},a=hex(c.centerColor??c.center_color??local?.traits?.color),b=hex(c.edgeColor??c.edge_color??local?.traits?.edge);
+   const color=key==='color'?palette[value]:a;
+   if(color)art.style.background='radial-gradient(circle,'+color+','+(b||color)+')';
+   else art.textContent='◉';
+  }else if(url){
+   const img=new Image();img.loading='lazy';img.decoding='async';img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>{art.textContent=key==='symbol'?'◇':'🎁'};img.src=url;art.append(img);
+  }else if(key==='model'||key==='symbol'||key==='collection')art.textContent=key==='symbol'?'◇':'🎁';
+  else return null;
+  return art;
+ }
  function draw(){
  if(!active)return;
  const q=search.value.trim().toLowerCase();list.replaceChildren();
  for(const option of active.options){
  if(!option.text.toLowerCase().includes(q))continue;
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-selected',String(option.selected));
- const label=document.createElement('span');label.textContent=option.value?option.text:'All '+active.getAttribute('aria-label').toLowerCase();b.append(label);
+ const label=document.createElement('span');label.textContent=option.value?option.text:'All '+active.getAttribute('aria-label').toLowerCase();const main=document.createElement('span');main.className='option-main';const art=artwork(option);if(art)main.append(art);main.append(label);b.append(main);
+ const meta=catalogTraits[byId('by-collection').value]?.visuals?.[active.id.slice(3)]?.[option.value];
+ if(meta?.rarity!=null){const rarity=document.createElement('span');rarity.className='option-rarity';rarity.textContent=meta.rarity/10+'%';b.append(rarity)}
  if(option.selected){const tick=document.createElement('span');tick.textContent='✓';b.append(tick)}
  b.onclick=()=>{active.value=option.value;const selected=active;dialog.close();selected.dispatchEvent(new Event('change',{bubbles:true}));sync()};list.append(b);
  }
