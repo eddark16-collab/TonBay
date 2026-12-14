@@ -17,20 +17,20 @@ button{cursor:pointer;color:white}
 @media (hover:hover) {
   button:enabled:hover { filter:brightness(1.12) }
 }
-:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled {
+:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled {
   -webkit-tap-highlight-color:transparent;
   touch-action:manipulation;
   transition:filter 180ms ease-out, box-shadow 180ms ease-out;
 }
-:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled:active {
+:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled:active {
   filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);
   transition-duration:35ms;
 }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled {
+  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled {
     transition:scale 210ms cubic-bezier(.2,.85,.3,1.2), filter 180ms ease-out, box-shadow 180ms ease-out;
   }
-  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker) button:enabled:active {
+  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled:active {
     scale:.95;
     transition-duration:55ms;
   }
@@ -488,6 +488,19 @@ document.addEventListener('click',function(e){
 body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;background:linear-gradient(155deg,#0b2947,#071e36) padding-box,linear-gradient(165deg,#317bb4,#0b2745 49%,#1a4264) border-box;border:1.5px solid transparent;border-radius:16px;box-shadow:inset 0 1px 9px #1874bf26,0 5px 14px #0002;padding:0;width:40px;height:40px;min-width:40px;min-height:40px;font-size:20px;color:#75d9ff}body:has(#profile.active) .topbar .settings-button svg{width:20px;height:20px;filter:none}
 #tier-dialog{width:min(90vw,380px);box-sizing:border-box;background:#0c2035;color:#e4f2ff;border:1px solid #31577b;border-radius:22px;padding:18px;max-height:80dvh;overflow:auto}#tier-dialog::backdrop{background:#020a14c9}#tier-dialog header{display:flex;justify-content:space-between;align-items:center}#tier-hero{text-align:center;padding:20px;color:var(--tier-color,#a3bfdb)}#tier-hero svg{width:54px;height:54px}#tier-progress{width:100%;accent-color:var(--tier-color,#75d9ff)}#tier-levels>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #23496b;border-radius:12px;margin-top:7px;background:#112843}#tier-levels small{margin-left:auto;color:#a3bfdb}
 #tier-dialog{width:min(calc(100vw - 24px),420px);padding:16px;max-height:85dvh;border-radius:24px;background:linear-gradient(160deg,#102a46,#07182b 55%);box-shadow:0 20px 70px #0009;color:#edf6ff}#tier-dialog header{margin-bottom:14px}#tier-dialog header strong{display:block;font-size:20px;margin-top:3px}.tier-kicker{font-size:10px;letter-spacing:2px;color:#81b5dc}.tier-close{width:40px;height:40px;padding:0;display:grid;place-items:center}.tier-close svg{width:18px;height:18px}#tier-hero{border:1px solid color-mix(in srgb,var(--tier-color) 35%,#18344e);border-radius:20px;background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--tier-color) 17%,#10243b),#0a1d32 70%);padding:22px 12px;margin-bottom:12px}.tier-emblem{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border:2px solid var(--tier-color);border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--tier-color) 24%,#10243b),#091b2f);box-shadow:0 0 25px color-mix(in srgb,var(--tier-color) 22%,transparent),inset 0 0 12px #ffffff10}#tier-hero .tier-emblem svg{width:44px;height:44px;filter:drop-shadow(0 0 8px var(--tier-color))}#tier-rank{font-size:10px;letter-spacing:2px}#tier-name{font-size:24px;margin:6px 0 0}.tier-card{border:1px solid #254969;background:#102740;border-radius:16px;padding:13px;margin:10px 0}.tier-card-heading,.tier-section-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.tier-card-heading span{color:var(--tier-color);font-weight:700}#tier-volume,#tier-next{font-size:12px;color:#a9c4dd;margin:8px 0}#tier-progress{appearance:none;height:9px;border:0;border-radius:20px;overflow:hidden;background:#203b55}#tier-progress::-webkit-progress-bar{background:#203b55;border-radius:20px}#tier-progress::-webkit-progress-value{background:linear-gradient(90deg,color-mix(in srgb,var(--tier-color) 55%,#172e47),var(--tier-color));border-radius:20px}.tier-fee{display:flex;justify-content:space-between;gap:12px;align-items:center}.tier-fee>div{display:grid;gap:5px}.tier-fee>div:last-child{justify-items:end;text-align:right}.tier-fee small,.tier-section-heading small{color:#a9c4dd;font-size:11px}.tier-fee strong{font-size:24px}.tier-fee svg{width:18px;color:#75d9ff}.tier-section-heading{margin:20px 0 8px}#tier-levels>div{padding:10px;gap:10px}#tier-levels>div[data-current="true"]{border-color:var(--tier-color);background:color-mix(in srgb,var(--tier-color) 9%,#112843)}#tier-levels .tier-row-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 13%,#10243b)}#tier-levels .tier-row-icon svg{width:19px;height:19px}#tier-levels .tier-row-label{display:grid;gap:3px}#tier-levels .tier-row-label small{margin:0;font-size:10px}
+#tier-dialog{box-shadow:inset 0 1px 12px #1874bf26,0 0 22px #009fff24,0 20px 70px #0009}
+#tier-dialog .tier-close:focus-visible,#header-tier:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+#tier-dialog[open]{animation:tierPanelEnter 280ms cubic-bezier(.2,.85,.3,1) both}
+#tier-dialog[open]::backdrop{animation:tierBackdropEnter 220ms ease-out both}
+#tier-dialog[open] .tier-emblem{position:relative;overflow:hidden;animation:tierEmblemEnter 420ms cubic-bezier(.2,.85,.3,1.2) both}
+#tier-dialog[open] .tier-emblem::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 34%,#ffffff30 50%,transparent 66%);animation:tonSheen .75s ease-out both}
+#tier-dialog[open] .tier-card,#tier-dialog[open] #tier-levels{animation:tierContentEnter 350ms ease-out both}
+@keyframes tierPanelEnter{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tierBackdropEnter{from{opacity:0}to{opacity:1}}
+@keyframes tierEmblemEnter{from{opacity:.5;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@keyframes tierContentEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
