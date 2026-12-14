@@ -324,6 +324,38 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #ton-sheet h4{margin:14px 0 8px}
 #wallet-history p{border-top:1px solid #27405b;padding-top:10px}
 @media(max-height:520px){#deposit-modal #ton-sheet{max-height:92dvh;overflow:auto}#ton-body{overflow:visible;flex-shrink:0}}
+/* TON balance */
+#deposit-modal #ton-sheet{
+  background:radial-gradient(ellipse at 8% 0%,#0b4168aa,transparent 46%),linear-gradient(145deg,#102641,#09192e);
+  border-color:#275579;box-shadow:0 24px 70px #0009,inset 0 1px #75dfff27
+}
+.ton-total svg{filter:drop-shadow(0 0 9px #00aeff80)}
+#ton-sheet header button,#ton-sheet #pending-list button{
+  background:linear-gradient(120deg,#152f4c,#0b223b);
+  border:1px solid #285077;box-shadow:inset 0 1px 6px #2daaff24
+}
+#ton-sheet .ton-switch{box-shadow:inset 0 1px 5px #020913aa,0 1px #468bc044}
+#ton-sheet .ton-switch [aria-pressed=true],#ton-sheet .deposit-action{
+  position:relative;overflow:hidden;color:#fff;border:1px solid transparent;
+  background:linear-gradient(105deg,#09233e,#0a406d) padding-box,
+    linear-gradient(115deg,#316ea1,#009ffb 70%,#39ffff) border-box;
+  box-shadow:inset -6px 0 14px #00aeff66,0 0 12px #009fff40
+}
+#ton-sheet .deposit-action{
+  border-width:2px;border-radius:15px;
+  box-shadow:inset -9px 0 18px #00aeff87,0 0 14px #009fff50
+}
+#ton-body{margin:8px -12px -10px;padding:8px 12px 10px}
+#ton-sheet .ton-input:focus-within{box-shadow:0 0 10px #00aaff42,inset 0 0 10px #008aff18}
+#ton-sheet button:focus-visible{outline:2px solid #9deaff;outline-offset:-4px}
+@media(prefers-reduced-motion:no-preference){
+  #ton-sheet .deposit-action:enabled::after,#ton-sheet .ton-switch [aria-pressed=true]::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(112deg,transparent 34%,#9deaff38 50%,transparent 66%);
+    animation:tonSheen .75s ease-out both
+  }
+  @keyframes tonSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+}
 </style>
 </head>
 <body>
