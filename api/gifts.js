@@ -14,6 +14,27 @@ function transferError(gift, manuallyVerified) {
 
 module.exports=async(req,res)=>{
   if (req.method==='GET') {
+    if(req.query?.catalog){
+      const key=req.query.catalog;
+      const c=typeof key==='string'&&require('../gift-catalog.json').find(x=>x.slug===key);
+      if(!c)return res.status(400).json({error:'Unknown collection'});
+      try{
+        const name=c.name.replace(/s$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+        let data;
+        for(const slug of [...new Set([key,name])]){
+          const r=await fetch('https://api.changes.tg/gift/'+encodeURIComponent(slug),{signal:AbortSignal.timeout(3500)});
+          if(r.ok){data=await r.json();break}
+        }
+        if(!data)throw Error();
+        const result={};
+        for(const [k,p] of [['model','models'],['backdrop','backdrops'],['symbol','symbols']]){
+          if(!Array.isArray(data[p]))throw Error();
+          result[k]=[...new Set(data[p].map(x=>typeof x==='string'?x:x.telegramName||x.name).filter(x=>typeof x==='string'&&x.length<=150))];
+        }
+        res.setHeader('Cache-Control','public, s-maxage=3600, stale-while-revalidate=86400');
+        return res.json(result);
+      }catch{return res.status(503).json({error:'Catalog source unavailable'})}
+    }
     if(req.query?.media) return require('../lib/media')(req,res);
     res.setHeader('Cache-Control','public, s-maxage=120');
     return res.json(await availability());
