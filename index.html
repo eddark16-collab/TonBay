@@ -201,25 +201,27 @@ footer {
   padding: 16px;
 }
   /* TONBAY NEW PROFILE DESIGN */
+
+/* TONBAY REFERENCE PROFILE BACKGROUND */
 #profile .profile-hero {
-  position:relative;
-  overflow:hidden;
-  text-align:center;
-  padding:20px 14px;
-  border-radius:26px;
-  background:linear-gradient(180deg,#07558a,#0b2945 75%);
-  border:1px solid #17618c;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 18, 42, .08) 0%,
+      rgba(0, 25, 50, .12) 38%,
+      rgba(5, 29, 49, .72) 70%,
+      #071d30 100%
+    ),
+    url("https://www.fluxys.com/-/media/project/fluxys/public/corporate/fluxyscom/content/hero/rebrand-hero-images/fluxswiss-landing-page.jpg?hash=A7704E5368DF543192337DA7A46DB6AD&w=1700")
+    center top / 100% 350px no-repeat !important;
 }
 
 #profile .profile-cover {
-  height:125px;
-  margin:-20px -14px 0;
-  position:relative;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 70% 15%,rgba(150,220,255,.8),transparent 35%),
-    linear-gradient(180deg,#39a9e8 0%,#12618f 55%,#092b50 100%);
+  height: 125px !important;
+  background: transparent !important;
+  background-image: none !important;
 }
+
 
 #profile .profile-cover::before,
 #profile .profile-cover::after {
