@@ -283,16 +283,6 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 .gift-card { overflow-wrap:anywhere }
 body.wallet-confirming .bottom-tabs { display:none !important }
 #ton-connect-ui { position:relative; z-index:10001 }
-#admin-panel{margin:16px 0;padding:16px;border:1px solid #28547b;border-radius:18px;background:#0e2036;text-align:left;overflow-wrap:anywhere}
-#admin-panel summary{cursor:pointer;font-weight:800;color:#70dcff}
-#admin-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-#admin-summary>div,#admin-panel article{padding:12px;background:#162f4b;border-radius:12px}
-#admin-panel article{margin:8px 0;font-size:14px;line-height:1.6}
-#admin-panel small,#admin-status{color:#adc5df;font-size:12px}
-#admin-panel strong,#admin-panel code{display:block}
-#admin-panel button{padding:11px;margin:6px 4px 4px 0;border:1px solid #31618d;background:#173d61;color:white;border-radius:12px}
-#admin-search{display:flex;align-items:center;gap:6px}
-#admin-search input{min-width:0;flex:1}
 #deposit-modal{position:fixed;inset:0;z-index:9999;background:#010713cb;align-items:center;justify-content:center;padding:14px}
 #deposit-modal #ton-sheet{width:min(100%,390px);display:flex;flex-direction:column;background:#102139;border:1px solid #28415e;border-radius:24px;padding:18px;max-height:min(82dvh,calc(100dvh - 92px));overflow:hidden;color:#f5faff;box-shadow:0 20px 60px #0006}
 #ton-sheet [hidden],#ton-sheet[data-view=deposit] .ton-out,#ton-sheet[data-view=withdraw] .ton-in{display:none!important}
@@ -392,7 +382,6 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #bid-list strong{display:block;margin-top:6px}
 #bid-list button{margin:4px}
 #invite-info summary{cursor:pointer;color:#77dcff}
-#backing{font-size:13px;line-height:1.5}
 #market .status:empty{display:none}
 /* Match Market and Profile header coordinates to Storage and Sell. */
 :root { --header-top:90px; --header-side:16px; --header-bottom:18px }
@@ -420,6 +409,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 #ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
 #ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
+<link rel="stylesheet" href="/admin.css?v=1">
 <link rel="stylesheet" href="/insights.css?v=2">
 <link rel="stylesheet" href="/storage.css?v=1">
 <style>
@@ -529,7 +519,7 @@ document.addEventListener('click',function(e){
     <span>Sell</span>
   </button>
 
-  <button class="tab" onclick="showPage('profile',this)">
+  <button id="profile-tab" class="tab" onclick="showPage('profile',this)">
     <i data-lucide="user-round"></i>
     <span>Profile</span>
   </button>
@@ -659,18 +649,9 @@ document.addEventListener('click',function(e){
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
-  <details id="admin-panel" hidden>
-    <summary>Admin panel</summary>
-    <div id="admin-summary"></div><div id="backing"></div>
-    <button class="deposit-action" onclick="loadAdmin()">Refresh panel</button>
-    <p role="status" id="admin-status"></p>
-    <button class="deposit-action" id="admin-delivery" onclick="openTransfers()">Gift transfers</button>
-    <h3>TON withdrawals</h3>
-    <div id="admin-payouts"></div>
-    <h3>Users</h3>
-    <form id="admin-search"><input class="search" type="search" placeholder="Telegram ID" inputmode="numeric" aria-label="Telegram ID" maxlength="19"><button>Search</button></form>
-    <div id="admin-users"></div>
-  </details>
+  <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
+    <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
+  </button>
   <div id="portfolio">Loading portfolio…</div>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
@@ -703,6 +684,53 @@ document.addEventListener('click',function(e){
 </div>
 </section>
 
+  <section class="page" id="admin" aria-labelledby="admin-title">
+    <header class="admin-header">
+      <button class="category" id="admin-back" aria-label="Back to profile" onclick="adminBack()"><i data-lucide="arrow-left"></i></button>
+      <div>
+        <h1 id="admin-title" tabindex="-1">Admin panel</h1>
+        <span id="admin-status" role="status"></span>
+      </div>
+      <button class="category" id="admin-refresh" aria-label="Refresh admin panel" onclick="loadAdmin()"><i data-lucide="refresh-cw"></i></button>
+    </header>
+
+    <div id="admin-overview">
+      <nav class="admin-list admin-menu" aria-label="Admin sections">
+        <button onclick="adminView('payouts')">
+          <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
+        </button>
+        <button id="admin-delivery" onclick="openTransfers()">
+          <i data-lucide="gift"></i> Gift transfers <span id="admin-transfers"></span><i data-lucide="chevron-right"></i>
+        </button>
+        <button onclick="adminView('users')">
+          <i data-lucide="users"></i> Users <span id="admin-count"></span><i data-lucide="chevron-right"></i>
+        </button>
+        <button onclick="adminView('activity')">
+          <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
+        </button>
+      </nav>
+    </div>
+
+    <details id="admin-reserves" class="admin-list">
+      <summary><i data-lucide="shield-check"></i> TON reserves <span id="admin-coverage" role="status"></span><i data-lucide="chevron-down"></i></summary>
+      <div id="admin-backing"></div>
+    </details>
+
+    <div id="admin-stats">
+      <h2>All time <span id="admin-sales"></span></h2>
+      <div id="admin-summary"></div>
+    </div>
+    <div id="admin-payouts" hidden></div>
+    <div id="admin-users" hidden>
+      <form id="admin-search" onsubmit="searchAdmin(event)">
+        <input class="search" type="search" placeholder="Telegram ID" inputmode="numeric" aria-label="Telegram ID" maxlength="19" pattern="[0-9]*" oninput="if(!this.value && adminSearch) this.form.requestSubmit()">
+        <button class="buy-button">Search</button>
+      </form>
+      <div id="admin-members"></div>
+    </div>
+    <div id="admin-activity" hidden></div>
+  </section>
+
   <section class="page" id="settings">
     <h1 class="page-title">Settings</h1><p class="subtitle">TONBAY preferences.</p>
     <div class="panel">
@@ -721,8 +749,9 @@ document.addEventListener('click',function(e){
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=3"></script>
-  <script src="/exchange.js?v=3"></script>
+  <script src="/exchange.js?v=3a"></script>
   <script src="/storage.js?v=1"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
@@ -784,10 +813,17 @@ async function loadMyListings() {
 }
 function showPage(page, button)
 {
+  if(page==='admin' && byId('admin-panel').hidden) return;
+  if(byId('admin').classList.contains('active')) clearAdmin();
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
 
   window.scrollTo(0, 0);
+  if(page==='admin') {
+    adminView('overview');
+    loadAdmin();
+    return;
+  }
   if (tg?.initData) {
     refreshGifts();
     syncMember();
@@ -1094,65 +1130,12 @@ async function requestWithdrawal(){
   } catch(e){alert(e.message+' Check history before retrying.')}
   finally {await refreshBalance().catch(()=>showHistory());button.disabled=false}
 }
-let adminPage=0,payoutPage=0,adminSearch='',adminLoad=0,paying=false;
-byId('admin-panel').ontoggle=()=>{if(byId('admin-panel').open)loadAdmin()};
-byId('admin-search').onsubmit=event=>{
-  event.preventDefault();
-  adminSearch=event.target.querySelector('input').value.trim();
-  adminPage=0;
-  loadAdmin();
-};
 function adminNode(parent,tag,label,click){
   const node=document.createElement(tag);
   node.textContent=label;
   if(click) node.onclick=click;
   parent.append(node);
   return node;
-}
-function pager(box,page,size,total,set){
-  const row=adminNode(box,'div','');
-  if(page) adminNode(row,'button','Previous',()=>{set(page-1);loadAdmin()});
-  if((page+1)*size<total) adminNode(row,'button','Next',()=>{set(page+1);loadAdmin()});
-}
-async function loadAdmin(){
-  const version=++adminLoad;
-  reconcile();
-  const status=byId('admin-status'),stats=byId('admin-summary'),queue=byId('admin-payouts'),users=byId('admin-users');
-  status.textContent='Updating…';
-  for(const el of [stats,queue,users]) el.replaceChildren();
-  try {
-    const d=await depositApi({action:'dashboard',page:adminPage,payoutPage,search:adminSearch});
-    if(version!==adminLoad) return;
-    status.textContent='All time · Updated '+new Date().toLocaleTimeString();
-    for(const [title,val] of [['Sales volume',formatTon(d.volume)],['Fees earned',formatTon(d.fees)],['Deposits',formatTon(d.deposits)],['Paid out',formatTon(d.paid)],['Users',d.users],['Sales',d.sales]]){
-      const cell=adminNode(stats,'div','');
-      adminNode(cell,'small',title);
-      adminNode(cell,'strong',val);
-    }
-    byId('admin-delivery').textContent='Gift transfers · '+d.deliveries+' pending ↗';
-    if(!d.pending) queue.textContent='No pending TON withdrawals.';
-    for(const p of d.payouts){
-      const row=adminNode(queue,'article','');
-      adminNode(row,'strong',formatTon(p.nano)+' · '+p.status);
-      adminNode(row,'p','ID '+p.requester+' · '+new Date(p.created_at).toLocaleString());
-      adminNode(row,'code',p.destination);
-      if(p.status==='queued'){
-        adminNode(row,'button','Review & sign',()=>payoutAction('claimPayout',p,d));
-        adminNode(row,'button','Decline',()=>payoutAction('declinePayout',p,d));
-      } else {
-        adminNode(row,'p','Check the transfer before taking further action. Never resend. Memo TBOUT-'+p.id);
-        adminNode(row,'button','Verify on TON',()=>payoutAction('checkPayout',p,d));
-      }
-    }
-    pager(queue,payoutPage,10,d.pending,n=>payoutPage=n);
-    if(!d.matches) users.textContent='No matching users.';
-    for(const m of d.members){
-      const row=adminNode(users,'article','');
-      adminNode(row,'strong',(m.username?'@'+m.username+' · ':'')+m.id);
-      adminNode(row,'div',formatTon(m.nano)+' available · '+m.gifts+' gifts');
-    }
-    pager(users,adminPage,20,d.matches,n=>adminPage=n);
-  } catch(e){if(version===adminLoad) status.textContent=e.message}
 }
 async function payoutAction(action,p,d){
   if(paying||sending) return;
@@ -1183,6 +1166,7 @@ async function payoutAction(action,p,d){
 async function refreshBalance() {
   const state = await depositApi({action:'state'});
   byId('admin-panel').hidden=!state.admin;
+  if(!state.admin && byId('admin').classList.contains('active')) byId('profile-tab').click();
   const balance = formatTon(state.nano);
   byId('wallet-total').textContent=balance;
   if (!byId('ton-activity').hidden) showHistory();
@@ -1485,13 +1469,7 @@ function renderDelivery(data){
   queue.replaceChildren();
   if(!data.admin) return;
   byId('delivery-count').textContent=data.queue.length+' pending';
-  for(const gift of data.verification || []){
-    const box=adminNode(queue,'div',gift.slug, null);
-    box.className='panel';
-    if(gift.manual_transfer_verified_at) adminNode(box,'p','Manual transfer verified');
-    else deliveryButton(box,gift,'verifyManualTransfer','Confirm I checked Transfer in Telegram');
-  }
-  if(!data.queue.length && !queue.children.length) queue.textContent='No pending transfers.';
+  if(!data.queue.length) adminNode(queue,'p','No pending transfers.').className='status';
   for(const g of data.queue){
     const box=document.createElement('div');
     box.className='panel';
@@ -1508,6 +1486,16 @@ function renderDelivery(data){
       deliveryButton(box,g,'finish','Confirm manual delivery');
     }
     queue.append(box);
+  }
+  if(data.verification?.length){
+    const list=adminNode(queue,'details','');
+    adminNode(list,'summary','Transfer checks · '+data.verification.length);
+    for(const gift of data.verification){
+      const box=adminNode(list,'div',gift.slug);
+      box.className='panel';
+      if(gift.manual_transfer_verified_at) adminNode(box,'p','Manual transfer verified');
+      else deliveryButton(box,gift,'verifyManualTransfer','Confirm I checked Transfer in Telegram');
+    }
   }
 }
 function giftLink(parent,gift) {

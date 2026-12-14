@@ -1,0 +1,201 @@
+let adminPage=0, payoutPage=0, adminSearch='', adminLoad=0, paying=false;
+const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log'};
+
+function adminView(view){
+  const overview=view==='overview';
+  byId('admin').dataset.view=view;
+  byId('admin-title').textContent=adminTitles[view];
+  byId('admin-back').setAttribute('aria-label',overview?'Back to profile':'Back to admin panel');
+  for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;
+  byId('admin-reserves').hidden=!overview && view!=='payouts';
+  byId('admin-stats').hidden=!overview;
+  window.scrollTo(0,0);
+  byId('admin-title').focus({preventScroll:true});
+}
+
+function adminBack(){
+  if(byId('admin').dataset.view==='overview') byId('profile-tab').click();
+  else adminView('overview');
+}
+
+function clearAdmin(){
+  ++adminLoad;
+  adminPage=payoutPage=0;
+  adminSearch='';
+  byId('admin-search').reset();
+  byId('admin-reserves').open=false;
+  for(const id of ['payouts','members','summary','backing','activity']) byId('admin-'+id).replaceChildren();
+}
+
+function searchAdmin(event){
+  event.preventDefault();
+  adminSearch=event.target.querySelector('input').value.trim();
+  adminPage=0;
+  loadAdmin();
+}
+
+function adminPager(parent,page,size,total,change){
+  if(total<=size && !page) return;
+  const row=adminNode(parent,'div','');
+  row.className='admin-pager';
+  function step(label,offset,disabled){
+    const button=adminNode(row,'button',label,()=>{
+      change(page+offset);
+      window.scrollTo(0,0);
+      loadAdmin();
+    });
+    button.className='category';
+    button.disabled=disabled;
+  }
+  step('Previous',-1,!page);
+  adminNode(row,'small',(page+1)+' / '+Math.max(page+1,Math.ceil(total/size)));
+  step('Next',1,(page+1)*size>=total);
+}
+
+function adminPair(parent,label,value){
+  const row=adminNode(parent,'div','');
+  row.className='admin-pair';
+  adminNode(row,'span',label);
+  adminNode(row,'strong',value);
+}
+
+function adminRow(parent,title,subtitle,value){
+  const row=adminNode(parent,'div','');
+  row.className='admin-row';
+  const left=adminNode(row,'div','');
+  adminNode(left,'strong',title);
+  adminNode(left,'small',subtitle);
+  return adminNode(row,'span',value);
+}
+
+function adminSummary(data){
+  for(const [id,count] of [['admin-pending',data.pending],['admin-transfers',data.deliveries]]){
+    const badge=byId(id);
+    badge.textContent=count?count+' pending':'None';
+    badge.classList.toggle('pending',count>0);
+  }
+  byId('admin-count').textContent=data.users;
+  byId('admin-sales').textContent=data.sales+(data.sales===1?' sale':' sales');
+  for(const [label,amount] of [['Sales volume',data.volume],['Gross fees',data.fees],['Deposits',data.deposits],['Paid out',data.paid]]){
+    const cell=adminNode(byId('admin-summary'),'div','');
+    adminNode(cell,'small',label);
+    adminNode(cell,'strong',formatTon(amount));
+  }
+}
+
+function adminPayouts(data){
+  const queue=byId('admin-payouts');
+  if(!data.payouts.length) adminNode(queue,'p','No pending withdrawals.').className='admin-empty';
+  for(const p of data.payouts){
+    const queued=p.status==='queued';
+    const row=adminNode(queue,'details','');
+    row.className='admin-list';
+    const summary=adminNode(row,'summary','');
+    const state=adminRow(summary,formatTon(p.nano),'ID '+p.requester,queued?'Queued':'Verify');
+    state.className=queued?'pending':'verify';
+    const body=adminNode(row,'div','');
+    adminNode(body,'small','Requested '+new Date(p.created_at).toLocaleString());
+    adminNode(body,'code',p.destination);
+    if(!queued){
+      adminNode(body,'p','Check the transfer before continuing. Never resend.').className='admin-warning';
+      adminNode(body,'code','Memo TBOUT-'+p.id);
+    }
+    const actions=adminNode(body,'div','');
+    actions.className='admin-buttons';
+    const action=queued?'claimPayout':'checkPayout';
+    adminNode(actions,'button',queued?'Review & sign':'Verify on TON',()=>payoutAction(action,p,data)).className='buy-button';
+    if(queued) adminNode(actions,'button','Decline',()=>payoutAction('declinePayout',p,data)).className='category';
+  }
+  adminPager(queue,payoutPage,10,data.pending,n=>payoutPage=n);
+}
+
+function adminUsers(data){
+  const box=byId('admin-members');
+  if(!data.members.length) adminNode(box,'p','No matching users.').className='admin-empty';
+  else {
+    const header=adminNode(box,'div','');
+    header.className='admin-pair';
+    adminNode(header,'small',data.matches+(data.matches===1?' user':' users'));
+    adminNode(header,'small','Available balance');
+    const list=adminNode(box,'div','');
+    list.className='admin-list';
+    for(const m of data.members){
+      const gifts=m.gifts+(m.gifts===1?' gift':' gifts');
+      adminRow(list,m.username?'@'+m.username:'ID '+m.id,(m.username?'ID '+m.id+' · ':'')+gifts,formatTon(m.nano));
+    }
+  }
+  adminPager(box,adminPage,20,data.matches,n=>adminPage=n);
+}
+
+function adminActivity(events){
+  const box=byId('admin-activity');
+  box.replaceChildren();
+  if(!events.length){
+    adminNode(box,'p','No activity yet.').className='admin-empty';
+    return;
+  }
+  adminNode(box,'small','Latest '+events.length+' events');
+  for(const entry of events){
+    const row=adminNode(box,'details','');
+    row.className='admin-list';
+    const label=entry.event.replaceAll('.',' ').replaceAll('_',' ');
+    const summary=adminNode(row,'summary','');
+    adminRow(summary,label.charAt(0).toUpperCase()+label.slice(1),new Date(entry.at_time).toLocaleString(),
+      entry.amount==null?'':formatTon(entry.amount));
+    const body=adminNode(row,'div','');
+    adminPair(body,'Actor',entry.actor||'System');
+    adminPair(body,'Recipient',entry.recipient||'—');
+    if(entry.ref) adminNode(body,'code',entry.ref);
+  }
+}
+
+async function adminReserves(version){
+  const box=byId('admin-backing'), status=byId('admin-coverage');
+  status.textContent='Checking…';
+  status.className='';
+  box.replaceChildren();
+  byId('admin-activity').textContent='Loading activity…';
+  try{
+    const r=await depositApi({action:'reserves'});
+    if(version!==adminLoad) return;
+    const delta=r.walletNano==null?null:BigInt(r.walletNano)-BigInt(r.liabilities);
+    status.textContent=delta===null?'Unavailable':delta<0?'Short by '+formatTon(-delta):'Covered';
+    status.className=delta===null?'':delta<0?'shortfall':'covered';
+    adminPair(box,'Wallet',r.walletNano==null?'—':formatTon(r.walletNano));
+    adminPair(box,'Owed incl. holds',formatTon(r.liabilities));
+    adminPair(box,'Referral credits',formatTon(r.rewards));
+    adminPair(box,'Net fees',formatTon(r.net));
+    adminActivity(r.log);
+  }catch(e){
+    if(version!==adminLoad) return;
+    status.textContent='Unavailable';
+    box.textContent=byId('admin-activity').textContent=e.message;
+  }
+}
+
+async function loadAdmin(){
+  if(byId('admin-panel').hidden || !byId('admin').classList.contains('active')) return;
+  const version=++adminLoad;
+  const status=byId('admin-status');
+  status.textContent='Updating…';
+  status.classList.remove('admin-warning');
+  for(const id of ['summary','payouts','members']) byId('admin-'+id).replaceChildren();
+  for(const id of ['sales','pending','transfers','count']){
+    const badge=byId('admin-'+id);
+    badge.classList.remove('pending');
+    badge.textContent='—';
+  }
+  adminReserves(version);
+  try{
+    const data=await depositApi({action:'dashboard',page:adminPage,payoutPage,search:adminSearch});
+    if(version!==adminLoad) return;
+    adminSummary(data);
+    adminPayouts(data);
+    adminUsers(data);
+    status.textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  } catch(e){
+    if(version!==adminLoad) return;
+    status.textContent=e.message;
+    status.classList.add('admin-warning');
+  }
+}

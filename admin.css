@@ -1,0 +1,92 @@
+/* Keep the panel out of the public profile layout until access is confirmed. */
+#profile #admin-panel:not([hidden]) {
+  display:flex; align-items:center; gap:12px; margin-top:18px; padding:15px 17px;
+  font-size:15px; border-radius:18px;
+}
+#profile #admin-panel svg { width:20px; height:20px; color:#66e7ff }
+#profile #admin-panel svg:last-child { margin-left:auto; width:16px; color:#b6d5ee; filter:none }
+body:has(#admin.active) :is(.topbar,footer) { display:none }
+main:has(#admin.active) {
+  max-width:540px;
+  padding-top:max(var(--header-top),calc(16px + var(--telegram-controls,0px) + var(--tg-safe-area-inset-top,0px) + env(safe-area-inset-top)));
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+}
+#admin { font-size:14px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+#admin [hidden] { display:none }
+#admin button { font-size:14px }
+#admin svg { flex:none; width:19px; height:19px }
+#admin small,#admin-status { display:block; color:#9ebada; font-size:12px; line-height:1.45 }
+.admin-header { display:flex; align-items:center; gap:12px; margin:0 2px 20px }
+.admin-header h1 { margin:0 0 3px; font-size:23px; letter-spacing:-.6px; outline:none }
+.admin-header button { display:grid; place-items:center; flex:none; padding:0; width:42px; height:42px; border-radius:14px }
+#admin-refresh { margin-left:auto; color:#9deaff }
+.admin-list,#admin-summary>div {
+  background:linear-gradient(145deg,#102c48,#0a1d34 80%);
+  border:1px solid #234765; border-radius:18px;
+  box-shadow:inset 0 1px #76eaff0f,0 5px 16px #02091433;
+}
+.admin-list { padding:0 15px; margin:12px 0 }
+.admin-menu button,#admin summary {
+  display:flex; align-items:center; gap:11px; width:100%; padding:0;
+  text-align:left; cursor:pointer; color:#f1f8ff; font-weight:600;
+  list-style:none; min-height:56px; background:none; border:none;
+}
+#admin summary::-webkit-details-marker { display:none }
+#admin summary:focus-visible { outline:2px solid #62e6ff }
+.admin-menu button+button,.admin-list>.admin-row+.admin-row { border-top:1px solid #22405d }
+#admin details[open] summary { border-top:0; border-bottom:1px solid #22405d }
+.admin-menu svg:first-child,#admin-reserves svg:first-child { color:#68deff; filter:drop-shadow(0 0 6px #09adff55) }
+.admin-menu svg:last-child,#admin-reserves svg:last-child { width:16px; color:#90b6d3 }
+.admin-menu span,#admin-coverage { margin-left:auto; color:#afcbe4; font-size:13px; text-align:right }
+#admin :is(.pending,.verify,.shortfall,.covered) { padding:5px 9px; font-size:12px; font-weight:700; border-radius:10px }
+#admin .pending { color:#91e1ff; background:#0b4267 }
+#admin .verify,#admin .admin-warning { color:#ffd89c }
+#admin .verify { background:#43372a }
+#admin .covered { color:#72eccb; background:#0a3e41 }
+#admin .shortfall { color:#ffb2bc; background:#4c2638 }
+#admin-reserves[open] svg:last-child { transform:rotate(180deg) }
+#admin details>div { padding:12px 0; line-height:1.5 }
+.admin-pair,#admin-stats h2,.admin-row,.admin-buttons,#admin-search,.admin-pager {
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+}
+.admin-pair { padding:4px 0; color:#adc7df; font-size:13px }
+.admin-pair strong { text-align:right; color:#f3f9ff }
+#admin-stats h2 { margin:22px 2px 12px; font-size:16px }
+#admin-sales { font-size:13px; font-weight:500; color:#adc7df }
+#admin-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+#admin-summary>div { padding:13px 14px; border-radius:15px }
+#admin-summary strong { display:block; font-size:clamp(15px,4.4vw,19px); margin-top:5px; letter-spacing:-.3px }
+#admin-search input { min-width:0; flex:1; font-size:16px; padding:12px }
+#admin-search button,.admin-buttons button { min-height:44px; padding:10px 16px }
+.admin-row { width:100%; padding:14px 0 }
+.admin-row>div { min-width:0 }
+.admin-row small { font-weight:400; margin-top:4px }
+.admin-row>span { font-weight:700; color:#b5e4ff; text-align:right; max-width:47% }
+.admin-row>span { flex-shrink:0 }
+#admin details:not(#admin-reserves) summary::after {
+  content:""; flex:none; width:7px; height:7px; border:solid #9dbad5; border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg); margin:0 3px 4px;
+}
+#admin details[open]:not(#admin-reserves) summary::after { transform:rotate(225deg); margin-bottom:-3px }
+#admin code { display:block; user-select:all; margin:10px 0; padding:10px; background:#061629; border-radius:10px; font-size:13px }
+.admin-buttons { margin-top:14px }
+.admin-buttons .buy-button { flex:1 }
+.admin-buttons .category { color:#ffb6bc }
+.admin-empty { color:#abc6df; margin:24px 0; text-align:center; line-height:1.6 }
+.admin-pager { margin-top:16px }
+.admin-pager button:disabled { opacity:.48 }
+@media(max-width:355px){
+  .admin-list { padding:0 11px }
+  .admin-menu button,#admin summary { gap:7px }
+  #admin .admin-menu button { font-size:13px }
+  #admin-summary>div { padding:11px }
+  #admin .pending { padding:5px 6px }
+  .admin-header h1 { font-size:20px }
+}
+
+#admin-members>.admin-pair { padding:15px 2px 0 }
+#admin-members .admin-row strong { display:block; overflow-wrap:anywhere; text-wrap:balance }
+#admin-search input::placeholder { color:#9ebada }
+#delivery-queue details { margin-top:10px; border-top:1px solid var(--line) }
+#delivery-queue .panel { overflow-wrap:anywhere }
+#delivery-queue .panel .deposit-action:first-of-type { margin-top:12px }

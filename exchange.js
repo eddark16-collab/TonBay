@@ -173,19 +173,4 @@ function decorateGift(g,card){
  if(prices.length)adminNode(note,'strong','Floor '+formatTon(Math.min(...prices)));
  card.querySelector('.gift-name').after(note);
 }
-async function reconcile(){
- const box=byId('backing');
- box.textContent='Checking TON reserves…';
- try{
-  const r=await depositApi({action:'reserves'});
-  box.replaceChildren();
-  const delta=r.walletNano==null?null:BigInt(r.walletNano)-BigInt(r.liabilities);
-  adminNode(box,'strong',delta===null?'Wallet check unavailable':delta<0?'Shortfall '+formatTon(-delta):'Wallet covers recorded obligations');
-  adminNode(box,'p','Wallet '+(r.walletNano==null?'—':formatTon(r.walletNano))+' · Owed incl. holds '+formatTon(r.liabilities));
-  adminNode(box,'p','Referral credits '+formatTon(r.rewards)+' · Net fees '+formatTon(r.net));
-  const list=adminNode(box,'details','');
-  adminNode(list,'summary','Activity log · latest 50');
-  for(const x of r.log)adminNode(list,'p',new Date(x.at_time).toLocaleString()+' · '+x.event+' · '+(x.actor||'system')+' → '+x.recipient+(x.amount?' · '+formatTon(x.amount):'')+' · '+x.ref);
- }catch(e){box.textContent=e.message}
-}
 function dispatchAlerts(){giftRequest({action:'flush'}).catch(()=>{})}
