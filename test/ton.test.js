@@ -45,7 +45,7 @@ test('reject unsigned requests and inactive recipient without creating payment',
   t.mock.method(global,'fetch',async url=>{
     calls.push(url);
     return Response.json(url.includes('rpc/')?
-      {pending:[],nano:'0',receiver:'UQCSAM1bDlPglUndDM8NcMtVjDryprjQ_Y3VLU-NcRtKp9rE'}:{transactions:[]});
+      {pending:[],nano:'0',receiver:'UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc'}:{transactions:[]});
   });
   await deposit(req,res);
   assert.equal(res.code,503);
