@@ -48,12 +48,12 @@ module.exports = async (req, res) => {
     console.log("TONBAY: Business connection saved");
   }
 
-  if (update.business_message) {
-    const message = update.business_message;
-    console.log("TONBAY: Business message received", {
-      hasGift: Boolean(message.gift),
-      hasUniqueGift: Boolean(message.unique_gift)
-    });
+  if (update.business_message?.unique_gift) {
+    try {
+      await require('../lib/gifts').receive(update.business_message);
+    } catch {
+      return res.status(503).json({error:'Retry gift verification'});
+    }
   }
 
   return res.status(200).json({ ok: true });

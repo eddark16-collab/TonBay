@@ -279,6 +279,8 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 .profile-stat > div { min-width:0 }
 .profile-stat-icon { flex-shrink:0 }
 #ton-balance { max-width:26vw; white-space:normal; overflow-wrap:anywhere }
+.gift-bottom { flex-wrap:wrap; gap:6px }
+.gift-card { overflow-wrap:anywhere }
 </style>
 </head>
 <body>
@@ -299,7 +301,7 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
     <h2>TON deposits</h2>
     <label for="deposit-amount">Amount in TON</label>
     <input class="search" id="deposit-amount" inputmode="decimal" placeholder="0.1 – 10000" maxlength="15">
-    <p>TON mainnet only. Funds go to TonBay. Purchases and withdrawals are unavailable. Network fees apply.</p>
+    <p id="deposit-disclosure">TON mainnet only. Funds go to TonBay. Purchases and withdrawals are unavailable. Network fees apply.</p>
     <button id="deposit-start" disabled onclick="startDeposit()" class="deposit-action deposit-primary">Continue to wallet</button>
     <button onclick="closeDeposit()" class="deposit-action">Close</button>
     <div id="pending-list"></div>
@@ -338,11 +340,13 @@ button:focus-visible { outline:2px solid #62e6ff; outline-offset:2px }
 </div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
-    <p class="notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
+    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Withdrawals unavailable. External NFTs are view-only.</p>
+    <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
 
   <section class="page" id="storage">
     <h1 class="page-title">My Storage</h1><p class="subtitle">Your connected wallet collectibles.</p>
-    <div class="panel"><h2>My Gifts</h2><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></div>
+    <div id="gift-storage" hidden><h2>TonBay Storage</h2><div class="market-grid" id="stored-grid"></div></div>
+    <div class="panel"><h2>Wallet NFTs</h2><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></div>
   </section>
 
   <section class="page" id="sell">
@@ -487,6 +491,10 @@ function showPage(page, button)
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
 
   window.scrollTo(0, 0);
+  if (tg?.initData) {
+    refreshGifts();
+    refreshBalance().catch(()=>{});
+  }
 }
 
 function toggleListings(button) {
@@ -585,6 +593,7 @@ function renderGifts() {
 
   grid.replaceChildren();
 
+  giftCards(offers,grid,false,search);
   activeListings.filter(listing => {
     const name = String(listing.nft_name || listing.name || listing.nft_address || '').toLowerCase();
     return name.includes(search) || String(listing.nft_address || '').toLowerCase().includes(search);
@@ -610,7 +619,7 @@ function renderGifts() {
   if (!grid.children.length) {
     const empty = document.createElement('p');
     empty.className = 'status';
-    empty.textContent = 'No NFT listings available right now.';
+    empty.textContent = 'No matching listings.';
     grid.appendChild(empty);
   }
 }
@@ -627,8 +636,8 @@ async function loadMarketplace() {
     }
     activeListings = data.listings;
     status.textContent = activeListings.length
-  ? 'Live NFT listings loaded. Buying is not enabled yet.'
-  : 'No active NFT listings yet.';    renderGifts();
+  ? 'External NFT listings are view-only.'
+  : 'No external NFT listings yet.';    renderGifts();
   } catch (error) {
     console.error('Marketplace loading failed:', error);
     status.textContent = 'Could not load live listings. Please try again later.';    renderGifts();
@@ -872,6 +881,86 @@ if (tg?.initData) refreshBalance().then(state=>{
   if (state.pending.length) checkPayment(state.pending[0].id, 0);
 }).catch(()=>{ byId('deposit-status').textContent='Unavailable'; });
 
+let storedGifts=[], offers=[], marketReady=false, trading=false;
+async function giftRequest(data) {
+  const response=await fetch('/api/gifts',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({...data,initData:tg.initData})
+  });
+  const result=await response.json();
+  if (!response.ok) throw Error(result.error || 'Unable to check gifts.');
+  return result;
+}
+function giftCards(items,grid,own,search='') {
+  for (const gift of items) {
+    if (!gift.slug.toLowerCase().includes(search)) continue;
+    const action=own ? (gift.offer?'cancel':'list') : 'buy';
+    const price=gift.price?formatTon(gift.price):'In storage';
+    const card=createCard(gift.slug,'Telegram',price,'🎁',null,
+      {list:'Sell',cancel:'Unlist',buy:'Buy'}[action],()=>tradeGift(gift,action));
+    const link=document.createElement('a');
+    link.href='https://t.me/nft/'+encodeURIComponent(gift.slug);
+    link.textContent='View gift ↗';
+    link.target='_blank';
+    link.rel='noopener';
+    link.style.color='#62e6ff';
+    card.append(link);
+    grid.append(card);
+  }
+}
+async function refreshGifts() {
+  if (!tg?.initData) return;
+  try {
+    const data=await giftRequest({action:'read'});
+    marketReady=!!data.enabled;
+    storedGifts=data.mine||[];
+    offers=data.market||[];
+    byId('gift-storage').hidden=!marketReady;
+    byId('market-disclosure').hidden=!marketReady;
+    byId('market-notice').hidden=marketReady;
+    byId('deposit-disclosure').textContent=marketReady?
+      'TON mainnet only. Purchases stay in TonBay Storage. Withdrawals are unavailable. Network fees apply.':
+      'TON mainnet only. Purchases and withdrawals are unavailable. Network fees apply.';
+    if (marketReady) {
+      byId('profile-gift-count').textContent=storedGifts.length;
+      const grid=byId('stored-grid');
+      grid.replaceChildren();
+      giftCards(storedGifts,grid,true);
+      if (!storedGifts.length) grid.textContent='No verified Telegram gifts yet.';
+    }
+    renderGifts();
+  } catch {
+    byId('market-status').textContent='Could not refresh Telegram gifts.';
+  }
+}
+async function tradeGift(gift,action) {
+  if (trading) return;
+  let nano=String(gift.price);
+  if (action==='list') {
+    const value=prompt('Price in TON for '+gift.slug+' (up to 10000 TON)');
+    if (value===null) return;
+    const parts=value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
+    if (!parts) return alert('Invalid TON price.');
+    nano=BigInt(parts[1]+(parts[2]||'').padEnd(9,'0')).toString();
+    if (nano==='0' || BigInt(nano)>10000000000000n) return alert('Invalid TON price.');
+  }
+  if (action!=='cancel' && !confirm((action==='buy'?'Buy ':'List ')+gift.slug+' for '+formatTon(nano)+
+      '? The buyer receives the gift in TonBay Storage. TON and gift withdrawals are unavailable.')) return;
+  trading=true;
+  try {
+    const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
+    if (data.result==='insufficient') {
+      if (confirm('Insufficient TON. Open Balance?')) await openDeposit();
+    } else if (data.result!=='ok') alert('Listing unavailable. Refreshing…');
+    else if (action==='buy') byId('storage-tab').click();
+  } catch(e) { alert(e.message); }
+  finally {
+    await Promise.allSettled([refreshBalance(),refreshGifts()]);
+    trading=false;
+  }
+}
+
+refreshGifts();
 /* Initial page render and marketplace load */
 renderGifts();
 loadMarketplace();
