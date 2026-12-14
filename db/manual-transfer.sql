@@ -1,0 +1,1 @@
+alter table public.tonbay_gifts add column if not exists manual_transfer_verified_at timestamptz; notify pgrst,'reload schema';

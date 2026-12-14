@@ -1431,7 +1431,7 @@ function deliveryButton(parent,gift,action,label) {
   b.textContent=label;
   b.onclick=async()=>{
     if(trading) return;
-    const note=action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
+    const note=action==='verifyManualTransfer'?' Confirm that Telegram lets @TONBAYGifts transfer this exact gift directly to a recipient. Only send after sale and an approved withdrawal.':action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
       action==='approve'?' This locks the request. Transfer manually in Telegram to ID '+gift.owner_id+' only after approval.':
       action==='request'?' Gift locked for manual delivery to your Telegram account.':'';
     if(!confirm(label+' · '+gift.slug+'?'+note)) return;
@@ -1449,7 +1449,13 @@ function renderDelivery(data){
   const queue=byId('delivery-queue');
   queue.replaceChildren();
   if(!data.admin) return;
-  if(!data.queue.length) queue.textContent='No pending transfers.';
+  for(const gift of data.verification || []){
+    const box=adminNode(queue,'div',gift.slug, null);
+    box.className='panel';
+    if(gift.manual_transfer_verified_at) adminNode(box,'p','Manual transfer verified');
+    else deliveryButton(box,gift,'verifyManualTransfer','Confirm I checked Transfer in Telegram');
+  }
+  if(!data.queue.length && !queue.children.length) queue.textContent='No pending transfers.';
   for(const g of data.queue){
     const box=document.createElement('div');
     box.className='panel';

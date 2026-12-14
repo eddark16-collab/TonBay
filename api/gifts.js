@@ -2,13 +2,13 @@ const {db}=require('../lib/ton');
 const verify=require('../lib/telegram');
 const {account,inventory,availability,enabled,custody,findGift}=require('../lib/gifts');
 
-function transferError(gift) {
+function transferError(gift, manuallyVerified) {
   if (!gift) return 'Gift could not be verified in the @TONBAYGifts inventory.';
   if (gift.next_transfer_date > Date.now()/1000) {
     const date = new Date(gift.next_transfer_date * 1000).toISOString().slice(0,16).replace('T',' ');
     return 'Telegram transfer cooldown. Try again after '+date+' UTC.';
   }
-  if (!gift.can_be_transferred) return 'Telegram has not confirmed this gift can be transferred. Check Transfer on @TONBAYGifts.';
+  if (!gift.can_be_transferred && !manuallyVerified) return 'Telegram has not confirmed this gift can be transferred. Check Transfer on @TONBAYGifts.';
   return null;
 }
 
@@ -40,14 +40,29 @@ module.exports=async(req,res)=>{
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const live=await custody();
       await inventory(live.id);
-      const [mine,market,queue]=await Promise.all([
+      const [mine,market,queue,verification]=await Promise.all([
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields),
         db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
-        admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[] 
+        admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
+        admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[] 
       ]);
-      return res.json({enabled:true,mine,market,admin,queue});
+      return res.json({enabled:true,mine,market,admin,queue,verification});
     }
     const uuid=x=>typeof x==='string' && /^[a-f0-9-]{36}$/.test(x);
+    if (action==='verifyManualTransfer') {
+      if (!admin) return res.status(403).json({error:'Custodian only.'});
+      if (!uuid(id)) return res.status(400).json({error:'Invalid gift.'});
+      const path='tonbay_gifts?id=eq.'+id+'&delivery=eq.stored';
+      const [row]=await db(path);
+      if (!row) return res.status(409).json({error:'Gift is no longer in storage.'});
+      const live=await custody();
+      const gift=await findGift(live.id,row.receipt,row.slug);
+      const error=transferError(gift,true);
+      if(error) return res.status(409).json({error});
+      const [saved]=await db(path,'PATCH',{manual_transfer_verified_at:new Date().toISOString()});
+      if(!saved) return res.status(409).json({error:'Gift changed. Refresh Storage.'});
+      return res.json({result:'ok'});
+    }
     if (['bid','cancelBid','acceptBid','declineBid'].includes(action)){
       if(!uuid(id)||!uuid(ref)||typeof nano!=='string'||!/^[1-9]\d{0,13}$/.test(nano))
         return res.status(400).json({error:'Invalid offer.'});
@@ -56,7 +71,7 @@ module.exports=async(req,res)=>{
         if(!g?.offer || (action==='acceptBid'&&g.owner_id!==uid))return res.status(409).json({error:'Listing changed.'});
         const live=await custody();
         const gift=await findGift(live.id,g.receipt,g.slug);
-        const error=transferError(gift);
+        const error=transferError(gift, g.manual_transfer_verified_at);
         if(error) return res.status(409).json({error});
       }
       const result=await db('rpc/tb_bid','POST',{person:uid,item_id:id,op:action,token:ref,price_nano:nano});
@@ -72,7 +87,7 @@ module.exports=async(req,res)=>{
         const gift=await findGift(live.id,g.receipt,g.slug);
         const error=action==='finish'
           ? (gift ? 'Gift still in inventory. Verify delivery before closing.' : null)
-          : transferError(gift);
+          : transferError(gift, g.manual_transfer_verified_at);
         if(error) return res.status(409).json({error});
       }
       const result=await db('rpc/tonbay_delivery','POST',{uid,item:id,op:action,ref:action==='request'?null:ref});
@@ -89,7 +104,7 @@ module.exports=async(req,res)=>{
         return res.status(409).json({error:'Listing changed.'});
       const live=await custody();
       const gift=await findGift(live.id,g.receipt,g.slug);
-      const error=transferError(gift);
+      const error=transferError(gift, g.manual_transfer_verified_at);
       if(error) return res.status(409).json({error});
     }
     const result=await db('rpc/tonbay_trade','POST',{
