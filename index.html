@@ -184,8 +184,8 @@ body:has(#profile.active) {
 }
 body:has(#profile.active) :is(.left-area,#ton-connect,footer) { display:none }
 body:has(#profile.active) .topbar {
-  position:absolute; top:var(--safe); left:50%; transform:translateX(-50%);
-  width:var(--width); padding:9px calc(var(--width)*.065);
+  position:absolute; top:0; left:0; width:100%;
+  padding:var(--header-top) var(--header-side) var(--header-bottom);
 }
 .profile-brand { align-items:center; gap:7px; font-size:22px; font-weight:bold }
 body:has(#profile.active) .profile-brand { display:flex }
@@ -394,6 +394,17 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #invite-info summary{cursor:pointer;color:#77dcff}
 #backing{font-size:13px;line-height:1.5}
 #market .status:empty{display:none}
+/* Match Market and Profile header coordinates to Storage and Sell. */
+:root { --header-top:90px; --header-side:16px; --header-bottom:18px }
+@media(max-width:760px) {
+  :root { --header-top:115px; --header-side:12px; --header-bottom:17px }
+}
+body:has(#market.active) .topbar.topbar {
+  padding:var(--header-top) var(--header-side) var(--header-bottom);
+}
+body:has(#profile.active) #profile {
+  padding-top:max(calc(20cqw + var(--safe)),calc(var(--header-top) + 52px));
+}
 /* Profile header: subtle contrast without changing shared control sizes. */
 body:has(#profile.active) .profile-brand {
   color:#fff; text-shadow:0 1px 4px #00152caa;
