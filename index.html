@@ -1595,16 +1595,17 @@ function giftCards(items,grid,search) {
     grid.append(card);
   }
 }
-let giftRead=0;
+let giftRead=0,storageSnapshot=false;
 async function refreshGifts() {
-  updateInsights();
   if (!tg?.initData) return;
   const seq=++giftRead;
   const storage=byId('storage').classList.contains('active');
+  if(!storage)updateInsights();
+  if(storage&&storageSnapshot&&marketReady){storageStatus('');updateStorage();}
   byId('storage-refresh').disabled=true;
   if(!storage || byId('gift-storage').hidden) storageStatus('Loading gifts…');
   try {
-    const data=await giftRequest({action:'read',storage});
+    const data=await giftRequest({action:'read',storage,storageOnly:storage});
     if(seq!==giftRead) return;
     marketReady=!!data.enabled;
     renderDelivery(data);
@@ -1612,8 +1613,8 @@ async function refreshGifts() {
       'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Refresh Storage after delivery. Sales incur a 2% fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
-    offers=data.market||[];
-    controls();
+    if(Array.isArray(data.market)){offers=data.market;controls();}
+    if(storage)storageSnapshot=marketReady;
     if(storage) {
       storageStatus(marketReady?'':'Gift deposits unavailable.');
       if(byId('market-status').textContent==='Could not refresh Telegram gifts.') byId('market-status').textContent='';
@@ -1624,12 +1625,11 @@ async function refreshGifts() {
       byId('profile-gift-count').textContent=storedGifts.length;
       if(storage) updateStorage();
     }
-    renderGifts();
-    if(marketReady)openShared();
+    if(!storage){renderGifts();if(marketReady)openShared();}
   } catch {
     if(seq!==giftRead) return;
     byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
-    if(storage) storageStatus('Could not verify gifts. Do not send gifts. Tap refresh to retry.');
+    if(storage){storageSnapshot=false;storageStatus('Could not verify gifts. Do not send gifts. Tap refresh to retry.');}
     byId('market-status').textContent='Could not refresh Telegram gifts.';
   } finally {
     if(seq===giftRead) byId('storage-refresh').disabled=false;
