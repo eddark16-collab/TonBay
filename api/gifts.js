@@ -2,6 +2,16 @@ const {db}=require('../lib/ton');
 const verify=require('../lib/telegram');
 const {account,inventory,availability,enabled,custody,findGift}=require('../lib/gifts');
 
+function transferError(gift) {
+  if (!gift) return 'Gift could not be verified in the @TONBAYGifts inventory.';
+  if (gift.next_transfer_date > Date.now()/1000) {
+    const date = new Date(gift.next_transfer_date * 1000).toISOString().slice(0,16).replace('T',' ');
+    return 'Telegram transfer cooldown. Try again after '+date+' UTC.';
+  }
+  if (!gift.can_be_transferred) return 'Telegram has not confirmed this gift can be transferred. Check Transfer on @TONBAYGifts.';
+  return null;
+}
+
 module.exports=async(req,res)=>{
   if (req.method==='GET') {
     if(req.query?.media) return require('../lib/media')(req,res);
@@ -46,8 +56,8 @@ module.exports=async(req,res)=>{
         if(!g?.offer || (action==='acceptBid'&&g.owner_id!==uid))return res.status(409).json({error:'Listing changed.'});
         const live=await custody();
         const gift=await findGift(live.id,g.receipt,g.slug);
-        if(!gift?.can_be_transferred || gift.next_transfer_date>Date.now()/1000)
-          return res.status(409).json({error:'Transfer unavailable.'});
+        const error=transferError(gift);
+        if(error) return res.status(409).json({error});
       }
       const result=await db('rpc/tb_bid','POST',{person:uid,item_id:id,op:action,token:ref,price_nano:nano});
       return res.json({enabled:true,result});
@@ -60,8 +70,10 @@ module.exports=async(req,res)=>{
         if (!g || (!admin && g.owner_id!==uid)) return res.status(409).json({error:'Gift unavailable.'});
         const live=await custody();
         const gift=await findGift(live.id,g.receipt,g.slug);
-        if(action==='finish' ? !!gift : !gift?.can_be_transferred || gift.next_transfer_date>Date.now()/1000)
-          return res.status(409).json({error:action==='finish'?'Gift still in inventory. Verify delivery before closing.':'Gift missing or transfer locked.'});
+        const error=action==='finish'
+          ? (gift ? 'Gift still in inventory. Verify delivery before closing.' : null)
+          : transferError(gift);
+        if(error) return res.status(409).json({error});
       }
       const result=await db('rpc/tonbay_delivery','POST',{uid,item:id,op:action,ref:action==='request'?null:ref});
       return res.json({enabled:true,result});
@@ -77,8 +89,8 @@ module.exports=async(req,res)=>{
         return res.status(409).json({error:'Listing changed.'});
       const live=await custody();
       const gift=await findGift(live.id,g.receipt,g.slug);
-      if (!gift?.can_be_transferred || gift.next_transfer_date>Date.now()/1000)
-        return res.status(409).json({error:'Gift is not transferable.'});
+      const error=transferError(gift);
+      if(error) return res.status(409).json({error});
     }
     const result=await db('rpc/tonbay_trade','POST',{
       uid,item:id,operation:action,expected:action==='list'?null:offer,nano:action==='cancel'?null:nano
