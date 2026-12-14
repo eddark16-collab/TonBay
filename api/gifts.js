@@ -1,6 +1,6 @@
 const {db}=require('../lib/ton');
 const verify=require('../lib/telegram');
-const {availability,enabled,custody,findGift}=require('../lib/gifts');
+const {account,inventory,availability,enabled,custody,findGift}=require('../lib/gifts');
 
 module.exports=async(req,res)=>{
   if (req.method==='GET') {
@@ -10,19 +10,37 @@ module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   if (req.method!=='POST') return res.status(405).end();
   if (!enabled) return res.json({enabled:false});
-  const {initData,action,id,offer,nano}=req.body || {};
+  const {initData,action,id,offer,nano,ref}=req.body || {};
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    const admin=String(uid)===account;
     if (action==='read') {
-      const fields='select=id,slug,price,offer';
-      const [mine,market]=await Promise.all([
-        db('tonbay_gifts?owner_id=eq.'+uid+'&'+fields),
-        db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields)
+      const fields='select=id,slug,price,offer,delivery,request_id';
+      const live=await custody();
+      await inventory(live.id);
+      const [mine,market,queue]=await Promise.all([
+        db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields),
+        db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
+        admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[] 
       ]);
-      return res.json({enabled:true,mine,market});
+      return res.json({enabled:true,mine,market,admin,queue});
     }
     const uuid=x=>typeof x==='string' && /^[a-f0-9-]{36}$/.test(x);
+    if (['request','undo','approve','decline','finish'].includes(action)) {
+      if (!uuid(id) || (action!=='request'&&!uuid(ref))) return res.status(400).json({error:'Invalid request.'});
+      if (!admin && !['request','undo'].includes(action)) return res.status(403).json({error:'Custodian only.'});
+      if (['approve','finish','request'].includes(action)) {
+        const [g]=await db('tonbay_gifts?id=eq.'+id);
+        if (!g || (!admin && g.owner_id!==uid)) return res.status(409).json({error:'Gift unavailable.'});
+        const live=await custody();
+        const gift=await findGift(live.id,g.receipt,g.slug);
+        if(action==='finish' ? !!gift : !gift?.can_be_transferred || gift.next_transfer_date>Date.now()/1000)
+          return res.status(409).json({error:action==='finish'?'Gift still in inventory. Verify delivery before closing.':'Gift missing or transfer locked.'});
+      }
+      const result=await db('rpc/tonbay_delivery','POST',{uid,item:id,op:action,ref:action==='request'?null:ref});
+      return res.json({enabled:true,result});
+    }
     if (!uuid(id) || !['list','buy','cancel'].includes(action) ||
         (action!=='list' && !uuid(offer)) ||
         (action!=='cancel' && (typeof nano!=='string' || !/^[1-9]\d{0,13}$/.test(nano))))

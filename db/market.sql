@@ -9,6 +9,7 @@ create table if not exists public.tonbay_gifts (
  price bigint check(price between 1 and 10000000000000),
  check ((price is null) = (offer is null))
 );
+alter table public.tonbay_gifts add column if not exists delivery text not null default 'stored' check(delivery in ('stored','requested','approved','delivered'));
 create table if not exists public.tonbay_trades (
  offer uuid primary key,
  gift_id uuid not null references public.tonbay_gifts,
@@ -54,7 +55,7 @@ begin
  -- Serialize spending across different gifts, then lock this specific listing.
  perform pg_advisory_xact_lock(uid);
  select * into g from public.tonbay_gifts where id=item for update;
- if not found or g.offer is distinct from expected then return 'stale'; end if;
+ if not found or g.delivery<>'stored' or g.offer is distinct from expected then return 'stale'; end if;
  if operation='list' and g.owner_id=uid and g.offer is null and nano between 1 and 10000000000000 then
    update public.tonbay_gifts set price=nano,offer=gen_random_uuid() where id=item;
  elsif operation='cancel' and g.owner_id=uid and g.offer is not null then

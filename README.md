@@ -18,25 +18,21 @@ If the first 1000 transactions after a request do not include the transfer,
 or a memo is reused or omitted, reconcile manually before taking further action.
 Never resend a pending payment. Test with node test/ton.test.js.
 
-## Telegram collectible trading (disabled by default)
+## Telegram collectibles with manual delivery
 
-Run db/market.sql after db/ton.sql. It replaces the deposit-only balance
-function with the net balance. Do not restore the old deposit-only function.
-The gift recipient must be a dedicated Telegram Business user connected to
-the bot with gift viewing and transfer rights. Register the authenticated
-webhook before testing. TONBAY_GIFT_ACCOUNT_ID is that user's numeric ID,
-not a bot username. TONBAY_MARKET_ENABLED=true enables receipt and trading.
-Keep disabled until the receiving account, platform rules, custody, support,
-withdrawals and test transfers have been verified. Do not move held items
-externally. The bot does not spend Stars or transfer gifts out of custody.
-
-Only incoming unique transfers with matching private message sender,
-owned gift identifier and known sender in business inventory can be credited.
-Hidden senders, upgrades, regular gifts, blockchain NFTs and old transfers
-require manual review. A transfer lock prevents listing or buying. Purchases
-transfer the internal Storage entitlement only. Sales credit the seller the gross price less 2% rounded down to whole nanoton in fees.
+Install db/ton.sql, db/market.sql and db/delivery.sql in that order.
+The business account and delivery operator are pinned to @TONBAYGifts (8176178257).
+Set TONBAY_MARKET_ENABLED=false to pause. A conflicting TONBAY_GIFT_ACCOUNT_ID disables trading.
+The bot reads inventory and checks incoming unique transfers with visible senders.
+No automatic gift transfer or Stars spending is used. Review missing receipts manually.
+Do not redeposit a delivered collectible. Its slug remains reserved to prevent replay.
+In Storage, approve only after checking availability and the recipient's numeric ID.
+After approval, send once from Telegram, verify the actual recipient in Telegram,
+then confirm manual delivery. Inventory absence alone cannot prove who received it.
+Never move listed gifts. Escalate interrupted deliveries for manual reconciliation.
+Sales credit the seller the gross price less 2% rounded down to whole nanoton in fees.
 The fee stays in the receiving wallet. Track it with select sum(fee) from public.tonbay_trades.
-Reapply db/market.sql after any db/ton.sql installation.
+Reapply db/market.sql and db/delivery.sql after any db/ton.sql installation.
 
 ## Manual TON withdrawals
 Use the Supabase SQL Editor as the project owner. Review queued requests with

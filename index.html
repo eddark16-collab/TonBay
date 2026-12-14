@@ -350,19 +350,22 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 </div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
-    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals unavailable. External NFTs are view-only.</p>
+    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p>  </section>
 
   <section class="page" id="storage">
     <h1 class="page-title">My Storage</h1><p class="subtitle">Your connected wallet collectibles.</p>
-    <div id="gift-storage" hidden><h2>TonBay Storage</h2><div class="market-grid" id="stored-grid"></div></div>
+    <button class="deposit-action" onclick="refreshGifts()">Refresh gifts</button>
+    <div id="gift-storage" hidden>
+      <p class="notice" id="gift-help"></p>
+      <div id="gift-admin" hidden><h2>Manual transfers</h2><div id="delivery-queue"></div></div><h2>TonBay Storage</h2><div class="market-grid" id="stored-grid"></div></div>
     <div class="panel"><h2>Wallet NFTs</h2><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></div>
   </section>
 
   <section class="page" id="sell">
     <h1 class="page-title">Sell your gifts</h1><p class="subtitle">Prepare your collectibles for the marketplace.</p>
     <div class="action-list">
-      <div class="action-card"><strong><i data-lucide="upload"></i>Deposit gift</strong><p>Gift deposits are not active yet.</p></div>
+      <div class="action-card"><strong><i data-lucide="upload"></i>Deposit gift</strong><p id="gift-instructions">Open Storage to check gift availability.</p></div>
       <div class="action-card"><strong><i data-lucide="tag"></i>Create listing</strong><p>You can submit a listing request from an NFT in your storage. It will remain pending until secure escrow is built.</p></div>
     </div>
     <div class="panel"><h2>How it works</h2><p class="status">Connect your wallet, open Storage and choose Sell next to an NFT. A request is not a completed sale and will not make the NFT live on the marketplace.</p></div>
@@ -1004,6 +1007,49 @@ async function giftRequest(data) {
   if (!response.ok) throw Error(result.error || 'Unable to check gifts.');
   return result;
 }
+function deliveryButton(parent,gift,action,label) {
+  const b=document.createElement('button');
+  b.className='deposit-action';
+  b.textContent=label;
+  b.onclick=async()=>{
+    if(trading) return;
+    const note=action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
+      action==='approve'?' This locks the request. Transfer manually in Telegram to ID '+gift.owner_id+' only after approval.':
+      action==='request'?' Gift locked for manual delivery to your Telegram account.':'';
+    if(!confirm(label+' · '+gift.slug+'?'+note)) return;
+    trading=true;
+    try {
+      const data=await giftRequest({id:gift.id,action,ref:gift.request_id});
+      if(data.result!=='ok') alert('Request changed. Refresh before continuing.');
+    } catch(e){alert(e.message)}
+    finally {await refreshGifts();trading=false}
+  };
+  parent.append(b);
+}
+function renderDelivery(data){
+  byId('gift-admin').hidden=!data.admin;
+  const queue=byId('delivery-queue');
+  queue.replaceChildren();
+  if(!data.admin) return;
+  if(!data.queue.length) queue.textContent='No pending transfers.';
+  for(const g of data.queue){
+    const box=document.createElement('div');
+    box.className='panel';
+    box.textContent=g.slug+' · '+g.delivery+' · Telegram ID '+g.owner_id+' · '+new Date(g.requested_at).toLocaleString();
+    if(g.delivery==='requested'){
+      deliveryButton(box,g,'approve','Approve');
+      deliveryButton(box,g,'decline','Decline');
+    }else{
+      const a=document.createElement('a');
+      a.href='tg://user?id='+g.owner_id;
+      a.textContent='Open recipient · verify ID before transfer';
+      a.style.cssText='display:block;color:#65ceff;padding:12px 0';
+      box.append(a);
+      deliveryButton(box,g,'finish','Confirm manual delivery');
+    }
+    queue.append(box);
+  }
+}
 function giftCards(items,grid,own,search='') {
   for (const gift of items) {
     if (!gift.slug.toLowerCase().includes(search)) continue;
@@ -1011,6 +1057,14 @@ function giftCards(items,grid,own,search='') {
     const price=gift.price?formatTon(gift.price):'In storage';
     const card=createCard(gift.slug,'Telegram',price,'🎁',null,
       {list:'Sell',cancel:'Unlist',buy:'Buy'}[action],()=>tradeGift(gift,action));
+    if(own && !gift.offer){
+      if(gift.delivery==='stored') deliveryButton(card,gift,'request','Withdraw gift');
+      else {
+        card.querySelector('.buy-button').remove();
+        card.querySelector('.gift-price').textContent=gift.delivery==='approved'?'Manual transfer pending':'Withdrawal requested';
+        if(gift.delivery==='requested') deliveryButton(card,gift,'undo','Cancel request');
+      }
+    }
     const link=document.createElement('a');
     link.href='https://t.me/nft/'+encodeURIComponent(gift.slug);
     link.textContent='View gift ↗';
@@ -1026,13 +1080,17 @@ async function refreshGifts() {
   try {
     const data=await giftRequest({action:'read'});
     marketReady=!!data.enabled;
+    renderDelivery(data);
+    byId('gift-help').textContent=byId('gift-instructions').textContent=marketReady?
+      'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Refresh Storage after delivery. Sales incur a 2% fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
+      'Gift deposits unavailable.';
     storedGifts=data.mine||[];
     offers=data.market||[];
     byId('gift-storage').hidden=!marketReady;
     byId('market-disclosure').hidden=!marketReady;
     byId('market-notice').hidden=marketReady;
     byId('deposit-disclosure').textContent=marketReady?
-      'TON mainnet only. Purchases stay in TonBay Storage. Gift withdrawals unavailable. Network fees apply.':
+      'TON mainnet only. Purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. Network fees apply.':
       'TON mainnet only. Gift purchases unavailable. Network fees apply.';
     if (marketReady) {
       byId('profile-gift-count').textContent=storedGifts.length;
@@ -1043,6 +1101,8 @@ async function refreshGifts() {
     }
     renderGifts();
   } catch {
+    byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
+    byId('gift-storage').hidden=true;
     byId('market-status').textContent='Could not refresh Telegram gifts.';
   }
 }
@@ -1058,7 +1118,7 @@ async function tradeGift(gift,action) {
     if (nano==='0' || BigInt(nano)>10000000000000n) return alert('Invalid TON price.');
   }
   if (action!=='cancel' && !confirm((action==='buy'?'Buy ':'List ')+gift.slug+' for '+formatTon(nano)+
-      '? The buyer receives the gift in TonBay Storage. Gift withdrawals unavailable.'+(action==='list'?' Seller fee 2%. You receive '+formatTon(BigInt(nano)-BigInt(nano)/50n):''))) return;
+      '? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'+(action==='list'?' Seller fee 2%. You receive '+formatTon(BigInt(nano)-BigInt(nano)/50n):''))) return;
   trading=true;
   try {
     const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
