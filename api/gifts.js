@@ -68,11 +68,13 @@ module.exports=async(req,res)=>{
     const admin=String(uid)===account;
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
-      const live=await custody();
+      const livePromise=custody();
       const storage=req.body.storage===true;
-      const [rows,market,queue,verification]=await Promise.all([
+      const storageOnly=storage&&req.body.storageOnly===true;
+      const [live,rows,market,queue,verification]=await Promise.all([
+        livePromise,
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
-        db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
+        storageOnly?null:db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
         admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
         admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[] 
       ]);
