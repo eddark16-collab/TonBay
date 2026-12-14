@@ -486,6 +486,7 @@ document.addEventListener('click',function(e){
 #header-tier{display:flex;align-items:center;gap:8px;padding:6px 10px}#header-tier span{display:grid;gap:2px}#header-tier small{font-size:10px;color:#a3bfdb}#header-tier strong{font-size:13px}#header-tier svg{width:20px;color:#75d9ff}
 .topbar .settings-button{display:none!important}body:has(#profile.active) .topbar .settings-button{display:grid!important}body:has(#profile.active) #ton-balance{display:none!important}
 body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;background:linear-gradient(155deg,#0b2947,#071e36) padding-box,linear-gradient(165deg,#317bb4,#0b2745 49%,#1a4264) border-box;border:1.5px solid transparent;border-radius:16px;box-shadow:inset 0 1px 9px #1874bf26,0 5px 14px #0002;padding:0;width:40px;height:40px;min-width:40px;min-height:40px;font-size:20px;color:#75d9ff}body:has(#profile.active) .topbar .settings-button svg{width:20px;height:20px;filter:none}
+#header-tier{color:var(--tier-color,#a3bfdb);border-color:var(--tier-color,#317bb4)}#header-tier svg{color:inherit}#tier-dialog{width:min(90vw,380px);box-sizing:border-box;background:#0c2035;color:#e4f2ff;border:1px solid #31577b;border-radius:22px;padding:18px;max-height:80dvh;overflow:auto}#tier-dialog::backdrop{background:#020a14c9}#tier-dialog header{display:flex;justify-content:space-between;align-items:center}#tier-hero{text-align:center;padding:20px;color:var(--tier-color,#a3bfdb)}#tier-hero svg{width:54px;height:54px}#tier-progress{width:100%;accent-color:var(--tier-color,#75d9ff)}#tier-levels>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #23496b;border-radius:12px;margin-top:7px;background:#112843}#tier-levels small{margin-left:auto;color:#a3bfdb}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -500,7 +501,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   
   <div class="left-area">
     
-    <div class="balance" id="header-tier"><i data-lucide="shield"></i><span><small>Member tier</small><strong id="header-tier-value">—</strong></span></div>
+    <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i><span><small>Member tier</small><strong id="header-tier-value">—</strong></span></button>
   </div>
   <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
@@ -790,7 +791,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=3"></script>
-  <script src="/exchange.js?v=4catalog"></script>
+  <script src="/exchange.js?v=5tier"></script>
   <script src="/storage.js?v=1"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
@@ -1688,5 +1689,21 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)dialog.close()}});
  document.addEventListener('click',()=>queueMicrotask(sync));sync();
 })();
+</script><dialog id="tier-dialog"><header><strong>TonBay Membership</strong><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tier-hero"><i data-lucide="shield"></i><h2 id="tier-name">Membership</h2><p id="tier-volume">Loading trading volume…</p></div><progress id="tier-progress" max="100" value="0"></progress><p id="tier-next"></p><p>Current trading fee: 2%. Tier discounts are not active yet.</p><div id="tier-levels"></div></dialog>
+<script>
+const tierLevels=[['Bronze',0,'#cd9160','shield'],['Silver',100,'#c5d5e5','shield-check'],['Gold',500,'#ffce54','award'],['Platinum',2000,'#5debd9','gem'],['Diamond',5000,'#55baff','diamond'],['Legend',20000,'#cb85ff','crown']];
+window.renderMemberTier=function(volume){
+ const valid=typeof volume==='string'&&/^\d+$/.test(volume),n=valid?BigInt(volume):0n;
+ let index=0;for(let i=0;i<tierLevels.length;i++)if(n>=BigInt(tierLevels[i][1])*1000000000n)index=i;
+ const [name,min,color,icon]=tierLevels[index],next=tierLevels[index+1],header=document.getElementById('header-tier'),dialog=document.getElementById('tier-dialog');
+ for(const el of [header,dialog])el.style.setProperty('--tier-color',valid?color:'#a3bfdb');
+ document.getElementById('header-tier-value').textContent=valid?name:'—';
+ document.getElementById('tier-name').textContent=valid?name+' Member':'Membership';
+ document.getElementById('tier-volume').textContent=valid?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
+ document.getElementById('tier-next').textContent=!valid?'Reopen TonBay to refresh.':next?formatTon(BigInt(next[1])*1000000000n-n)+' to unlock '+next[0]:'Highest tier unlocked';
+ document.getElementById('tier-progress').value=!valid?0:next?Number(n-BigInt(min)*1000000000n)/((next[1]-min)*1e9)*100:100;
+ for(const el of [header,document.getElementById('tier-hero')]){const old=el.querySelector('svg,i');if(old){const i=document.createElement('i');i.dataset.lucide=valid?icon:'shield';old.replaceWith(i)}}
+ const list=document.getElementById('tier-levels');list.replaceChildren();for(const [label,threshold,c,ic] of tierLevels){const row=document.createElement('div'),i=document.createElement('i'),b=document.createElement('strong'),small=document.createElement('small');i.dataset.lucide=ic;i.style.color=c;b.textContent=label;b.style.color=c;small.textContent=threshold.toLocaleString('en-US')+' TON';row.append(i,b,small);list.append(row)}lucide.createIcons();
+};window.renderMemberTier(null);if(typeof member!=='undefined'&&member.volume!=null)window.renderMemberTier(member.volume);
 </script></body>
 </html>
