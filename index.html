@@ -780,7 +780,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
     <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
   </button>
-  <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div><details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>TonBay guide</strong><small>Learn how to use TonBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
+  
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -791,6 +791,11 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <p id="my-listings-status" role="status"></p>
     <div id="my-listings"></div>
   </div>
+  <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div>
+  <details class="panel profile-expand" ontoggle="if(this.open)loadPriceWatches()"><summary><span class="profile-mini-icon"><i data-lucide="bell"></i></span><span class="profile-mini-copy"><strong>Price Alerts</strong><small>Track your target gift prices</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><div id="price-watch-list"></div></details><div class="panel profile-alert-card">
+ <div class="profile-alert-head"><span class="profile-mini-icon"><i data-lucide="bell-ring"></i></span><span class="profile-mini-copy"><strong>Telegram alerts</strong><small>Payments, sales &amp; offers</small></span><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
+ <small class="profile-alert-note">Start the bot to receive notifications.</small>
+</div>
   <div class="profile-invite" onclick="byId('invite-info').open=true;byId('invite-info').scrollIntoView()">
     <i data-lucide="users"></i>
     <div>
@@ -806,10 +811,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
-<details class="panel profile-expand" ontoggle="if(this.open)loadPriceWatches()"><summary><span class="profile-mini-icon"><i data-lucide="bell"></i></span><span class="profile-mini-copy"><strong>Price Alerts</strong><small>Track your target gift prices</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><div id="price-watch-list"></div></details><div class="panel profile-alert-card">
- <div class="profile-alert-head"><span class="profile-mini-icon"><i data-lucide="bell-ring"></i></span><span class="profile-mini-copy"><strong>Telegram alerts</strong><small>Payments, sales &amp; offers</small></span><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
- <small class="profile-alert-note">Start the bot to receive notifications.</small>
-</div>
+<details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>TonBay guide</strong><small>Learn how to use TonBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
 </section>
 
   <section class="page" id="admin" aria-labelledby="admin-title">
