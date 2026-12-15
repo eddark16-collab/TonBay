@@ -572,8 +572,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 </style><style>
 .profile-avatar-aura{--tier-color:#a3bfdb;position:relative;isolation:isolate;width:max-content;margin:0 auto;border-radius:50%}
 .profile-avatar-aura .profile-avatar{position:relative;z-index:1;border-color:var(--tier-color);box-shadow:0 0 7px var(--tier-color),0 0 15px color-mix(in srgb,var(--tier-color) 35%,transparent)}
-.profile-avatar-aura::before,.profile-avatar-aura::after{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;inset:-5px;opacity:.65;background:conic-gradient(from 35deg,transparent 0deg,var(--tier-color) 55deg,transparent 112deg,transparent 160deg,var(--tier-color) 215deg,transparent 280deg);filter:blur(5px);animation:tierAuraDrift 9s linear infinite}
-.profile-avatar-aura::after{inset:-8px;opacity:.30;filter:blur(8px);animation:tierAuraDrift 13s linear infinite reverse}
+.profile-avatar-aura::before,.profile-avatar-aura::after{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;inset:-8px;opacity:.78;background:conic-gradient(from 35deg,transparent 0deg,var(--tier-color) 55deg,transparent 112deg,transparent 160deg,var(--tier-color) 215deg,transparent 280deg);filter:blur(6px);animation:tierAuraDrift 9s linear infinite}
+.profile-avatar-aura::after{inset:-13px;opacity:.44;filter:blur(9px);animation:tierAuraDrift 13s linear infinite reverse}
 @keyframes tierAuraDrift{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.025)}100%{transform:rotate(360deg) scale(1)}}
 @media(prefers-reduced-motion:reduce){.profile-avatar-aura::before,.profile-avatar-aura::after{animation:none}}
 </style></head>
