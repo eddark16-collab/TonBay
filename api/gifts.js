@@ -56,6 +56,10 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='portfolioHistory'){
+      const rows=await db('tonbay_trades?select=offer,gift_id,buyer,seller,price,fee,sold_at,tonbay_gifts(slug)&or=(buyer.eq.'+uid+',seller.eq.'+uid+')&order=sold_at.desc,offer.desc&limit=50');
+      return res.json({trades:rows.map(r=>({slug:r.tonbay_gifts?.slug||'Collectible gift',side:String(r.seller)===String(uid)?'sell':'buy',price:String(r.price),fee:String(r.seller)===String(uid)?String(r.fee):'0',sold_at:r.sold_at}))});
+    }
     if(action==='activity'){
       const rows=await db('tonbay_trades?select=offer,gift_id,price,sold_at,tonbay_gifts(slug,traits)&order=sold_at.desc,offer.desc&limit=20');
       return res.json({sales:rows.map(r=>({id:r.gift_id,slug:r.tonbay_gifts?.slug||'Collectible gift',traits:r.tonbay_gifts?.traits||{},price:String(r.price),sold_at:r.sold_at}))});
