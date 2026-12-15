@@ -1039,10 +1039,12 @@ function renderGifts() {
     const name=trait(g,'collection');
     totals.set(name,Math.min(totals.get(name)??Infinity,g.price));
   }
+  const listedCollections=new Map();
+  for(const g of offers){const name=trait(g,'collection');if(!listedCollections.has(name))listedCollections.set(name,g);}
   for(const [name,price] of totals){
-    if(!offers.some(g=>trait(g,'collection')===name))continue;
+    if(!listedCollections.has(name))continue;
     const chip=adminNode(floors,'button',name+' · Floor '+formatTon(price),()=>{
-      byId('by-collection').value=collectionKey(offers.find(g=>trait(g,'collection')===name));byId('more-filters').hidden=false;loadCatalog();changeCollection();
+      byId('by-collection').value=collectionKey(listedCollections.get(name));byId('more-filters').hidden=false;loadCatalog();changeCollection();
     });
     chip.title='Lowest listing on TonBay';
   }
