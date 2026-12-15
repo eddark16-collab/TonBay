@@ -630,7 +630,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
       </div>
       <p class="status">Ranked by TON volume · UTC</p><div id="ranked"></div>
     </div>
-    <div id="market-browse">
+    <div id="market-browse"><div id="tb-loading-market" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div>
     <p id="expired-link" hidden>This listing has ended or is no longer available.</p>
     <details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <small>Recent sales</small></summary><div id="activity-list" role="status">Open to load recent sales.</div><button class="category" onclick="loadActivity()">Refresh</button></details><div id="trending" hidden><strong>Trending collections</strong><small>24h volume</small><div id="hot-list"></div></div>
     <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="renderGifts()">
@@ -668,7 +668,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
       <button id="storage-refresh" class="category" aria-label="Refresh gifts" onclick="refreshGifts()"><i data-lucide="refresh-cw"></i></button>
     </header>
     <p id="storage-status" class="status" role="status">Open TonBay in Telegram to see your gifts.</p>
-    <div id="gift-storage" hidden>
+    <div id="tb-loading-storage" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="gift-storage" hidden>
       <dialog id="gift-help" aria-labelledby="gift-deposit-title">
         <header class="gift-deposit-head"><strong id="gift-deposit-title">Deposit Gift</strong><button class="balance" aria-label="Close" onclick="toggleGiftHelp(false)"><i data-lucide="x"></i></button></header>
         <div class="gift-deposit-icon"><i data-lucide="gift"></i></div>
@@ -714,7 +714,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <p id="gift-instructions" hidden></p>
     <div class="sell-tabs"><button class="category active" id="sell-ready-tab" onclick="setSellMode('ready')">Available</button><button class="category" id="sell-listed-tab" onclick="setSellMode('listed')">Listed</button><button class="category" id="sell-locked-tab" onclick="setSellMode('locked')">Locked</button></div>
     <p id="sell-status" class="status" role="status">Loading gifts…</p>
-    <button id="bulk-open" class="buy-button sell-deposit" onclick="openBulkSell()" hidden>Bulk Sell</button><div class="market-grid" id="sell-grid"></div>
+    <button id="bulk-open" class="buy-button sell-deposit" onclick="openBulkSell()" hidden>Bulk Sell</button><div id="tb-loading-sell" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div class="market-grid" id="sell-grid"></div>
   </section>
 
 <section class="page" id="profile">
@@ -754,7 +754,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
     <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
   </button>
-  <div id="portfolio">Loading portfolio…</div><details class="panel"><summary>TonBay guide</summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
+  <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div><details class="panel"><summary>TonBay guide</summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -1630,9 +1630,12 @@ let giftRead=0,depositWatchUntil=0,depositWatchTimer=null,depositKnown=null;
 function watchGiftDeposit(){depositKnown=new Set(storedGifts.map(g=>g.id));depositWatchUntil=Date.now()+180000;byId('deposit-watch-status').textContent='Waiting for verified deposit…';clearInterval(depositWatchTimer);depositWatchTimer=setInterval(checkGiftDeposit,10000);}
 function checkGiftDeposit(){if(Date.now()>depositWatchUntil){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Still waiting? Refresh Storage after transfer.';return;}if(document.hidden||!byId('storage').classList.contains('active')||byId('storage-refresh').disabled||trading)return;refreshGifts();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&depositKnown)checkGiftDeposit();});
+let tbFirstGiftRead=false;
+function tbLoading(on){for(const page of ['market','storage','sell','profile']){const el=byId('tb-loading-'+page);if(el)el.hidden=!on||tbFirstGiftRead||!byId(page).classList.contains('active');}}
 async function refreshGifts() {
   if (!tg?.initData) return;
   const seq=++giftRead;
+  tbLoading(true);
   const storage=byId('storage').classList.contains('active');
   if(!storage){try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}}
   byId('storage-refresh').disabled=true;
@@ -1640,6 +1643,7 @@ async function refreshGifts() {
   try {
     const data=await giftRequest({action:'read',storage});
     if(seq!==giftRead) return;
+    tbFirstGiftRead=true;
     marketReady=!!data.enabled;
     renderDelivery(data);
     byId('storage-instructions').textContent=byId('gift-instructions').textContent=marketReady?
@@ -1668,7 +1672,7 @@ async function refreshGifts() {
     byId('market-status').textContent='Could not refresh Telegram gifts.';
     if(byId('sell').classList.contains('active'))byId('sell-status').textContent='Could not verify gifts. Reopen Sell to retry.';
   } finally {
-    if(seq===giftRead) byId('storage-refresh').disabled=false;
+    if(seq===giftRead){byId('storage-refresh').disabled=false;tbLoading(false);}
   }
 }
 let sellMode='ready',sellDepositPending=false;
@@ -1857,5 +1861,5 @@ window.renderMemberTier=function(volume){
 </script><style>
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
-</style></body>
+</style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style></body>
 </html>
