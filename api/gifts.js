@@ -127,12 +127,16 @@ module.exports=async(req,res)=>{
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
     // Collection offers are gated until the database and settlement tests are complete.
-    if (['collectionOfferList','collectionOfferCreate','collectionOfferCancel','collectionOfferAccept'].includes(action)) {
+    if (['collectionOfferMine','collectionOfferList','collectionOfferCreate','collectionOfferCancel','collectionOfferAccept'].includes(action)) {
       if(process.env.TONBAY_COLLECTION_OFFERS_ENABLED!=='true')
         return res.status(503).json({error:'Collection offers are not enabled yet.'});
       const fail=()=>res.status(400).json({error:'Invalid collection offer.'});
       const collection=typeof req.body.collection==='string'?req.body.collection.trim().toLowerCase():null;
       const validCollection=collection&&collection.length<=150&&!/[\x00-\x1f\x7f]/.test(collection);
+      if(action==='collectionOfferMine'){
+        const rows=await db('tb_collection_offers?select=id,amount,expires,collection&bidder=eq.'+uid+'&state=eq.open&expires=gt.'+encodeURIComponent(new Date().toISOString())+'&order=created.desc&limit=20');
+        return res.json({enabled:true,offers:rows.map(row=>({id:row.id,amount:String(row.amount),expires:row.expires,collection:row.collection})),held:rows.reduce((sum,row)=>sum+BigInt(row.amount),0n).toString()});
+      }
       if(action==='collectionOfferList'){
         if(!validCollection)return fail();
         const rows=await db('tb_collection_offers?select=id,bidder,amount,expires,collection&collection=eq.'+encodeURIComponent('"'+collection.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"')+'&state=eq.open&expires=gt.'+encodeURIComponent(new Date().toISOString())+'&order=amount.desc,created.asc&limit=100');
