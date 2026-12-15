@@ -126,6 +126,38 @@ module.exports=async(req,res)=>{
     }
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
+    // Collection offers are gated until the database and settlement tests are complete.
+    if (['collectionOfferList','collectionOfferCreate','collectionOfferCancel','collectionOfferAccept'].includes(action)) {
+      if(process.env.TONBAY_COLLECTION_OFFERS_ENABLED!=='true')
+        return res.status(503).json({error:'Collection offers are not enabled yet.'});
+      const fail=()=>res.status(400).json({error:'Invalid collection offer.'});
+      const collection=typeof req.body.collection==='string'?req.body.collection.trim().toLowerCase():null;
+      const validCollection=collection&&collection.length<=150&&!/[\x00-\x1f\x7f]/.test(collection);
+      if(action==='collectionOfferList'){
+        if(!validCollection)return fail();
+        const rows=await db('tb_collection_offers?select=id,bidder,amount,expires,collection&collection=eq.'+encodeURIComponent('"'+collection.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"')+'&state=eq.open&expires=gt.'+encodeURIComponent(new Date().toISOString())+'&order=amount.desc,created.asc&limit=100');
+        return res.json({enabled:true,offers:rows.map(row=>({id:row.id,amount:String(row.amount),expires:row.expires,collection:row.collection,mine:String(row.bidder)===String(uid)}))});
+      }
+      let op,token=null,item=null,amount=null;
+      if(action==='collectionOfferCreate'){
+        if(!validCollection||!validNano(nano))return fail();
+        op='create';amount=nano;
+      }else if(action==='collectionOfferCancel'){
+        if(!uuid(ref))return fail();
+        op='cancel';token=ref;
+      }else{
+        if(!uuid(ref)||!uuid(id)||!validNano(nano))return fail();
+        const [g]=await db('tonbay_gifts?id=eq.'+id+'&delivery=eq.stored');
+        if(!g||String(g.owner_id)!==String(uid))return res.status(409).json({error:'Gift unavailable.'});
+        const live=await custody();
+        const gift=await findGift(live.id,g.receipt,g.slug);
+        const error=transferError(gift,g.manual_transfer_verified_at);
+        if(error)return res.status(409).json({error});
+        op='accept';token=ref;item=id;amount=nano;
+      }
+      const result=await db('rpc/tb_collection_action','POST',{person:uid,op,collection_name:op==='create'?collection:null,token,item,nano:amount});
+      return res.json({enabled:true,result});
+    }
     if (action==='verifyManualTransfer') {
       if (!admin) return res.status(403).json({error:'Custodian only.'});
       if (!uuid(id)) return res.status(400).json({error:'Invalid gift.'});
