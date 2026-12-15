@@ -633,7 +633,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <div id="market-browse"><div id="tb-loading-market" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div>
     <p id="expired-link" hidden>This listing has ended or is no longer available.</p>
     <details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <small>Recent sales</small></summary><div id="activity-list" role="status">Open to load recent sales.</div><button class="category" onclick="loadActivity()">Refresh</button></details><div id="trending" hidden><strong>Trending collections</strong><small>24h volume</small><div id="hot-list"></div></div>
-    <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="renderGifts()">
+    <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="scheduleGiftSearch()">
       <button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22 3 13C-3 6 6-2 12 5 18-2 27 6 21 13Z"/></svg>
       </button>
@@ -684,7 +684,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
       <div id="storage-tools">
         <div class="tools">
           <i data-lucide="search"></i>
-          <input type="search" class="search" id="storage-search" aria-label="Search stored gifts" placeholder="Search gifts or numbers" oninput="renderStorage()">
+          <input type="search" class="search" id="storage-search" aria-label="Search stored gifts" placeholder="Search gifts or numbers" oninput="scheduleStorageSearch()">
         </div>
         <div class="filter-grid">
           <label class="storage-sort">
@@ -1024,7 +1024,11 @@ function openNftDetails(listing, price) {
 function closeNftDetails() {
   document.getElementById('nft-details-modal').style.display = 'none';
 }
+let giftSearchTimer,storageSearchTimer;
+function scheduleGiftSearch(){clearTimeout(giftSearchTimer);giftSearchTimer=setTimeout(renderGifts,150);}
+function scheduleStorageSearch(){clearTimeout(storageSearchTimer);storageSearchTimer=setTimeout(renderStorage,150);}
 function renderGifts() {
+  clearTimeout(giftSearchTimer);
   const grid = document.getElementById('gift-grid');
   const search = document.getElementById('search').value.trim().toLowerCase();
 
