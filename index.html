@@ -530,6 +530,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #profile #alert-switch:enabled{transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
 #profile #alert-switch:enabled:active{filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);transition-duration:55ms}
 @media(prefers-reduced-motion:no-preference){#profile #alert-switch:enabled:active{scale:.95}}
+
+#sell-price-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:65dvh;overflow:auto;background:linear-gradient(145deg,#102d49,#081c31);color:#eaf5ff;border:1px solid #3478a4;border-radius:22px;padding:18px;box-shadow:0 0 30px #009fff30}#sell-price-dialog::backdrop{background:#020b16bb}#sell-price-form{display:grid;gap:13px}#sell-price-form header,#sell-price-form .sell-price-line{display:flex;align-items:center;justify-content:space-between;gap:10px}#sell-price-form header strong{font-size:20px}.sell-price-gift{display:flex;align-items:center;gap:12px;padding:12px;background:#112e4b;border-radius:14px;overflow-wrap:anywhere}.sell-price-gift svg{color:#75d9ff;flex-shrink:0}#sell-price-input{width:100%;box-sizing:border-box;background:#081a2e;color:white;border:1px solid #32658b;border-radius:14px;padding:14px;font-size:22px}.sell-price-line{font-size:13px}.sell-price-net{padding:12px;background:#123b56;border-radius:12px;color:#8de8ff}#sell-price-form small{color:#a3bfdb;font-size:11px}#sell-price-submit:disabled{opacity:.45}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -1666,19 +1668,39 @@ function renderSell(){
  if(!marketReady)return;
  for(const g of items){storageCard(grid,g);if(sellMode==='listed'){const card=grid.lastElementChild;const button=adminNode(card,'button','Unlist',()=>tradeGift(g,'cancel'));button.className='category sell-deposit';}}
 }
+function askListingPrice(gift){
+ const d=byId('sell-price-dialog'),form=byId('sell-price-form'),input=byId('sell-price-input');
+ if(d.open)return Promise.resolve(null);
+ byId('sell-price-name').textContent=gift.slug;
+ const collection=String(gift.slug).replace(/-\d+$/,'').toLowerCase();
+ const prices=(Array.isArray(offers)?offers:[]).filter(g=>String(g.slug).replace(/-\d+$/,'').toLowerCase()===collection).map(g=>{try{return BigInt(g.price)}catch{return 0n}}).filter(p=>p>0n);
+ const floor=prices.reduce((a,b)=>a===null||b<a?b:a,null);
+ byId('sell-price-floor').textContent=floor===null?'Unavailable':formatTon(floor);
+ input.value='';let selected=null;
+ function update(){
+ const p=input.value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
+ const n=p?BigInt(p[1]+(p[2]||'').padEnd(9,'0')):0n;
+ selected=n>0n&&n<=10000000000000n?n:null;
+ byId('sell-price-fee').textContent=selected===null?'—':formatTon(n/50n);
+ byId('sell-price-net').textContent=selected===null?'—':formatTon(n-n/50n);
+ byId('sell-price-submit').disabled=selected===null;
+ }
+ input.oninput=update;update();
+ return new Promise(resolve=>{
+ let result=null;
+ d.onclose=()=>{form.onsubmit=null;input.oninput=null;resolve(result)};
+ form.onsubmit=e=>{e.preventDefault();update();if(selected!==null){result=selected.toString();d.close();}};
+ d.showModal();
+ });
+}
 async function tradeGift(gift,action) {
   if (trading) return;
   let nano=String(gift.price);
-  if (action==='list') {
-    const value=prompt('Price in TON for '+gift.slug+' (up to 10000 TON)');
-    if (value===null) return;
-    const parts=value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
-    if (!parts) return alert('Invalid TON price.');
-    nano=BigInt(parts[1]+(parts[2]||'').padEnd(9,'0')).toString();
-    if (nano==='0' || BigInt(nano)>10000000000000n) return alert('Invalid TON price.');
+  if(action==='list'){
+    nano=await askListingPrice(gift);
+    if(nano===null||trading)return;
   }
-  if (action!=='cancel' && !confirm((action==='buy'?'Buy ':'List ')+gift.slug+' for '+formatTon(nano)+
-      '? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'+(action==='list'?' Seller fee 2%. You receive '+formatTon(BigInt(nano)-BigInt(nano)/50n):''))) return;
+  if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'))return;
   trading=true;
   try {
     const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
@@ -1701,6 +1723,7 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
+<dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><i data-lucide="gift"></i><strong id="sell-price-name"></strong></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee (2%)</span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
 <dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
 <script>
 (function(){
