@@ -818,7 +818,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
 </nav>
 <main>
   <section class="page active" id="market">
-    <div class="tb-market-heading"><h1 class="page-title">Marketplace</h1><div id="market-menu-wrap"><button type="button" id="market-menu-toggle" class="tb-bell" onclick="setMarketMenu(byId('market-menu').hidden)" aria-label="Market options" aria-expanded="false" aria-controls="market-menu"><i data-lucide="menu"></i><b id="tb-unread" hidden></b></button><div id="market-menu" hidden><details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <i data-lucide="chevron-down"></i></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gavel"></i><span>Auctions &amp; swaps</span><em>Beta</em><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('alerts')"><i data-lucide="chart-no-axes-combined"></i><span>Floor alerts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gift"></i><span>Discover Telegram gifts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);trustPanel('inbox')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right"></i></button></div></div></div>
+    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-menu-wrap"><button type="button" id="market-menu-toggle" class="tb-bell" onclick="setMarketMenu(byId('market-menu').hidden)" aria-label="Market options" aria-expanded="false" aria-controls="market-menu"><i data-lucide="menu"></i><b id="tb-unread" hidden></b></button><div id="market-menu" hidden><details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <i data-lucide="chevron-down"></i></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gavel"></i><span>Auctions &amp; swaps</span><em>Beta</em><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('alerts')"><i data-lucide="chart-no-axes-combined"></i><span>Floor alerts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gift"></i><span>Discover Telegram gifts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);trustPanel('inbox')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right"></i></button></div></div></div>
     <button id="tb-stats" onclick="trustPanel('sales')"><span id="tb-volume">Sales history</span><span id="tb-count">View all ›</span></button>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="market-nav">
@@ -870,7 +870,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
 
   <section class="page" id="storage">
     <header class="storage-heading">
-      <h1 class="page-title">Storage <span id="storage-count" hidden></span></h1>
+      <h1 class="page-title tb-page-label">Storage</h1><span id="storage-count" hidden></span>
       <button id="add-gift" class="buy-button" aria-controls="gift-help" aria-expanded="false" onclick="toggleGiftHelp()" hidden>
         <i data-lucide="plus"></i> Add gift
       </button>
@@ -917,7 +917,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
   </section>
 
   <section class="page" id="sell">
-    <h1 class="page-title">Sell your gifts</h1><p class="subtitle">List your collectibles on TonBay.</p>
+    <h1 class="page-title tb-page-label">Sell your gifts</h1><p class="subtitle">List your collectibles on TonBay.</p>
     <div class="action-card sell-summary"><div><small>Available to sell</small><strong id="sell-available">—</strong></div><div><small>Active listings</small><strong id="sell-listed">—</strong></div><div><small>Trading fee</small><strong id="sell-current-fee">—</strong></div></div>
     <button class="buy-button sell-deposit" onclick="byId('storage-tab').click();openSellDeposit()"><i data-lucide="plus"></i> Deposit Gift</button>
     <p id="gift-instructions" hidden></p>
@@ -2256,5 +2256,11 @@ function setMarketMenu(open){
 document.addEventListener('click',event=>{const wrap=document.getElementById('market-menu-wrap');if(wrap&&!wrap.contains(event.target))setMarketMenu(false);});
 document.addEventListener('keydown',event=>{const menu=document.getElementById('market-menu');if(event.key==='Escape'&&menu&&!menu.hidden){event.preventDefault();setMarketMenu(false);document.getElementById('market-menu-toggle').focus();}});
 </script>
+<style id="hide-main-tab-headings">
+.tb-page-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
+#market .tb-market-heading{justify-content:flex-end}
+#storage .storage-heading{justify-content:flex-end}
+#storage .storage-heading #storage-count:not([hidden]){margin-right:auto}
+</style>
 </body>
 </html>
