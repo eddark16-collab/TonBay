@@ -67,7 +67,14 @@ module.exports=async(req,res)=>{
         if(later&&t.buyer!==t.seller&&Date.parse(later.sold_at)-Date.parse(t.sold_at)<=86400000)flags.push({gift:t.gift_id,buyer:String(t.buyer),seller:String(t.seller),date:t.sold_at});
         seen.set(key,t);
       }
-      return res.json({checked:rows.length,limited:rows.length===500,flags:flags.slice(0,50),database:'reachable'});
+      let referral=null;
+      try{
+        const rewards=await db('tb_rewards?select=sale,recipient,earned&earned=gte.'+encodeURIComponent(since)+'&order=earned.desc,sale.desc&limit=500');
+        const trades=new Map(rows.map(t=>[t.offer,t]));
+        const matched=rewards.filter(r=>trades.has(r.sale));
+        referral={checked:matched.length,unmatched:rewards.length-matched.length,limited:rewards.length===500,flags:matched.filter(r=>{const t=trades.get(r.sale);return String(r.recipient)===String(t.buyer)||String(r.recipient)===String(t.seller)}).slice(0,50).map(r=>({sale:r.sale,recipient:String(r.recipient),date:r.earned}))};
+      }catch{}
+      return res.json({checked:rows.length,limited:rows.length===500,flags:flags.slice(0,50),referral,database:'reachable'});
     }
     if(action==='priceWatchList')return res.json({watches:await db('tb_price_watch?uid=eq.'+uid+'&select=gift,target,tonbay_gifts(slug)')});
     if(action==='priceWatch'){
