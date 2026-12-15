@@ -138,6 +138,7 @@ async function syncMember(action='hub',opts={}){
     adminNode(row,'button','Decline',()=>bidAction('declineBid',b));
    }else adminNode(row,'button','Cancel offer',()=>bidAction('cancelBid',b));
   }
+  if(!byId('market-bids').hidden) await renderMyCollectionOffers(version,data.held,data.bids.length);
   renderGifts();
  }catch(e){byId('bid-list').textContent=e.message;if(action!=='hub')alert(e.message)}
 }
@@ -239,3 +240,35 @@ function decorateGift(g,card){
  card.querySelector('.gift-name').after(note);
 }
 function dispatchAlerts(){giftRequest({action:'flush'}).catch(()=>{})}
+
+async function renderMyCollectionOffers(version,individualHeld,individualCount){
+ const list=byId('collection-bid-list');if(!list)return;
+ list.hidden=true;list.replaceChildren();
+ try{
+  const data=await giftRequest({action:'collectionOfferMine'});
+  if(version!==hubSeq||!Array.isArray(data.offers))return;
+  list.hidden=false;
+  adminNode(list,'h3','Collection Offers');
+  const total=BigInt(individualHeld||0)+BigInt(data.held||0);
+  byId('bid-hold').textContent=formatTon(total.toString())+' reserved · Offers expire after 24 hours';
+  const count=individualCount+data.offers.length;
+  byId('switch-bids').textContent='Offers'+(count?' ('+count+')':'');
+  if(!data.offers.length)adminNode(list,'p','No active collection offers.');
+  for(const offer of data.offers){
+   const row=adminNode(list,'article','');row.className='panel';
+   adminNode(row,'small','COLLECTION · SENT');
+   adminNode(row,'strong',offer.collection+' · '+formatTon(offer.amount));
+   adminNode(row,'p','Expires '+new Date(offer.expires).toLocaleString());
+   const button=adminNode(row,'button','Cancel offer',async()=>{
+    if(button.disabled||!confirm('Release '+formatTon(offer.amount)+' from this offer?'))return;
+    button.disabled=true;
+    try{
+     const result=await giftRequest({action:'collectionOfferCancel',ref:offer.id});
+     if(result.result!=='ok')throw Error('Offer changed. Refresh before trying again.');
+     await syncMember();await refreshBalance().catch(()=>{});
+    }catch(e){alert(e.message)}
+    finally{button.disabled=false;}
+   });
+  }
+ }catch(e){if(version===hubSeq)list.hidden=true;}
+}
