@@ -56,6 +56,16 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='tradingControl'){
+      if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
+      if(req.body.paused!==undefined){
+        if(typeof req.body.paused!=='boolean')return res.status(400).json({error:'Invalid state'});
+        await db('rpc/tb_set_trading_pause','POST',{actor:uid,stop:req.body.paused});
+      }
+      const [control]=await db('tb_trading_control?singleton=eq.true&select=paused,changed_at');
+      if(!control)return res.status(503).json({error:'Trading control unavailable'});
+      return res.json(control);
+    }
     if(action==='securityReview'){
       if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
       const since=new Date(Date.now()-30*86400000).toISOString();
