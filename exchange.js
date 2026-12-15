@@ -203,42 +203,15 @@ function giftArtwork(g,art){
  art.textContent='🎁';
  const t=g.traits||{};
  art.style.background='radial-gradient(circle,'+giftColor(t.color,'#275686')+','+giftColor(t.edge,'#0d223c')+')';
- if(t.preview){
-  const img=new Image();
-  img.loading='lazy';img.decoding='async';img.alt=g.slug;img.className='gift-model';
-  img.onerror=()=>{img.remove();art.prepend('🎁')};
-  const thumb='/api/gifts?media='+g.id+'&kind=thumb';
-  img.src=thumb;
-  // Fragment's collectible artwork is higher resolution than Telegram thumbnails.
-  if(/^[A-Za-z0-9_]+-\d+$/.test(g.slug||'')){
-   img.onerror=()=>{img.onerror=()=>{img.remove();art.prepend('🎁')};img.src=thumb;};
-   img.src='https://nft.fragment.com/gift/'+g.slug.toLowerCase()+'.webp';
-  }
-  art.replaceChildren(img);
- }
- if(t.animated){
-  const play=adminNode(art,'button','▶',()=>{
-    if(art.querySelector('iframe'))return;
-    document.querySelectorAll('.gift-art iframe').forEach(other=>{const parent=other.parentElement;other.remove();const control=parent?.querySelector('.play-gift');if(control)control.disabled=false;});
-    const frame=document.createElement('iframe');
-    frame.title='Gift animation';
-    frame.sandbox='allow-scripts';
-    frame.src='/gift-player.html#'+g.id;
-    const controller=new AbortController();
-    frame.onload=async()=>{
-      if(!frame.isConnected)return;
-      try{
-       const r=await fetch('/api/gifts?media='+g.id+'&kind=animation',{signal:controller.signal});
-       if(!r.ok)throw Error();
-       const animation=await r.json();if(frame.isConnected)frame.contentWindow.postMessage(animation,'*');
-      }catch{frame.remove();play.disabled=false}
-    };
-    play.disabled=true;
-    art.append(frame);
-    setTimeout(()=>{controller.abort();frame.remove();play.disabled=false},5500);
-  });
-  play.className='play-gift';play.ariaLabel='Play animation';
- }
+ const sources=[];
+ if(/^[A-Za-z0-9_]+-\d+$/.test(g.slug||''))sources.push('https://nft.fragment.com/gift/'+g.slug.toLowerCase()+'.webp');
+ if(t.preview)sources.push('/api/gifts?media='+g.id+'&kind=thumb');
+ if(!sources.length)return;
+ const img=new Image();
+ img.loading='lazy';img.decoding='async';img.alt=g.slug;img.className='gift-model';
+ let index=0;
+ img.onerror=()=>{index++;if(index<sources.length)img.src=sources[index];else{img.remove();art.prepend('🎁');}};
+ art.replaceChildren(img);img.src=sources[0];
 }
 function decorateGift(g,card){
  const art=card.querySelector('.gift-art'),t=g.traits||{};
