@@ -126,6 +126,7 @@ module.exports=async(req,res)=>{
     }
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
+    if(action==='bulkBuyStatus')return res.json({enabled:process.env.TONBAY_BULK_BUY_ENABLED==='true'});
     // Atomic batch checkout stays disabled until staging settlement tests pass.
     if(action==='bulkBuy'){
       if(process.env.TONBAY_BULK_BUY_ENABLED!=='true')
