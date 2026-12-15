@@ -175,6 +175,7 @@ function storageDetails(g,body,actions,dialog) {
   };
   switch(giftState(g)) {
     case 'listed':
+      trade('Edit Price','edit');
       trade('Unlist','cancel');
       break;
     case 'locked':
