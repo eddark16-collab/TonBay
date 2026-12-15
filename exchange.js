@@ -143,7 +143,26 @@ function shareInvite(){
  const link='https://t.me/share/url?url='+encodeURIComponent(member.link);
  if(tg?.openTelegramLink)tg.openTelegramLink(link);else window.open(link,'_blank','noopener');
 }
-async function bidAction(action,b){
+async function quickSell(g){
+ if(trading)return;
+ const d=byId('quick-sell-dialog'),submit=byId('quick-sell-confirm'),status=byId('quick-sell-status');
+ if(d.open)return;
+ giftArtwork(g,byId('quick-sell-art'));byId('quick-sell-name').textContent=g.slug;
+ for(const id of ['quick-sell-amount','quick-sell-fee','quick-sell-net'])byId(id).textContent='—';
+ submit.disabled=true;status.textContent='Checking active offers…';byId('quick-sell-form').onsubmit=e=>e.preventDefault();d.showModal();
+ try{
+ const data=await giftRequest({action:'hub'});if(!d.open)return;
+ const best=(data.bids||[]).filter(b=>b.incoming&&b.item===g.id&&Date.parse(b.expires)>Date.now()).sort((a,b)=>BigInt(a.amount)>BigInt(b.amount)?-1:BigInt(a.amount)<BigInt(b.amount)?1:0)[0];
+ if(!best){status.textContent='No active offers for this gift.';return;}
+ const amount=BigInt(best.amount),rate=Number(data.feeBps);
+ byId('quick-sell-amount').textContent=formatTon(amount);
+ if([120,140,160,180,190,200].includes(rate)){const fee=amount*BigInt(rate)/10000n;byId('quick-sell-fee').textContent=formatTon(fee)+' ('+rate/100+'%)';byId('quick-sell-net').textContent=formatTon(amount-fee);}
+ status.textContent='Offer expires '+new Date(best.expires).toLocaleString()+'. Final fee is calculated at sale.';
+ submit.disabled=false;
+ byId('quick-sell-form').onsubmit=e=>{e.preventDefault();if(trading||Date.parse(best.expires)<=Date.now()){status.textContent='Offer expired or trade in progress. Reopen to refresh.';submit.disabled=true;return;}d.close();bidAction('acceptBid',best,true);};
+ }catch{status.textContent='Could not verify offers. Reopen to retry.';}
+}
+async function bidAction(action,b,confirmed=false){
  if(trading)return;
  let nano=String(b.amount);
  if(action==='bid'){
@@ -154,10 +173,11 @@ async function bidAction(action,b){
   nano=BigInt(parts[1]+(parts[2]||'').padEnd(9,'0')).toString();
   if(+nano<=0||+nano>=b.price)return alert('Enter a positive offer below the list price.');
  }
- const label=action==='acceptBid'?'Sell '+b.slug+'? After the 2% fee you receive '+formatTon(BigInt(nano)-BigInt(nano)/50n):
+ const rate=window.memberFeeBps;
+ const label=action==='acceptBid'?'Sell '+b.slug+' for '+formatTon(nano)+'? '+([120,140,160,180,190,200].includes(rate)?'Estimated proceeds '+formatTon(BigInt(nano)-BigInt(nano)*BigInt(rate)/10000n):'Your current tier fee applies.') :
  action==='bid'?'Reserve '+formatTon(nano)+' for up to 24 hours? If accepted, you buy '+b.slug+' in Storage. Gift delivery is manual.':
  (action==='cancelBid'?'Cancel':'Decline')+' offer for '+b.slug+'?';
- if(!confirm(label))return;
+ if(!confirmed&&!confirm(label))return;
  trading=true;
  try{
   const r=await giftRequest({action,id:b.item||b.id,ref:b.offer||b.id,nano});
