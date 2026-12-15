@@ -446,19 +446,19 @@ body:has(#profile.active) .topbar .settings-button svg {
 <style>body:has(#profile.active) .profile-brand{display:none}</style>
 <style>body:has(#profile.active) .topbar.topbar{box-sizing:border-box;left:0;right:0;width:100%;display:flex!important;justify-content:flex-end!important;padding:var(--header-top) var(--header-side) var(--header-bottom)}body:has(#profile.active) .topbar.topbar .right-area{position:static!important;display:flex!important;width:100%;margin:0;justify-content:flex-end!important}body:has(#profile.active) .topbar.topbar .settings-button{margin-left:auto!important}</style>
 <style id="tonbay-button-motion">
-button:enabled,[role="button"]:not([aria-disabled="true"]){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:enabled:active,[role="button"]:not([aria-disabled="true"]):active{filter:brightness(1.18) drop-shadow(0 0 6px #10bcff80)}
+:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:is(:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{filter:brightness(1.18) drop-shadow(0 0 6px #10bcff80)}
 @media(prefers-reduced-motion:no-preference){
-button:enabled,[role="button"]:not([aria-disabled="true"]){transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
-button:enabled:active,[role="button"]:not([aria-disabled="true"]):active{scale:.95;transition-duration:55ms}
+:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])){transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
+:is(:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{scale:.95;transition-duration:55ms}
 }
 </style>
 <script>
 document.addEventListener('click',function(e){
- const b=e.target.closest?.('button,[role="button"]');
- if(!b||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const b=e.target.closest?.('button,[role="button"],summary,a[href],[onclick]');
+ if(!b||b.closest('[inert]')||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  b.getAnimations().filter(a=>a.id==='tonbay-tap').forEach(a=>a.cancel());
- const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:'none'}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
+ const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:getComputedStyle(b).filter}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
 },true);
 </script>
 <style>
@@ -522,6 +522,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 #profile #invite-info,#profile .profile-alert-card{background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:18px;padding:13px;margin:12px 0;text-align:left;box-shadow:inset 0 1px 8px #218cce12}
 #profile #invite-info summary,.profile-alert-head{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;color:#eaf5ff}#profile #invite-info summary::-webkit-details-marker{display:none}.profile-mini-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#123d62,#0b2744);border:1px solid #28628c;color:#75d9ff}.profile-mini-icon svg{width:21px;height:21px}.profile-mini-copy{display:grid;gap:4px;flex:1;min-width:0}.profile-mini-copy strong{font-size:14px}.profile-mini-copy small,.profile-alert-note{font-size:11px;color:#a3bfdb;line-height:1.4}.referral-chevron{width:18px;color:#75d9ff;transition:transform .2s}#invite-info[open] .referral-chevron{transform:rotate(180deg)}#profile #invite-info[open] summary{margin-bottom:12px}#profile .profile-alert-note{display:block;margin:10px 0 0 51px}#profile #alert-switch{min-width:54px;min-height:34px;border-radius:12px;font-size:12px;padding:6px 10px}#profile #alert-switch[aria-pressed=true]{background:linear-gradient(115deg,#10416a,#0879ad);border-color:#48cfff;box-shadow:0 0 10px #00aaff40}
+ 
+@media(prefers-reduced-motion:no-preference){:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{scale:.95;filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);transition-duration:55ms}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
