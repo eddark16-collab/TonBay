@@ -552,6 +552,16 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #profile .profile-expand>p{font-size:12px;line-height:1.6;color:#a3bfdb;margin:10px 0}
 #profile #price-watch-list{font-size:12px;color:#a3bfdb}
 #profile :is(.profile-expand,.portfolio-history)>summary:focus-visible{outline:2px solid #48cfff;outline-offset:4px;border-radius:10px}
+</style><style>
+#profile #portfolio{padding:12px;border:1px solid #285071;border-radius:17px;background:linear-gradient(125deg,#10263b,#0b2035);text-align:left}
+#profile .portfolio-expand>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;color:#eaf5ff}
+#profile .portfolio-expand>summary::-webkit-details-marker{display:none}
+#profile .portfolio-expand>summary::marker{content:''}
+#profile .portfolio-expand>summary .portfolio-compact-value{font-size:14px;color:#75d9ff;max-width:34%;overflow-wrap:anywhere;text-align:right}
+#profile .portfolio-expand[open]>summary>.referral-chevron{transform:rotate(180deg)}
+#profile .portfolio-expanded-body{border-top:1px solid #285071;padding-top:12px;margin-top:12px}
+#profile .portfolio-expand>summary:focus-visible{outline:2px solid #48cfff;outline-offset:4px;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){#profile .portfolio-expand[open]>.portfolio-expanded-body{animation:portfolioReveal .22s ease-out}@keyframes portfolioReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -863,7 +873,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
-  <script src="/insights.js?v=9profile"></script>
+  <script src="/insights.js?v=10portfolio"></script>
   <script src="/exchange.js?v=12cache"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11perf"></script>
   <script>
