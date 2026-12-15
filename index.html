@@ -674,6 +674,21 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
 #sell .sell-tabs:has(#sell-locked-tab.active)::before{transform:translateX(calc(200% + 8px))}
 #sell #sell-grid button:not(.gift-art button){border-radius:12px;min-height:34px;font-size:12px;border:1px solid #528b9b55}
 @media(prefers-reduced-motion:reduce){#sell .sell-tabs::before{transition:none}}
+</style><style id="market-compact-rail">
+#market .market-feature{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px;margin:0 0 12px;border:1px solid #436b8055;border-radius:17px;background:linear-gradient(115deg,#1d3445,#123b47 70%,#174c56);overflow:hidden}
+#market .market-feature-icon{flex:0 0 36px;display:grid;place-items:center;color:#b9eaff}
+#market .market-feature>div{min-width:0;flex:1;display:grid;gap:4px}
+#market .market-feature strong{font-size:13px}#market .market-feature small{font-size:10px;color:#a8c8d8}
+#market .market-feature button{display:flex;align-items:center;gap:3px;font-size:11px;padding:8px;border-radius:10px;white-space:nowrap}
+#market .market-feature button svg{width:13px;height:13px}
+#market .market-search-row{position:relative}#market .market-search-icon{position:absolute;left:12px;top:14px;width:16px;height:16px;color:var(--muted);pointer-events:none}#market .market-search-row .search{padding-left:36px}
+#market .market-filter-bar{display:flex;align-items:center;gap:6px;margin:8px 0;min-width:0}
+#market .market-filter-bar #filter-control{flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px}
+#market .market-filter-rail{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+#market .market-filter-rail::-webkit-scrollbar{display:none}
+#market .market-filter-rail>select,#market .market-filter-rail>.filter-picker-trigger,#market .market-filter-rail>button{flex:0 0 auto;width:auto;min-width:78px;max-width:160px;height:40px;font-size:12px;border-radius:12px;padding:8px 10px;white-space:nowrap}
+#market .market-filter-bar>select,#market .market-filter-bar>.sort-picker-trigger{flex:0 0 100px;max-width:112px;min-width:0;height:40px;font-size:11px;padding:6px;border-radius:12px}
+#market .market-nav button:active{scale:1!important;filter:none!important}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -749,6 +764,7 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
     <div class="tb-market-heading"><h1 class="page-title">Marketplace</h1><button class="tb-bell" onclick="trustPanel('inbox')" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20a2.5 2.5 0 0 0 4 0"/></svg><b id="tb-unread" hidden></b></button></div>
     <button id="tb-stats" onclick="trustPanel('sales')"><span id="tb-volume">Sales history</span><span id="tb-count">View all ›</span></button>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
+    <div class="market-feature"><span class="market-feature-icon"><i data-lucide="gift"></i></span><div><strong>Discover Telegram gifts</strong><small>Explore collections on TonBay</small></div><button class="category" onclick="openClub('deals')">Explore deals <i data-lucide="chevron-right"></i></button></div>
     <div class="market-nav">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
       <button id="switch-bids" onclick="marketTab('bids')">Offers</button>
@@ -768,20 +784,20 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
     <div id="market-browse"><div id="tb-loading-market" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div>
     <p id="expired-link" hidden>This listing has ended or is no longer available.</p>
     <details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <small>Listings &amp; sales</small></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><div id="trending" hidden><strong>Trending collections</strong><small>24h volume</small><div id="hot-list"></div></div>
-    <div class="tools"><input class="search" id="search" placeholder="Search gifts or numbers" oninput="scheduleGiftSearch()">
+    <div class="tools market-search-row"><i data-lucide="search" class="market-search-icon"></i><input class="search" id="search" placeholder="Search gifts or numbers" oninput="scheduleGiftSearch()">
       <button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22 3 13C-3 6 6-2 12 5 18-2 27 6 21 13Z"/></svg>
       </button>
     </div>
-    <div class="filter-grid">
-      <button id="filter-control" onclick="byId('more-filters').hidden=!byId('more-filters').hidden;if(!byId('more-filters').hidden)loadCatalog()"><i data-lucide="sliders-horizontal"></i> Filters</button>
-      <select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
+    <div class="market-filter-bar">
+      <button id="filter-control" aria-label="More filters" aria-controls="more-filters" aria-expanded="false" onclick="byId('more-filters').hidden=!byId('more-filters').hidden;this.setAttribute('aria-expanded',String(!byId('more-filters').hidden));if(!byId('more-filters').hidden)loadCatalog()"><i data-lucide="sliders-horizontal"></i></button>
+      <div class="market-filter-rail"><select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select><select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select><select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select><select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select></div><select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
     </div>
     <div id="more-filters" hidden><div class="filter-grid">
-      <select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select>
-      <select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select>
-      <select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select>
-      <select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select>
+      
+      
+      
+      
     <select id="by-color" aria-label="Backdrop color" onchange="renderGifts()"><option value="">Any color</option><option>Red</option><option>Orange</option><option>Yellow</option><option>Green</option><option>Cyan</option><option>Blue</option><option>Purple</option><option>Pink</option><option>Black</option><option>White</option><option>Gray</option></select>
 <select id="by-rarity" aria-label="Model rarity" onchange="renderGifts()"><option value="">Any rarity</option><option value="5">≤ 0.5%</option><option value="10">≤ 1%</option><option value="20">≤ 2%</option><option value="50">≤ 5%</option></select>
 <input id="by-min" type="number" min="0" step="any" placeholder="Min TON" aria-label="Minimum price" oninput="renderGifts()">
