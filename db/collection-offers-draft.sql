@@ -34,7 +34,10 @@ begin
  if payer is null then return 'stale'; end if;
  perform pg_advisory_xact_lock(payer);
  if op='create' then
+  collection_name:=lower(trim(collection_name));
+  if collection_name is null or length(collection_name) not between 1 and 150 then return 'invalid'; end if;
   if nano is null or nano not between 1 and 10000000000000 or collection_name is null or not exists(select 1 from public.tonbay_gifts where lower(coalesce(nullif(traits->>'collection',''),split_part(slug,'-',1)))=collection_name and delivery='stored') then return 'invalid'; end if;
+  if (select count(*) from public.tb_collection_offers where bidder=person and created>now()-interval '1 hour')>=30 then return 'limit'; end if;
   if (select count(*) from public.tb_collection_offers where bidder=person and state='open' and expires>now())>=20 then return 'limit'; end if;
   if public.tonbay_available(person)<nano then return 'insufficient'; end if;
   insert into public.tb_collection_offers(bidder,collection,amount) values(person,collection_name,nano);
@@ -49,6 +52,9 @@ begin
  if op='cancel' and b.bidder=person then
   update public.tb_collection_offers set state='cancelled' where id=token;
  elsif op='accept' and b.bidder<>person and b.amount=nano and b.collection=lower(coalesce(nullif(g.traits->>'collection',''),split_part(g.slug,'-',1))) then
+  -- The reservation may have expired between transaction start and row lock.
+  if b.expires<=clock_timestamp() then return 'stale'; end if;
+  if public.tonbay_available(b.bidder)<0 then return 'insufficient'; end if;
   update public.tb_collection_offers set state='accepted' where id=token;
   insert into public.tonbay_trades(offer,gift_id,buyer,seller,price,fee) values(gen_random_uuid(),g.id,b.bidder,person,b.amount,b.amount*public.tb_fee_bps(person)/10000);
   update public.tonbay_gifts set owner_id=b.bidder,price=null,offer=null where id=g.id;
