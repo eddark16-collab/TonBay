@@ -51,7 +51,13 @@ async function fetchInsights(){
   metric(grid,'Gifts valued',stats.priced+' / '+stats.count);
   metric(grid,'Unpriced gifts',String(stats.count-stats.priced));
   const history=adminNode(portfolio,'details','');history.className='portfolio-history';
-  adminNode(history,'summary','Trading history');
+  const historySummary=adminNode(history,'summary','');
+  const historyIcon=adminNode(historySummary,'span','');historyIcon.className='profile-mini-icon';
+  adminNode(historyIcon,'i','').setAttribute('data-lucide','arrow-right-left');
+  const historyCopy=adminNode(historySummary,'span','');historyCopy.className='profile-mini-copy';
+  adminNode(historyCopy,'strong','Trading history');adminNode(historyCopy,'small','View your purchases and sales');
+  const historyChevron=adminNode(historySummary,'i','');historyChevron.className='referral-chevron';historyChevron.setAttribute('data-lucide','chevron-down');
+  window.lucide?.createIcons();
   const historyList=adminNode(history,'div','Open to load your trades.');
   history.addEventListener('toggle',async()=>{if(!history.open)return;historyList.textContent='Loading…';try{const result=await giftRequest({action:'portfolioHistory'});historyList.replaceChildren();if(!result.trades.length){historyList.textContent='No trades yet.';return;}for(const t of result.trades){const row=adminNode(historyList,'div','');row.className='portfolio-trade';const copy=adminNode(row,'div','');adminNode(copy,'strong',t.slug);adminNode(copy,'small',new Date(t.sold_at).toLocaleString());const value=adminNode(row,'div','');value.className=t.side==='sell'?'portfolio-positive':'portfolio-negative';adminNode(value,'strong',(t.side==='sell'?'+':'−')+formatTon(BigInt(t.price)-(t.side==='sell'?BigInt(t.fee):0n)));adminNode(value,'small',t.side==='sell'?'Sold · net':'Bought');}}catch{historyList.textContent='History unavailable. Reopen to retry.';}});
   adminNode(portfolio,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known TonBay purchase prices only.');
