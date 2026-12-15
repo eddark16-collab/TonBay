@@ -154,6 +154,7 @@ async function adminReserves(version){
   status.textContent='Checking…';
   status.className='';
   box.replaceChildren();
+  if(byId('admin-revenue'))byId('admin-revenue').textContent='Checking revenue…';
   byId('admin-activity').textContent='Loading activity…';
   try{
     const r=await depositApi({action:'reserves'});
@@ -164,11 +165,23 @@ async function adminReserves(version){
     adminPair(box,'Wallet',r.walletNano==null?'—':formatTon(r.walletNano));
     adminPair(box,'Owed incl. holds',formatTon(r.liabilities));
     adminPair(box,'Referral credits',formatTon(r.rewards));
-    adminPair(box,'Net fees',formatTon(r.net));
+    const revenue=byId('admin-revenue');
+    if(revenue){
+      revenue.replaceChildren();
+      const net=BigInt(r.net), rewards=BigInt(r.rewards);
+      const signed=n=>n<0n?'−'+formatTon((-n).toString()):formatTon(n.toString());
+      adminPair(revenue,'Gross trading fees',signed(net+rewards));
+      adminPair(revenue,'Referral credits',signed(rewards));
+      adminPair(revenue,'Net trading fees',signed(net));
+      adminPair(revenue,'Wallet surplus / shortfall',delta===null?'Unavailable':signed(delta));
+      adminNode(revenue,'p','Accounting figures only. Net fees are not necessarily withdrawable profit. User liabilities, pending payouts and network costs must be reconciled before any platform withdrawal.').className='status';
+    }
+        adminPair(box,'Net fees',formatTon(r.net));
     adminActivity(r.log);
   }catch(e){
     if(version!==adminLoad) return;
     status.textContent='Unavailable';
+    if(byId('admin-revenue'))byId('admin-revenue').textContent='Revenue unavailable.';
     box.textContent=byId('admin-activity').textContent=e.message;
   }
 }
