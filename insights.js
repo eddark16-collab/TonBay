@@ -42,6 +42,12 @@ async function updateInsights(){
   grid.className='metrics';
   metric(grid,'Net sales',tonValue(stats.proceeds));
   metric(grid,'Resale profit',tonValue(stats.profit));
+  metric(grid,'Gifts valued',stats.priced+' / '+stats.count);
+  metric(grid,'Unpriced gifts',String(stats.count-stats.priced));
+  const history=adminNode(portfolio,'details','');history.className='portfolio-history';
+  adminNode(history,'summary','Trading history');
+  const historyList=adminNode(history,'div','Open to load your trades.');
+  history.addEventListener('toggle',async()=>{if(!history.open)return;historyList.textContent='Loading…';try{const result=await giftRequest({action:'portfolioHistory'});historyList.replaceChildren();if(!result.trades.length){historyList.textContent='No trades yet.';return;}for(const t of result.trades){const row=adminNode(historyList,'div','');row.className='portfolio-trade';const copy=adminNode(row,'div','');adminNode(copy,'strong',t.slug);adminNode(copy,'small',new Date(t.sold_at).toLocaleString());const value=adminNode(row,'div','');value.className=t.side==='sell'?'portfolio-positive':'portfolio-negative';adminNode(value,'strong',(t.side==='sell'?'+':'−')+formatTon(BigInt(t.price)-BigInt(t.fee)));adminNode(value,'small',t.side==='sell'?'Sold · net':'Bought');}}catch{historyList.textContent='History unavailable. Reopen to retry.';}});
   adminNode(portfolio,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known TonBay purchase prices only.');
  }catch{
   if(seq!==overviewRequest)return;
