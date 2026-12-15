@@ -6,7 +6,7 @@
 <title>TONBAY</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#071426;--panel:#10213a;--panel2:#172d4b;--line:#244365;--text:#f5f8ff;--muted:#91a9c7;--blue:#2588ff;--blue2:#176fd1}
+:root{--bg:#151e29;--panel:#1b2833;--panel2:#202e3a;--line:#30404e;--text:#f5f8ff;--muted:#91a9c7;--blue:#2588ff;--blue2:#176fd1}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}button,input{font:inherit}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:90px 16px 18px;background:transparent;border:0}
 .left-area,.right-area{display:flex;align-items:center;gap:12px}
@@ -183,7 +183,7 @@ footer {
 body:has(#profile.active) {
   --width:min(100vw,510px);
   --safe:calc(max(env(safe-area-inset-top),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)));
-  background:#020e1c;
+  background:var(--bg);
 }
 body:has(#profile.active) :is(.left-area,#ton-connect,footer) { display:none }
 body:has(#profile.active) .topbar {
@@ -200,7 +200,7 @@ main:has(#profile.active) {
 }
 #profile {
   padding:calc(20cqw + var(--safe)) 7% 0; text-align:center; font-size:clamp(12px,3.7cqw,17px);
-  background:linear-gradient(transparent 32cqw,#021630bb 49cqw,#02162b 60cqw,#020e1c 88cqw) center top var(--safe) / 100% calc(100% - var(--safe)) no-repeat,
+  background:linear-gradient(transparent 32cqw,#151e29bb 49cqw,#151e29 60cqw,#151e29 88cqw) center top var(--safe) / 100% calc(100% - var(--safe)) no-repeat,
     url('./profile-sky.webp') center top / 100% calc(59cqw + var(--safe)) no-repeat;
 }
 .profile-avatar {
@@ -580,7 +580,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 </style><style>
 #collection-bid-list[hidden]{display:none!important}#collection-bid-list{margin-top:16px;text-align:left}#collection-bid-list h3{font-size:15px;margin:0 0 10px;color:#e4f2ff}#collection-bid-list article{display:grid;gap:7px;margin:8px 0;padding:13px;border:1px solid #285477;border-radius:16px;background:linear-gradient(145deg,#102c48,#091d32)}#collection-bid-list article small{color:#75d9ff;font-size:10px;letter-spacing:1px}#collection-bid-list article p{margin:0;font-size:12px;color:#a3bfdb}#collection-bid-list article button{justify-self:start}#gift-inspector .collection-offer-panel[hidden]{display:none!important}#gift-inspector .collection-offer-panel summary{cursor:pointer;color:#75d9ff;font-weight:600}#gift-inspector .collection-offer-panel>div{display:grid;gap:10px;margin-top:12px}
-</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=1"><link rel="stylesheet" href="/trust.css?v=1"></head>
+</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=1"><link rel="stylesheet" href="/trust.css?v=1"><meta name="theme-color" content="#151e29"><style>html{background:var(--bg)}.gift-card{background:#1b2833;border-color:#30404e}.bottom-tabs{background:#1c2b3b;border-color:#354758}</style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
 <div class="splash-snow" aria-hidden="true"><span style="left:0%;font-size:7px;--duration:5s;--delay:-0s">❄</span><span style="left:37%;font-size:9px;--duration:6s;--delay:-1.7s">·</span><span style="left:74%;font-size:11px;--duration:7s;--delay:-3.4s">·</span><span style="left:11%;font-size:13px;--duration:8s;--delay:-5.1s">❄</span><span style="left:48%;font-size:15px;--duration:9s;--delay:-6.8s">·</span><span style="left:85%;font-size:7px;--duration:10s;--delay:-8.5s">·</span><span style="left:22%;font-size:9px;--duration:11s;--delay:-0.1999999999999993s">❄</span><span style="left:59%;font-size:11px;--duration:5s;--delay:-1.9000000000000004s">·</span><span style="left:96%;font-size:13px;--duration:6s;--delay:-3.5999999999999996s">·</span><span style="left:33%;font-size:15px;--duration:7s;--delay:-5.299999999999999s">❄</span><span style="left:70%;font-size:7px;--duration:8s;--delay:-7s">·</span><span style="left:7%;font-size:9px;--duration:9s;--delay:-8.7s">·</span><span style="left:44%;font-size:11px;--duration:10s;--delay:-0.3999999999999986s">❄</span><span style="left:81%;font-size:13px;--duration:11s;--delay:-2.099999999999998s">·</span><span style="left:18%;font-size:15px;--duration:5s;--delay:-3.8000000000000007s">·</span><span style="left:55%;font-size:7px;--duration:6s;--delay:-5.5s">❄</span><span style="left:92%;font-size:9px;--duration:7s;--delay:-7.199999999999999s">·</span><span style="left:29%;font-size:11px;--duration:8s;--delay:-8.899999999999999s">·</span><span style="left:66%;font-size:13px;--duration:9s;--delay:-0.5999999999999979s">❄</span><span style="left:3%;font-size:15px;--duration:10s;--delay:-2.299999999999997s">·</span><span style="left:40%;font-size:7px;--duration:11s;--delay:-4s">·</span><span style="left:77%;font-size:9px;--duration:5s;--delay:-5.699999999999996s">❄</span><span style="left:14%;font-size:11px;--duration:6s;--delay:-7.399999999999999s">·</span><span style="left:51%;font-size:13px;--duration:7s;--delay:-9.100000000000001s">·</span></div>
@@ -1472,6 +1472,7 @@ if (tg) {
   if (["android", "android_x", "ios"].includes(tg.platform)) {
     document.documentElement.style.setProperty("--telegram-controls", "48px");
   }
+  try { tg.setHeaderColor?.("#151e29"); tg.setBackgroundColor?.("#151e29"); tg.setBottomBarColor?.("#151e29"); } catch {}
   tg.ready();
   tg.expand();
   const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
