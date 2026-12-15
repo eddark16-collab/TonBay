@@ -1,9 +1,21 @@
 // TonBay Club. The API determines admission, eligibility and balances on every action.
-let pulseCache;
+let pulseCache,pulseLoading;
+function marketVisible(){
+ return !document.hidden && byId('market').classList.contains('active') &&
+   !byId('market-browse').hidden && !trading && !document.querySelector('dialog[open]');
+}
+async function pollMarket(){
+ if(!tg?.initData||!marketVisible())return;
+ if(byId('live-activity').open)await loadActivity();
+ else await fetchPulse().catch(()=>{});
+}
 async function fetchPulse(){
- const data=await giftRequest({action:'pulse'});
+ if(!pulseLoading)pulseLoading=giftRequest({action:'pulse'}).finally(()=>{pulseLoading=null});
+ const data=await pulseLoading;
  if(!Array.isArray(data.events)||!Array.isArray(data.floors))throw Error('Market data unavailable.');
+ const changed=pulseCache&&data.revision!==pulseCache.revision;
  pulseCache=data;
+ if(changed&&marketVisible())refreshGifts().catch(()=>{});
  document.querySelectorAll('#floor-strip button').forEach(displayChange);
  return data;
 }
@@ -286,6 +298,8 @@ function displayChange(chip){
  };
  if(tg?.initData){
    fetchPulse().catch(()=>{});
+   setInterval(pollMarket,30000);
+   document.addEventListener('visibilitychange',pollMarket);
    if(new URLSearchParams(tg.initData).get('start_param')==='beta')openClub('home');
    byId('profile-tab').addEventListener('click',()=>ask('read').then(badge).catch(()=>{}));
  }

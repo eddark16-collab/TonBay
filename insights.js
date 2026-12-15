@@ -204,7 +204,11 @@ async function loadActivity(){
  const data=await fetchPulse();
  list.replaceChildren();
  if(!data.events.length){list.textContent='No listings or sales recorded yet.';return;}
- if(data.trending.length)adminNode(list,'p','Most traded · 24h · '+data.trending[0].slug+' · '+formatTon(data.trending[0].nano));
+ if(data.trending.length){
+   const top=adminNode(list,'details','');
+   adminNode(top,'summary','Most traded · 24h');
+   for(const [i,g] of data.trending.entries())adminNode(top,'p',(i+1)+'. '+g.slug+' · '+g.sales+' sold · '+formatTon(g.nano));
+ }
  for(const sale of data.events){
  const row=adminNode(list,'div','');row.className='activity-row';
  const art=adminNode(row,'div','');art.className='gift-art';giftArtwork(sale,art);
@@ -217,7 +221,6 @@ async function loadActivity(){
 document.addEventListener('DOMContentLoaded',()=>{
  const panel=byId('live-activity');if(!panel)return;
  panel.addEventListener('toggle',()=>{if(panel.open)loadActivity()});
- setInterval(()=>{if(!document.hidden&&panel.open&&byId('market').classList.contains('active')&&panel.getClientRects().length)loadActivity()},30000);
 });
 
 async function setPriceWatch(g){
