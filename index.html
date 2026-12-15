@@ -797,7 +797,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     </header>
 
     <div id="admin-overview"><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
-      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
+      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
         </button>
@@ -1873,6 +1873,14 @@ async function loadSecurityReview(){
  if(!data.referral)adminNode(el,'p','Referral review unavailable.');
  else{const r=data.referral;adminNode(el,'p',r.checked+' rewards matched to recent trades; '+r.unmatched+' unmatched.');if(r.limited||r.unmatched)adminNode(el,'p','Partial review only.');if(!r.flags.length)adminNode(el,'p','No participant reward signals in matched sample.');for(const f of r.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reward recipient is a trade participant');adminNode(row,'p','Sale '+f.sale);adminNode(row,'small','Account '+f.recipient+' · '+new Date(f.date).toLocaleString());}}
  }catch{el.textContent='Security review unavailable. Retry.';}
+}
+</script><script>
+async function loadTradingControl(next){
+ const label=byId('pause-state'),button=byId('pause-toggle');button.disabled=true;label.textContent='Checking server…';
+ try{const data=await giftRequest({action:'tradingControl',...(typeof next==='boolean'?{paused:next}:{})});if(typeof data.paused!=='boolean')throw Error();
+ label.textContent=data.paused?'Trading paused':'Trading enabled';button.textContent=data.paused?'Resume trading':'Pause trading';button.disabled=false;
+ button.onclick=()=>{if(confirm(data.paused?'Resume marketplace trading?':'Pause marketplace trading?'))loadTradingControl(!data.paused);};
+ }catch{label.textContent='Trading control unavailable. State not verified.';}
 }
 </script></body>
 </html>
