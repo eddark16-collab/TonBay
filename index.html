@@ -637,7 +637,31 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
  body :is(button,input[type="button"],input[type="submit"],[role="button"]):not(.bottom-tabs *):active{scale:1!important;transform:none!important}
 }
 </style>
-</head>
+<style id="market-cleanup">
+#market .tb-market-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+#market .tb-market-heading .page-title{margin:0;font-size:26px;letter-spacing:-.6px}
+#market .tb-bell{width:40px;height:40px;display:grid;place-items:center;border-radius:14px}
+#market button#tb-stats{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;padding:4px 2px;margin:0 0 12px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12px;color:var(--muted)}
+#market #tb-count{color:#8bc6e8}
+#market .market-nav{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 12px;border-radius:18px;background:#101e30;border:1px solid #304659}
+#market .market-nav button{position:relative;z-index:1;min-height:38px;padding:8px 3px;border:1px solid transparent!important;border-radius:13px;background:transparent!important;box-shadow:none!important;font-size:13px;font-weight:600}
+#market .market-nav button[aria-pressed=true]{color:#eefaff}
+#market .market-nav::before{content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:13px;background:linear-gradient(155deg,#416b8b99,#153351dd);border:1px solid #90c9ef50;box-shadow:inset 0 1px 3px #e0f5ff42;transform:translateX(0);transition:transform 340ms cubic-bezier(.22,.75,.25,1);pointer-events:none;box-sizing:border-box}
+#market .market-nav:has(#switch-bids[aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}
+#market .market-nav:has(#switch-board[aria-pressed=true])::before{transform:translateX(calc(200% + 8px))}
+#market #live-activity{margin:0 0 10px;padding:11px 12px;border-radius:15px;background:linear-gradient(145deg,#203648,#142333);border-color:#344c60}
+#market #live-activity summary{font-size:14px;gap:9px}
+#market #live-activity summary small{font-size:11px}
+#market .tools{margin:10px 0 8px;gap:8px}
+#market .tools .search{height:44px;padding:10px 12px;font-size:14px;border-radius:13px}
+#market #fav-toggle{flex:0 0 44px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;padding:0}
+#market .filter-grid{gap:8px;margin:8px 0}
+#market .filter-grid>*,#market .sort-picker-trigger{min-height:40px;border-radius:12px;font-size:13px;padding:9px 10px}
+#market .club-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+#market .club-row button{flex:1 1 auto;min-height:36px;font-size:12px;padding:8px 10px;border-radius:12px}
+#market .club-row em{font-size:9px}
+@media(prefers-reduced-motion:reduce){#market .market-nav::before{transition:none}}
+</style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
 <div class="splash-snow" aria-hidden="true"><span style="left:0%;font-size:7px;--duration:5s;--delay:-0s">❄</span><span style="left:37%;font-size:9px;--duration:6s;--delay:-1.7s">·</span><span style="left:74%;font-size:11px;--duration:7s;--delay:-3.4s">·</span><span style="left:11%;font-size:13px;--duration:8s;--delay:-5.1s">❄</span><span style="left:48%;font-size:15px;--duration:9s;--delay:-6.8s">·</span><span style="left:85%;font-size:7px;--duration:10s;--delay:-8.5s">·</span><span style="left:22%;font-size:9px;--duration:11s;--delay:-0.1999999999999993s">❄</span><span style="left:59%;font-size:11px;--duration:5s;--delay:-1.9000000000000004s">·</span><span style="left:96%;font-size:13px;--duration:6s;--delay:-3.5999999999999996s">·</span><span style="left:33%;font-size:15px;--duration:7s;--delay:-5.299999999999999s">❄</span><span style="left:70%;font-size:7px;--duration:8s;--delay:-7s">·</span><span style="left:7%;font-size:9px;--duration:9s;--delay:-8.7s">·</span><span style="left:44%;font-size:11px;--duration:10s;--delay:-0.3999999999999986s">❄</span><span style="left:81%;font-size:13px;--duration:11s;--delay:-2.099999999999998s">·</span><span style="left:18%;font-size:15px;--duration:5s;--delay:-3.8000000000000007s">·</span><span style="left:55%;font-size:7px;--duration:6s;--delay:-5.5s">❄</span><span style="left:92%;font-size:9px;--duration:7s;--delay:-7.199999999999999s">·</span><span style="left:29%;font-size:11px;--duration:8s;--delay:-8.899999999999999s">·</span><span style="left:66%;font-size:13px;--duration:9s;--delay:-0.5999999999999979s">❄</span><span style="left:3%;font-size:15px;--duration:10s;--delay:-2.299999999999997s">·</span><span style="left:40%;font-size:7px;--duration:11s;--delay:-4s">·</span><span style="left:77%;font-size:9px;--duration:5s;--delay:-5.699999999999996s">❄</span><span style="left:14%;font-size:11px;--duration:6s;--delay:-7.399999999999999s">·</span><span style="left:51%;font-size:13px;--duration:7s;--delay:-9.100000000000001s">·</span></div>
