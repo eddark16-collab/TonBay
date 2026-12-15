@@ -52,6 +52,7 @@ module.exports=async(req,res)=>{
   if (req.method!=='POST') return res.status(405).end();
 
   const {initData,action,id,offer,nano,ref}=req.body || {};
+  if(action==='alertTick') return require('../lib/marketplace').alertTick(req.body.ticket,res,transferError);
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
@@ -107,26 +108,38 @@ module.exports=async(req,res)=>{
     }
     if(['hub','board','alerts','favorite'].includes(action)) return await community(req.body,uid,res);
     if(action==='flush'){await flush();return res.json({ok:true})}
+    if(action==='club')return await require('../lib/club')(req.body,uid,res,transferError);
+    if(['pulse','watch','unwatch','watches'].includes(action))
+      return await require('../lib/marketplace').marketAction(req.body,uid,res,transferError);
     if (!enabled) return res.json({enabled:false});
     const admin=String(uid)===account;
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const storage=req.body.storage===true;
-      const [live,rows,market,queue,verification]=await Promise.all([
+      const [live,rows,market,queue,verification,deals]=await Promise.all([
         custody(),
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
         db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
         admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
-        admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[] 
+        admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[],
+        db('tb_live_deals?seller=eq.'+uid+'&select=item,kind')
       ]);
       if(storage) await storageDates(live.id,rows);
       else await inventory(live.id);
-      const mine=rows.map(({receipt,...gift})=>gift);
+      const mine=rows.map(({receipt,...gift})=>({...gift,deal:deals.find(d=>d.item===gift.id)?.kind}));
       return res.json({enabled:true,mine,market,admin,queue,verification});
     }
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
-    if(action==='bulkBuyStatus')return res.json({enabled:process.env.TONBAY_BULK_BUY_ENABLED==='true'});
+    if(action==='bulkBuyStatus'||action==='bulkBuy'){
+      const flag=process.env.TONBAY_BULK_BUY_ENABLED;
+      const available=flag!=='false' && (admin || (await db('tb_beta?uid=eq.'+uid+'&select=admitted'))[0]?.admitted===true);
+      if(action==='bulkBuyStatus')return res.json({enabled:available});
+      if(!available)return res.status(403).json({error:'Batch checkout is in closed beta.'});
+      const items=req.body.items;
+      if(!Array.isArray(items)||items.length>10)return res.status(400).json({error:'Invalid cart.'});
+      return await require('../lib/marketplace').marketAction({action,items:items.map(x=>({id:x?.id,offer:x?.offer,nano:x?.price}))},uid,res,transferError);
+    }
     if(action==='bulkOffersStatus')return res.json({enabled:process.env.TONBAY_BULK_OFFERS_ENABLED==='true'});
     if(action==='bulkOffers'){
       if(process.env.TONBAY_BULK_OFFERS_ENABLED!=='true')
@@ -149,31 +162,6 @@ module.exports=async(req,res)=>{
       const result=await db('rpc/tb_bulk_offers','POST',{person:uid,items:items.map(({id,offer,amount})=>({id,offer,amount}))});
       return res.json({enabled:true,result});
     }
-    // Atomic batch checkout stays disabled until staging settlement tests pass.
-    if(action==='bulkBuy'){
-      if(process.env.TONBAY_BULK_BUY_ENABLED!=='true')
-        return res.status(503).json({error:'Batch checkout is not enabled yet.'});
-      const items=req.body.items;
-      if(!Array.isArray(items)||items.length<1||items.length>10||
-         items.some(x=>!x||!uuid(x.id)||!uuid(x.offer)||!validNano(x.price))||
-         new Set(items.map(x=>x.id)).size!==items.length)
-        return res.status(400).json({error:'Invalid batch.'});
-      const rows=await db('tonbay_gifts?id=in.('+items.map(x=>x.id).join(',')+')');
-      if(!Array.isArray(rows)||rows.length!==items.length)
-        return res.status(409).json({error:'Listings changed.'});
-      const live=await custody();
-      for(const item of items){
-        const g=rows.find(x=>x.id===item.id);
-        if(!g||g.delivery!=='stored'||String(g.owner_id)===String(uid)||g.offer!==item.offer||String(g.price)!==item.price)
-          return res.status(409).json({error:'Listings changed. Review your selection.'});
-        const gift=await findGift(live.id,g.receipt,g.slug);
-        const error=transferError(gift,g.manual_transfer_verified_at);
-        if(error)return res.status(409).json({error});
-      }
-      const result=await db('rpc/tb_bulk_buy','POST',{person:uid,items:items.map(({id,offer,price})=>({id,offer,price}))});
-      return res.json({enabled:true,result});
-    }
-    // Collection offers are gated until the database and settlement tests are complete.
     if (['collectionOfferMine','collectionOfferList','collectionOfferCreate','collectionOfferCancel','collectionOfferAccept'].includes(action)) {
       if(process.env.TONBAY_COLLECTION_OFFERS_ENABLED!=='true')
         return res.status(503).json({error:'Collection offers are not enabled yet.'});

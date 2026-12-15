@@ -1,0 +1,46 @@
+.club-row{display:flex;gap:8px;margin:12px 0}
+.club-row button,#club button,#club a{border-radius:15px;border:1px solid #31577d;color:#e6f5ff;background:linear-gradient(160deg,#153752,#0b2036);line-height:1.35;font-family:inherit;font-size:13px;font-weight:600;min-height:42px;padding:10px 11px;box-shadow:inset 0 1px 1px #83d7ff15;cursor:pointer;text-align:center;transition:transform .16s}
+.club-row button{flex:1;min-width:0}
+.club-row button:first-child{flex:1.45}
+.club-row em,#club header small{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#74ddff;font-style:normal}
+.club-row em{background:#1b547b80;border-radius:6px;padding:4px;margin-left:4px}
+#club{color:#eaf6ff;margin:auto;box-sizing:border-box;width:min(94vw,430px);border-radius:25px;border:1px solid #2a5279;background:linear-gradient(154deg,#0d253e,#071523 58%);padding:0 15px 16px;max-height:min(82dvh,780px);overscroll-behavior:contain;box-shadow:0 20px 70px #0008;text-align:left}
+#club::backdrop{background:#010810bc;backdrop-filter:blur(6px)}
+#club header,#club-tabs,.club-line{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#club header{position:sticky;top:0;z-index:2;background:#0d243c;margin:0 -15px 10px;padding:12px 16px}
+#club header button{font-size:23px;min-width:42px;padding:4px;border-radius:50%}
+#club h2,#club h3{margin:2px 0;font-size:21px;letter-spacing:-.035em;color:#f4faff}
+#club h3{font-size:16px}
+#club-tabs{overflow:auto;scrollbar-width:none}
+#club-tabs button{flex:1;font-size:12px;border-radius:12px;white-space:nowrap;padding:7px 9px;min-height:36px}
+#club button[aria-current=true],#club .primary,#club a{background:linear-gradient(128deg,#075da9,#008bce);border-color:#38bcfb;box-shadow:0 0 14px #009df72b,inset 0 1px 5px #7dffff26;color:white}
+#club button:disabled{opacity:.55;cursor:default}
+#club button:active,.club-row button:active{transform:scale(.97)}
+#club article,#club details{border-radius:17px;border:1px solid #23415c;padding:14px;margin:12px 0 0;background:#11294070;overflow-wrap:anywhere}
+#club details{padding:12px}
+#club summary{cursor:pointer;font-size:14px;font-weight:600}
+#club p,#club small,#club label,#club-message{font-size:13px;color:#aec4d9;line-height:1.5;margin:6px 0}
+#club-message:not(:empty){padding:10px 12px;background:#15324b;border-radius:13px;color:#94e7ff}
+#club label{display:block;margin-top:10px}
+#club input,#club select,#club textarea{box-sizing:border-box;display:block;width:100%;padding:12px;background:#061628;color:#fff;border:1px solid #315270;border-radius:12px;font:inherit;font-size:16px;margin-top:5px}
+#club textarea{resize:vertical;min-height:80px}
+#club-body button,#club a{display:block;text-decoration:none;margin-top:9px;width:100%;box-sizing:border-box}
+#club .club-line button{width:auto;flex-shrink:0;margin:0}
+#club .club-line strong{min-width:0}
+#club .gift-art{border-radius:14px;width:54px;height:54px;flex-shrink:0;overflow:hidden}
+#club .gift-model{width:100%;height:100%;object-fit:contain}
+#club .club-progress{height:6px;border-radius:6px;background:#233d59;overflow:hidden;margin:10px 0}
+#club .club-progress div{height:100%;background:linear-gradient(90deg,#0c85ff,#55efff)}
+#club .club-points{font-size:24px;letter-spacing:-.04em}
+#club-badge.vip{color:#ffda88;background:#74553170}
+#floor-strip .positive{color:#50e1c0}#floor-strip .negative{color:#ff9faf}
+#market #floor-strip button{flex:none;max-width:none;white-space:nowrap;min-height:34px}
+#market .club-row{gap:6px;margin:10px 0}
+#market .club-row button{padding:9px 6px;font-size:12px;min-height:38px}
+#market .club-row button:first-child{flex:1.8}
+#market .club-row em{font-size:9px;margin-left:1px}
+#market .club-row button:last-child{flex:.7}
+#market #bulk-buy-bar{flex-wrap:wrap;gap:6px;padding:8px}
+#bulk-buy-bar button{font-size:13px;min-height:40px;flex:auto;max-width:100%;overflow-wrap:anywhere}
+#club{max-height:min(82dvh,calc(100dvh - max(100px,var(--safe,0px)) - 24px));top:max(74px,var(--safe,0px));bottom:16px}
+@media(max-width:360px){#market .club-row em{display:none}}

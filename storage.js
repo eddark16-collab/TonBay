@@ -45,6 +45,7 @@ function updateStorage() {
 }
 
 function giftState(g) {
+  if(g.deal) return 'deal';
   if(g.offer) return 'listed';
   if(g.delivery!=='stored') return 'pending';
   return g.next_transfer_date*1000>Date.now()?'locked':'stored';
@@ -145,7 +146,10 @@ function storageCard(grid,g) {
   const state=giftState(g);
   const primary=adminNode(row,'button','',open);
   primary.className='category';
-  if(state==='stored') {
+  if(state==='deal'){
+    primary.textContent=g.deal==='auction'?'Auction':'Swap';
+    primary.onclick=()=>openClub('deals');
+  } else if(state==='stored') {
     primary.className='buy-button';
     primary.textContent='Sell';
     primary.onclick=()=>tradeGift(g,'list');
@@ -176,6 +180,10 @@ function storageDetails(g,body,actions,dialog) {
     adminNode(actions,'button',label,()=>{dialog.close();tradeGift(g,action)}).className='buy-button';
   };
   switch(giftState(g)) {
+    case 'deal':
+      info.textContent='Committed to a '+g.deal+' in the closed beta.';
+      adminNode(actions,'button','Manage deal',()=>{dialog.close();openClub('deals')}).className='buy-button';
+      break;
     case 'listed':
       adminNode(actions,'button','Quick Sell',()=>{dialog.close();quickSell(g)}).className='buy-button';
       trade('Edit Price','edit');

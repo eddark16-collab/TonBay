@@ -201,15 +201,15 @@ async function loadActivity(){
  if(activityBusy||!panel?.open||!tg?.initData)return;
  activityBusy=true;
  try{
- const data=await giftRequest({action:'activity'});
- if(!Array.isArray(data.sales))throw Error();
+ const data=await fetchPulse();
  list.replaceChildren();
- if(!data.sales.length){list.textContent='No completed sales yet.';return;}
- for(const sale of data.sales){
+ if(!data.events.length){list.textContent='No listings or sales recorded yet.';return;}
+ if(data.trending.length)adminNode(list,'p','Most traded · 24h · '+data.trending[0].slug+' · '+formatTon(data.trending[0].nano));
+ for(const sale of data.events){
  const row=adminNode(list,'div','');row.className='activity-row';
  const art=adminNode(row,'div','');art.className='gift-art';giftArtwork(sale,art);
- const copy=adminNode(row,'div','');copy.className='activity-copy';adminNode(copy,'strong',sale.slug);adminNode(copy,'small','Sold · '+new Date(sale.sold_at).toLocaleString());
- adminNode(row,'strong',formatTon(sale.price)).className='activity-price';
+ const copy=adminNode(row,'div','');copy.className='activity-copy';adminNode(copy,'strong',sale.slug);adminNode(copy,'small',({listed:'Listed',updated:'Price changed',sold:'Sold'})[sale.kind]+' · '+new Date(sale.at).toLocaleString());
+ adminNode(row,'strong',formatTon(sale.nano)).className='activity-price';
  }
  }catch{list.textContent='Activity unavailable. Tap Refresh to retry.';}
  finally{activityBusy=false;}

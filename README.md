@@ -88,3 +88,14 @@ collection floors, including own offers. Unpriced holdings are excluded.
 Resale profit deducts purchase cost and seller fees only when a prior purchase
 exists on TonBay. Charts show up to 50 latest sales. Shared sale_UUID links
 target a specific listing in the Telegram main Mini App and expire on relisting.
+
+## Closed beta
+
+Existing installations with tier fees, manual delivery and gift price watches use the Marketplace and Beta migrations under supabase/migrations. Apply the alert schedule only after the matching /api/gifts worker is serving production. The schedule needs pg_cron and pg_net. Each invocation uses a short-lived ticket. Do not run the legacy setup scripts over a live database. db/current-trading.sql is a test fixture for the deployed tier rules.
+
+Run the isolated checks with `node --test --test-concurrency=1 test/*.js test/*.cjs db/test-*.cjs`. They never need a funded wallet. A passing local run does not verify a real Telegram transfer or on-chain payout.
+
+- The verified custodian admits up to 20 applicants. A beta link opens Club without granting access. Set TONBAY_BULK_BUY_ENABLED to false to disable beta checkout. Bulk bids and collection offers retain their independent switches.
+- Admin trading pause is enforced by the database on new listings, sales, bids, auctions and swaps. Unlisting, eligible cancellations and withdrawals remain available. For an incident, pause first, reconcile committed gifts and balances, then restore the previous known good Vercel deployment if needed. Keep the additive tables and audit records.
+- Check the tonbay-market-alerts job, HTTP responses and expired tickets separately. Stop this job before rolling the API back to a version without the worker. Re-enable after a verified release.
+- Before wider rollout, verify the real Telegram client, monitor alerts and manual delivery, review terms for your jurisdiction and follow RELEASE-CHECKLIST.md. Counts alone do not prove organic sales.
