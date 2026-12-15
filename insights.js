@@ -164,3 +164,28 @@ async function giftDetails(g,own){
   floor.textContent='—';chart.textContent=e.message;
  }
 }
+
+let activityBusy=false;
+async function loadActivity(){
+ const panel=byId('live-activity'),list=byId('activity-list');
+ if(activityBusy||!panel?.open||!tg?.initData)return;
+ activityBusy=true;
+ try{
+ const data=await giftRequest({action:'activity'});
+ if(!Array.isArray(data.sales))throw Error();
+ list.replaceChildren();
+ if(!data.sales.length){list.textContent='No completed sales yet.';return;}
+ for(const sale of data.sales){
+ const row=adminNode(list,'div','');row.className='activity-row';
+ const art=adminNode(row,'div','');art.className='gift-art';giftArtwork(sale,art);
+ const copy=adminNode(row,'div','');copy.className='activity-copy';adminNode(copy,'strong',sale.slug);adminNode(copy,'small','Sold · '+new Date(sale.sold_at).toLocaleString());
+ adminNode(row,'strong',formatTon(sale.price)).className='activity-price';
+ }
+ }catch{list.textContent='Activity unavailable. Tap Refresh to retry.';}
+ finally{activityBusy=false;}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const panel=byId('live-activity');if(!panel)return;
+ panel.addEventListener('toggle',()=>{if(panel.open)loadActivity()});
+ setInterval(()=>{if(!document.hidden&&panel.open&&byId('market').classList.contains('active')&&panel.getClientRects().length)loadActivity()},30000);
+});
