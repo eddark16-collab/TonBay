@@ -754,7 +754,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
     <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
   </button>
-  <div id="portfolio">Loading portfolio…</div>
+  <div id="portfolio">Loading portfolio…</div><details class="panel"><summary>TonBay guide</summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -796,7 +796,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
       <button class="category" id="admin-refresh" aria-label="Refresh admin panel" onclick="loadAdmin()"><i data-lucide="refresh-cw"></i></button>
     </header>
 
-    <div id="admin-overview">
+    <div id="admin-overview"><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
       <nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
