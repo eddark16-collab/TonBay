@@ -612,13 +612,12 @@ body button:disabled{cursor:default}
 </style>
 <style id="liquid-nav-style">
 body .bottom-tabs{isolation:isolate;overflow:hidden}
-body .bottom-tabs .liquid-nav-lens{position:absolute;left:0;top:0;pointer-events:none;z-index:0;border-radius:28px;opacity:0;background:linear-gradient(155deg,#a5d4ff38 0%,#386eac55 35%,#173861d9 66%,#75b8ff28 100%);border:1px solid #a3cfff65;box-shadow:inset 0 1px 2px #e7f5ff72,inset 0 -2px 5px #78b5f84d,0 3px 14px #0005;transform:translate3d(var(--lens-x,0px),var(--lens-y,0px),0);width:var(--lens-w,0px);height:var(--lens-h,0px);transition:transform 420ms cubic-bezier(.2,.85,.25,1.15),width 420ms cubic-bezier(.2,.85,.25,1.15),height 300ms ease,opacity 160ms,scale 220ms cubic-bezier(.2,.8,.3,1.2);transform-origin:center}
-body .bottom-tabs.liquid-ready .liquid-nav-lens{opacity:1}
-body .bottom-tabs.liquid-ready button.tab{position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
-body .bottom-tabs.liquid-pressed .liquid-nav-lens{scale:1.07 .91;filter:brightness(1.22)}
-body .bottom-tabs button.tab .tab-icon{transition:transform 260ms cubic-bezier(.2,.8,.3,1.2),color 180ms ease}
-body .bottom-tabs button.tab:active .tab-icon{transform:scale(.87)}
-@media(prefers-reduced-motion:reduce){body .bottom-tabs .liquid-nav-lens,body .bottom-tabs button.tab .tab-icon{transition:none}body .bottom-tabs.liquid-pressed .liquid-nav-lens{scale:1}}
+body .bottom-tabs .liquid-nav-lens{position:absolute;left:0;top:0;pointer-events:none;z-index:0;border-radius:28px;opacity:0;background:linear-gradient(155deg,#a5d4ff38 0%,#386eac55 35%,#173861d9 66%,#75b8ff28 100%);border:1px solid #a3cfff65;box-shadow:inset 0 1px 2px #e7f5ff72,inset 0 -2px 5px #78b5f84d,0 3px 14px #0005;transform:translate3d(var(--lens-x,0px),var(--lens-y,0px),0);width:var(--lens-w,0px);height:var(--lens-h,0px);will-change:transform}
+body .bottom-tabs.liquid-ready .liquid-nav-lens{opacity:1;transition:transform 340ms cubic-bezier(.22,.75,.25,1)}
+body .bottom-tabs.liquid-ready button.tab,body .bottom-tabs.liquid-ready button.tab:active{position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;scale:1!important;filter:none!important}
+body .bottom-tabs button.tab .tab-icon{transition:transform 220ms ease-out,color 220ms ease-out}
+body .bottom-tabs button.tab:active .tab-icon{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){body .bottom-tabs.liquid-ready .liquid-nav-lens,body .bottom-tabs button.tab .tab-icon{transition:none}}
 </style>
 </head>
 <body>
@@ -2083,26 +2082,22 @@ async function loadTradingControl(next){
 <script src="/club.js?v=4"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
 <script src="/trust.js?v=2"></script><script>
-function syncLiquidNav(target){
+function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
- const tab=target||nav.querySelector('button.tab.active');if(!tab||!nav.contains(tab))return;
+ const tab=nav.querySelector('button.tab.active');if(!tab)return;
  let lens=nav.querySelector('.liquid-nav-lens');
  if(!lens){lens=document.createElement('span');lens.className='liquid-nav-lens';lens.setAttribute('aria-hidden','true');nav.prepend(lens);}
- lens.style.setProperty('--lens-x',tab.offsetLeft+'px');
- lens.style.setProperty('--lens-y',tab.offsetTop+'px');
- lens.style.setProperty('--lens-w',tab.offsetWidth+'px');
- lens.style.setProperty('--lens-h',tab.offsetHeight+'px');
- nav.classList.add('liquid-ready');
+ const x=tab.offsetLeft+'px',y=tab.offsetTop+'px',w=tab.offsetWidth+'px',h=tab.offsetHeight+'px';
+ for(const [key,value] of [['--lens-x',x],['--lens-y',y],['--lens-w',w],['--lens-h',h]])if(lens.style.getPropertyValue(key)!==value)lens.style.setProperty(key,value);
+ if(!nav.classList.contains('liquid-ready')){lens.getBoundingClientRect();nav.classList.add('liquid-ready');}
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  syncLiquidNav();
- nav.addEventListener('pointerdown',e=>{const tab=e.target.closest('button.tab');if(!tab||tab.disabled)return;nav.classList.add('liquid-pressed');syncLiquidNav(tab);});
- const release=()=>{nav.classList.remove('liquid-pressed');requestAnimationFrame(()=>syncLiquidNav());};
- window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
- nav.addEventListener('click',()=>requestAnimationFrame(()=>syncLiquidNav()));
- window.addEventListener('resize',()=>syncLiquidNav());
- if(window.ResizeObserver)new ResizeObserver(()=>syncLiquidNav()).observe(nav);
+ let frame=0;
+ const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(syncLiquidNav);};
+ window.addEventListener('resize',resize,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(nav);
 });
 </script>
 </body>
