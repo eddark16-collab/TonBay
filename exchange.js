@@ -87,16 +87,15 @@ function marketTab(name){
 }
 async function ranks(){
  const grid=byId('ranked'),version=++rankSeq;
- grid.textContent='Loading…';
+ grid.replaceChildren();for(let i=0;i<3;i++)adminNode(grid,'div','').className='tb-skeleton';
  try{
   const data=await giftRequest({action:'board',period:byId('rank-period').value,side:byId('rank-side').value});
   if(version!==rankSeq)return;
   grid.textContent=data.length?'':'No sales in this period yet.';
-  data.forEach((r,i)=>{
-    const row=adminNode(grid,'article','');
-    adminNode(row,'strong','#'+(i+1)+'  ·  '+(member.code?.startsWith(r.tag)?'You':r.tag));
-    adminNode(row,'span',r.sales+' trades · '+formatTon(r.nano));
-  });
+  if(!data.length)return;
+  const podium=adminNode(grid,'div','');podium.className='rank-podium';
+  for(const i of [1,0,2]){const r=data[i];if(!r)continue;const card=adminNode(podium,'div','');card.className='rank-medal rank-'+(i+1);adminNode(card,'span',['🥇','🥈','🥉'][i]);adminNode(card,'strong',member.code?.startsWith(r.tag)?'You':r.tag);adminNode(card,'small',formatTon(r.nano));adminNode(card,'small',r.sales+' trades');}
+  data.slice(3).forEach((r,i)=>{const row=adminNode(grid,'article','');adminNode(row,'strong','#'+(i+4)+' · '+(member.code?.startsWith(r.tag)?'You':r.tag));adminNode(row,'span',r.sales+' trades · '+formatTon(r.nano));});
  }catch(e){grid.textContent=e.message}
 }
 async function syncMember(action='hub',opts={}){
