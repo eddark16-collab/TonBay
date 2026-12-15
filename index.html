@@ -696,7 +696,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <div id="floor-strip"></div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <section class="discovery-panel" id="recent-gifts" hidden><h3>Recently viewed</h3><div class="discovery-rail"></div></section><section class="discovery-panel" id="recommended-gifts" hidden><h3>You may also like</h3><div class="discovery-rail"></div></section>
-    <div id="bulk-buy-bar" class="panel" hidden><button class="category" onclick="toggleBulkBuy()">Select NFTs</button><button id="bulk-buy-review" class="buy-button" onclick="reviewBulkBuy()" disabled>Review selection</button></div><div class="market-grid" id="gift-grid"></div>
+    <div id="bulk-buy-bar" class="panel" hidden><button class="category" onclick="toggleBulkBuy()">Select NFTs</button><button id="bulk-offers-review" class="category" onclick="reviewBulkOffers()" disabled>Make offers</button><button id="bulk-buy-review" class="buy-button" onclick="reviewBulkBuy()" disabled>Review selection</button></div><div class="market-grid" id="gift-grid"></div>
     <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
@@ -887,7 +887,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     </div>
   </section>
 </main>
-<dialog id="bulk-buy-preview" aria-labelledby="bulk-buy-title"><header><strong id="bulk-buy-title">Bulk Buy · Preview</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-buy-items"></div><strong id="bulk-buy-total"></strong><p class="status" id="bulk-buy-status" role="status">Checking checkout availability…</p><button class="buy-button" id="bulk-buy-confirm" hidden disabled>Buy selected gifts</button></dialog><dialog id="gift-inspector" aria-labelledby="inspector-title">
+<dialog id="bulk-offers-dialog" aria-labelledby="bulk-offers-title"><header><strong id="bulk-offers-title">Bulk Offers</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-offers-items" style="display:grid;gap:12px;max-height:45vh;overflow:auto"></div><strong id="bulk-offers-total"></strong><p id="bulk-offers-status" class="status" role="status"></p><button id="bulk-offers-confirm" class="buy-button" hidden disabled>Submit offers</button></dialog><dialog id="bulk-buy-preview" aria-labelledby="bulk-buy-title"><header><strong id="bulk-buy-title">Bulk Buy · Preview</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-buy-items"></div><strong id="bulk-buy-total"></strong><p class="status" id="bulk-buy-status" role="status">Checking checkout availability…</p><button class="buy-button" id="bulk-buy-confirm" hidden disabled>Buy selected gifts</button></dialog><dialog id="gift-inspector" aria-labelledby="inspector-title">
   <header><strong id="inspector-title"></strong><button autofocus aria-label="Close details" onclick="byId('gift-inspector').close()">×</button></header>
   <div id="inspector-body"></div><div id="inspector-actions"></div>
 </dialog>
@@ -1609,10 +1609,47 @@ function updateBulkBuyBar(){
  bar.hidden=!marketReady||!offers.length;
  const review=byId('bulk-buy-review');
  review.disabled=!bulkBuySelection.size;
+ byId('bulk-offers-review').disabled=!bulkBuySelection.size;
  review.textContent=bulkBuySelection.size?'Review '+bulkBuySelection.size+' · '+formatTon([...bulkBuySelection.values()].reduce((n,g)=>n+BigInt(g.price),0n).toString()):'Review selection';
  bar.firstElementChild.textContent=bulkBuyMode?'Cancel selection':'Select NFTs';
 }
 function toggleBulkBuy(){bulkBuyMode=!bulkBuyMode;bulkBuySelection.clear();renderGifts();}
+async function reviewBulkOffers(){
+ if(!bulkBuySelection.size||trading)return;
+ const rows=[...bulkBuySelection.values()];
+ if(rows.some(g=>!offers.some(x=>x.id===g.id&&x.offer===g.offer&&String(x.price)===g.price)))return alert('Listings changed. Select gifts again.');
+ const d=byId('bulk-offers-dialog'),list=byId('bulk-offers-items'),status=byId('bulk-offers-status'),submit=byId('bulk-offers-confirm');
+ if(d.open)return;
+ list.replaceChildren();submit.disabled=true;submit.hidden=true;
+ const fields=rows.map(g=>{
+  const row=adminNode(list,'label','');row.style.display='grid';row.style.gap='5px';
+  adminNode(row,'strong',g.slug+' · Listed '+formatTon(g.price));
+  const input=document.createElement('input');input.className='search';input.inputMode='decimal';input.placeholder='Your offer in TON';row.append(input);return input;
+ });
+ let enabled=false;
+ const payload=()=>rows.map((g,i)=>{
+  const p=fields[i].value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
+  if(!p)return null;
+  const amount=BigInt(p[1]+(p[2]||'').padEnd(9,'0'));
+  if(amount<=0n||amount>=BigInt(g.price)||amount>10000000000000n)return null;
+  return {id:g.id,offer:g.offer,amount:amount.toString()};
+ });
+ const update=()=>{const items=payload();const valid=items.every(Boolean);byId('bulk-offers-total').textContent=valid?formatTon(items.reduce((n,g)=>n+BigInt(g.amount),0n).toString()):'Enter valid offers below listing prices';submit.disabled=!enabled||!valid||trading;};
+ fields.forEach(f=>f.oninput=update);update();
+ status.textContent='Checking availability…';d.showModal();
+ const check=await giftRequest({action:'bulkOffersStatus'}).catch(()=>null);
+ if(!d.open)return;
+ enabled=check?.enabled===true;submit.hidden=!enabled;
+ status.textContent=enabled?'TON is reserved for up to 24 hours. Each offer can be accepted or cancelled independently.':'Preview only. Bulk offers are not enabled yet; no TON will be reserved.';update();
+ submit.onclick=async()=>{
+  const items=payload();if(!enabled||trading||submit.disabled||!items.every(Boolean))return;
+  if(!confirm('Reserve '+byId('bulk-offers-total').textContent+' for '+items.length+' offers?'))return;
+  trading=true;enabled=false;update();submit.disabled=true;
+  try{const data=await giftRequest({action:'bulkOffers',items});if(data.result!=='ok')throw Error('Offer batch rejected: '+data.result);bulkBuyMode=false;bulkBuySelection.clear();d.close();window.tonbaySuccess?.('Offers submitted',items.length+' gifts');marketTab('bids');}
+  catch(e){status.textContent=e.message+' Check your active offers and balance before retrying.';}
+  finally{await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);trading=false;}
+ };
+}
 async function reviewBulkBuy(){
  if(!bulkBuySelection.size||trading)return;
  const rows=[...bulkBuySelection.values()];
