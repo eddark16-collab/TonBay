@@ -56,6 +56,11 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='priceWatchList')return res.json({watches:await db('tb_price_watch?uid=eq.'+uid+'&select=gift,target,tonbay_gifts(slug)')});
+    if(action==='priceWatch'){
+      if(!require('../lib/community').uuid(id)||typeof nano!=='string'||!/^(0|[1-9]\d{0,13})$/.test(nano))return res.status(400).json({error:'Invalid alert'});
+      return res.json({result:await db('rpc/tb_watch_price','POST',{person:uid,item:id,nano})});
+    }
     if(action==='portfolioHistory'){
       const rows=await db('tonbay_trades?select=offer,gift_id,buyer,seller,price,fee,sold_at,tonbay_gifts(slug)&or=(buyer.eq.'+uid+',seller.eq.'+uid+')&order=sold_at.desc,offer.desc&limit=50');
       return res.json({trades:rows.map(r=>({slug:r.tonbay_gifts?.slug||'Collectible gift',side:String(r.seller)===String(uid)?'sell':'buy',price:String(r.price),fee:String(r.seller)===String(uid)?String(r.fee):'0',sold_at:r.sold_at}))});
