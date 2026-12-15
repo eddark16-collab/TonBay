@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const ton=require('../lib/ton');
 let credits=0, view=true;
-const user={id:8176178257,username:'TONBAYGifts'};
+const user={id:8176178257,username:'Gembaybot'};
 const item={type:'unique',owned_gift_id:'receipt',gift:{name:'Star-42',model:{name:'Ice',rarity_per_mille:17,sticker:{is_animated:true,file_id:'abc',thumbnail:{file_id:'def'}}}},sender_user:{id:123}};
 ton.db=async(path,method,body)=>{
  if(path==='tonbay_gifts'){

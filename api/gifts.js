@@ -3,12 +3,12 @@ const verify=require('../lib/telegram');
 const {account,inventory,availability,enabled,custody,findGift,storageDates}=require('../lib/gifts');
 
 function transferError(gift, manuallyVerified) {
-  if (!gift) return 'Gift could not be verified in the @TONBAYGifts inventory.';
+  if (!gift) return 'Gift could not be verified in the @Gembaybot inventory.';
   if (gift.next_transfer_date > Date.now()/1000) {
     const date = new Date(gift.next_transfer_date * 1000).toISOString().slice(0,16).replace('T',' ');
     return 'Telegram transfer cooldown. Try again after '+date+' UTC.';
   }
-  if (!gift.can_be_transferred && !manuallyVerified) return 'Telegram has not confirmed this gift can be transferred. Check Transfer on @TONBAYGifts.';
+  if (!gift.can_be_transferred && !manuallyVerified) return 'Telegram has not confirmed this gift can be transferred. Check Transfer on @Gembaybot.';
   return null;
 }
 

@@ -2,7 +2,7 @@
  const dialog=byId('tb-panel'),body=byId('tb-content'),node=adminNode;
  const req=(op,data={})=>giftRequest({action:'trust',op,...data});
  const time=at=>new Date(at).toLocaleString(undefined,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
- const titles={welcome:'Welcome to TonBay',sales:'Sales history',inbox:'Notifications',seller:'Seller verification',review:'Sellers & launch'};
+ const titles={welcome:'Welcome to GemBay',sales:'Sales history',inbox:'Notifications',seller:'Seller verification',review:'Sellers & launch'};
  const key='tonbay-welcome-1-'+(tg?.initDataUnsafe?.user?.id||'session');
  let mode,seq=0,unreadSeq=0;
  const block=(cls='tb-card')=>{const a=node(body,'article','');a.className=cls;return a};
@@ -22,12 +22,12 @@
  function welcome(){
    const hero=block('tb-hero');
    const logo=node(hero,'img','');logo.src='/tonbay-icon.png';logo.alt='';
-   node(hero,'strong','TonBay');
+   node(hero,'strong','GemBay');
    copy(hero,'Trade Telegram gifts with TON.');
    const list=block('tb-steps');
    for(const [i,label,text] of [
     ['01','Explore the market','Check recent sales and the collection floor.'],
-    ['02','Trade inside Storage','Purchased gifts stay with @TONBAYGifts until you request a manual withdrawal.'],
+    ['02','Trade inside Storage','Purchased gifts stay with @Gembaybot until you request a manual withdrawal.'],
     ['03','Review the costs','The standard seller fee is 2%. Telegram may charge Stars or delay transfers.']
    ]){
      const row=node(list,'div','');node(row,'span',i);
@@ -35,7 +35,7 @@
    }
    action(body,'Explore marketplace',()=>closeAnd(()=>document.querySelector('.bottom-tabs button').click()),true);
    const links=block('tb-links');
-   action(links,'TonBay News',()=>go('https://t.me/tonbaynews'));
+   action(links,'GemBay News',()=>go('https://t.me/tonbaynews'));
    action(links,'Help & terms',()=>closeAnd(()=>openClub('help')));
    try{localStorage.setItem(key,'shown')}catch{}
  }
@@ -105,13 +105,13 @@
    if(data.state==='none'||data.state==='revoked'){
      if(data.state==='revoked')copy(card,'Reapplication is available 24 hours after a decision.');
      action(card,'Request review',async()=>{
-       if(!confirm('Share your Telegram ID and trading history with the TonBay admin for review?'))return;
+       if(!confirm('Share your Telegram ID and trading history with the GemBay admin for review?'))return;
        const result=await req('request');
        if(result.state==='revoked')throw Error('Try again after the waiting period.');
        await trustPanel('seller');
      },true);
    }
-   action(body,'Contact @TONBAYGifts',()=>go('https://t.me/TONBAYGifts'));
+   action(body,'Contact @Gembaybot',()=>go('https://t.me/Gembaybot'));
  }
  const monitorText=state=>{
    if(!state?.checked||Date.now()-Date.parse(state.checked)>12*60000)return 'Automatic reserve check overdue. Verify manually.';
@@ -148,12 +148,12 @@
    action(promo,'Invite sellers via Telegram',()=>{
      if(!member.link)throw Error('Wait for your invite link to load.');
      const url=new URL(member.link);url.searchParams.set('startapp','beta');
-     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Tražimo prodavače prenosivih Telegram giftova za TonBay betu. Prijava je besplatna. Standardna provizija je 2%, a povlačenja su ručna.'));
+     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Tražimo prodavače prenosivih Telegram giftova za GemBay betu. Prijava je besplatna. Standardna provizija je 2%, a povlačenja su ručna.'));
    });
    action(promo,'Contact a partner channel',()=>{
      if(!member.link)throw Error('Wait for the invite link to load.');
      const url=new URL(member.link);url.searchParams.set('startapp','beta');
-     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Pozdrav! Vodim TonBay, Telegram aplikaciju za kolekcionare giftova. Zainteresovani smo za saradnju s vašim kanalom. Da li želite isprobati zatvorenu betu i podijeliti utiske? Vijesti su na @tonbaynews.'));
+     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Pozdrav! Vodim GemBay, Telegram aplikaciju za kolekcionare giftova. Zainteresovani smo za saradnju s vašim kanalom. Da li želite isprobati zatvorenu betu i podijeliti utiske? Vijesti su na @tonbaynews.'));
    });
    const header=block('tb-line');node(header,'strong','Seller reviews');node(header,'small',data.sellers.length+' accounts');
    if(!data.sellers.length)copy(block(),'No seller requests yet.');

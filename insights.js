@@ -49,7 +49,7 @@ async function fetchInsights(){
   const chevron=adminNode(summary,'i','');chevron.className='referral-chevron';chevron.setAttribute('data-lucide','chevron-down');
   const body=adminNode(expand,'div','');body.className='portfolio-expanded-body';
   const top=adminNode(body,'div','');top.className='portfolio-top';
-  adminNode(top,'span','Estimated value · TonBay floors');
+  adminNode(top,'span','Estimated value · GemBay floors');
   adminNode(top,'button',stats.count+' gifts  ↗',()=>byId('storage-tab').click());
   adminNode(body,'strong',stats.count?tonValue(stats.estimate):'0 TON').className='portfolio-sum';
   adminNode(body,'small',stats.priced+' of '+stats.count+' gifts priced · Includes your listings');
@@ -69,7 +69,7 @@ async function fetchInsights(){
   window.lucide?.createIcons();
   const historyList=adminNode(history,'div','Open to load your trades.');
   history.addEventListener('toggle',async()=>{if(!history.open)return;historyList.textContent='Loading…';try{const result=await giftRequest({action:'portfolioHistory'});historyList.replaceChildren();if(!result.trades.length){historyList.textContent='No trades yet.';return;}for(const t of result.trades){const row=adminNode(historyList,'div','');row.className='portfolio-trade';const copy=adminNode(row,'div','');adminNode(copy,'strong',t.slug);adminNode(copy,'small',new Date(t.sold_at).toLocaleString());const value=adminNode(row,'div','');value.className=t.side==='sell'?'portfolio-positive':'portfolio-negative';adminNode(value,'strong',(t.side==='sell'?'+':'−')+formatTon(BigInt(t.price)-(t.side==='sell'?BigInt(t.fee):0n)));adminNode(value,'small',t.side==='sell'?'Sold · net':'Bought');}}catch{historyList.textContent='History unavailable. Reopen to retry.';}});
-  adminNode(body,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known TonBay purchase prices only.');
+  adminNode(body,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known GemBay purchase prices only.');
  }catch{
   if(seq!==overviewRequest)return;
   trend.hidden=true;
@@ -78,10 +78,10 @@ async function fetchInsights(){
  }
 }
 function shareListing(g){
- if(!g.offer||!member.link)return alert('Share link unavailable. Reopen TonBay in Telegram.');
+ if(!g.offer||!member.link)return alert('Share link unavailable. Reopen GemBay in Telegram.');
  const url=new URL(member.link);
  url.searchParams.set('startapp','sale_'+g.offer);
- const link='https://t.me/share/url?url='+encodeURIComponent(url.href)+'&text='+encodeURIComponent(g.slug+' · '+formatTon(g.price)+' on TonBay');
+ const link='https://t.me/share/url?url='+encodeURIComponent(url.href)+'&text='+encodeURIComponent(g.slug+' · '+formatTon(g.price)+' on GemBay');
  if(tg?.openTelegramLink)tg.openTelegramLink(link);
  else window.open(link,'_blank','noopener');
 }
@@ -97,7 +97,7 @@ function openShared(){
 }
 function plotSales(container,points){
  container.replaceChildren();
- if(!points.length){adminNode(container,'p','No TonBay sales recorded yet.');return}
+ if(!points.length){adminNode(container,'p','No GemBay sales recorded yet.');return}
  const values=points.map(p=>p[1]);
  const times=points.map(p=>Date.parse(p[0]));
  const low=Math.min(...values),high=Math.max(...values);
@@ -147,7 +147,7 @@ async function giftDetails(g,own){
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
-   adminNode(badge,'p',g.sellerBadge.sales+' completed sales · Reviewed by TonBay on '+new Date(g.sellerBadge.since).toLocaleDateString()+'. A badge does not guarantee a sale or transfer.');
+   adminNode(badge,'p',g.sellerBadge.sales+' completed sales · Reviewed by GemBay on '+new Date(g.sellerBadge.since).toLocaleDateString()+'. A badge does not guarantee a sale or transfer.');
  }
  const metrics=adminNode(body,'div','');
  metrics.className='metrics';

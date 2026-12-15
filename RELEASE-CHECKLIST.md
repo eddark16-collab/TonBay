@@ -1,4 +1,4 @@
-# TonBay beta release gates
+# GemBay beta release gates
 
 Do not enable collection offers or launch public trading until these checks pass in an isolated test database.
 

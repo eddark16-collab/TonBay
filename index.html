@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TONBAY</title>
+<title>GEMBAY</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#151e29;--panel:#1b2833;--panel2:#202e3a;--line:#30404e;--text:#f5f8ff;--muted:#91a9c7;--blue:#2588ff;--blue2:#176fd1}
@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;pad
 #settings .wallet-settings>div:first-child{display:grid;gap:4px;flex:1;min-width:120px}
 #settings #ton-connect{min-width:0;max-width:100%;margin-left:auto;flex:0 1 auto}
 @media(max-width:760px){.topbar{padding:115px 12px 17px;gap:7px}.left-area,.right-area{gap:8px}.avatar{width:36px;height:36px}.balance{font-size:12px;padding:9px}#ton-connect{min-width:90px}.settings-button{padding:9px 10px;font-size:12px}.tabs{padding:10px 12px}main{padding:18px 12px 45px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gift-card{padding:8px}.gift-art{height:125px;font-size:55px}.gift-name{font-size:14px}.buy-button{padding:8px}.action-list{grid-template-columns:1fr}}
-/* TONBAY BOTTOM NAVIGATION */
+/* GEMBAY BOTTOM NAVIGATION */
 .bottom-tabs {
   position: fixed;
   bottom: calc(12px + env(safe-area-inset-bottom));
@@ -748,10 +748,10 @@ body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style></head>
 <body>
-<div id="tonbay-splash" role="status" aria-label="Loading TonBay">
+<div id="tonbay-splash" role="status" aria-label="Loading GemBay">
 <div class="splash-snow" aria-hidden="true"><span style="left:0%;font-size:7px;--duration:5s;--delay:-0s">❄</span><span style="left:37%;font-size:9px;--duration:6s;--delay:-1.7s">·</span><span style="left:74%;font-size:11px;--duration:7s;--delay:-3.4s">·</span><span style="left:11%;font-size:13px;--duration:8s;--delay:-5.1s">❄</span><span style="left:48%;font-size:15px;--duration:9s;--delay:-6.8s">·</span><span style="left:85%;font-size:7px;--duration:10s;--delay:-8.5s">·</span><span style="left:22%;font-size:9px;--duration:11s;--delay:-0.1999999999999993s">❄</span><span style="left:59%;font-size:11px;--duration:5s;--delay:-1.9000000000000004s">·</span><span style="left:96%;font-size:13px;--duration:6s;--delay:-3.5999999999999996s">·</span><span style="left:33%;font-size:15px;--duration:7s;--delay:-5.299999999999999s">❄</span><span style="left:70%;font-size:7px;--duration:8s;--delay:-7s">·</span><span style="left:7%;font-size:9px;--duration:9s;--delay:-8.7s">·</span><span style="left:44%;font-size:11px;--duration:10s;--delay:-0.3999999999999986s">❄</span><span style="left:81%;font-size:13px;--duration:11s;--delay:-2.099999999999998s">·</span><span style="left:18%;font-size:15px;--duration:5s;--delay:-3.8000000000000007s">·</span><span style="left:55%;font-size:7px;--duration:6s;--delay:-5.5s">❄</span><span style="left:92%;font-size:9px;--duration:7s;--delay:-7.199999999999999s">·</span><span style="left:29%;font-size:11px;--duration:8s;--delay:-8.899999999999999s">·</span><span style="left:66%;font-size:13px;--duration:9s;--delay:-0.5999999999999979s">❄</span><span style="left:3%;font-size:15px;--duration:10s;--delay:-2.299999999999997s">·</span><span style="left:40%;font-size:7px;--duration:11s;--delay:-4s">·</span><span style="left:77%;font-size:9px;--duration:5s;--delay:-5.699999999999996s">❄</span><span style="left:14%;font-size:11px;--duration:6s;--delay:-7.399999999999999s">·</span><span style="left:51%;font-size:13px;--duration:7s;--delay:-9.100000000000001s">·</span></div>
 <img class="splash-art" src="/tonbay-icon.png" alt="" fetchpriority="high">
-<div class="splash-name">Ton<span>Bay</span></div><div class="splash-progress" aria-hidden="true"><i></i></div>
+<div class="splash-name">Gem<span>Bay</span></div><div class="splash-progress" aria-hidden="true"><i></i></div>
 </div>
 <script>
 (function(){var done=false;function dismiss(){if(done)return;done=true;var el=document.getElementById('tonbay-splash');if(el){el.classList.add('splash-done');setTimeout(function(){el.remove()},400)}}window.tonbaySplashDone=dismiss;setTimeout(dismiss,4500)})();
@@ -818,7 +818,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
 </nav>
 <main>
   <section class="page active" id="market">
-    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="TonBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-giveaway" onclick="openClub('home')"><span class="promo-copy"><strong>TONBAY GIVEAWAY</strong><small>Discover the TimelessBook prize ›</small></span><svg class="giveaway-art" viewBox="10 0 90 70" aria-hidden="true"><defs><linearGradient id="promo-gold" x2=".8" y2="1"><stop stop-color="#fff4bf"/><stop offset=".48" stop-color="#eab74f"/><stop offset="1" stop-color="#94601f"/></linearGradient><radialGradient id="promo-halo"><stop stop-color="#ffc858" stop-opacity=".5"/><stop offset="1" stop-color="#ffc858" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="38" r="35" fill="url(#promo-halo)"/><g class="giveaway-float"><path d="M30 33 60 25 82 34 53 44Z" fill="#ffe5a3"/><path d="M30 33 53 44 53 64 30 52Z" fill="url(#promo-gold)"/><path d="M53 44 82 34 82 54 53 64Z" fill="#b77d2d"/><path d="M40 30 64 40 64 60 59 62 59 42 35 31Z" fill="#fff0b0"/><g class="giveaway-lid"><path d="M27 28 60 19 85 29 53 40Z" fill="#ffe8ac"/><path d="M27 28 53 40 53 45 27 33Z" fill="#d6a03e"/><path d="M53 40 85 29 85 34 53 45Z" fill="#ad7426"/><path d="M52 30C34 27 36 10 46 15C52 18 54 25 54 30C60 12 75 13 72 22C70 28 61 30 54 30Z" fill="none" stroke="#ffdf83" stroke-width="4"/></g><g class="giveaway-prize"><rect x="47" y="14" width="17" height="22" rx="3" fill="#70492a" stroke="#ffe0a0"/><path d="M51 17V33M55 21h5M55 25h5" stroke="#f8d77b" stroke-width="1.5"/></g></g><g class="giveaway-sparks" stroke="#ffdfa0" stroke-linecap="round" stroke-width="1.6"><path d="M18 17h8m-4-4v8M85 10h8m-4-4v8M91 49h6m-3-3v6M17 49h6m-3-3v6M70 7h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-elite" onclick="document.getElementById('tier-dialog').showModal()"><span class="promo-copy"><small class="elite-kicker">TONBAY ELITE</small><strong>LEVEL UP</strong><small>Trade more. Fees from 1.2% ›</small></span><svg class="elite-art" viewBox="0 0 110 72" aria-hidden="true"><defs><radialGradient id="elite-halo"><stop stop-color="#70bfff" stop-opacity=".6"/><stop offset="1" stop-color="#70bfff" stop-opacity="0"/></radialGradient></defs><ellipse cx="55" cy="36" rx="53" ry="36" fill="url(#elite-halo)"/><g class="elite-float"><g class="elite-rank elite-rank-0" style="--rank-color:#cd9160"><circle cx="55" cy="29" r="23" fill="#cd9160" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cd9160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cd9160">BRONZE</text></g><g class="elite-rank elite-rank-1" style="--rank-color:#c5d5e5"><circle cx="55" cy="29" r="23" fill="#c5d5e5" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5d5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield-check"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#c5d5e5">SILVER</text></g><g class="elite-rank elite-rank-2" style="--rank-color:#ffce54"><circle cx="55" cy="29" r="23" fill="#ffce54" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffce54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="award"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#ffce54">GOLD</text></g><g class="elite-rank elite-rank-3" style="--rank-color:#5debd9"><circle cx="55" cy="29" r="23" fill="#5debd9" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5debd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="gem"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#5debd9">PLATINUM</text></g><g class="elite-rank elite-rank-4" style="--rank-color:#55baff"><circle cx="55" cy="29" r="23" fill="#55baff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#55baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="diamond"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#55baff">DIAMOND</text></g><g class="elite-rank elite-rank-5" style="--rank-color:#cb85ff"><circle cx="55" cy="29" r="23" fill="#cb85ff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cb85ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="crown"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cb85ff">LEGEND</text></g></g><g class="elite-sparks" stroke="#bceaff" stroke-width="1.5" stroke-linecap="round"><path d="M13 18h8m-4-4v8M90 10h8m-4-4v8M92 51h8m-4-4v8M12 53h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-referral" onclick="openReferralPromo()"><span class="promo-copy"><small class="ref-kicker">TONBAY REFERRAL</small><strong>INVITE &amp; EARN</strong><small>10% of eligible trading fees ›</small></span><svg class="referral-art" viewBox="0 0 110 72" aria-hidden="true"><defs><linearGradient id="ref-coin-gold" x2=".7" y2="1"><stop stop-color="#d0ffe7"/><stop offset=".45" stop-color="#62e4b5"/><stop offset="1" stop-color="#15926c"/></linearGradient><radialGradient id="ref-halo"><stop stop-color="#64ffc0" stop-opacity=".48"/><stop offset="1" stop-color="#64ffc0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="36" rx="54" ry="35" fill="url(#ref-halo)"/><g class="ref-coin ref-coin-0"><circle cx="37" cy="26" r="18" fill="#106d51"/><circle cx="35" cy="23" r="18" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="35" cy="23" r="15" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M26 17h18l-9 17Z M35 17v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-1"><circle cx="81" cy="27" r="16" fill="#106d51"/><circle cx="79" cy="24" r="16" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="79" cy="24" r="13" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M70 18h18l-9 17Z M79 18v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-2"><circle cx="63" cy="52" r="19" fill="#106d51"/><circle cx="61" cy="49" r="19" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="61" cy="49" r="16" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M52 43h18l-9 17Z M61 43v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-sparks" stroke="#d2ffe6" stroke-width="1.5" stroke-linecap="round"><path d="M9 15h8m-4-4v8M94 7h8m-4-4v8M99 49h8m-4-4v8M18 55h6m-3-3v6"/></g></svg></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="TonBay Giveaway" aria-pressed="true"></button><button type="button" aria-label="TonBay Elite Level Up" aria-pressed="false"></button><button type="button" aria-label="TonBay Referral Invite and Earn" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false">Ⅱ</button></div></div></div>
+    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="GemBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-giveaway" onclick="openClub('home')"><span class="promo-copy"><strong>GEMBAY GIVEAWAY</strong><small>Discover the TimelessBook prize ›</small></span><svg class="giveaway-art" viewBox="10 0 90 70" aria-hidden="true"><defs><linearGradient id="promo-gold" x2=".8" y2="1"><stop stop-color="#fff4bf"/><stop offset=".48" stop-color="#eab74f"/><stop offset="1" stop-color="#94601f"/></linearGradient><radialGradient id="promo-halo"><stop stop-color="#ffc858" stop-opacity=".5"/><stop offset="1" stop-color="#ffc858" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="38" r="35" fill="url(#promo-halo)"/><g class="giveaway-float"><path d="M30 33 60 25 82 34 53 44Z" fill="#ffe5a3"/><path d="M30 33 53 44 53 64 30 52Z" fill="url(#promo-gold)"/><path d="M53 44 82 34 82 54 53 64Z" fill="#b77d2d"/><path d="M40 30 64 40 64 60 59 62 59 42 35 31Z" fill="#fff0b0"/><g class="giveaway-lid"><path d="M27 28 60 19 85 29 53 40Z" fill="#ffe8ac"/><path d="M27 28 53 40 53 45 27 33Z" fill="#d6a03e"/><path d="M53 40 85 29 85 34 53 45Z" fill="#ad7426"/><path d="M52 30C34 27 36 10 46 15C52 18 54 25 54 30C60 12 75 13 72 22C70 28 61 30 54 30Z" fill="none" stroke="#ffdf83" stroke-width="4"/></g><g class="giveaway-prize"><rect x="47" y="14" width="17" height="22" rx="3" fill="#70492a" stroke="#ffe0a0"/><path d="M51 17V33M55 21h5M55 25h5" stroke="#f8d77b" stroke-width="1.5"/></g></g><g class="giveaway-sparks" stroke="#ffdfa0" stroke-linecap="round" stroke-width="1.6"><path d="M18 17h8m-4-4v8M85 10h8m-4-4v8M91 49h6m-3-3v6M17 49h6m-3-3v6M70 7h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-elite" onclick="document.getElementById('tier-dialog').showModal()"><span class="promo-copy"><small class="elite-kicker">GEMBAY ELITE</small><strong>LEVEL UP</strong><small>Trade more. Fees from 1.2% ›</small></span><svg class="elite-art" viewBox="0 0 110 72" aria-hidden="true"><defs><radialGradient id="elite-halo"><stop stop-color="#70bfff" stop-opacity=".6"/><stop offset="1" stop-color="#70bfff" stop-opacity="0"/></radialGradient></defs><ellipse cx="55" cy="36" rx="53" ry="36" fill="url(#elite-halo)"/><g class="elite-float"><g class="elite-rank elite-rank-0" style="--rank-color:#cd9160"><circle cx="55" cy="29" r="23" fill="#cd9160" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cd9160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cd9160">BRONZE</text></g><g class="elite-rank elite-rank-1" style="--rank-color:#c5d5e5"><circle cx="55" cy="29" r="23" fill="#c5d5e5" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5d5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield-check"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#c5d5e5">SILVER</text></g><g class="elite-rank elite-rank-2" style="--rank-color:#ffce54"><circle cx="55" cy="29" r="23" fill="#ffce54" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffce54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="award"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#ffce54">GOLD</text></g><g class="elite-rank elite-rank-3" style="--rank-color:#5debd9"><circle cx="55" cy="29" r="23" fill="#5debd9" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5debd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="gem"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#5debd9">PLATINUM</text></g><g class="elite-rank elite-rank-4" style="--rank-color:#55baff"><circle cx="55" cy="29" r="23" fill="#55baff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#55baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="diamond"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#55baff">DIAMOND</text></g><g class="elite-rank elite-rank-5" style="--rank-color:#cb85ff"><circle cx="55" cy="29" r="23" fill="#cb85ff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cb85ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="crown"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cb85ff">LEGEND</text></g></g><g class="elite-sparks" stroke="#bceaff" stroke-width="1.5" stroke-linecap="round"><path d="M13 18h8m-4-4v8M90 10h8m-4-4v8M92 51h8m-4-4v8M12 53h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-referral" onclick="openReferralPromo()"><span class="promo-copy"><small class="ref-kicker">GEMBAY REFERRAL</small><strong>INVITE &amp; EARN</strong><small>10% of eligible trading fees ›</small></span><svg class="referral-art" viewBox="0 0 110 72" aria-hidden="true"><defs><linearGradient id="ref-coin-gold" x2=".7" y2="1"><stop stop-color="#d0ffe7"/><stop offset=".45" stop-color="#62e4b5"/><stop offset="1" stop-color="#15926c"/></linearGradient><radialGradient id="ref-halo"><stop stop-color="#64ffc0" stop-opacity=".48"/><stop offset="1" stop-color="#64ffc0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="36" rx="54" ry="35" fill="url(#ref-halo)"/><g class="ref-coin ref-coin-0"><circle cx="37" cy="26" r="18" fill="#106d51"/><circle cx="35" cy="23" r="18" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="35" cy="23" r="15" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M26 17h18l-9 17Z M35 17v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-1"><circle cx="81" cy="27" r="16" fill="#106d51"/><circle cx="79" cy="24" r="16" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="79" cy="24" r="13" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M70 18h18l-9 17Z M79 18v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-2"><circle cx="63" cy="52" r="19" fill="#106d51"/><circle cx="61" cy="49" r="19" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="61" cy="49" r="16" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M52 43h18l-9 17Z M61 43v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-sparks" stroke="#d2ffe6" stroke-width="1.5" stroke-linecap="round"><path d="M9 15h8m-4-4v8M94 7h8m-4-4v8M99 49h8m-4-4v8M18 55h6m-3-3v6"/></g></svg></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="GemBay Giveaway" aria-pressed="true"></button><button type="button" aria-label="GemBay Elite Level Up" aria-pressed="false"></button><button type="button" aria-label="GemBay Referral Invite and Earn" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false">Ⅱ</button></div></div></div>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="market-nav-row"><div class="market-nav">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
@@ -864,7 +864,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
     <p class="status" id="market-status">Loading marketplace…</p>
     <section class="discovery-panel" id="recent-gifts" hidden><h3>Recently viewed</h3><div class="discovery-rail"></div></section><section class="discovery-panel" id="recommended-gifts" hidden><h3>You may also like</h3><div class="discovery-rail"></div></section>
     <div id="bulk-buy-bar" class="panel" hidden><button class="category" onclick="toggleBulkBuy()">Select NFTs</button><button id="bulk-offers-review" class="category" onclick="reviewBulkOffers()" disabled>Make offers</button><button id="bulk-buy-review" class="buy-button" onclick="reviewBulkBuy()" disabled>Review selection</button></div><div class="market-grid" id="gift-grid"></div>
-    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
+    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in GemBay Storage. Gift withdrawals require manual transfer by @Gembaybot. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
   <section class="page" id="storage">
@@ -875,15 +875,15 @@ body .bottom-tabs .tab-icon{font-size:21px}
       </button>
       <button id="storage-refresh" class="category" aria-label="Refresh gifts" onclick="refreshGifts()"><i data-lucide="refresh-cw"></i></button>
     </header>
-    <p id="storage-status" class="status" role="status">Open TonBay in Telegram to see your gifts.</p>
+    <p id="storage-status" class="status" role="status">Open GemBay in Telegram to see your gifts.</p>
     <div id="tb-loading-storage" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="gift-storage" hidden>
       <dialog id="gift-help" aria-labelledby="gift-deposit-title">
         <header class="gift-deposit-head"><strong id="gift-deposit-title">Deposit Gift</strong><button class="balance" aria-label="Close" onclick="toggleGiftHelp(false)"><i data-lucide="x"></i></button></header>
         <div class="gift-deposit-icon"><i data-lucide="gift"></i></div>
-        <p class="gift-deposit-intro">Send your collectible to TonBay.</p>
+        <p class="gift-deposit-intro">Send your collectible to GemBay.</p>
         <div class="gift-deposit-step"><b>1</b><span>Open your Telegram gift and tap Transfer.</span></div>
-        <div class="gift-deposit-step"><b>2</b><span>Choose <strong>@TONBAYGifts</strong> as recipient. Keep your sender visible.</span></div>
-        <div class="gift-deposit-step"><b>3</b><span>Return to Storage. TonBay checks for your verified gift automatically.</span></div>
+        <div class="gift-deposit-step"><b>2</b><span>Choose <strong>@Gembaybot</strong> as recipient. Keep your sender visible.</span></div>
+        <div class="gift-deposit-step"><b>3</b><span>Return to Storage. GemBay checks for your verified gift automatically.</span></div>
         <p class="gift-deposit-note">Telegram may charge Stars for transfers. Only send unique collectible gifts. Withdrawals are manual.</p>
         <p id="deposit-watch-status" role="status" aria-live="polite"></p><p id="storage-instructions" hidden></p>
         <button class="buy-button gift-deposit-primary" onclick="openGiftRecipient()"><i data-lucide="send"></i> Open Telegram</button>
@@ -916,7 +916,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
   </section>
 
   <section class="page" id="sell">
-    <h1 class="page-title tb-page-label">Sell your gifts</h1><p class="subtitle">List your collectibles on TonBay.</p>
+    <h1 class="page-title tb-page-label">Sell your gifts</h1><p class="subtitle">List your collectibles on GemBay.</p>
     <div class="action-card sell-summary"><div><small>Available to sell</small><strong id="sell-available">—</strong></div><div><small>Active listings</small><strong id="sell-listed">—</strong></div><div><small>Trading fee</small><strong id="sell-current-fee">—</strong></div></div>
     <button class="buy-button sell-deposit" onclick="byId('storage-tab').click();openSellDeposit()"><i data-lucide="plus"></i> Deposit Gift</button>
     <p id="gift-instructions" hidden></p>
@@ -969,7 +969,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
     <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
 
-  <div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>TonBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div>
+  <div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div>
   
   <div id="profile-listings" hidden>
     <p id="my-listings-status" role="status"></p>
@@ -1005,7 +1005,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
       <button class="category" id="admin-refresh" aria-label="Refresh admin panel" onclick="loadAdmin()"><i data-lucide="refresh-cw"></i></button>
     </header>
 
-    <div id="admin-overview"><button id="tb-seller-admin" onclick="trustPanel('review')">Sellers &amp; launch <span>Review ›</span></button><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
+    <div id="admin-overview"><button id="tb-seller-admin" onclick="trustPanel('review')">Sellers &amp; launch <span>Review ›</span></button><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>GEMBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
       <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
@@ -1044,7 +1044,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
   </section>
 
   <section class="page" id="settings">
-    <header class="settings-heading"><button class="category" aria-label="Back to profile" onclick="byId('profile-tab').click()"><i data-lucide="arrow-left"></i></button><h1 class="page-title">Settings</h1></header><p class="subtitle">TONBAY preferences.</p>
+    <header class="settings-heading"><button class="category" aria-label="Back to profile" onclick="byId('profile-tab').click()"><i data-lucide="arrow-left"></i></button><h1 class="page-title">Settings</h1></header><p class="subtitle">GEMBAY preferences.</p>
     <div class="panel">
       <div class="settings-row"><strong>Account</strong><span>Telegram</span></div>
       <div class="settings-row wallet-settings"><div><strong>TON Wallet</strong><span>Manage your connected wallet</span></div><div id="ton-connect"></div></div>
@@ -1059,23 +1059,23 @@ body .bottom-tabs .tab-icon{font-size:21px}
 </div>
     <h2 class="settings-group-title">Account &amp; support</h2>
     <div class="panel settings-links"><button onclick="trustPanel('seller')"><i data-lucide="badge-check"></i> Seller badge <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('inbox')"><i data-lucide="inbox"></i> Inbox <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('welcome')"><i data-lucide="sparkles"></i> Welcome <i data-lucide="chevron-right"></i></button><button onclick="openClub('help')"><i data-lucide="circle-help"></i> Help &amp; terms <i data-lucide="chevron-right"></i></button></div>
-    <details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>TonBay guide</strong><small>Learn how to use TonBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
+    <details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>GemBay guide</strong><small>Learn how to use GemBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
   </section>
 </main>
 <dialog id="bulk-offers-dialog" aria-labelledby="bulk-offers-title"><header><strong id="bulk-offers-title">Bulk Offers</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-offers-items" style="display:grid;gap:12px;max-height:45vh;overflow:auto"></div><strong id="bulk-offers-total"></strong><p id="bulk-offers-status" class="status" role="status"></p><button id="bulk-offers-confirm" class="buy-button" hidden disabled>Submit offers</button></dialog><dialog id="bulk-buy-preview" aria-labelledby="bulk-buy-title"><header><strong id="bulk-buy-title">Bulk Buy · Preview</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-buy-items"></div><strong id="bulk-buy-total"></strong><p class="status" id="bulk-buy-status" role="status">Checking checkout availability…</p><button class="buy-button" id="bulk-buy-confirm" hidden disabled>Buy selected gifts</button></dialog><dialog id="gift-inspector" aria-labelledby="inspector-title">
   <header><strong id="inspector-title"></strong><button autofocus aria-label="Close details" onclick="byId('gift-inspector').close()">×</button></header>
   <div id="inspector-body"></div><div id="inspector-actions"></div>
 </dialog>
-<footer>TONBAY · Digital Assets Marketplace</footer>
+<footer>GEMBAY · Digital Assets Marketplace</footer>
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=3reserve"></script>
-  <script src="/insights.js?v=15seller"></script>
-  <script src="/exchange.js?v=15seller"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=13prize"></script>
+  <script src="/insights.js?v=16seller"></script>
+  <script src="/exchange.js?v=16seller"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=14prize"></script>
   <script>
-/* TONBAY MAIN SCRIPT */
+/* GEMBAY MAIN SCRIPT */
 const gifts = [];
 
 let currentFilter = 'All';
@@ -1086,7 +1086,7 @@ async function loadMyListings() {
   const container = document.getElementById("my-listings");
 
   if (!tg || !tg.initData) {
-    status.textContent = "Open TONBAY inside Telegram to load your listings.";
+    status.textContent = "Open GEMBAY inside Telegram to load your listings.";
     return;
   }
 
@@ -1278,7 +1278,7 @@ function renderGifts() {
     const chip=adminNode(floors,'button',name+' · Floor '+formatTon(price),()=>{
       byId('by-collection').value=collectionKey(listedCollections.get(name));byId('more-filters').hidden=false;loadCatalog();changeCollection();
     });
-    chip.title='Lowest listing on TonBay';
+    chip.title='Lowest listing on GemBay';
     chip.dataset.collection=name;
     chip.dataset.price=String(price);
     window.displayChange?.(chip);
@@ -1387,7 +1387,7 @@ function addTransactionSupport(container, reference) {
   const summary = document.createElement('summary');
   summary.textContent = 'Report a problem';
   const instructions = document.createElement('div');
-  instructions.textContent = 'Send this reference and a short description to TonBay support.';
+  instructions.textContent = 'Send this reference and a short description to GemBay support.';
   const code = document.createElement('code');
   code.textContent = reference;
   const copy = document.createElement('button');
@@ -1404,7 +1404,7 @@ function addTransactionSupport(container, reference) {
     }
   };
   const contact = document.createElement('a');
-  contact.href = 'https://t.me/TONBAYGifts';
+  contact.href = 'https://t.me/Gembaybot';
   contact.target = '_blank';
   contact.rel = 'noopener';
   contact.textContent = 'Open support chat';
@@ -1488,7 +1488,7 @@ async function payoutAction(action,p,d){
   if(paying||sending) return;
   const claim=action==='claimPayout';
   const connected=()=>tonConnectUI?.account?.chain==='-239' && tonConnectUI.account.address===d.source;
-  if(claim&&!connected()) return alert('Connect the TonBay mainnet wallet first: '+d.wallet);
+  if(claim&&!connected()) return alert('Connect the GemBay mainnet wallet first: '+d.wallet);
   if(action!=='checkPayout'&&!confirm((claim?'Pay ':'Decline ')+formatTon(p.nano)+' for ID '+p.requester+'?\n'+p.destination+
     (claim?'\nThis locks the request. Sign once. If interrupted, reconcile manually.':'\nFunds return to the user balance.')))return;
   paying=true;
@@ -1733,7 +1733,7 @@ async function createListingRequest(nft) {
   }
   const initData = tg && tg.initData;
   if (!initData) {
-    alert('Please open TONBAY inside Telegram.');
+    alert('Please open GEMBAY inside Telegram.');
     return;
   }
   if (!nft || !nft.address) {
@@ -1845,9 +1845,9 @@ async function reviewBulkBuy(){
  dialog.showModal();
  const check=await giftRequest({action:'bulkBuyStatus'}).catch(()=>null);
  if(!dialog.open)return;
- if(check?.enabled!==true){status.textContent='Checkout unavailable. Apply for the closed beta in Profile → TonBay Club. No TON reserved.';return;}
+ if(check?.enabled!==true){status.textContent='Checkout unavailable. Apply for the closed beta in Profile → GemBay Club. No TON reserved.';return;}
  button.hidden=false;button.disabled=false;
- status.textContent='All gifts must remain available at these prices. Purchases stay in TonBay Storage; withdrawals are manual.';
+ status.textContent='All gifts must remain available at these prices. Purchases stay in GemBay Storage; withdrawals are manual.';
  button.onclick=async()=>{
   if(trading||button.disabled||!dialog.open)return;
   if(!confirm('Buy all '+rows.length+' gifts for '+formatTon(total)+'?'))return;
@@ -1879,7 +1879,7 @@ function deliveryButton(parent,gift,action,label) {
   b.textContent=label;
   b.onclick=async()=>{
     if(trading) return;
-    const note=action==='verifyManualTransfer'?' Confirm that Telegram lets @TONBAYGifts transfer this exact gift directly to a recipient. Only send after sale and an approved withdrawal.':action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
+    const note=action==='verifyManualTransfer'?' Confirm that Telegram lets @Gembaybot transfer this exact gift directly to a recipient. Only send after sale and an approved withdrawal.':action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
       action==='approve'?' This locks the request. Transfer manually in Telegram to ID '+gift.owner_id+' only after approval.':
       action==='request'?' Gift locked for manual delivery to your Telegram account.':'';
     if(!confirm(label+' · '+gift.slug+'?'+note)) return;
@@ -1967,7 +1967,7 @@ async function refreshGifts() {
     marketReady=!!data.enabled;
     renderDelivery(data);
     byId('storage-instructions').textContent=byId('gift-instructions').textContent=marketReady?
-      'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
+      'Transfer only unique Telegram collectibles to @Gembaybot with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
     if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;window.tonbaySuccess?.('Deposit successful',fresh.slug);}}
@@ -2074,7 +2074,7 @@ async function tradeGift(gift,action) {
     nano=await askListingPrice(gift,action==='edit');
     if(nano===null||trading)return;
   }
-  if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'))return;
+  if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in GemBay Storage. Gift withdrawals require manual transfer by @Gembaybot.'))return;
   trading=true;
   try {
     const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
@@ -2097,7 +2097,7 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
-<dialog id="quick-sell-dialog" aria-labelledby="quick-sell-title"><form id="quick-sell-form"><header><strong id="quick-sell-title">Quick Sell</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div id="quick-sell-art" class="gift-art"></div><strong id="quick-sell-name"></strong><div class="sell-price-line"><span>Best active offer</span><strong id="quick-sell-amount">—</strong></div><div class="sell-price-line"><span>Estimated fee</span><strong id="quick-sell-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="quick-sell-net">—</strong></div><small id="quick-sell-status" role="status"></small><button class="buy-button" id="quick-sell-confirm" type="submit" disabled>Accept best offer</button></form></dialog><dialog id="bulk-dialog" aria-labelledby="bulk-title"><form id="bulk-form"><header><strong id="bulk-title">Bulk Sell</strong><button id="bulk-close" type="button" class="balance" onclick="this.closest('dialog').close()">✕</button></header><small id="bulk-count"></small><div class="bulk-common"><input id="bulk-common" inputmode="decimal" placeholder="Same price (TON)"><button type="button" id="bulk-apply" class="category">Apply to selected</button></div><div id="bulk-rows"></div><div class="sell-price-line">Total <strong id="bulk-total">—</strong></div><div class="sell-price-line">Estimated fee <strong id="bulk-fee">—</strong></div><div class="sell-price-line sell-price-net">You receive <strong id="bulk-net">—</strong></div><small>Listings are submitted individually. Some may fail.</small><p id="bulk-result" role="status"></p><button id="bulk-submit" class="buy-button" type="submit">Confirm listings</button></form></dialog><dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
+<dialog id="quick-sell-dialog" aria-labelledby="quick-sell-title"><form id="quick-sell-form"><header><strong id="quick-sell-title">Quick Sell</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div id="quick-sell-art" class="gift-art"></div><strong id="quick-sell-name"></strong><div class="sell-price-line"><span>Best active offer</span><strong id="quick-sell-amount">—</strong></div><div class="sell-price-line"><span>Estimated fee</span><strong id="quick-sell-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="quick-sell-net">—</strong></div><small id="quick-sell-status" role="status"></small><button class="buy-button" id="quick-sell-confirm" type="submit" disabled>Accept best offer</button></form></dialog><dialog id="bulk-dialog" aria-labelledby="bulk-title"><form id="bulk-form"><header><strong id="bulk-title">Bulk Sell</strong><button id="bulk-close" type="button" class="balance" onclick="this.closest('dialog').close()">✕</button></header><small id="bulk-count"></small><div class="bulk-common"><input id="bulk-common" inputmode="decimal" placeholder="Same price (TON)"><button type="button" id="bulk-apply" class="category">Apply to selected</button></div><div id="bulk-rows"></div><div class="sell-price-line">Total <strong id="bulk-total">—</strong></div><div class="sell-price-line">Estimated fee <strong id="bulk-fee">—</strong></div><div class="sell-price-line sell-price-net">You receive <strong id="bulk-net">—</strong></div><small>Listings are submitted individually. Some may fail.</small><p id="bulk-result" role="status"></p><button id="bulk-submit" class="buy-button" type="submit">Confirm listings</button></form></dialog><dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · GemBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in GemBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
 <dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
 <script>
 (function(){
@@ -2152,7 +2152,7 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
  dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)dialog.close()}});
  document.addEventListener('click',()=>queueMicrotask(sync));sync();
 })();
-</script><dialog id="tier-dialog" aria-labelledby="tier-title"><header><div><small class="tier-kicker">TONBAY REWARDS</small><strong id="tier-title">Membership</strong></div><button class="balance tier-close" type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i data-lucide="x"></i></button></header><div id="tier-hero"><div class="tier-emblem"><i data-lucide="shield"></i></div><small id="tier-rank">MEMBER STATUS</small><h2 id="tier-name">Membership</h2></div><section class="tier-card"><div class="tier-card-heading"><strong>Trading progress</strong><span id="tier-percent">—</span></div><p id="tier-volume">Loading trading volume…</p><progress id="tier-progress" max="100" value="0"></progress><p id="tier-next"></p></section><section class="tier-card tier-fee"><div><small>Current trading fee</small><strong id="tier-current-fee">—</strong></div><div><i data-lucide="tag"></i><small>Tier discounts active</small></div></section><div class="tier-section-heading"><strong>Membership levels</strong><small>Lifetime volume</small></div><div id="tier-levels"></div></dialog>
+</script><dialog id="tier-dialog" aria-labelledby="tier-title"><header><div><small class="tier-kicker">GEMBAY REWARDS</small><strong id="tier-title">Membership</strong></div><button class="balance tier-close" type="button" onclick="this.closest('dialog').close()" aria-label="Close"><i data-lucide="x"></i></button></header><div id="tier-hero"><div class="tier-emblem"><i data-lucide="shield"></i></div><small id="tier-rank">MEMBER STATUS</small><h2 id="tier-name">Membership</h2></div><section class="tier-card"><div class="tier-card-heading"><strong>Trading progress</strong><span id="tier-percent">—</span></div><p id="tier-volume">Loading trading volume…</p><progress id="tier-progress" max="100" value="0"></progress><p id="tier-next"></p></section><section class="tier-card tier-fee"><div><small>Current trading fee</small><strong id="tier-current-fee">—</strong></div><div><i data-lucide="tag"></i><small>Tier discounts active</small></div></section><div class="tier-section-heading"><strong>Membership levels</strong><small>Lifetime volume</small></div><div id="tier-levels"></div></dialog>
 <script>
 const tierLevels=[['Bronze',0,'#cd9160','shield'],['Silver',100,'#c5d5e5','shield-check'],['Gold',500,'#ffce54','award'],['Platinum',2000,'#5debd9','gem'],['Diamond',5000,'#55baff','diamond'],['Legend',20000,'#cb85ff','crown']];
 window.renderMemberTier=function(volume){
@@ -2166,7 +2166,7 @@ window.renderMemberTier=function(volume){
  document.getElementById('header-tier-value').textContent=valid?name:'—';
  document.getElementById('tier-name').textContent=valid?name+' Member':'Membership';
  document.getElementById('tier-volume').textContent=hasVolume?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
- document.getElementById('tier-next').textContent=admin?'Legend status granted to administrator':!valid?'Reopen TonBay to refresh.':next?formatTon(BigInt(next[1])*1000000000n-n)+' to unlock '+next[0]:'Highest tier unlocked';
+ document.getElementById('tier-next').textContent=admin?'Legend status granted to administrator':!valid?'Reopen GemBay to refresh.':next?formatTon(BigInt(next[1])*1000000000n-n)+' to unlock '+next[0]:'Highest tier unlocked';
  document.getElementById('tier-progress').value=!valid?0:next?Number(n-BigInt(min)*1000000000n)/((next[1]-min)*1e9)*100:100;
  document.getElementById('tier-rank').textContent=valid?'LEVEL '+(index+1)+' / '+tierLevels.length:'MEMBER STATUS';
  document.getElementById('tier-percent').textContent=valid?Math.floor(document.getElementById('tier-progress').value)+'%':'—';
@@ -2203,12 +2203,12 @@ async function loadTradingControl(next){
  }catch{label.textContent='Trading control unavailable. State not verified.';}
 }
 </script><dialog id="club" aria-labelledby="club-title">
-<header><div><small>TONBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
+<header><div><small>GEMBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
 <div id="club-tabs"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
 </dialog>
-<script src="/club.js?v=4"></script>
+<script src="/club.js?v=5"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
-<script src="/trust.js?v=2"></script><script>
+<script src="/trust.js?v=3"></script><script>
 function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  const tab=nav.querySelector('button.tab.active');if(!tab)return;

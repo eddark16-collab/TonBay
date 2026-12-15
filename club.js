@@ -1,4 +1,4 @@
-// TonBay Club. The API determines admission, eligibility and balances on every action.
+// GemBay Club. The API determines admission, eligibility and balances on every action.
 let pulseCache,pulseLoading;
 function marketVisible(){
  return !document.hidden && byId('market').classList.contains('active') &&
@@ -28,7 +28,7 @@ function displayChange(chip){
 
 (()=>{
  const box=byId('club'),body=byId('club-body'),message=byId('club-message');
- const title={home:'TonBay Club',deals:'Auctions & swaps',alerts:'Floor alerts',help:'Help & terms',admin:'Beta dashboard',campaign:'News & giveaway'};
+ const title={home:'GemBay Club',deals:'Auctions & swaps',alerts:'Floor alerts',help:'Help & terms',admin:'Beta dashboard',campaign:'News & giveaway'};
  const tabs={home:'Club',deals:'Deals',alerts:'Alerts',help:'Help'};
  const node=adminNode;
  const say=(a,text)=>node(a,'p',text);
@@ -72,7 +72,7 @@ function displayChange(chip){
    return btn;
  }
  const share=(text,beta=true)=>{
-   if(!member.link)throw Error('Open TonBay in Telegram and wait for your invite link.');
+   if(!member.link)throw Error('Open GemBay in Telegram and wait for your invite link.');
    const dest=new URL(member.link);
    if(beta)dest.searchParams.set('startapp','beta');
    const url='https://t.me/share/url?url='+encodeURIComponent(dest)+'&text='+encodeURIComponent(text);
@@ -80,15 +80,15 @@ function displayChange(chip){
  };
  function guide(){
    const a=card('Need help?','Send your gift name or transaction reference to the custodian. Never share a seed phrase, private key or login code.');
-   link(a,'Contact @TONBAYGifts','TONBAYGifts');
+   link(a,'Contact @Gembaybot','Gembaybot');
    const answers=[
-    ['Where is my gift?','Use Telegram Transfer to send a unique collectible to @TONBAYGifts with your sender visible. Check the recipient carefully. Transfers may cost Stars. Refresh Storage after delivery. Do not resend a previously withdrawn gift.'],
+    ['Where is my gift?','Use Telegram Transfer to send a unique collectible to @Gembaybot with your sender visible. Check the recipient carefully. Transfers may cost Stars. Refresh Storage after delivery. Do not resend a previously withdrawn gift.'],
     ['Why is my gift locked?','Telegram sets the transfer date. Storage shows your local time when known. A Sell or Fragment option alone does not confirm eligibility. We check the live inventory again before trading. Enable Telegram alerts in Profile for unlock notices.'],
     ['How do I deposit TON?','Use Balance and the exact wallet request on TON mainnet. Network fees apply. If a payment is pending, check History before sending anything else. Never send a second payment to speed it up.'],
     ['Fees and withdrawals','Standard seller fee 2%. Membership tiers reduce it to as little as 1.2%. Your rate is '+fee()+'. A standard 1 TON sale credits 0.98 TON. TON withdrawals start at 0.1 TON. TON and gift withdrawals are reviewed manually, with no guaranteed completion time. Funds are reserved while pending. Cancel queued requests in History, or requested gifts in Storage.'],
-    ['Beta terms','TonBay holds gifts and TON for internal trading. Confirming a purchase transfers ownership to TonBay Storage. External delivery requires a separate withdrawal. Check each address, gift and amount. Confirmed trades are final. Blockchain transfers can be irreversible. Do not manipulate trading volume or abuse referrals.'],
+    ['Beta terms','GemBay holds gifts and TON for internal trading. Confirming a purchase transfers ownership to GemBay Storage. External delivery requires a separate withdrawal. Check each address, gift and amount. Confirmed trades are final. Blockchain transfers can be irreversible. Do not manipulate trading volume or abuse referrals.'],
     ['Auctions, swaps and rewards','A winning bid grants one hour to confirm payment. No automatic charge. Swaps transfer the two named gifts inside Storage without a TON payment. Points have no cash value. Giveaways are free to enter for approved testers, one entry per account. The custodian draws one winner and delivers the prize manually.'],
-    ['Privacy','TonBay uses your Telegram ID, profile details, wallet and transaction records to operate accounts, verify custody and review abuse. The administrator sees applications and feedback. The latest feedback replaces your previous note. Telegram, Supabase, Vercel and TON services process relevant data. Blockchain records are public. Contact support about access or deletion.']
+    ['Privacy','GemBay uses your Telegram ID, profile details, wallet and transaction records to operate accounts, verify custody and review abuse. The administrator sees applications and feedback. The latest feedback replaces your previous note. Telegram, Supabase, Vercel and TON services process relevant data. Blockchain records are public. Contact support about access or deletion.']
    ];
    for(const [label,copy] of answers){
      const d=node(body,'details','');node(d,'summary',label);say(d,copy);
@@ -104,7 +104,7 @@ function displayChange(chip){
  }
  function home(data){
    if(data.announcement||data.channel){
-     const a=card('TonBay news',data.announcement);
+     const a=card('GemBay news',data.announcement);
      if(data.channel)link(a,'Open @'+data.channel,data.channel);
    }
    const a=card();
@@ -129,7 +129,7 @@ function displayChange(chip){
    else{
      say(a,'Where does a gift go after a purchase?');
      const row=line(a);
-     button(row,'My wallet',()=>notify('A purchase stays in TonBay until you request withdrawal.'));
+     button(row,'My wallet',()=>notify('A purchase stays in GemBay until you request withdrawal.'));
      button(row,'Storage · +5',()=>change('quiz',{answer:'storage'},'Correct. Withdraw separately to receive it in Telegram.'));
    }
    const beta=card('Closed beta',data.admitted?'Approved · Auctions, swaps and batch checkout.':data.applied?'Your request is with the admin. Check back here for approval.':'20 places for testing auctions, swaps and checkout. The admin sees your Telegram ID.');
@@ -149,7 +149,7 @@ function displayChange(chip){
      const draw=card('Giveaway · '+data.prize,'Free entry for approved testers. One entry per account. Closes '+localTime(data.closing)+'. The custodian selects one random entrant and delivers manually.');
      if(data.book?.sponsor)say(draw,data.book.delivered?'Prize delivered.':data.open||data.entries?'Your gift is reserved for the winner.':'No entries. Reservation ended.');
      else if(data.book?.delivered&&data.won)say(draw,'You won! Your gift is in Storage.');
-     else if(data.drawn)say(draw,data.won?'You won! Contact @TONBAYGifts through Help.':'Draw complete.');
+     else if(data.drawn)say(draw,data.won?'You won! Contact @Gembaybot through Help.':'Draw complete.');
      else if(!data.open)say(draw,'Entries closed.');
      else if(data.entered)say(draw,'✓ Entry recorded');
      else if(data.admitted&&!data.admin)button(draw,'Enter for free',()=>change('enter',{round:data.round},'Entry recorded.'));
@@ -157,14 +157,14 @@ function displayChange(chip){
    const fb=card('Feedback','Send a note to the admin with your Telegram ID. Keep wallet secrets private.');
    const note=input(fb,'Your latest note','What worked? What got in the way?','textarea',600);note.value=data.feedback||'';
    button(fb,'Send feedback',()=>change('feedback',{text:note.value.trim()},'Feedback saved.'));
-   button(body,'Invite friends · referral link',()=>share('Discover Telegram gifts on TonBay. I may earn part of the seller fee through this link.',false));
+   button(body,'Invite friends · referral link',()=>share('Discover Telegram gifts on GemBay. I may earn part of the seller fee through this link.',false));
  }
  function dashboard(data){
    const s=data.admin;
    if(!s)throw Error('Custodian only.');
    if(view==='admin'){
      const a=card('Closed beta · '+s.admitted+'/20','Registered accounts '+s.members+'/100 · Sales '+s.sales+'/10. Verify genuine activity in Admin.');
-     button(a,'Share beta invite',()=>share('Join the TonBay closed beta. Try listing a gift and send feedback in TonBay Club. No deposit required to apply.'),true);
+     button(a,'Share beta invite',()=>share('Join the GemBay closed beta. Try listing a gift and send feedback in GemBay Club. No deposit required to apply.'),true);
      const b=card('Applications',s.waiting?.length?'Verify the Telegram ID before admitting a tester.':'No pending applications.');
      for(const target of s.waiting||[]){
        const row=line(b);node(row,'strong',target);
@@ -173,10 +173,10 @@ function displayChange(chip){
      const inbox=card('Latest feedback',s.inbox?.length?'':'No feedback yet.');
      for(const f of s.inbox||[]){node(inbox,'small',f.uid+' · '+sum(f.submitted));say(inbox,f.feedback)}
    }else{
-     const a=card('Club announcement','Visible to users in TonBay Club.');
+     const a=card('Club announcement','Visible to users in GemBay Club.');
      const channel=input(a,'Telegram channel (optional)','@yourchannel');channel.value=data.channel||'';
      const news=input(a,'Update','Write a short update','textarea',320);news.value=data.announcement||'';
-     button(a,'Publish in Club',()=>confirm('Publish this update inside TonBay?')&&change('publish',{channel:channel.value.trim().replace(/^@/,''),text:news.value.trim()},'Update published in Club.'),true);
+     button(a,'Publish in Club',()=>confirm('Publish this update inside GemBay?')&&change('publish',{channel:channel.value.trim().replace(/^@/,''),text:news.value.trim()},'Update published in Club.'),true);
      if(data.announcement)button(a,'Share on Telegram',()=>share(data.announcement));
      const b=card('Beta giveaway','Free entry for approved testers. One random winner. The custodian provides and manually delivers the prize.');
      if(data.book?.ownerDraft)say(b,'TimelessBook-66007 is ready for the Storage owner to authorize in Club.');
@@ -187,7 +187,7 @@ function displayChange(chip){
      }
      if(data.book?.committed&&data.drawn&&!data.book.delivered){
        button(b,'Deliver to winner in Storage',async()=>{
-         if(!confirm('Deliver TimelessBook-66007 to the recorded winner in TonBay Storage? This is final.'))return;
+         if(!confirm('Deliver TimelessBook-66007 to the recorded winner in GemBay Storage? This is final.'))return;
          await ask('deliverBook',{round:data.round});await openClub('campaign',null,'Delivered in Storage.');
        },true);
      }else if(!data.open&&(!data.entries||data.drawn)){
@@ -231,7 +231,7 @@ function displayChange(chip){
  }
  async function deals(data,request){
    if(!data.admitted){
-     const a=card('Closed beta','Apply in TonBay Club for access to 24-hour auctions and direct gift swaps. Both settle in Storage.');
+     const a=card('Closed beta','Apply in GemBay Club for access to 24-hour auctions and direct gift swaps. Both settle in Storage.');
      button(a,data.applied?'View application':'Go to Club',()=>openClub('home'),true);
      return;
    }
@@ -297,7 +297,7 @@ function displayChange(chip){
    box.scrollTop=0;
    if(next==='help')return guide();
    try{
-     if(!tg?.initData)throw Error('Open TonBay in Telegram to continue.');
+     if(!tg?.initData)throw Error('Open GemBay in Telegram to continue.');
      notify('Loading…');
      data=data||await ask('read');
      if(request!==seq)return;

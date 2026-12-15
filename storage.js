@@ -16,7 +16,7 @@ function toggleGiftHelp(open=!byId('gift-help').open) {
 function openGiftRecipient(){
   if(byId('gift-storage').hidden)return;
   watchGiftDeposit();
-  const url='https://t.me/TONBAYGifts';
+  const url='https://t.me/Gembaybot';
   if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);
   else window.open(url,'_blank','noopener');
 }

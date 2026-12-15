@@ -117,7 +117,7 @@ async function syncMember(action='hub',opts={}){
  try{
   const data=await giftRequest({action,...opts});
   if(version!==hubSeq)return;
-  if(!Array.isArray(data.bids))throw Error('Reopen TonBay in Telegram.');
+  if(!Array.isArray(data.bids))throw Error('Reopen GemBay in Telegram.');
   member=data;
   window.memberFeeBps=Number(data.feeBps);window.renderMemberTier?.(data.volume);
   byId('invite-stats').textContent=data.friends+' joined · '+formatTon(data.earned)+' earned';

@@ -1,5 +1,5 @@
-# TonBay
-TONBAY Telegram NFT Gift Marketplace
+# GemBay
+GEMBAY Telegram NFT Gift Marketplace
 
 ## Native TON deposits
 
@@ -21,7 +21,7 @@ Never resend a pending payment. Test with node test/ton.test.js.
 ## Telegram collectibles with manual delivery
 
 Install db/ton.sql, db/market.sql and db/delivery.sql in that order.
-The business account and delivery operator are pinned to @TONBAYGifts (8176178257).
+The business account and delivery operator are pinned to @Gembaybot (8176178257).
 Set TONBAY_MARKET_ENABLED=false to pause. A conflicting TONBAY_GIFT_ACCOUNT_ID disables trading.
 The bot reads inventory and checks incoming unique transfers with visible senders.
 No automatic gift transfer or Stars spending is used. Review missing receipts manually.
@@ -50,7 +50,7 @@ Queued withdrawals can be cancelled by the requester.
 Test with @electric-sql/pglite installed via node db/test-market.cjs.
 
 ## Profile admin panel
-Install db/admin.sql after db/delivery.sql. Only the authenticated @TONBAYGifts
+Install db/admin.sql after db/delivery.sql. Only the authenticated @Gembaybot
 account (8176178257) may access dashboard data and review queued TON payouts.
 The admin must connect the configured receiving wallet and sign once.
 Both the SQL claim and the app lock the same queued row. Use one method only.
@@ -81,12 +81,12 @@ Rankings use UTC calendar periods, pseudonymous tags and completed TON trades.
 Media previews use Telegram sticker thumbnails and optional TGS in an isolated player.
 Run node test/community.cjs, node test/manual-gifts.cjs, node test/admin.cjs and node db/test-market.cjs.
 
-## TonBay 2.0 insights
+## GemBay 2.0 insights
 Apply db/insights.sql after db/exchange.sql. Rankings here use rolling 24-hour
-completed sales volume. The portfolio values stored gifts at current TonBay
+completed sales volume. The portfolio values stored gifts at current GemBay
 collection floors, including own offers. Unpriced holdings are excluded.
 Resale profit deducts purchase cost and seller fees only when a prior purchase
-exists on TonBay. Charts show up to 50 latest sales. Shared sale_UUID links
+exists on GemBay. Charts show up to 50 latest sales. Shared sale_UUID links
 target a specific listing in the Telegram main Mini App and expire on relisting.
 
 ## Closed beta
