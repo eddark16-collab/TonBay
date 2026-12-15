@@ -205,16 +205,18 @@ function giftArtwork(g,art){
     frame.title='Gift animation';
     frame.sandbox='allow-scripts';
     frame.src='/gift-player.html#'+g.id;
+    const controller=new AbortController();
     frame.onload=async()=>{
+      if(!frame.isConnected)return;
       try{
-       const r=await fetch('/api/gifts?media='+g.id+'&kind=animation');
+       const r=await fetch('/api/gifts?media='+g.id+'&kind=animation',{signal:controller.signal});
        if(!r.ok)throw Error();
        const animation=await r.json();if(frame.isConnected)frame.contentWindow.postMessage(animation,'*');
       }catch{frame.remove();play.disabled=false}
     };
     play.disabled=true;
     art.append(frame);
-    setTimeout(()=>{frame.remove();play.disabled=false},5500);
+    setTimeout(()=>{controller.abort();frame.remove();play.disabled=false},5500);
   });
   play.className='play-gift';play.ariaLabel='Play animation';
  }
