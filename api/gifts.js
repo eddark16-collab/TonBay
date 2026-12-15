@@ -127,6 +127,28 @@ module.exports=async(req,res)=>{
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
     if(action==='bulkBuyStatus')return res.json({enabled:process.env.TONBAY_BULK_BUY_ENABLED==='true'});
+    if(action==='bulkOffersStatus')return res.json({enabled:process.env.TONBAY_BULK_OFFERS_ENABLED==='true'});
+    if(action==='bulkOffers'){
+      if(process.env.TONBAY_BULK_OFFERS_ENABLED!=='true')
+        return res.status(503).json({error:'Bulk offers are not enabled yet.'});
+      const items=req.body.items;
+      if(!Array.isArray(items)||items.length<1||items.length>10||
+         items.some(x=>!x||!uuid(x.id)||!uuid(x.offer)||!validNano(x.amount))||
+         new Set(items.map(x=>x.id)).size!==items.length)
+        return res.status(400).json({error:'Invalid offer batch.'});
+      const rows=await db('tonbay_gifts?id=in.('+items.map(x=>x.id).join(',')+')');
+      if(!Array.isArray(rows)||rows.length!==items.length)return res.status(409).json({error:'Listings changed.'});
+      const live=await custody();
+      for(const item of items){
+        const g=rows.find(x=>x.id===item.id);
+        if(!g||g.delivery!=='stored'||String(g.owner_id)===String(uid)||g.offer!==item.offer||BigInt(item.amount)>=BigInt(g.price))
+          return res.status(409).json({error:'Listings or offer amounts changed.'});
+        const error=transferError(await findGift(live.id,g.receipt,g.slug),g.manual_transfer_verified_at);
+        if(error)return res.status(409).json({error});
+      }
+      const result=await db('rpc/tb_bulk_offers','POST',{person:uid,items:items.map(({id,offer,amount})=>({id,offer,amount}))});
+      return res.json({enabled:true,result});
+    }
     // Atomic batch checkout stays disabled until staging settlement tests pass.
     if(action==='bulkBuy'){
       if(process.env.TONBAY_BULK_BUY_ENABLED!=='true')
