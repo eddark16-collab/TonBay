@@ -709,6 +709,43 @@ body:has(#market.active) main{padding-top:9px}
 #market .market-filter-bar>select,#market .market-filter-bar>.sort-picker-trigger{height:36px;min-height:36px;flex-basis:94px}
 #market .club-row{margin:8px 0 3px;gap:6px}
 #market .club-row button{min-height:34px;padding:6px 9px}
+</style><style id="global-compact-spacing">
+/* Match the compact Marketplace rhythm on every page. */
+body:not(:has(#market.active)):not(:has(#profile.active)) .topbar.topbar{padding-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));padding-bottom:8px}
+body:not(:has(#market.active)):not(:has(#profile.active)) main{padding-top:9px}
+body:has(#profile.active){--header-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));--header-bottom:8px}
+body:has(#profile.active) #profile{padding-top:max(calc(15cqw + var(--safe)),calc(var(--header-top) + 44px))}
+:is(#storage,#sell,#settings,#admin) .page-title{font-size:25px;letter-spacing:-.5px;margin:4px 0}
+:is(#storage,#sell,#settings,#admin) .subtitle{margin-bottom:12px}
+:is(#storage,#sell,#settings,#admin) .panel{padding:12px;margin-top:10px;border-radius:15px}
+:is(#storage,#sell,#settings,#admin) .tools{margin:8px 0;gap:6px}
+:is(#storage,#sell,#settings,#admin) .search{padding:9px 11px;min-height:40px;font-size:13px}
+:is(#storage,#sell,#settings,#admin) .filter-grid{gap:6px;margin:6px 0}
+:is(#storage,#sell,#settings,#admin) .filter-grid>*{min-height:36px;padding:6px 9px;font-size:12px;border-radius:12px}
+:is(#storage,#sell,#settings,#admin) :is(.category,.buy-button,.deposit-action){padding:7px 10px;font-size:12px;min-height:36px}
+#storage .storage-heading{gap:8px;margin-bottom:8px}
+#storage #storage-refresh{width:36px;height:36px;padding:0;display:grid;place-items:center}
+#sell .sell-summary{margin:8px 0;padding:11px 8px}
+#sell .sell-summary strong{font-size:18px}
+#sell .sell-deposit{min-height:38px;margin:6px 0}
+#sell .sell-tabs{margin:9px 0}
+#sell .sell-tabs button{min-height:34px;padding:6px 3px;font-size:12px}
+#profile .profile-stats{gap:3cqw}
+#profile .profile-stat{min-height:max(44px,13cqw)}
+#profile .profile-shortcuts{gap:2.5cqw;margin:3cqw 0}
+#profile .profile-shortcut{height:max(44px,15.5cqw);font-size:min(3.3cqw,15px)}
+#profile .profile-invite{padding-block:10px}
+#profile :is(#portfolio,#invite-info,.profile-expand){padding:10px;margin-block:9px}
+body:has(#profile.active) .topbar .settings-button{width:36px;height:36px;min-width:36px;min-height:36px}
+#settings .settings-group-title{margin:16px 4px 6px}
+#settings .settings-row{padding:10px 0}
+#settings .settings-links button{padding:11px 3px;min-height:40px;font-size:13px}
+#admin .admin-header{gap:8px;margin-bottom:10px}
+#admin .admin-menu button{min-height:40px;padding-block:9px}
+body .bottom-tabs{padding:7px;gap:4px}
+body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
+body .bottom-tabs .tab-icon{font-size:21px}
+@media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
