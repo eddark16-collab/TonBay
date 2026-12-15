@@ -541,6 +541,17 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #live-activity{background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:18px;padding:12px;margin:10px 0;text-align:left}#live-activity summary{display:flex;align-items:center;gap:8px;font-weight:600}#live-activity summary small{margin-left:auto;color:#a3bfdb;font-size:11px}.activity-dot{width:8px;height:8px;border-radius:50%;background:#63e3bc;box-shadow:0 0 8px #63e3bc88}#activity-list{max-height:300px;overflow:auto;margin:10px 0}.activity-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #24415d}.activity-row .gift-art{width:46px;height:46px;flex:0 0 46px;border-radius:10px;overflow:hidden}.activity-row .gift-art button{display:none}.activity-copy{flex:1;min-width:0}.activity-copy strong,.activity-copy small{display:block;overflow-wrap:anywhere}.activity-copy small{color:#a3bfdb;font-size:11px}.activity-price{color:#80e8ff;white-space:nowrap;font-size:13px}
  .rank-podium{display:flex;align-items:flex-end;gap:8px;margin:14px 0}.rank-medal{flex:1;min-width:0;display:grid;justify-items:center;gap:7px;padding:12px 5px;background:linear-gradient(145deg,#163c5b,#0a2036);border:1px solid #38668b;border-radius:16px;text-align:center;overflow-wrap:anywhere}.rank-medal>span{font-size:30px}.rank-medal small{font-size:11px;color:#bdd6e9}.rank-medal.rank-1{padding-top:28px;border-color:#d8b85b;box-shadow:0 0 16px #e6b74530}.rank-medal.rank-2{border-color:#a8bdce}.rank-medal.rank-3{border-color:#b78361}.tb-skeleton{height:54px;border-radius:12px;margin:8px 0;background:linear-gradient(100deg,#102b45 25%,#204563 50%,#102b45 75%);background-size:200% 100%;animation:tbShimmer 1.4s infinite linear}@keyframes tbShimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-skeleton{animation:none}}
  .portfolio-history{margin-top:12px;border-top:1px solid #285477;padding-top:12px;text-align:left}.portfolio-history>div{max-height:280px;overflow:auto}.portfolio-trade{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #24415d}.portfolio-trade strong,.portfolio-trade small{display:block;font-size:12px}.portfolio-trade small{color:#a3bfdb}.portfolio-positive{color:#63e3bc;text-align:right}.portfolio-negative{color:#b6d5e8;text-align:right}
+</style><style>
+#profile .profile-expand{background:linear-gradient(125deg,#10263b,#0b2035);border:1px solid #285071;border-radius:17px;text-align:left}
+#profile :is(.profile-expand,.portfolio-history)>summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;color:#eaf5ff;text-align:left}
+#profile :is(.profile-expand,.portfolio-history)>summary::-webkit-details-marker{display:none}
+#profile :is(.profile-expand,.portfolio-history)>summary::marker{content:''}
+#profile :is(.profile-expand,.portfolio-history)[open]>summary{margin-bottom:12px}
+#profile :is(.profile-expand,.portfolio-history)[open] .referral-chevron{transform:rotate(180deg)}
+#profile .portfolio-history{border:1px solid #285071;border-radius:14px;padding:10px;background:linear-gradient(125deg,#10263b,#0b2035)}
+#profile .profile-expand>p{font-size:12px;line-height:1.6;color:#a3bfdb;margin:10px 0}
+#profile #price-watch-list{font-size:12px;color:#a3bfdb}
+#profile :is(.profile-expand,.portfolio-history)>summary:focus-visible{outline:2px solid #48cfff;outline-offset:4px;border-radius:10px}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -754,7 +765,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
     <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
   </button>
-  <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div><details class="panel"><summary>TonBay guide</summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
+  <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div><details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>TonBay guide</strong><small>Learn how to use TonBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
   <div class="profile-shortcuts">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
@@ -780,7 +791,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
-<details class="panel" ontoggle="if(this.open)loadPriceWatches()"><summary>Price Alerts</summary><div id="price-watch-list"></div></details><div class="panel profile-alert-card">
+<details class="panel profile-expand" ontoggle="if(this.open)loadPriceWatches()"><summary><span class="profile-mini-icon"><i data-lucide="bell"></i></span><span class="profile-mini-copy"><strong>Price Alerts</strong><small>Track your target gift prices</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><div id="price-watch-list"></div></details><div class="panel profile-alert-card">
  <div class="profile-alert-head"><span class="profile-mini-icon"><i data-lucide="bell-ring"></i></span><span class="profile-mini-copy"><strong>Telegram alerts</strong><small>Payments, sales &amp; offers</small></span><button id="alert-switch" onclick="toggleAlerts()">Off</button></div>
  <small class="profile-alert-note">Start the bot to receive notifications.</small>
 </div>
@@ -852,7 +863,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
-  <script src="/insights.js?v=8perf"></script>
+  <script src="/insights.js?v=9profile"></script>
   <script src="/exchange.js?v=12cache"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11perf"></script>
   <script>
