@@ -141,6 +141,7 @@ async function giftDetails(g,own){
  if(g.offer){
   adminNode(actions,'button','Share',()=>shareListing(g));
   if(!own){
+   adminNode(actions,'button','Price Alert',()=>setPriceWatch(g));
    adminNode(actions,'button','Offer',()=>{dialog.close();bidAction('bid',g)});
    adminNode(actions,'button','Buy',()=>{dialog.close();tradeGift(g,'buy')}).className='buy-button';
   }
@@ -195,3 +196,19 @@ document.addEventListener('DOMContentLoaded',()=>{
  panel.addEventListener('toggle',()=>{if(panel.open)loadActivity()});
  setInterval(()=>{if(!document.hidden&&panel.open&&byId('market').classList.contains('active')&&panel.getClientRects().length)loadActivity()},30000);
 });
+
+async function setPriceWatch(g){
+ const v=prompt('Notify me when '+g.slug+' reaches this price (TON)');
+ if(v===null)return;
+ const p=v.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
+ if(!p)return alert('Invalid price.');
+ const n=BigInt(p[1]+(p[2]||'').padEnd(9,'0'));
+ if(n<=0n||n>=BigInt(g.price))return alert('Choose a price below the current listing.');
+ try{const r=await giftRequest({action:'priceWatch',id:g.id,nano:n.toString()});if(r.result==='ok')window.tonbaySuccess?.('Price alert saved',g.slug);else alert(r.result==='alerts_off'?'Enable Telegram alerts in Profile first.':r.result==='limit'?'Maximum 20 active alerts.':'Alert unavailable.');}catch(e){alert(e.message)}
+}
+async function loadPriceWatches(){
+ const list=byId('price-watch-list');list.textContent='Loading…';
+ try{const r=await giftRequest({action:'priceWatchList'});list.replaceChildren();if(!r.watches.length)list.textContent='No active price alerts.';
+ for(const w of r.watches){const row=adminNode(list,'div','');row.className='portfolio-trade';adminNode(row,'strong',(w.tonbay_gifts?.slug||'Gift')+' · '+formatTon(w.target));adminNode(row,'button','Remove',async()=>{try{const result=await giftRequest({action:'priceWatch',id:w.gift,nano:'0'});if(result.result==='ok')loadPriceWatches();else alert('Could not remove alert.');}catch(e){alert(e.message)}});}
+ }catch{list.textContent='Alerts unavailable.';}
+}
