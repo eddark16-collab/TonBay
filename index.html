@@ -457,7 +457,9 @@ body:has(#profile.active) .topbar .settings-button svg {
 document.addEventListener('click',function(e){
  const b=e.target.closest?.('button,[role="button"],summary,a[href],[onclick]');
  if(e.target.closest?.('.profile-alert-card') && b?.id!=='alert-switch')return;
- if(!b||b.closest('[inert]')||b.disabled||b.getAttribute('aria-disabled')==='true'||!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!b||b.closest('[inert]')||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+ if(e.isTrusted){try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch{}}
+ if(!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  b.getAnimations().filter(a=>a.id==='tonbay-tap').forEach(a=>a.cancel());
  const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:getComputedStyle(b).filter}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
 },true);
@@ -848,7 +850,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=4"></script>
-  <script src="/exchange.js?v=7quick"></script>
+  <script src="/exchange.js?v=8motion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=quick10"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
@@ -1639,7 +1641,7 @@ async function refreshGifts() {
       'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
-    if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}}}
+    if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;window.tonbaySuccess?.('Deposit successful',fresh.slug);}}
     offers=data.market||[];
     controls();
     if(storage) {
@@ -1705,7 +1707,7 @@ function openBulkSell(){
  trading=true;submit.disabled=true;byId('bulk-close').disabled=true;for(const el of form.querySelectorAll('input,button'))el.disabled=true;
  let ok=0;const failed=[];
  try{for(const item of chosen){byId('bulk-result').textContent='Listing '+(ok+failed.length+1)+' / '+chosen.length+'…';try{const result=await giftRequest({action:'list',id:item.g.id,offer:null,nano:item.nano});if(result.result==='ok')ok++;else failed.push(item.g.slug);}catch{failed.push(item.g.slug);}}}
- finally{await Promise.allSettled([refreshGifts(),refreshBalance(),syncMember()]);trading=false;byId('bulk-close').disabled=false;byId('bulk-result').textContent=ok+' listed. '+(failed.length?'Not confirmed: '+failed.join(', ')+'. Refresh before retrying.':'All selected gifts listed.');}
+ finally{await Promise.allSettled([refreshGifts(),refreshBalance(),syncMember()]);trading=false;byId('bulk-close').disabled=false;if(ok&&!failed.length)window.tonbaySuccess?.('Gifts listed',ok+' gifts added to Market');byId('bulk-result').textContent=ok+' listed. '+(failed.length?'Not confirmed: '+failed.join(', ')+'. Refresh before retrying.':'All selected gifts listed.');}
  };
  d.oncancel=e=>{if(trading)e.preventDefault()};update();d.showModal();
 }
@@ -1750,7 +1752,7 @@ async function tradeGift(gift,action) {
     if (data.result==='insufficient') {
       if (confirm('Insufficient TON. Open Balance?')) await openDeposit();
     } else if (data.result!=='ok') alert('Listing unavailable. Refreshing…');
-    else if (action==='buy') byId('storage-tab').click();
+    else {window.tonbaySuccess?.(({buy:'Purchase successful',list:'Gift listed',edit:'Price updated',cancel:'Listing removed'})[action]||'Done',gift.slug);if(action==='buy')byId('storage-tab').click();}
   } catch(e) { alert(e.message); }
   finally {
     await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);
@@ -1843,5 +1845,9 @@ window.renderMemberTier=function(volume){
  for(const el of [header,profileBadge,document.getElementById('tier-hero')]){const old=el.querySelector('svg,i');if(old){const i=document.createElement('i');i.dataset.lucide=valid?icon:'shield';old.replaceWith(i)}}
  const list=document.getElementById('tier-levels');list.replaceChildren();for(const [label,threshold,c,ic] of tierLevels){const row=document.createElement('div'),i=document.createElement('i'),b=document.createElement('strong'),small=document.createElement('small');i.dataset.lucide=ic;i.style.color=c;b.textContent=label;b.style.color=c;small.textContent=threshold.toLocaleString('en-US')+' TON';const emblem=document.createElement('span'),labels=document.createElement('span'),status=document.createElement('small');emblem.className='tier-row-icon';emblem.style.color=c;emblem.append(i);labels.className='tier-row-label';status.textContent=!valid?'Tier '+(tierLevels.findIndex(t=>t[0]===label)+1):label===name?'CURRENT TIER':threshold<=min?'UNLOCKED':'LOCKED';labels.append(b,status);row.dataset.current=String(valid&&label===name);const toggle=document.createElement('button'),chevron=document.createElement('i'),details=document.createElement('section');toggle.type='button';toggle.className='tier-level-button';toggle.setAttribute('aria-expanded','false');chevron.dataset.lucide='chevron-down';toggle.append(emblem,labels,small,chevron);details.className='tier-benefit-details';details.hidden=true;const heading=document.createElement('strong'),benefit=document.createElement('p'),fee=document.createElement('p'),note=document.createElement('small');heading.textContent=label+' benefits';heading.style.color=c;benefit.textContent='Permanent '+label+' membership badge • '+(threshold===0?'Available from the start':threshold.toLocaleString('en-US')+' TON lifetime volume to unlock');fee.textContent='Trading fee: '+['2%','1.9%','1.8%','1.6%','1.4%','1.2%'][tierLevels.findIndex(t=>t[0]===label)];note.textContent='Current fee: '+feeText+' · Rate at time of sale.';details.append(heading,benefit,fee,note);toggle.onclick=()=>{const open=details.hidden;for(const other of list.querySelectorAll('.tier-benefit-details'))other.hidden=true;for(const other of list.querySelectorAll('.tier-level-button'))other.setAttribute('aria-expanded','false');details.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};row.append(toggle,details);list.append(row)}lucide.createIcons();
 };window.renderMemberTier(null);if(typeof member!=='undefined'&&member.volume!=null)window.renderMemberTier(member.volume);
+</script><style>
+#tonbay-success{position:fixed;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 80px));margin:0 auto;width:min(90vw,360px);box-sizing:border-box;padding:18px;display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,#103b58,#0b2038);border:1px solid #42c9ff;border-radius:20px;color:#eaf5ff;box-shadow:0 8px 36px #0008,0 0 20px #29bfff44;pointer-events:none;z-index:2147483647}#tonbay-success:not(:popover-open){display:none}#tonbay-success:popover-open{animation:tbSuccessIn .3s ease-out both}#tonbay-success .tb-success-mark{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:50%;background:#25c8ff22;color:#83eaff;font-size:28px;box-shadow:0 0 16px #25c8ff55;animation:tbSuccessMark .45s ease-out both}#tonbay-success strong,#tonbay-success small{display:block}#tonbay-success small{margin-top:4px;color:#b6d5e8;overflow-wrap:anywhere}@keyframes tbSuccessIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes tbSuccessMark{from{transform:scale(.65)}70%{transform:scale(1.12)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#tonbay-success,#tonbay-success .tb-success-mark{animation:none!important}}
+</style><div id="tonbay-success" popover="manual" role="status" aria-live="polite"><span class="tb-success-mark" aria-hidden="true">✓</span><div><strong id="tb-success-title"></strong><small id="tb-success-detail"></small></div></div><script>
+(()=>{let timer;window.tonbaySuccess=(title,detail='')=>{try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch{}const el=document.getElementById('tonbay-success');document.getElementById('tb-success-title').textContent=title;document.getElementById('tb-success-detail').textContent=detail;clearTimeout(timer);if(typeof el.showPopover!=='function')return;try{if(el.matches(':popover-open'))el.hidePopover();el.showPopover();timer=setTimeout(()=>{if(el.matches(':popover-open'))el.hidePopover()},3000)}catch{}}})();
 </script></body>
 </html>
