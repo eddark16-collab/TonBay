@@ -64,6 +64,7 @@ function clearStorageFilters() {
 
 function renderStorage() {
   clearTimeout(storageTimer);
+  if(typeof storageSearchTimer!=='undefined')clearTimeout(storageSearchTimer);
   const grid=byId('stored-grid');
   const query=byId('storage-search').value.toLowerCase().replace(/[\s#-]/g,'');
   const collection=byId('storage-collection').value, status=byId('storage-state').value;
@@ -79,6 +80,7 @@ function renderStorage() {
   if(sort==='name') items.sort((a,b)=>a.slug.localeCompare(b.slug,undefined,{numeric:true}));
   if(sort==='number') items.sort((a,b)=>a.slug.split('-')[1]-b.slug.split('-')[1]);
   if(sort==='price') items.sort((a,b)=>b.price-a.price);
+  if(!storedGifts.length && grid.querySelector('.storage-pepe-empty'))return;
   grid.replaceChildren();
   if(!items.length) {
     const empty=adminNode(grid,'div','');
@@ -113,7 +115,7 @@ function renderStorage() {
   }
   for(const g of items) storageCard(grid,g);
   // Update labels in place so playing animations and keyboard focus are preserved.
-  const locked=storedGifts.filter(g=>giftState(g)==='locked');
+  const locked=items.filter(g=>giftState(g)==='locked');
   if(locked.length) {
     const tick=()=>{
       if(!byId('storage').classList.contains('active')) return;
