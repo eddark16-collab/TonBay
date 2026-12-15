@@ -1869,6 +1869,9 @@ async function loadSecurityReview(){
  if(data.limited)adminNode(el,'p','Partial review: more trades may exist.');
  if(!data.flags.length)adminNode(el,'p','No reciprocal trade signals in this sample.');
  for(const f of data.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reciprocal trade within 24h');adminNode(row,'p','Gift '+f.gift);adminNode(row,'small','Accounts '+f.buyer+' / '+f.seller+' · '+new Date(f.date).toLocaleString());}
+ adminNode(el,'h3','Referral integrity');
+ if(!data.referral)adminNode(el,'p','Referral review unavailable.');
+ else{const r=data.referral;adminNode(el,'p',r.checked+' rewards matched to recent trades; '+r.unmatched+' unmatched.');if(r.limited||r.unmatched)adminNode(el,'p','Partial review only.');if(!r.flags.length)adminNode(el,'p','No participant reward signals in matched sample.');for(const f of r.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reward recipient is a trade participant');adminNode(row,'p','Sale '+f.sale);adminNode(row,'small','Account '+f.recipient+' · '+new Date(f.date).toLocaleString());}}
  }catch{el.textContent='Security review unavailable. Retry.';}
 }
 </script></body>
