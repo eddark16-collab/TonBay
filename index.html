@@ -567,6 +567,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 .gift-art img.gift-model{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;image-rendering:auto;border-radius:inherit}
 #inspector-body .gift-art{height:auto;aspect-ratio:1/1;max-height:340px;display:grid;place-items:center;padding:0}
 #inspector-body .gift-art img{object-fit:contain;width:100%;height:100%}
+</style><style>
+.discovery-panel{margin:12px 0;text-align:left}.discovery-panel[hidden]{display:none!important}.discovery-panel h3{font-size:14px;color:#dcefff;margin:0 0 8px}.discovery-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px}.discovery-card{flex:0 0 108px;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:stretch;scroll-snap-align:start;padding:7px;background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:14px;text-align:left;color:#eaf5ff}.discovery-card .gift-art{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;border-radius:10px;overflow:hidden}.discovery-card .gift-model{width:100%;height:100%;object-fit:contain}.discovery-card strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.discovery-card small{font-size:11px;color:#75d9ff}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -681,6 +683,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 </div><p class="status" id="catalog-status" aria-live="polite">Catalog loads when filters open.</p><button class="reset-filter" onclick="resetFilters()">Clear filters</button></div>
     <div id="floor-strip"></div>
     <p class="status" id="market-status">Loading marketplace…</p>
+    <section class="discovery-panel" id="recent-gifts" hidden><h3>Recently viewed</h3><div class="discovery-rail"></div></section><section class="discovery-panel" id="recommended-gifts" hidden><h3>You may also like</h3><div class="discovery-rail"></div></section>
     <div class="market-grid" id="gift-grid"></div>
     <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
@@ -807,7 +810,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <details id="invite-info" class="panel">
   <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Referral rewards</strong><small>Track your invite earnings</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
-  <p class="status">Invite new users. Earn 10% of the 2% seller fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade.</p>
+  <p class="status">Invite new users. Earn 10% of the seller's applicable trading fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade.</p>
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
@@ -880,7 +883,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=1"></script>
-  <script src="/insights.js?v=10portfolio"></script>
+  <script src="/insights.js?v=11discovery"></script>
   <script src="/exchange.js?v=13static"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11perf"></script>
   <script>
@@ -1062,6 +1065,7 @@ function renderGifts() {
 
   grid.replaceChildren();
 
+  if(typeof renderDiscovery==='function')renderDiscovery();
   const visible=selectGifts();
   giftCards(visible,grid,search);
   const floors=byId('floor-strip');
