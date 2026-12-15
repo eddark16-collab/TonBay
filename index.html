@@ -661,6 +661,19 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
 #market .club-row button{flex:1 1 auto;min-height:36px;font-size:12px;padding:8px 10px;border-radius:12px}
 #market .club-row em{font-size:9px}
 @media(prefers-reduced-motion:reduce){#market .market-nav::before{transition:none}}
+</style><style id="sell-glass-style">
+#sell .page-title{font-size:26px;letter-spacing:-.6px;margin:0 0 5px}
+#sell .sell-summary{background:linear-gradient(145deg,#203648,#142333);border:1px solid #344c60;border-radius:15px;padding:14px 8px}
+#sell .sell-deposit{min-height:42px;border-radius:13px;border:1px solid #528b9b55;font-size:13px;font-weight:600}
+#sell .sell-deposit[hidden]{display:none!important}
+#sell .sell-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:12px 0;border-radius:18px;background:#101e30;border:1px solid #304659}
+#sell .sell-tabs button,#sell .sell-tabs button:active{position:relative;z-index:1;min-height:38px;padding:8px 3px;border:1px solid transparent!important;border-radius:13px;background:transparent!important;box-shadow:none!important;font-size:13px;font-weight:600;color:#95b2cc;scale:1!important;filter:none!important}
+#sell .sell-tabs button.active{color:#eefaff}
+#sell .sell-tabs::before{content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:13px;background:linear-gradient(155deg,#416b8b99,#153351dd);border:1px solid #90c9ef50;box-shadow:inset 0 1px 3px #e0f5ff42;transform:translateX(0);transition:transform 340ms cubic-bezier(.22,.75,.25,1);pointer-events:none;box-sizing:border-box}
+#sell .sell-tabs:has(#sell-listed-tab.active)::before{transform:translateX(calc(100% + 4px))}
+#sell .sell-tabs:has(#sell-locked-tab.active)::before{transform:translateX(calc(200% + 8px))}
+#sell #sell-grid button:not(.gift-art button){border-radius:12px;min-height:34px;font-size:12px;border:1px solid #528b9b55}
+@media(prefers-reduced-motion:reduce){#sell .sell-tabs::before{transition:none}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
