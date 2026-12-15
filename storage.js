@@ -6,14 +6,14 @@ function storageStatus(message) {
   if(message) clearTimeout(storageTimer);
 }
 
-function toggleGiftHelp(open=!byId('gift-help').open) {
+function toggleGiftHelp(open=!byId('gift-help').open) { if(open){alert('Beta: real gift deposits are disabled.');return;}
   const dialog=byId('gift-help');
   if(open){if(byId('gift-storage').hidden)return;if(!dialog.open)dialog.showModal();}
   else if(dialog.open)dialog.close();
   dialog.onclose=()=>byId('add-gift').setAttribute('aria-expanded','false');
   byId('add-gift').setAttribute('aria-expanded',String(dialog.open));
 }
-function openGiftRecipient(){
+function openGiftRecipient(){ alert('Beta: real gift transfers are disabled.'); return;
   if(byId('gift-storage').hidden)return;
   watchGiftDeposit();
   const url='https://t.me/TONBAYGifts';
