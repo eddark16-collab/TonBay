@@ -571,7 +571,13 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 .discovery-panel{margin:12px 0;text-align:left}.discovery-panel[hidden]{display:none!important}.discovery-panel h3{font-size:14px;color:#dcefff;margin:0 0 8px}.discovery-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px}.discovery-card{flex:0 0 108px;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:stretch;scroll-snap-align:start;padding:7px;background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:14px;text-align:left;color:#eaf5ff}.discovery-card .gift-art{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;border-radius:10px;overflow:hidden}.discovery-card .gift-model{width:100%;height:100%;object-fit:contain}.discovery-card strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.discovery-card small{font-size:11px;color:#75d9ff}
 </style><style>
 .profile-avatar-aura{--tier-color:#a3bfdb;position:relative;width:max-content;margin:0 auto;border-radius:50%}
-#profile .profile-avatar-aura .profile-avatar{position:relative;display:block;border:2px solid var(--tier-color);box-shadow:0 0 5px var(--tier-color),0 0 13px color-mix(in srgb,var(--tier-color) 65%,transparent),0 0 23px color-mix(in srgb,var(--tier-color) 25%,transparent)}
+#profile .profile-avatar-aura .profile-avatar{position:relative;display:block;border:2px solid var(--tier-color);box-shadow:0 0 5px var(--tier-color),0 0 13px color-mix(in srgb,var(--tier-color) 65%,transparent),0 0 23px color-mix(in srgb,var(--tier-color) 25%,transparent);animation:tierNeonBreath 4s ease-in-out infinite}
+@keyframes tierNeonBreath{
+  0%,100%{box-shadow:0 0 5px var(--tier-color),0 0 13px color-mix(in srgb,var(--tier-color) 65%,transparent),0 0 23px color-mix(in srgb,var(--tier-color) 25%,transparent)}
+  50%{box-shadow:0 0 8px var(--tier-color),0 0 19px color-mix(in srgb,var(--tier-color) 80%,transparent),0 0 30px color-mix(in srgb,var(--tier-color) 40%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){#profile .profile-avatar-aura .profile-avatar{animation:none}}
+
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
