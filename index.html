@@ -467,7 +467,7 @@ document.addEventListener('click',function(e){
 <style>
 :is(#more-filters,#market) .filter-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-width:0}
 :is(#more-filters,#market) .filter-picker-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#more-filters select[hidden],#gift-sort[hidden]{display:none!important}
+#market .market-filter-rail select[hidden],#more-filters select[hidden],#gift-sort[hidden]{display:none!important}
 #filter-picker{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:80dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:1px solid #244663;border-radius:22px 22px 0 0;background:#0c2035;color:#e4f2ff;overflow:hidden}
 #market .sort-picker-trigger{background:#112843;border:1px solid #23496b;color:#cfe9ff;border-radius:12px;font:600 13px system-ui;padding:10px;min-height:42px;flex:1;min-width:0}
 #market .sort-picker-trigger[data-selected=true]{background:linear-gradient(115deg,#0f3258,#04558b);color:#fff;border-color:#1ebfff;box-shadow:inset -5px 0 14px #00aaff66,0 0 10px #009fff33}
@@ -2142,11 +2142,11 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
  }
  const pairs=[];
  function sync(){for(const [select,button] of pairs){{button.firstChild.textContent=select.selectedOptions[0]?.text||select.getAttribute('aria-label');button.dataset.selected=String(select.id==='gift-sort'?select.value!=='asc':!!select.value)}}if(dialog.open)draw()}
- for(const select of document.querySelectorAll('#more-filters select,#gift-sort')){
+ for(const select of document.querySelectorAll('#market .market-filter-rail select,#more-filters select,#gift-sort')){
  const button=document.createElement('button');button.type='button';button.className='filter-picker-trigger';if(select.id==='gift-sort')button.classList.add('sort-picker-trigger');button.setAttribute('aria-haspopup','dialog');
- const label=document.createElement('span'),arrow=document.createElement('span');arrow.textContent='⌄';button.append(label,arrow);
+ const label=document.createElement('span'),arrow=document.createElement('span');arrow.className='filter-glass-chevron';arrow.setAttribute('aria-hidden','true');button.append(label,arrow);
  select.hidden=true;select.after(button);pairs.push([select,button]);
- button.onclick=()=>{active=select;document.getElementById('filter-picker-title').textContent=select.getAttribute('aria-label');search.value='';search.hidden=select.id==='gift-sort';draw();dialog.showModal()};
+ button.onclick=()=>{active=select;document.getElementById('filter-picker-title').textContent=select.getAttribute('aria-label');search.value='';search.hidden=select.id==='gift-sort';draw();dialog.showModal();if(select.id!=='gift-sort')loadCatalog()};
  select.addEventListener('change',sync);new MutationObserver(sync).observe(select,{childList:true,subtree:true});
  }
  document.getElementById('filter-picker-close').onclick=()=>dialog.close();search.oninput=draw;
@@ -2261,6 +2261,16 @@ document.addEventListener('keydown',event=>{const menu=document.getElementById('
 #market .tb-market-heading{justify-content:flex-end}
 #storage .storage-heading{justify-content:flex-end}
 #storage .storage-heading #storage-count:not([hidden]){margin-right:auto}
+</style>
+<style id="market-filter-glass">
+#market .filter-picker-trigger{color:#d5edf9;border:1px solid rgba(135,211,229,.25);box-shadow:inset 0 1px 1px #d5f4ff20,0 2px 5px #0002;line-height:1.2;gap:7px;font-weight:600}
+#market .market-filter-rail>.filter-picker-trigger{flex:0 0 auto;min-width:76px;max-width:160px;padding:6px 9px}
+#market .filter-picker-trigger .filter-glass-chevron{display:block;flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.8}
+#market .filter-picker-trigger[data-selected=true]{color:#fff;border-color:#74dff5;box-shadow:inset 0 1px 2px #d3f6ff45,0 0 8px #54c7e32a}
+#market .market-filter-rail>select:not([hidden]),#market #gift-sort:not([hidden]){color-scheme:dark;color:#d5edf9;background:#123542;border:1px solid #446570}
+#filter-picker{background:linear-gradient(155deg,#20333e,#13242e);border-color:#426575;box-shadow:0 -10px 40px #0006}
+@media(prefers-reduced-motion:no-preference){#filter-picker[open]{animation:tbFilterSheetIn .24s cubic-bezier(.22,.75,.25,1) both}}
+@keyframes tbFilterSheetIn{from{transform:translateY(18px);opacity:.5}to{transform:translateY(0);opacity:1}}
 </style>
 </body>
 </html>
