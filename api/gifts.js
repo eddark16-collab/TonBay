@@ -56,6 +56,19 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='securityReview'){
+      if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
+      const since=new Date(Date.now()-30*86400000).toISOString();
+      const rows=await db('tonbay_trades?select=offer,gift_id,buyer,seller,sold_at&sold_at=gte.'+encodeURIComponent(since)+'&order=sold_at.desc,offer.desc&limit=500');
+      const seen=new Map(),flags=[];
+      for(const t of rows){
+        const key=t.gift_id+':'+t.buyer+':'+t.seller,reverse=t.gift_id+':'+t.seller+':'+t.buyer;
+        const later=seen.get(reverse);
+        if(later&&t.buyer!==t.seller&&Date.parse(later.sold_at)-Date.parse(t.sold_at)<=86400000)flags.push({gift:t.gift_id,buyer:String(t.buyer),seller:String(t.seller),date:t.sold_at});
+        seen.set(key,t);
+      }
+      return res.json({checked:rows.length,limited:rows.length===500,flags:flags.slice(0,50),database:'reachable'});
+    }
     if(action==='priceWatchList')return res.json({watches:await db('tb_price_watch?uid=eq.'+uid+'&select=gift,target,tonbay_gifts(slug)')});
     if(action==='priceWatch'){
       if(!require('../lib/community').uuid(id)||typeof nano!=='string'||!/^(0|[1-9]\d{0,13})$/.test(nano)||BigInt(nano)>10000000000000n)return res.status(400).json({error:'Invalid alert'});
