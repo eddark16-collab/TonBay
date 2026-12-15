@@ -954,6 +954,8 @@ function createCard(name, label, price, emoji, imageUrl, buttonText, onClick) {
   art.className = 'gift-art';
   if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
   const image = document.createElement('img');
+  image.loading = 'lazy';
+  image.decoding = 'async';
   image.src = imageUrl;
   image.alt = name;
   image.style.width = '100%';
@@ -1852,5 +1854,8 @@ window.renderMemberTier=function(volume){
 #tonbay-success{position:fixed;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 80px));margin:0 auto;width:min(90vw,360px);box-sizing:border-box;padding:18px;display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,#103b58,#0b2038);border:1px solid #42c9ff;border-radius:20px;color:#eaf5ff;box-shadow:0 8px 36px #0008,0 0 20px #29bfff44;pointer-events:none;z-index:2147483647}#tonbay-success:not(:popover-open){display:none}#tonbay-success:popover-open{animation:tbSuccessIn .3s ease-out both}#tonbay-success .tb-success-mark{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:50%;background:#25c8ff22;color:#83eaff;font-size:28px;box-shadow:0 0 16px #25c8ff55;animation:tbSuccessMark .45s ease-out both}#tonbay-success strong,#tonbay-success small{display:block}#tonbay-success small{margin-top:4px;color:#b6d5e8;overflow-wrap:anywhere}@keyframes tbSuccessIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes tbSuccessMark{from{transform:scale(.65)}70%{transform:scale(1.12)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#tonbay-success,#tonbay-success .tb-success-mark{animation:none!important}}
 </style><div id="tonbay-success" popover="manual" role="status" aria-live="polite"><span class="tb-success-mark" aria-hidden="true">✓</span><div><strong id="tb-success-title"></strong><small id="tb-success-detail"></small></div></div><script>
 (()=>{let timer;window.tonbaySuccess=(title,detail='')=>{try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch{}const el=document.getElementById('tonbay-success');document.getElementById('tb-success-title').textContent=title;document.getElementById('tb-success-detail').textContent=detail;clearTimeout(timer);if(typeof el.showPopover!=='function')return;try{if(el.matches(':popover-open'))el.hidePopover();el.showPopover();timer=setTimeout(()=>{if(el.matches(':popover-open'))el.hidePopover()},3000)}catch{}}})();
-</script></body>
+</script><style>
+@media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
+.gift-card .gift-art{contain:layout paint}
+</style></body>
 </html>
