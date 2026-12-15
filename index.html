@@ -572,14 +572,12 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 </style><style>
 .profile-avatar-aura{--tier-color:#a3bfdb;position:relative;isolation:isolate;width:max-content;margin:0 auto;border-radius:50%}
 .profile-avatar-aura .profile-avatar{position:relative;z-index:1;border-color:var(--tier-color);box-shadow:0 0 7px var(--tier-color),0 0 15px color-mix(in srgb,var(--tier-color) 35%,transparent)}
-/* Reference texture: black disappears with screen blending; tier tint preserves white highlights. */
-.profile-avatar-aura{isolation:auto}
-.profile-avatar-aura .profile-avatar{border-color:color-mix(in srgb,var(--tier-color) 40%,transparent);box-shadow:none}
-.profile-avatar-aura .tier-plasma-texture{position:absolute;left:50%;top:50%;width:143%;height:143%;pointer-events:none;z-index:2;transform:translate(-50%,-50%);mix-blend-mode:screen;animation:plasmaTextureOrbit 19s linear infinite;overflow:visible}
-.profile-avatar-aura .tier-plasma-texture svg{display:block;width:100%!important;height:100%!important;max-width:none;max-height:none;filter:none!important;overflow:visible}
-.profile-avatar-aura .tier-plasma-tint{flood-color:var(--tier-color)}
+/* Direct raster texture; keep it behind the opaque avatar, no SVG filters. */
+.profile-avatar-aura{isolation:auto;overflow:visible}
+.profile-avatar-aura .profile-avatar{position:relative;z-index:2;border-color:var(--tier-color);box-shadow:0 0 7px color-mix(in srgb,var(--tier-color) 70%,transparent)}
+#profile .profile-avatar-aura > img.tier-plasma-texture{position:absolute;inset:auto;left:50%;top:50%;width:160%;height:160%;max-width:none;max-height:none;object-fit:fill;border:0;border-radius:0;margin:0;padding:0;pointer-events:none;z-index:1;opacity:1;display:block;mix-blend-mode:screen;filter:var(--plasma-filter,brightness(1.6));transform:translate(-50%,-50%);animation:plasmaTextureOrbit 19s linear infinite}
 @keyframes plasmaTextureOrbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.profile-avatar-aura .tier-plasma-texture{animation:none}}
+@media(prefers-reduced-motion:reduce){#profile .profile-avatar-aura > img.tier-plasma-texture{animation:none}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -762,7 +760,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 
     <div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
-      src="/tonbay-icon.png" alt="Profile"><span class="tier-plasma-texture" aria-hidden="true"><svg viewBox="0 0 140 140" focusable="false"><defs><filter id="tier-plasma-color" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 .55 .45 0 0  0 .55 .45 0 0  0 .55 .45 0 0  0 0 0 1 0" result="gray"/><feComponentTransfer in="gray" result="lum"><feFuncR type="gamma" amplitude="1" exponent="1.1" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="1.1" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="1.1" offset="0"/></feComponentTransfer><feFlood class="tier-plasma-tint" flood-opacity="1" result="tint"/><feBlend in="lum" in2="tint" mode="multiply" result="colored"/><feComponentTransfer in="gray" result="high"><feFuncR type="gamma" amplitude="1" exponent="3.5" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="3.5" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="3.5" offset="0"/></feComponentTransfer><feBlend in="colored" in2="high" mode="screen"/></filter><mask id="tier-plasma-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="140" height="140"><rect width="140" height="140" fill="white"/><circle cx="70" cy="70" r="48" fill="black"/></mask></defs><g mask="url(#tier-plasma-hole)"><image href="/plasma-aura.jpg" x="0" y="0" width="140" height="140" preserveAspectRatio="none" filter="url(#tier-plasma-color)"/></g></svg></span></div>
+      src="/tonbay-icon.png" alt="Profile"><img class="tier-plasma-texture" src="/plasma-aura.jpg" alt="" aria-hidden="true" decoding="async"></div>
 
     <div class="profile-name-row">
       <h1 id="telegram-username" class="profile-name">Telegram user</h1><button type="button" id="profile-tier-badge" hidden aria-label="Membership tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i></button>
@@ -1898,6 +1896,8 @@ window.renderMemberTier=function(volume){
  const fee=window.memberFeeBps;const feeText=[120,140,160,180,190,200].includes(fee)?(fee/100)+'%':'—';for(const id of ['tier-current-fee','sell-current-fee'])document.getElementById(id).textContent=feeText;
  const [name,min,color,icon]=tierLevels[index],next=tierLevels[index+1],header=document.getElementById('header-tier'),dialog=document.getElementById('tier-dialog');
  for(const el of [header,dialog,document.getElementById('profile-avatar-aura')])el.style.setProperty('--tier-color',valid?color:'#a3bfdb');
+ const plasmaFilters=['hue-rotate(168deg) saturate(.8) brightness(1.7)','grayscale(1) brightness(1.7)','hue-rotate(185deg) saturate(1.4) brightness(1.8)','hue-rotate(315deg) brightness(1.6)','brightness(1.6)','hue-rotate(65deg) saturate(1.3) brightness(1.7)'];
+ document.getElementById('profile-avatar-aura').style.setProperty('--plasma-filter',valid?plasmaFilters[index]:'grayscale(1) brightness(1.6)');
  document.getElementById('header-tier-value').textContent=valid?name:'—';
  document.getElementById('tier-name').textContent=valid?name+' Member':'Membership';
  document.getElementById('tier-volume').textContent=hasVolume?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
