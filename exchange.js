@@ -23,14 +23,20 @@ function controls(){
   el.value=last;
  }
 }
-async function loadCatalog(){
- if(catalogLoaded)return;
+let catalogPending=null;
+function loadCatalog(){
+ if(catalogLoaded)return Promise.resolve();
+ if(!catalogPending)catalogPending=fetchCatalog().finally(()=>{catalogPending=null;});
+ return catalogPending;
+}
+async function fetchCatalog(){
  try{
   const r=await fetch('/gift-catalog.json');if(!r.ok)throw Error();
   catalog=await r.json();catalogLoaded=true;controls();
   byId('catalog-status').textContent=catalog.length+' catalog collections · Select a collection for attributes';
  }catch{byId('catalog-status').textContent='Catalog unavailable · Local listings still work'}
 }
+const catalogAttributeCache=new Map(),catalogAttributePending=new Map();
 async function changeCollection(){
  const key=byId('by-collection').value,seq=++catalogRequest;
  for(const k of filterKeys.slice(1))byId('by-'+k).value='';
@@ -40,8 +46,15 @@ async function changeCollection(){
  if(!c)return;
  byId('catalog-status').textContent='Loading collection attributes…';
  try{
-  const r=await fetch('/api/gifts?catalog='+encodeURIComponent(key));if(!r.ok)throw Error();
-  const data=await r.json();catalogTraits[key]=data;
+  let data;
+  const cached=catalogAttributeCache.get(key);
+  if(cached&&Date.now()-cached.time<300000)data=cached.data;
+  else{
+   let pending=catalogAttributePending.get(key);
+   if(!pending){pending=(async()=>{const r=await fetch('/api/gifts?catalog='+encodeURIComponent(key));if(!r.ok)throw Error();const data=await r.json();catalogAttributeCache.set(key,{data,time:Date.now()});return data;})().finally(()=>catalogAttributePending.delete(key));catalogAttributePending.set(key,pending);}
+   data=await pending;
+  }
+  catalogTraits[key]=data;
   if(seq!==catalogRequest)return;
   controls();byId('catalog-status').textContent='Catalog attributes · Only listed gifts can be bought';
  }catch{if(seq===catalogRequest)byId('catalog-status').textContent='External attributes unavailable · Showing local attributes'}
