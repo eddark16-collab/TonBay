@@ -797,7 +797,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     </header>
 
     <div id="admin-overview"><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
-      <nav class="admin-list admin-menu" aria-label="Admin sections">
+      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
         </button>
@@ -1861,5 +1861,15 @@ window.renderMemberTier=function(volume){
 </script><style>
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
-</style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style></body>
+</style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style><script>
+async function loadSecurityReview(){
+ const el=byId('security-review');el.textContent='Checking recent trades…';
+ try{const data=await giftRequest({action:'securityReview'});el.replaceChildren();
+ adminNode(el,'p','Database reachable · '+data.checked+' trades checked (last 30 days, maximum 500).');
+ if(data.limited)adminNode(el,'p','Partial review: more trades may exist.');
+ if(!data.flags.length)adminNode(el,'p','No reciprocal trade signals in this sample.');
+ for(const f of data.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reciprocal trade within 24h');adminNode(row,'p','Gift '+f.gift);adminNode(row,'small','Accounts '+f.buyer+' / '+f.seller+' · '+new Date(f.date).toLocaleString());}
+ }catch{el.textContent='Security review unavailable. Retry.';}
+}
+</script></body>
 </html>
