@@ -135,7 +135,9 @@
    const post=data.invite;
    if(post?.state==='posted')action(promo,'View published invitation',()=>go('https://t.me/tonbaynews/'+post.posted_id));
    else if(['ready','permission','unavailable'].includes(post?.state)){
-     copy(promo,'The bot needs admin access with permission to post. The invitation links to the free 20-person beta.');
+     const bot=member.link?new URL(member.link).pathname.slice(1):'';
+     copy(promo,'The bot needs Post Messages permission in @tonbaynews. The invitation links to the free 20-person beta.');
+     if(/^[a-zA-Z0-9_]+$/.test(bot))action(promo,'Add @'+bot+' to channel',()=>go('https://t.me/'+bot+'?startchannel&admin=post_messages'));
      action(promo,'Post beta invitation',async()=>{
        if(!confirm('Send the beta invitation once to @tonbaynews?'))return;
        const result=await req('post');
@@ -147,6 +149,11 @@
      if(!member.link)throw Error('Wait for your invite link to load.');
      const url=new URL(member.link);url.searchParams.set('startapp','beta');
      go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Tražimo prodavače prenosivih Telegram giftova za TonBay betu. Prijava je besplatna. Standardna provizija je 2%, a povlačenja su ručna.'));
+   });
+   action(promo,'Contact a partner channel',()=>{
+     if(!member.link)throw Error('Wait for the invite link to load.');
+     const url=new URL(member.link);url.searchParams.set('startapp','beta');
+     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Pozdrav! Vodim TonBay, Telegram aplikaciju za kolekcionare giftova. Zainteresovani smo za saradnju s vašim kanalom. Da li želite isprobati zatvorenu betu i podijeliti utiske? Vijesti su na @tonbaynews.'));
    });
    const header=block('tb-line');node(header,'strong','Seller reviews');node(header,'small',data.sellers.length+' accounts');
    if(!data.sellers.length)copy(block(),'No seller requests yet.');

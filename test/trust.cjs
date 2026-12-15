@@ -49,7 +49,8 @@ const call=async(body,query)=>{
  assert.equal((await call({},{report:'sales',page:'-1'}))[0],400);
  const payload={action:'inviteOnce',ticket,chat_id:100,text:'untrusted'};
  assert.equal((await call({...payload,ticket:randomUUID()}))[0],409);
- assert.equal((await call(payload))[1].state,'permission');
+ const denied=(await call(payload))[1];
+ assert.equal(denied.state,'permission');assert.equal(denied.bot,'TestBot');assert.equal(denied.reason,'needs_post_right');
  assert.equal(sent.length,0);
  allowed=true;
  assert.equal((await call(payload))[1].state,'posted');

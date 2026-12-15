@@ -137,6 +137,7 @@ function displayChange(chip){
    if(data.admitted)button(beta,'Open auctions & swaps',()=>openClub('deals'));
    if(data.book?.eligible){
      const promo=card('Giveaway draft · TimelessBook-66007','Only you can start this giveaway. It reserves your gift for at least 7 days, through the draw and manual delivery to the winning tester in Storage. With no entries it unlocks when the draw closes.');
+     promo.id='tb-book-draft';
      if(data.book.unlock)say(promo,'Telegram transfer check · '+localTime(data.book.unlock*1000)+'. Entry closes at least one day later.');
      link(promo,'View TimelessBook-66007','nft/TimelessBook-66007');
      button(promo,'Start giveaway',async()=>{
@@ -318,7 +319,10 @@ function displayChange(chip){
    fetchPulse().catch(()=>{});
    setInterval(pollMarket,30000);
    document.addEventListener('visibilitychange',pollMarket);
-   if(new URLSearchParams(tg.initData).get('start_param')==='beta')openClub('home');
+   const entry=new URLSearchParams(tg.initData).get('start_param');
+   if(entry==='beta'||entry==='prize')openClub('home').then(()=>{
+     if(entry==='prize'&&box.open)byId('tb-book-draft')?.scrollIntoView({block:'center'});
+   });
    byId('profile-tab').addEventListener('click',()=>ask('read').then(badge).catch(()=>{}));
  }
 })();
