@@ -147,8 +147,8 @@ function storageCard(grid,g) {
   const primary=adminNode(row,'button','',open);
   primary.className='category';
   if(state==='deal'){
-    primary.textContent=g.deal==='auction'?'Auction':'Swap';
-    primary.onclick=()=>openClub('deals');
+    primary.textContent=g.deal==='giveaway'?'Giveaway':g.deal==='auction'?'Auction':'Swap';
+    primary.onclick=()=>openClub(g.deal==='giveaway'?'home':'deals');
   } else if(state==='stored') {
     primary.className='buy-button';
     primary.textContent='Sell';
@@ -181,8 +181,8 @@ function storageDetails(g,body,actions,dialog) {
   };
   switch(giftState(g)) {
     case 'deal':
-      info.textContent='Committed to a '+g.deal+' in the closed beta.';
-      adminNode(actions,'button','Manage deal',()=>{dialog.close();openClub('deals')}).className='buy-button';
+      info.textContent='Reserved for '+g.deal+' in the closed beta.';
+      adminNode(actions,'button','Manage deal',()=>{dialog.close();openClub(g.deal==='giveaway'?'home':'deals')}).className='buy-button';
       break;
     case 'listed':
       adminNode(actions,'button','Quick Sell',()=>{dialog.close();quickSell(g)}).className='buy-button';

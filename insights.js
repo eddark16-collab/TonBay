@@ -144,6 +144,11 @@ async function giftDetails(g,own){
  const art=adminNode(body,'div','');
  art.className='gift-art';
  giftArtwork(g,art);
+ if(!own&&g.sellerBadge){
+   const badge=adminNode(body,'details','');badge.className='tb-badge-details';
+   adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
+   adminNode(badge,'p',g.sellerBadge.sales+' completed sales · Reviewed by TonBay on '+new Date(g.sellerBadge.since).toLocaleDateString()+'. A badge does not guarantee a sale or transfer.');
+ }
  const metrics=adminNode(body,'div','');
  metrics.className='metrics';
  metric(metrics,'Listed price',tonValue(g.price));

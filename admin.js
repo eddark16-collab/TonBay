@@ -199,6 +199,7 @@ async function loadAdmin(){
     badge.textContent='—';
   }
   adminReserves(version);
+  window.checkReserveStatus?.();
   try{
     const data=await depositApi({action:'dashboard',page:adminPage,payoutPage,search:adminSearch});
     if(version!==adminLoad) return;

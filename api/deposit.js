@@ -1,7 +1,7 @@
 const {randomBytes} = require('node:crypto');
 const {Address,amount,comment,db,history,decode,matches,endpoint} = require('../lib/ton');
 
-const configured = 'UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc';
+const configured = require('../lib/receiver');
 const wallet = Address.parse(configured);
 
 async function readiness(state) {

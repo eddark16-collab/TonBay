@@ -135,9 +135,20 @@ function displayChange(chip){
    const beta=card('Closed beta',data.admitted?'Approved · Auctions, swaps and batch checkout.':data.applied?'Your request is with the admin. Check back here for approval.':'20 places for testing auctions, swaps and checkout. The admin sees your Telegram ID.');
    if(!data.applied&&!data.admitted)button(beta,'Request a place',()=>change('apply',{},'Application received.'),true);
    if(data.admitted)button(beta,'Open auctions & swaps',()=>openClub('deals'));
+   if(data.book?.eligible){
+     const promo=card('Giveaway draft · TimelessBook-66007','Only you can start this giveaway. It reserves your gift for at least 7 days, through the draw and manual delivery to the winning tester in Storage. With no entries it unlocks when the draw closes.');
+     if(data.book.unlock)say(promo,'Telegram transfer check · '+localTime(data.book.unlock*1000)+'. Entry closes at least one day later.');
+     link(promo,'View TimelessBook-66007','nft/TimelessBook-66007');
+     button(promo,'Start giveaway',async()=>{
+       if(!confirm('Reserve TimelessBook-66007 and give it to the random winner? You cannot sell or withdraw it while reserved. This commitment is final.'))return;
+       await ask('startBook');await openClub('home',null,'Giveaway is open. Your gift is reserved.');refreshGifts();
+     },true);
+   }
    if(data.prize){
      const draw=card('Giveaway · '+data.prize,'Free entry for approved testers. One entry per account. Closes '+localTime(data.closing)+'. The custodian selects one random entrant and delivers manually.');
-     if(data.drawn)say(draw,data.won?'You won! Contact @TONBAYGifts through Help.':'Draw complete.');
+     if(data.book?.sponsor)say(draw,data.book.delivered?'Prize delivered.':data.open||data.entries?'Your gift is reserved for the winner.':'No entries. Reservation ended.');
+     else if(data.book?.delivered&&data.won)say(draw,'You won! Your gift is in Storage.');
+     else if(data.drawn)say(draw,data.won?'You won! Contact @TONBAYGifts through Help.':'Draw complete.');
      else if(!data.open)say(draw,'Entries closed.');
      else if(data.entered)say(draw,'✓ Entry recorded');
      else if(data.admitted&&!data.admin)button(draw,'Enter for free',()=>change('enter',{round:data.round},'Entry recorded.'));
@@ -167,12 +178,18 @@ function displayChange(chip){
      button(a,'Publish in Club',()=>confirm('Publish this update inside TonBay?')&&change('publish',{channel:channel.value.trim().replace(/^@/,''),text:news.value.trim()},'Update published in Club.'),true);
      if(data.announcement)button(a,'Share on Telegram',()=>share(data.announcement));
      const b=card('Beta giveaway','Free entry for approved testers. One random winner. The custodian provides and manually delivers the prize.');
+     if(data.book?.ownerDraft)say(b,'TimelessBook-66007 is ready for the Storage owner to authorize in Club.');
      if(data.prize){
        say(b,data.prize+' · '+data.entries+' entries · Ends '+localTime(data.closing));
        if(s.winner)say(b,'Winner · Telegram ID '+s.winner);
        else if(!data.open&&data.entries)button(b,'Draw once',()=>confirm('Pick the final winner?')&&change('draw',{},'Draw complete.'));
      }
-     if(!data.open&&(!data.entries||data.drawn)){
+     if(data.book?.committed&&data.drawn&&!data.book.delivered){
+       button(b,'Deliver to winner in Storage',async()=>{
+         if(!confirm('Deliver TimelessBook-66007 to the recorded winner in TonBay Storage? This is final.'))return;
+         await ask('deliverBook',{round:data.round});await openClub('campaign',null,'Delivered in Storage.');
+       },true);
+     }else if(!data.open&&(!data.entries||data.drawn)){
        const prize=input(b,'Exact prize','Gift name and number');
        button(b,'Start 7-day giveaway',()=>confirm('Confirm you own and will deliver '+prize.value+' and have checked the rules for this giveaway.')&&change('start',{text:prize.value.trim()},'Giveaway started.'));
      }
@@ -205,6 +222,7 @@ function displayChange(chip){
      const result=await ask(op,params);
      if(result.result!=='ok')throw Error('Check Storage before retrying.');
      if(box.open)await openClub('deals',null,'Confirmed. Storage and balance are refreshing.');
+     if(op==='win'||op==='acceptSwap')window.tonbaySuccess?.(op==='win'?'Purchase successful':'Swap successful','In your Storage');
    }finally{
      await Promise.allSettled([refreshGifts(),refreshBalance(),syncMember()]);
      trading=false;

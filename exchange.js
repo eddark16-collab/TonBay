@@ -237,6 +237,10 @@ function decorateGift(g,card){
  const prices=[...offers,...storedGifts].filter(x=>x.price&&trait(x,'collection')===trait(g,'collection')).map(x=>x.price);
  const tag=card.querySelector('.gift-label');
  tag.textContent=trait(g,'collection');
+ if(g.sellerBadge){
+   const mark=adminNode(art,'button','✓',open);mark.className='tb-verified';
+   mark.setAttribute('aria-label','Verified seller · View profile');
+ }
  const note=document.createElement('div');
  note.className='traits';
  note.textContent=details.join(' · ');

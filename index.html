@@ -580,7 +580,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 </style><style>
 #collection-bid-list[hidden]{display:none!important}#collection-bid-list{margin-top:16px;text-align:left}#collection-bid-list h3{font-size:15px;margin:0 0 10px;color:#e4f2ff}#collection-bid-list article{display:grid;gap:7px;margin:8px 0;padding:13px;border:1px solid #285477;border-radius:16px;background:linear-gradient(145deg,#102c48,#091d32)}#collection-bid-list article small{color:#75d9ff;font-size:10px;letter-spacing:1px}#collection-bid-list article p{margin:0;font-size:12px;color:#a3bfdb}#collection-bid-list article button{justify-self:start}#gift-inspector .collection-offer-panel[hidden]{display:none!important}#gift-inspector .collection-offer-panel summary{cursor:pointer;color:#75d9ff;font-weight:600}#gift-inspector .collection-offer-panel>div{display:grid;gap:10px;margin-top:12px}
-</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=1"></head>
+</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=1"><link rel="stylesheet" href="/trust.css?v=1"></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
 <div class="splash-snow" aria-hidden="true"><span style="left:0%;font-size:7px;--duration:5s;--delay:-0s">❄</span><span style="left:37%;font-size:9px;--duration:6s;--delay:-1.7s">·</span><span style="left:74%;font-size:11px;--duration:7s;--delay:-3.4s">·</span><span style="left:11%;font-size:13px;--duration:8s;--delay:-5.1s">❄</span><span style="left:48%;font-size:15px;--duration:9s;--delay:-6.8s">·</span><span style="left:85%;font-size:7px;--duration:10s;--delay:-8.5s">·</span><span style="left:22%;font-size:9px;--duration:11s;--delay:-0.1999999999999993s">❄</span><span style="left:59%;font-size:11px;--duration:5s;--delay:-1.9000000000000004s">·</span><span style="left:96%;font-size:13px;--duration:6s;--delay:-3.5999999999999996s">·</span><span style="left:33%;font-size:15px;--duration:7s;--delay:-5.299999999999999s">❄</span><span style="left:70%;font-size:7px;--duration:8s;--delay:-7s">·</span><span style="left:7%;font-size:9px;--duration:9s;--delay:-8.7s">·</span><span style="left:44%;font-size:11px;--duration:10s;--delay:-0.3999999999999986s">❄</span><span style="left:81%;font-size:13px;--duration:11s;--delay:-2.099999999999998s">·</span><span style="left:18%;font-size:15px;--duration:5s;--delay:-3.8000000000000007s">·</span><span style="left:55%;font-size:7px;--duration:6s;--delay:-5.5s">❄</span><span style="left:92%;font-size:9px;--duration:7s;--delay:-7.199999999999999s">·</span><span style="left:29%;font-size:11px;--duration:8s;--delay:-8.899999999999999s">·</span><span style="left:66%;font-size:13px;--duration:9s;--delay:-0.5999999999999979s">❄</span><span style="left:3%;font-size:15px;--duration:10s;--delay:-2.299999999999997s">·</span><span style="left:40%;font-size:7px;--duration:11s;--delay:-4s">·</span><span style="left:77%;font-size:9px;--duration:5s;--delay:-5.699999999999996s">❄</span><span style="left:14%;font-size:11px;--duration:6s;--delay:-7.399999999999999s">·</span><span style="left:51%;font-size:13px;--duration:7s;--delay:-9.100000000000001s">·</span></div>
@@ -652,7 +652,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 </nav>
 <main>
   <section class="page active" id="market">
-    <h1 class="page-title">Marketplace</h1>
+    <div class="tb-market-heading"><h1 class="page-title">Marketplace</h1><button class="tb-bell" onclick="trustPanel('inbox')" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20a2.5 2.5 0 0 0 4 0"/></svg><b id="tb-unread" hidden></b></button></div>
+    <button id="tb-stats" onclick="trustPanel('sales')"><span id="tb-volume">Sales history</span><span id="tb-count">View all ›</span></button>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="market-nav">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
@@ -804,6 +805,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   </div>
 
   <div class="club-row"><button onclick="openClub('home')">TonBay Club <em id="club-badge">Beta</em></button><button onclick="openClub('help')">Help &amp; terms</button></div>
+  <div class="tb-shortcuts"><button onclick="trustPanel('seller')">Seller badge</button><button onclick="trustPanel('inbox')">Inbox</button><button onclick="trustPanel('welcome')">Welcome</button></div>
   <div id="profile-listings" hidden>
     <p id="my-listings-status" role="status"></p>
     <div id="my-listings"></div>
@@ -824,7 +826,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <details id="invite-info" class="panel">
   <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Referral rewards</strong><small>Track your invite earnings</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
-  <p class="status">Invite new users. Earn 10% of the seller's applicable trading fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade.</p>
+  <p class="status">Invite new users. Earn 10% of the seller's applicable trading fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p>
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
@@ -841,7 +843,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
       <button class="category" id="admin-refresh" aria-label="Refresh admin panel" onclick="loadAdmin()"><i data-lucide="refresh-cw"></i></button>
     </header>
 
-    <div id="admin-overview"><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
+    <div id="admin-overview"><button id="tb-seller-admin" onclick="trustPanel('review')">Sellers &amp; launch <span>Review ›</span></button><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>TONBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
       <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
@@ -860,7 +862,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
     <details id="admin-reserves" class="admin-list">
       <summary><i data-lucide="shield-check"></i> TON reserves <span id="admin-coverage" role="status"></span><i data-lucide="chevron-down"></i></summary>
-      <div id="admin-backing"></div>
+      <div id="admin-backing"></div><p id="tb-monitor" role="status"></p>
       <div class="panel" style="margin-top:12px"><strong>Platform Revenue</strong><div id="admin-revenue" aria-live="polite">Checking revenue…</div></div>
     </details>
 
@@ -897,10 +899,10 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="/admin.js?v=2revenue"></script>
-  <script src="/insights.js?v=14pulse"></script>
-  <script src="/exchange.js?v=14collection"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=12deals"></script>
+  <script src="/admin.js?v=3reserve"></script>
+  <script src="/insights.js?v=15seller"></script>
+  <script src="/exchange.js?v=15seller"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=13prize"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
 const gifts = [];
@@ -2001,7 +2003,7 @@ window.renderMemberTier=function(volume){
 </script><style>
 #tonbay-success{position:fixed;inset:auto 0 max(95px,calc(env(safe-area-inset-bottom) + 80px));margin:0 auto;width:min(90vw,360px);box-sizing:border-box;padding:18px;display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,#103b58,#0b2038);border:1px solid #42c9ff;border-radius:20px;color:#eaf5ff;box-shadow:0 8px 36px #0008,0 0 20px #29bfff44;pointer-events:none;z-index:2147483647}#tonbay-success:not(:popover-open){display:none}#tonbay-success:popover-open{animation:tbSuccessIn .3s ease-out both}#tonbay-success .tb-success-mark{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:50%;background:#25c8ff22;color:#83eaff;font-size:28px;box-shadow:0 0 16px #25c8ff55;animation:tbSuccessMark .45s ease-out both}#tonbay-success strong,#tonbay-success small{display:block}#tonbay-success small{margin-top:4px;color:#b6d5e8;overflow-wrap:anywhere}@keyframes tbSuccessIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}@keyframes tbSuccessMark{from{transform:scale(.65)}70%{transform:scale(1.12)}to{transform:scale(1)}}@media(prefers-reduced-motion:reduce){#tonbay-success,#tonbay-success .tb-success-mark{animation:none!important}}
 </style><div id="tonbay-success" popover="manual" role="status" aria-live="polite"><span class="tb-success-mark" aria-hidden="true">✓</span><div><strong id="tb-success-title"></strong><small id="tb-success-detail"></small></div></div><script>
-(()=>{let timer;window.tonbaySuccess=(title,detail='')=>{try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch{}const el=document.getElementById('tonbay-success');document.getElementById('tb-success-title').textContent=title;document.getElementById('tb-success-detail').textContent=detail;clearTimeout(timer);if(typeof el.showPopover!=='function')return;try{if(el.matches(':popover-open'))el.hidePopover();el.showPopover();timer=setTimeout(()=>{if(el.matches(':popover-open'))el.hidePopover()},3000)}catch{}}})();
+(()=>{let timer;window.tonbaySuccess=(title,detail='')=>{try{window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('success')}catch{}const el=document.getElementById('tonbay-success');el.classList.toggle('tb-settled',/^(Purchase|Sale|Swap) successful/.test(title));document.getElementById('tb-success-title').textContent=title;document.getElementById('tb-success-detail').textContent=detail;clearTimeout(timer);if(typeof el.showPopover!=='function')return;try{if(el.matches(':popover-open'))el.hidePopover();el.showPopover();timer=setTimeout(()=>{if(el.matches(':popover-open'))el.hidePopover()},3000)}catch{}}})();
 </script><style>
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
@@ -2030,5 +2032,7 @@ async function loadTradingControl(next){
 <header><div><small>TONBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
 <div id="club-tabs"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
 </dialog>
-<script src="/club.js?v=2"></script></body>
+<script src="/club.js?v=3"></script>
+<dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
+<script src="/trust.js?v=1"></script></body>
 </html>

@@ -14,6 +14,16 @@ function transferError(gift, manuallyVerified) {
 
 module.exports=async(req,res)=>{
   if (req.method==='GET') {
+    if(req.query?.report==='sales'){
+      const page=req.query.page||'0';
+      if(typeof page!=='string'||!/^\d{1,5}$/.test(page))return res.status(400).json({error:'Invalid page.'});
+      try{
+        const data=await db('rpc/tb_market_report','POST',{page_no:Number(page)});
+        const {sales,volume,daySales,dayVolume,listed}=data;
+        res.setHeader('Cache-Control','public, s-maxage=30, stale-while-revalidate=30');
+        return res.json({sales,volume,daySales,dayVolume,listed,history:data.history.map(({slug,nano,at})=>({slug,nano,at}))});
+      }catch{return res.status(503).json({error:'Sales data unavailable.'})}
+    }
     if(req.query?.catalog){
       const key=req.query.catalog;
       const c=typeof key==='string'&&require('../gift-catalog.json').find(x=>x.slug===key);
@@ -52,6 +62,8 @@ module.exports=async(req,res)=>{
   if (req.method!=='POST') return res.status(405).end();
 
   const {initData,action,id,offer,nano,ref}=req.body || {};
+  if(action==='reserveTick')return require('../lib/trust').reserveTick(req.body.ticket,res);
+  if(action==='inviteOnce')return require('../lib/trust').postInvite(null,req.body.ticket,res);
   if(action==='alertTick') return require('../lib/marketplace').alertTick(req.body.ticket,res,transferError);
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
@@ -108,6 +120,7 @@ module.exports=async(req,res)=>{
     }
     if(['hub','board','alerts','favorite'].includes(action)) return await community(req.body,uid,res);
     if(action==='flush'){await flush();return res.json({ok:true})}
+    if(action==='trust')return await require('../lib/trust').trust(req.body,uid,res);
     if(action==='club')return await require('../lib/club')(req.body,uid,res,transferError);
     if(['pulse','watch','unwatch','watches'].includes(action))
       return await require('../lib/marketplace').marketAction(req.body,uid,res,transferError);
@@ -116,17 +129,20 @@ module.exports=async(req,res)=>{
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const storage=req.body.storage===true;
-      const [live,rows,market,queue,verification,deals]=await Promise.all([
+      const [live,rows,market,queue,verification,deals,verified,prizes]=await Promise.all([
         custody(),
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
         db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
         admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
         admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[],
-        db('tb_live_deals?seller=eq.'+uid+'&select=item,kind')
+        db('tb_live_deals?seller=eq.'+uid+'&select=item,kind'),
+        db('rpc/tb_verified_offers','POST',{}).catch(()=>({})),
+        db('tb_held_prizes?sponsor=eq.'+uid+'&select=item')
       ]);
       if(storage) await storageDates(live.id,rows);
       else await inventory(live.id);
-      const mine=rows.map(({receipt,...gift})=>({...gift,deal:deals.find(d=>d.item===gift.id)?.kind}));
+      for(const g of market)if(verified?.[g.offer])g.sellerBadge=verified[g.offer];
+      const mine=rows.map(({receipt,...gift})=>({...gift,deal:prizes.some(h=>h.item===gift.id)?'giveaway':deals.find(d=>d.item===gift.id)?.kind}));
       return res.json({enabled:true,mine,market,admin,queue,verification});
     }
     const uuid=require('../lib/community').uuid;
