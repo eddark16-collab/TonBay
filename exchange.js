@@ -207,7 +207,13 @@ function giftArtwork(g,art){
   const img=new Image();
   img.loading='lazy';img.decoding='async';img.alt=g.slug;img.className='gift-model';
   img.onerror=()=>{img.remove();art.prepend('🎁')};
-  img.src='/api/gifts?media='+g.id+'&kind=thumb';
+  const thumb='/api/gifts?media='+g.id+'&kind=thumb';
+  img.src=thumb;
+  // Fragment's collectible artwork is higher resolution than Telegram thumbnails.
+  if(/^[A-Za-z0-9_]+-\d+$/.test(g.slug||'')){
+   img.onerror=()=>{img.onerror=()=>{img.remove();art.prepend('🎁')};img.src=thumb;};
+   img.src='https://nft.fragment.com/gift/'+g.slug.toLowerCase()+'.webp';
+  }
   art.replaceChildren(img);
  }
  if(t.animated){
