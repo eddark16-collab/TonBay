@@ -136,6 +136,7 @@ function plotSales(container,points){
  adminNode(container,'small',values.length+' latest sales · Low '+formatTon(low)+' · High '+formatTon(high));
 }
 async function giftDetails(g,own){
+ if(!own){rememberRecentGift(g);renderDiscovery();}
  const seq=++priceRequest;
  const dialog=byId('gift-inspector'),body=byId('inspector-body');
  body.replaceChildren();
@@ -232,4 +233,30 @@ async function loadPriceWatches(){
  try{const r=await giftRequest({action:'priceWatchList'});list.replaceChildren();if(!r.watches.length)list.textContent='No active price alerts.';
  for(const w of r.watches){const row=adminNode(list,'div','');row.className='portfolio-trade';adminNode(row,'strong',(w.tonbay_gifts?.slug||'Gift')+' · '+formatTon(w.target));adminNode(row,'button','Remove',async()=>{try{const result=await giftRequest({action:'priceWatch',id:w.gift,nano:'0'});if(result.result==='ok')loadPriceWatches();else alert('Could not remove alert.');}catch(e){alert(e.message)}});}
  }catch{list.textContent='Alerts unavailable.';}
+}
+
+// Session-only browsing history; display only currently available listings.
+const recentGiftIds=[];
+function rememberRecentGift(g){
+ if(!g?.id||!g.offer)return;
+ const i=recentGiftIds.indexOf(g.id);if(i>=0)recentGiftIds.splice(i,1);
+ recentGiftIds.unshift(g.id);recentGiftIds.splice(12);
+}
+function renderDiscovery(){
+ const recent=byId('recent-gifts'),recommended=byId('recommended-gifts');
+ if(!recent||!recommended)return;
+ const current=new Map(offers.filter(g=>g.offer).map(g=>[g.id,g]));
+ const viewed=recentGiftIds.map(id=>current.get(id)).filter(Boolean);
+ const collections=new Set(viewed.map(g=>trait(g,'collection')));
+ const suggestions=[...current.values()].filter(g=>!recentGiftIds.includes(g.id)&&collections.has(trait(g,'collection'))).sort((a,b)=>Number(a.price)-Number(b.price)).slice(0,6);
+ for(const [panel,items] of [[recent,viewed.slice(0,6)],[recommended,suggestions]]){
+  panel.hidden=!items.length;
+  const rail=panel.querySelector('.discovery-rail');rail.replaceChildren();
+  for(const g of items){
+   const button=adminNode(rail,'button','',()=>{const live=offers.find(x=>x.id===g.id&&x.offer);if(live)giftDetails(live,false);else{renderDiscovery();alert('Listing unavailable. Refresh the market.');}});
+   button.className='discovery-card';
+   const art=adminNode(button,'span','');art.className='gift-art';giftArtwork(g,art);
+   adminNode(button,'strong',g.slug);adminNode(button,'small',formatTon(g.price));
+  }
+ }
 }
