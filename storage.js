@@ -175,6 +175,7 @@ function storageDetails(g,body,actions,dialog) {
   };
   switch(giftState(g)) {
     case 'listed':
+      adminNode(actions,'button','Quick Sell',()=>{dialog.close();quickSell(g)}).className='buy-button';
       trade('Edit Price','edit');
       trade('Unlist','cancel');
       break;
