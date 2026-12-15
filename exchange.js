@@ -192,7 +192,7 @@ function giftArtwork(g,art){
  art.style.background='radial-gradient(circle,'+giftColor(t.color,'#275686')+','+giftColor(t.edge,'#0d223c')+')';
  if(t.preview){
   const img=new Image();
-  img.loading='lazy';img.alt=g.slug;img.className='gift-model';
+  img.loading='lazy';img.decoding='async';img.alt=g.slug;img.className='gift-model';
   img.onerror=()=>{img.remove();art.prepend('🎁')};
   img.src='/api/gifts?media='+g.id+'&kind=thumb';
   art.replaceChildren(img);
@@ -200,6 +200,7 @@ function giftArtwork(g,art){
  if(t.animated){
   const play=adminNode(art,'button','▶',()=>{
     if(art.querySelector('iframe'))return;
+    document.querySelectorAll('.gift-art iframe').forEach(other=>{const parent=other.parentElement;other.remove();const control=parent?.querySelector('.play-gift');if(control)control.disabled=false;});
     const frame=document.createElement('iframe');
     frame.title='Gift animation';
     frame.sandbox='allow-scripts';
@@ -208,7 +209,7 @@ function giftArtwork(g,art){
       try{
        const r=await fetch('/api/gifts?media='+g.id+'&kind=animation');
        if(!r.ok)throw Error();
-       frame.contentWindow.postMessage(await r.json(),'*');
+       const animation=await r.json();if(frame.isConnected)frame.contentWindow.postMessage(animation,'*');
       }catch{frame.remove();play.disabled=false}
     };
     play.disabled=true;
