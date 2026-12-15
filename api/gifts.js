@@ -58,7 +58,7 @@ module.exports=async(req,res)=>{
     const {community,flush}=require('../lib/community');
     if(action==='priceWatchList')return res.json({watches:await db('tb_price_watch?uid=eq.'+uid+'&select=gift,target,tonbay_gifts(slug)')});
     if(action==='priceWatch'){
-      if(!require('../lib/community').uuid(id)||typeof nano!=='string'||!/^(0|[1-9]\d{0,13})$/.test(nano))return res.status(400).json({error:'Invalid alert'});
+      if(!require('../lib/community').uuid(id)||typeof nano!=='string'||!/^(0|[1-9]\d{0,13})$/.test(nano)||BigInt(nano)>10000000000000n)return res.status(400).json({error:'Invalid alert'});
       return res.json({result:await db('rpc/tb_watch_price','POST',{person:uid,item:id,nano})});
     }
     if(action==='portfolioHistory'){
@@ -94,7 +94,8 @@ module.exports=async(req,res)=>{
       const mine=rows.map(({receipt,...gift})=>gift);
       return res.json({enabled:true,mine,market,admin,queue,verification});
     }
-    const uuid=x=>typeof x==='string' && /^[a-f0-9-]{36}$/.test(x);
+    const uuid=require('../lib/community').uuid;
+    const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
     if (action==='verifyManualTransfer') {
       if (!admin) return res.status(403).json({error:'Custodian only.'});
       if (!uuid(id)) return res.status(400).json({error:'Invalid gift.'});
@@ -110,11 +111,11 @@ module.exports=async(req,res)=>{
       return res.json({result:'ok'});
     }
     if (['bid','cancelBid','acceptBid','declineBid'].includes(action)){
-      if(!uuid(id)||!uuid(ref)||typeof nano!=='string'||!/^[1-9]\d{0,13}$/.test(nano))
+      if(!uuid(id)||!uuid(ref)||!validNano(nano))
         return res.status(400).json({error:'Invalid offer.'});
       if(action==='bid'||action==='acceptBid'){
         const [g]=await db('tonbay_gifts?id=eq.'+id);
-        if(!g?.offer || (action==='acceptBid'&&g.owner_id!==uid))return res.status(409).json({error:'Listing changed.'});
+        if(!g?.offer || (action==='acceptBid'&&String(g.owner_id)!==String(uid)))return res.status(409).json({error:'Listing changed.'});
         const live=await custody();
         const gift=await findGift(live.id,g.receipt,g.slug);
         const error=transferError(gift, g.manual_transfer_verified_at);
@@ -141,7 +142,7 @@ module.exports=async(req,res)=>{
     }
     if (!uuid(id) || !['list','buy','cancel','edit'].includes(action) ||
         (action!=='list' && !uuid(offer)) ||
-        (action!=='cancel' && (typeof nano!=='string' || !/^[1-9]\d{0,13}$/.test(nano))))
+        (action!=='cancel' && (!validNano(nano))))
       return res.status(400).json({error:'Invalid listing.'});
     if (action!=='cancel') {
       const [g]=await db('tonbay_gifts?id=eq.'+id);
