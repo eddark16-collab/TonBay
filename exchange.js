@@ -164,15 +164,19 @@ async function quickSell(g){
  for(const id of ['quick-sell-amount','quick-sell-fee','quick-sell-net'])byId(id).textContent='—';
  submit.disabled=true;status.textContent='Checking active offers…';byId('quick-sell-form').onsubmit=e=>e.preventDefault();d.showModal();
  try{
- const data=await giftRequest({action:'hub'});if(!d.open)return;
- const best=(data.bids||[]).filter(b=>b.incoming&&b.item===g.id&&Date.parse(b.expires)>Date.now()).sort((a,b)=>BigInt(a.amount)>BigInt(b.amount)?-1:BigInt(a.amount)<BigInt(b.amount)?1:0)[0];
+ const collection=String(g.traits?.collection||g.slug.split('-')[0]).trim().toLowerCase();
+ const [data,collections]=await Promise.all([giftRequest({action:'hub'}),giftRequest({action:'collectionOfferList',collection}).catch(()=>null)]);
+ if(!d.open)return;
+ const individual=(data.bids||[]).filter(b=>b.incoming&&b.item===g.id&&Date.parse(b.expires)>Date.now());
+ const matching=g.delivery==='stored'?(collections?.offers||[]).filter(b=>!b.mine&&Date.parse(b.expires)>Date.now()).map(b=>({...b,collectionOffer:true,item:g.id,slug:g.slug})):[];
+ const best=[...individual,...matching].sort((a,b)=>BigInt(a.amount)>BigInt(b.amount)?-1:BigInt(a.amount)<BigInt(b.amount)?1:0)[0];
  if(!best){status.textContent='No active offers for this gift.';return;}
  const amount=BigInt(best.amount),rate=Number(data.feeBps);
  byId('quick-sell-amount').textContent=formatTon(amount);
  if([120,140,160,180,190,200].includes(rate)){const fee=amount*BigInt(rate)/10000n;byId('quick-sell-fee').textContent=formatTon(fee)+' ('+rate/100+'%)';byId('quick-sell-net').textContent=formatTon(amount-fee);}
- status.textContent='Offer expires '+new Date(best.expires).toLocaleString()+'. Final fee is calculated at sale.';
+ status.textContent=(best.collectionOffer?'Collection offer':'Individual offer')+' · Expires '+new Date(best.expires).toLocaleString()+'. Final fee is calculated at sale.';
  submit.disabled=false;
- byId('quick-sell-form').onsubmit=e=>{e.preventDefault();if(trading||Date.parse(best.expires)<=Date.now()){status.textContent='Offer expired or trade in progress. Reopen to refresh.';submit.disabled=true;return;}d.close();bidAction('acceptBid',best,true);};
+ byId('quick-sell-form').onsubmit=e=>{e.preventDefault();if(trading||Date.parse(best.expires)<=Date.now()){status.textContent='Offer expired or trade in progress. Reopen to refresh.';submit.disabled=true;return;}d.close();if(best.collectionOffer)acceptQuickCollection(best);else bidAction('acceptBid',best,true);};
  }catch{status.textContent='Could not verify offers. Reopen to retry.';}
 }
 async function bidAction(action,b,confirmed=false){
@@ -271,4 +275,15 @@ async function renderMyCollectionOffers(version,individualHeld,individualCount){
    });
   }
  }catch(e){if(version===hubSeq)list.hidden=true;}
+}
+
+async function acceptQuickCollection(best){
+ if(trading)return;
+ trading=true;
+ try{
+  const result=await giftRequest({action:'collectionOfferAccept',id:best.item,ref:best.id,nano:String(best.amount)});
+  if(result.result!=='ok')throw Error('Offer unavailable. Refresh and verify balance before retrying.');
+  window.tonbaySuccess?.('Sale successful',best.slug);
+ }catch(e){alert(e.message)}
+ finally{await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);trading=false}
 }
