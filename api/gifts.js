@@ -56,6 +56,10 @@ module.exports=async(req,res)=>{
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
     const {community,flush}=require('../lib/community');
+    if(action==='activity'){
+      const rows=await db('tonbay_trades?select=offer,gift_id,price,sold_at,tonbay_gifts(slug,traits)&order=sold_at.desc,offer.desc&limit=20');
+      return res.json({sales:rows.map(r=>({id:r.gift_id,slug:r.tonbay_gifts?.slug||'Collectible gift',traits:r.tonbay_gifts?.traits||{},price:String(r.price),sold_at:r.sold_at}))});
+    }
     if(action==='overview')return res.json(await db('rpc/tb_overview','POST',{person:uid}));
     if(action==='prices'){
       if(!require('../lib/community').uuid(id))return res.status(400).json({error:'Invalid gift.'});
