@@ -169,6 +169,7 @@ async function giftDetails(g,own){
   }
  }
  if(own) storageDetails(g,body,actions,dialog);
+ addCollectionOfferPanel(g,own,body,dialog);
  actions.hidden=!actions.children.length;
  if(!dialog.open)dialog.showModal();
  body.scrollTop=0;
@@ -259,4 +260,54 @@ function renderDiscovery(){
    adminNode(button,'strong',g.slug);adminNode(button,'small',formatTon(g.price));
   }
  }
+}
+
+function addCollectionOfferPanel(g,own,body,dialog){
+ if(!tg?.initData||(!own&&!g.offer)|| (own&&g.delivery!=='stored'))return;
+ const collection=String(g.traits?.collection||g.slug.split('-')[0]).trim().toLowerCase();
+ const panel=adminNode(body,'details','');panel.className='panel collection-offer-panel';panel.hidden=true;
+ adminNode(panel,'summary','Collection Offers');
+ const content=adminNode(panel,'div','');
+ let busy=false;
+ const refresh=async()=>{
+  if(busy||!panel.isConnected)return;
+  busy=true;content.textContent='Loading offers…';
+  try{
+   const data=await giftRequest({action:'collectionOfferList',collection});
+   if(!Array.isArray(data.offers))throw Error('Offers unavailable');
+   if(!panel.isConnected)return;
+   panel.hidden=false;content.replaceChildren();
+   adminNode(content,'small','Offers apply to any eligible gift in this collection. Funds are reserved for up to 24 hours.');
+   const run=async(payload)=>{
+    if(busy)return;
+    busy=true;for(const b of content.querySelectorAll('button'))b.disabled=true;
+    try{
+     const result=await giftRequest(payload);
+     if(result.result!=='ok')throw Error(({insufficient:'Insufficient available balance.',stale:'Offer or gift changed.',limit:'Offer limit reached.',invalid:'Invalid offer.'})[result.result]||'Offer could not be completed.');
+     await refreshGifts();await refreshBalance().catch(()=>{});await syncMember();
+     if(payload.action==='collectionOfferAccept'){dialog.close();return;}
+    }catch(e){alert(e.message)}
+    finally{busy=false;await refresh();}
+   };
+   adminNode(content,'button','Make collection offer',()=>{
+    const value=prompt('Collection offer amount (TON). Funds will be reserved for 24 hours.');
+    if(value===null)return;
+    const p=value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
+    if(!p)return alert('Invalid amount.');
+    const n=BigInt(p[1]+(p[2]||'').padEnd(9,'0'));
+    if(n<=0n||n>10000000000000n)return alert('Invalid amount.');
+    if(confirm('Reserve '+formatTon(n.toString())+' for any eligible gift in '+collection+'?'))run({action:'collectionOfferCreate',collection,nano:n.toString()});
+   });
+   if(!data.offers.length)adminNode(content,'p','No active offers.');
+   for(const offer of data.offers){
+    const row=adminNode(content,'div','');row.className='attr-line';
+    adminNode(row,'strong',formatTon(offer.amount));adminNode(row,'small',new Date(offer.expires).toLocaleString());
+    if(offer.mine)adminNode(row,'button','Cancel',()=>{if(confirm('Cancel and release reserved TON?'))run({action:'collectionOfferCancel',ref:offer.id});});
+    else if(own)adminNode(row,'button','Accept',()=>{if(confirm('Sell '+g.slug+' for '+formatTon(offer.amount)+' before your trading fee?'))run({action:'collectionOfferAccept',id:g.id,ref:offer.id,nano:offer.amount});});
+   }
+  }catch(e){if(!panel.hidden)content.textContent=e.message;}
+  finally{busy=false;}
+ };
+ panel.addEventListener('toggle',()=>{if(panel.open)refresh();});
+ refresh();
 }
