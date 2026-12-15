@@ -887,7 +887,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     </div>
   </section>
 </main>
-<dialog id="bulk-buy-preview" aria-labelledby="bulk-buy-title"><header><strong id="bulk-buy-title">Bulk Buy · Preview</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-buy-items"></div><strong id="bulk-buy-total"></strong><p class="status">Batch checkout is not available yet. This preview does not reserve or charge TON.</p></dialog><dialog id="gift-inspector" aria-labelledby="inspector-title">
+<dialog id="bulk-buy-preview" aria-labelledby="bulk-buy-title"><header><strong id="bulk-buy-title">Bulk Buy · Preview</strong><button class="category" onclick="this.closest('dialog').close()">Close</button></header><div id="bulk-buy-items"></div><strong id="bulk-buy-total"></strong><p class="status" id="bulk-buy-status" role="status">Checking checkout availability…</p><button class="buy-button" id="bulk-buy-confirm" hidden disabled>Buy selected gifts</button></dialog><dialog id="gift-inspector" aria-labelledby="inspector-title">
   <header><strong id="inspector-title"></strong><button autofocus aria-label="Close details" onclick="byId('gift-inspector').close()">×</button></header>
   <div id="inspector-body"></div><div id="inspector-actions"></div>
 </dialog>
@@ -1613,14 +1613,35 @@ function updateBulkBuyBar(){
  bar.firstElementChild.textContent=bulkBuyMode?'Cancel selection':'Select NFTs';
 }
 function toggleBulkBuy(){bulkBuyMode=!bulkBuyMode;bulkBuySelection.clear();renderGifts();}
-function reviewBulkBuy(){
- if(!bulkBuySelection.size)return;
+async function reviewBulkBuy(){
+ if(!bulkBuySelection.size||trading)return;
  const rows=[...bulkBuySelection.values()];
  if(rows.some(g=>!offers.some(x=>x.id===g.id&&x.offer===g.offer&&String(x.price)===g.price))){bulkBuySelection.clear();renderGifts();return alert('Listings changed. Select gifts again.');}
- const dialog=byId('bulk-buy-preview'),list=byId('bulk-buy-items');list.replaceChildren();
+ const dialog=byId('bulk-buy-preview'),list=byId('bulk-buy-items'),button=byId('bulk-buy-confirm'),status=byId('bulk-buy-status');if(dialog.open)return;
+ list.replaceChildren();
  for(const g of rows)adminNode(list,'p',g.slug+' · '+formatTon(g.price));
- byId('bulk-buy-total').textContent=formatTon(rows.reduce((n,g)=>n+BigInt(g.price),0n).toString());
+ const total=rows.reduce((n,g)=>n+BigInt(g.price),0n).toString();
+ byId('bulk-buy-total').textContent=formatTon(total);
+ button.disabled=true;button.hidden=true;button.onclick=null;status.textContent='Checking checkout availability…';
  dialog.showModal();
+ const check=await giftRequest({action:'bulkBuyStatus'}).catch(()=>null);
+ if(!dialog.open)return;
+ if(check?.enabled!==true){status.textContent='Batch checkout is not available yet. This preview does not reserve or charge TON.';return;}
+ button.hidden=false;button.disabled=false;
+ status.textContent='All gifts must remain available at these prices. Purchases stay in TonBay Storage; withdrawals are manual.';
+ button.onclick=async()=>{
+  if(trading||button.disabled||!dialog.open)return;
+  if(!confirm('Buy all '+rows.length+' gifts for '+formatTon(total)+'?'))return;
+  button.disabled=true;trading=true;status.textContent='Submitting batch. Do not retry until Storage and balance have refreshed.';
+  try{
+   const data=await giftRequest({action:'bulkBuy',items:rows.map(({id,offer,price})=>({id,offer,price}))});
+   if(data.result!=='ok')throw Error(data.result==='insufficient'?'Insufficient available TON.':'Batch rejected. No partial purchase was made.');
+   bulkBuyMode=false;bulkBuySelection.clear();dialog.close();
+   window.tonbaySuccess?.('Purchase successful',rows.length+' gifts');
+   byId('storage-tab').click();
+  }catch(e){status.textContent=e.message+' Check Storage and balance before a new attempt.';}
+  finally{await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);trading=false;if(dialog.open)button.hidden=true;}
+ };
 }
 
 async function giftRequest(data) {
