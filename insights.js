@@ -5,7 +5,13 @@ function metric(box,name,value){
  adminNode(cell,'small',name);
  adminNode(cell,'strong',value);
 }
-async function updateInsights(){
+let insightsPending=null;
+function updateInsights(){
+ if(insightsPending)return insightsPending;
+ insightsPending=fetchInsights().finally(()=>{insightsPending=null;});
+ return insightsPending;
+}
+async function fetchInsights(){
  if(!tg?.initData)return;
  const seq=++overviewRequest;
  const trend=byId('trending'),portfolio=byId('portfolio');
