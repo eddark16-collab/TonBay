@@ -126,13 +126,13 @@ module.exports=async(req,res)=>{
       const result=await db('rpc/tonbay_delivery','POST',{uid,item:id,op:action,ref:action==='request'?null:ref});
       return res.json({enabled:true,result});
     }
-    if (!uuid(id) || !['list','buy','cancel'].includes(action) ||
+    if (!uuid(id) || !['list','buy','cancel','edit'].includes(action) ||
         (action!=='list' && !uuid(offer)) ||
         (action!=='cancel' && (typeof nano!=='string' || !/^[1-9]\d{0,13}$/.test(nano))))
       return res.status(400).json({error:'Invalid listing.'});
     if (action!=='cancel') {
       const [g]=await db('tonbay_gifts?id=eq.'+id);
-      if (!g || (action==='list' && g.owner_id!==uid) ||
+      if (!g || (['list','edit'].includes(action) && String(g.owner_id)!==String(uid)) ||
           (action==='buy' && (offer!==g.offer || nano!==String(g.price))))
         return res.status(409).json({error:'Listing changed.'});
       const live=await custody();
