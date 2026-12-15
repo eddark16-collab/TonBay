@@ -847,7 +847,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=4"></script>
   <script src="/exchange.js?v=6fee"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=deposit8"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=edit9"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
 const gifts = [];
@@ -1674,7 +1674,7 @@ function renderSell(){
  if(!marketReady)return;
  for(const g of items){storageCard(grid,g);if(sellMode==='listed'){const card=grid.lastElementChild;const button=adminNode(card,'button','Unlist',()=>tradeGift(g,'cancel'));button.className='category sell-deposit';}}
 }
-function askListingPrice(gift){
+function askListingPrice(gift,editing=false){
  const d=byId('sell-price-dialog'),form=byId('sell-price-form'),input=byId('sell-price-input');
  if(d.open)return Promise.resolve(null);
  byId('sell-price-name').textContent=gift.slug;
@@ -1684,7 +1684,7 @@ function askListingPrice(gift){
  const prices=(Array.isArray(offers)?offers:[]).filter(g=>String(g.slug).replace(/-\d+$/,'').toLowerCase()===collection).map(g=>{try{return BigInt(g.price)}catch{return 0n}}).filter(p=>p>0n);
  const floor=prices.reduce((a,b)=>a===null||b<a?b:a,null);
  byId('sell-price-floor').textContent=floor===null?'Unavailable':formatTon(floor);
- input.value='';let selected=null;const rate=window.memberFeeBps;const known=[120,140,160,180,190,200].includes(rate);byId('sell-price-rate').textContent=known?'('+rate/100+'%)':'(unavailable)';
+ byId('sell-price-title').textContent=editing?'Edit price':'Create listing';byId('sell-price-submit').textContent=editing?'Save price':'Confirm listing';byId('sell-price-edit-note').hidden=!editing;input.value=editing?String(gift.price).padStart(10,'0').replace(/(\d{9})$/,'.$1').replace(/0+$/,'').replace(/\.$/,'').replace(/^0+(?=\d)/,''):'';let selected=null;const rate=window.memberFeeBps;const known=[120,140,160,180,190,200].includes(rate);byId('sell-price-rate').textContent=known?'('+rate/100+'%)':'(unavailable)';
  function update(){
  const p=input.value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
  const n=p?BigInt(p[1]+(p[2]||'').padEnd(9,'0')):0n;
@@ -1704,8 +1704,8 @@ function askListingPrice(gift){
 async function tradeGift(gift,action) {
   if (trading) return;
   let nano=String(gift.price);
-  if(action==='list'){
-    nano=await askListingPrice(gift);
+  if(action==='list'||action==='edit'){
+    nano=await askListingPrice(gift,action==='edit');
     if(nano===null||trading)return;
   }
   if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'))return;
@@ -1731,7 +1731,7 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
-<dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
+<dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
 <dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
 <script>
 (function(){
