@@ -656,7 +656,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <div id="floor-strip"></div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <div class="market-grid" id="gift-grid"></div>
-    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts. External NFTs are view-only.</p>
+    <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in TonBay Storage. Gift withdrawals require manual transfer by the disabled test custody account. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
   <section class="page" id="storage">
@@ -674,7 +674,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
         <div class="gift-deposit-icon"><i data-lucide="gift"></i></div>
         <p class="gift-deposit-intro">Send your collectible to TonBay.</p>
         <div class="gift-deposit-step"><b>1</b><span>Open your Telegram gift and tap Transfer.</span></div>
-        <div class="gift-deposit-step"><b>2</b><span>Choose <strong>@TONBAYGifts</strong> as recipient. Keep your sender visible.</span></div>
+        <div class="gift-deposit-step"><b>2</b><span>Choose <strong>the disabled test custody account</strong> as recipient. Keep your sender visible.</span></div>
         <div class="gift-deposit-step"><b>3</b><span>Return to Storage. TonBay checks for your verified gift automatically.</span></div>
         <p class="gift-deposit-note">Telegram may charge Stars for transfers. Only send unique collectible gifts. Withdrawals are manual.</p>
         <p id="deposit-watch-status" role="status" aria-live="polite"></p><p id="storage-instructions" hidden></p>
@@ -1167,7 +1167,7 @@ function addTransactionSupport(container, reference) {
     }
   };
   const contact = document.createElement('a');
-  contact.href = 'https://t.me/TONBAYGifts';
+  contact.href = '#';
   contact.target = '_blank';
   contact.rel = 'noopener';
   contact.textContent = 'Open support chat';
@@ -1304,7 +1304,7 @@ async function refreshBalance() {
   }
   return state;
 }
-async function openDeposit() {
+async function openDeposit() { alert('Beta: real TON deposits are disabled.'); return;
   walletView('deposit');
   byId('ton-pending').open=false;
   byId('deposit-amount').value='';
@@ -1527,7 +1527,7 @@ async function createListingRequest(nft) {
 if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
   try {
     tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: 'https://tonbay.vercel.app/tonconnect-manifest.json',
+      manifestUrl: location.origin + '/tonconnect-manifest.json',
       buttonRootId: 'ton-connect'
     });
     tonConnectUI.onStatusChange(wallet => loadInventory(wallet));
@@ -1561,7 +1561,7 @@ function deliveryButton(parent,gift,action,label) {
   b.textContent=label;
   b.onclick=async()=>{
     if(trading) return;
-    const note=action==='verifyManualTransfer'?' Confirm that Telegram lets @TONBAYGifts transfer this exact gift directly to a recipient. Only send after sale and an approved withdrawal.':action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
+    const note=action==='verifyManualTransfer'?' Confirm that Telegram lets the disabled test custody account transfer this exact gift directly to a recipient. Only send after sale and an approved withdrawal.':action==='finish'?' Verify delivery to Telegram ID '+gift.owner_id+' before closing permanently.':
       action==='approve'?' This locks the request. Transfer manually in Telegram to ID '+gift.owner_id+' only after approval.':
       action==='request'?' Gift locked for manual delivery to your Telegram account.':'';
     if(!confirm(label+' · '+gift.slug+'?'+note)) return;
@@ -1647,7 +1647,7 @@ async function refreshGifts() {
     marketReady=!!data.enabled;
     renderDelivery(data);
     byId('storage-instructions').textContent=byId('gift-instructions').textContent=marketReady?
-      'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
+      'Transfer only unique Telegram collectibles to the disabled test custody account with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
     if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;window.tonbaySuccess?.('Deposit successful',fresh.slug);}}
@@ -1754,7 +1754,7 @@ async function tradeGift(gift,action) {
     nano=await askListingPrice(gift,action==='edit');
     if(nano===null||trading)return;
   }
-  if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by @TONBAYGifts.'))return;
+  if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in TonBay Storage. Gift withdrawals require manual transfer by the disabled test custody account.'))return;
   trading=true;
   try {
     const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
