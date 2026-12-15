@@ -668,9 +668,9 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
         <p class="gift-deposit-intro">Send your collectible to TonBay.</p>
         <div class="gift-deposit-step"><b>1</b><span>Open your Telegram gift and tap Transfer.</span></div>
         <div class="gift-deposit-step"><b>2</b><span>Choose <strong>@TONBAYGifts</strong> as recipient. Keep your sender visible.</span></div>
-        <div class="gift-deposit-step"><b>3</b><span>Return to Storage after verification, then tap Sell to set your price.</span></div>
+        <div class="gift-deposit-step"><b>3</b><span>Return to Storage. TonBay checks for your verified gift automatically.</span></div>
         <p class="gift-deposit-note">Telegram may charge Stars for transfers. Only send unique collectible gifts. Withdrawals are manual.</p>
-        <p id="storage-instructions" hidden></p>
+        <p id="deposit-watch-status" role="status" aria-live="polite"></p><p id="storage-instructions" hidden></p>
         <button class="buy-button gift-deposit-primary" onclick="openGiftRecipient()"><i data-lucide="send"></i> Open Telegram</button>
         <button class="category gift-deposit-primary" onclick="toggleGiftHelp(false);refreshGifts()">Refresh Storage</button>
       </dialog>
@@ -847,7 +847,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <script src="/admin.js?v=1"></script>
   <script src="/insights.js?v=4"></script>
   <script src="/exchange.js?v=6fee"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=deposit7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=deposit8"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
 const gifts = [];
@@ -1617,7 +1617,10 @@ function giftCards(items,grid,search) {
     grid.append(card);
   }
 }
-let giftRead=0;
+let giftRead=0,depositWatchUntil=0,depositWatchTimer=null,depositKnown=null;
+function watchGiftDeposit(){depositKnown=new Set(storedGifts.map(g=>g.id));depositWatchUntil=Date.now()+180000;byId('deposit-watch-status').textContent='Waiting for verified deposit…';clearInterval(depositWatchTimer);depositWatchTimer=setInterval(checkGiftDeposit,10000);}
+function checkGiftDeposit(){if(Date.now()>depositWatchUntil){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Still waiting? Refresh Storage after transfer.';return;}if(document.hidden||!byId('storage').classList.contains('active')||byId('storage-refresh').disabled||trading)return;refreshGifts();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&depositKnown)checkGiftDeposit();});
 async function refreshGifts() {
   if (!tg?.initData) return;
   const seq=++giftRead;
@@ -1631,9 +1634,10 @@ async function refreshGifts() {
     marketReady=!!data.enabled;
     renderDelivery(data);
     byId('storage-instructions').textContent=byId('gift-instructions').textContent=marketReady?
-      'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Refresh Storage after delivery. Sales incur a 2% fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
+      'Transfer only unique Telegram collectibles to @TONBAYGifts with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
+    if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}}}
     offers=data.market||[];
     controls();
     if(storage) {
