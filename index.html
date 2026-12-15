@@ -585,16 +585,27 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 </style><style id="tonbay-button-palette">
 :root{--button-base:#022836;--button-raised:#073b49;--button-active:#0b495a;--button-edge:#246071}
 body button,body input[type="button"],body input[type="submit"],body [role="button"],body .profile-shortcut,body .profile-stat,body .deposit-action,body .profile-invite{
- background-color:var(--button-base)!important;
- background-image:none!important;
+ background-color:rgba(2,40,54,.76)!important;
+ background-image:linear-gradient(155deg,rgba(185,240,255,.14) 0%,rgba(85,180,205,.045) 46%,rgba(0,10,18,.18) 100%)!important;
+ border-color:rgba(135,211,229,.25)!important;
 }
 body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-selected="true"]),body .bottom-tabs .tab.active{
- background-color:var(--button-active)!important;
+ background-color:rgba(11,73,90,.82)!important;
+ background-image:linear-gradient(150deg,rgba(190,246,255,.23),rgba(42,159,185,.07) 55%,rgba(0,24,38,.14))!important;
+ border-color:rgba(116,222,245,.48)!important;
 }
 body button.buy-button,body button.deposit-action,body button.storage-deposit-cta{
- background-color:var(--button-base)!important;
- background-image:linear-gradient(145deg,var(--button-raised),var(--button-base))!important;
+ background-color:rgba(2,40,54,.86)!important;
+ background-image:linear-gradient(150deg,rgba(162,236,250,.2),rgba(23,110,132,.1) 48%,rgba(0,15,24,.22))!important;
+ border-color:rgba(107,212,235,.32)!important;
 }
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+ body :is(.bottom-tabs,.topbar .settings-button,.profile-invite,.profile-stat,.profile-shortcut,dialog button.buy-button){
+  -webkit-backdrop-filter:blur(8px) saturate(125%);
+  backdrop-filter:blur(8px) saturate(125%);
+ }
+}
+body .bottom-tabs{background:linear-gradient(145deg,rgba(38,67,79,.65),rgba(14,33,43,.82));border-color:rgba(135,211,229,.23)}
 body button:disabled{cursor:default}
 </style>
 </head>
