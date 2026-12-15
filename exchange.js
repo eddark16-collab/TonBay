@@ -182,7 +182,7 @@ async function bidAction(action,b,confirmed=false){
  try{
   const r=await giftRequest({action,id:b.item||b.id,ref:b.offer||b.id,nano});
   if(r.result!=='ok')alert(({duplicate:'You already have an offer. Cancel it before replacing it.',limit:'Offer limit reached. Try later.',insufficient:'Insufficient available TON.'})[r.result]||'Offer unavailable. Refreshing…');
-  else if(action==='bid')marketTab('bids');
+  else {window.tonbaySuccess?.(({acceptBid:'Sale successful',bid:'Offer submitted',cancelBid:'Offer cancelled',declineBid:'Offer declined'})[action]||'Done',b.slug);if(action==='bid')marketTab('bids');}
  }catch(e){alert(e.message)}
  finally{await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);trading=false}
 }
