@@ -569,6 +569,13 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #inspector-body .gift-art img{object-fit:contain;width:100%;height:100%}
 </style><style>
 .discovery-panel{margin:12px 0;text-align:left}.discovery-panel[hidden]{display:none!important}.discovery-panel h3{font-size:14px;color:#dcefff;margin:0 0 8px}.discovery-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 0 6px}.discovery-card{flex:0 0 108px;min-width:0;display:flex;flex-direction:column;gap:5px;align-items:stretch;scroll-snap-align:start;padding:7px;background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:14px;text-align:left;color:#eaf5ff}.discovery-card .gift-art{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1;border-radius:10px;overflow:hidden}.discovery-card .gift-model{width:100%;height:100%;object-fit:contain}.discovery-card strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.discovery-card small{font-size:11px;color:#75d9ff}
+</style><style>
+.profile-avatar-aura{--tier-color:#a3bfdb;position:relative;isolation:isolate;width:max-content;margin:0 auto;border-radius:50%}
+.profile-avatar-aura .profile-avatar{position:relative;z-index:1;border-color:var(--tier-color);box-shadow:0 0 7px var(--tier-color),0 0 15px color-mix(in srgb,var(--tier-color) 35%,transparent)}
+.profile-avatar-aura::before,.profile-avatar-aura::after{content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;inset:-5px;opacity:.65;background:conic-gradient(from 35deg,transparent 0deg,var(--tier-color) 55deg,transparent 112deg,transparent 160deg,var(--tier-color) 215deg,transparent 280deg);filter:blur(5px);animation:tierAuraDrift 9s linear infinite}
+.profile-avatar-aura::after{inset:-8px;opacity:.30;filter:blur(8px);animation:tierAuraDrift 13s linear infinite reverse}
+@keyframes tierAuraDrift{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.025)}100%{transform:rotate(360deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.profile-avatar-aura::before,.profile-avatar-aura::after{animation:none}}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -750,8 +757,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
   <div class="profile-hero">
 
 
-    <img id="profile-avatar" class="profile-avatar"
-      src="/tonbay-icon.png" alt="Profile">
+    <div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
+      src="/tonbay-icon.png" alt="Profile"></div>
 
     <div class="profile-name-row">
       <h1 id="telegram-username" class="profile-name">Telegram user</h1><button type="button" id="profile-tier-badge" hidden aria-label="Membership tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i></button>
@@ -1886,7 +1893,7 @@ window.renderMemberTier=function(volume){
  if(admin)index=tierLevels.length-1;
  const fee=window.memberFeeBps;const feeText=[120,140,160,180,190,200].includes(fee)?(fee/100)+'%':'—';for(const id of ['tier-current-fee','sell-current-fee'])document.getElementById(id).textContent=feeText;
  const [name,min,color,icon]=tierLevels[index],next=tierLevels[index+1],header=document.getElementById('header-tier'),dialog=document.getElementById('tier-dialog');
- for(const el of [header,dialog])el.style.setProperty('--tier-color',valid?color:'#a3bfdb');
+ for(const el of [header,dialog,document.getElementById('profile-avatar-aura')])el.style.setProperty('--tier-color',valid?color:'#a3bfdb');
  document.getElementById('header-tier-value').textContent=valid?name:'—';
  document.getElementById('tier-name').textContent=valid?name+' Member':'Membership';
  document.getElementById('tier-volume').textContent=hasVolume?formatTon(n)+' lifetime trading volume':'Trading volume unavailable';
