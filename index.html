@@ -818,7 +818,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
 </nav>
 <main>
   <section class="page active" id="market">
-    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-menu-wrap"><button type="button" id="market-menu-toggle" class="tb-bell" onclick="setMarketMenu(byId('market-menu').hidden)" aria-label="Market options" aria-expanded="false" aria-controls="market-menu"><i data-lucide="menu"></i><b id="tb-unread" hidden></b></button><div id="market-menu" hidden><button type="button" id="tb-stats" class="market-option" onclick="setMarketMenu(false);trustPanel('sales')"><i data-lucide="chart-no-axes-combined"></i><span class="market-sales-copy"><strong>Sales history</strong><small id="tb-volume">— TON volume</small></span><small id="tb-count">View all ›</small></button><details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <i data-lucide="chevron-down"></i></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gavel"></i><span>Auctions &amp; swaps</span><em>Beta</em><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('alerts')"><i data-lucide="chart-no-axes-combined"></i><span>Floor alerts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gift"></i><span>Discover Telegram gifts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);trustPanel('inbox')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right"></i></button></div></div></div>
+    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="TonBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-club" onclick="openClub('home')"><span class="promo-symbol"><i data-lucide="gem"></i></span><span class="promo-copy"><strong>TonBay Club</strong><small>Discover member benefits</small></span><i data-lucide="chevron-right"></i></button><button type="button" class="promo-slide promo-deals" onclick="openClub('deals')"><span class="promo-symbol"><i data-lucide="gavel"></i></span><span class="promo-copy"><strong>Auctions &amp; swaps</strong><small>Explore beta features</small></span><i data-lucide="chevron-right"></i></button><button type="button" class="promo-slide promo-alerts" onclick="openClub('alerts')"><span class="promo-symbol"><i data-lucide="bell-ring"></i></span><span class="promo-copy"><strong>Never miss a floor price</strong><small>Set your collection alerts</small></span><i data-lucide="chevron-right"></i></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="TonBay Club" aria-pressed="true"></button><button type="button" aria-label="Auctions and swaps" aria-pressed="false"></button><button type="button" aria-label="Floor alerts" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false">Ⅱ</button></div></div><div id="market-menu-wrap"><button type="button" id="market-menu-toggle" class="tb-bell" onclick="setMarketMenu(byId('market-menu').hidden)" aria-label="Market options" aria-expanded="false" aria-controls="market-menu"><i data-lucide="menu"></i><b id="tb-unread" hidden></b></button><div id="market-menu" hidden><button type="button" id="tb-stats" class="market-option" onclick="setMarketMenu(false);trustPanel('sales')"><i data-lucide="chart-no-axes-combined"></i><span class="market-sales-copy"><strong>Sales history</strong><small id="tb-volume">— TON volume</small></span><small id="tb-count">View all ›</small></button><details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <i data-lucide="chevron-down"></i></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gavel"></i><span>Auctions &amp; swaps</span><em>Beta</em><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('alerts')"><i data-lucide="chart-no-axes-combined"></i><span>Floor alerts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gift"></i><span>Discover Telegram gifts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);trustPanel('inbox')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right"></i></button></div></div></div>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="market-nav">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
@@ -2283,5 +2283,42 @@ document.addEventListener('keydown',event=>{const menu=document.getElementById('
 #market #market-menu #tb-volume,#market #market-menu #tb-count{font-size:11px;color:#9bc6d7;font-weight:500}
 #market #market-menu #tb-count{white-space:nowrap;flex-shrink:0}
 </style>
+<style id="market-promotion-carousel">
+#market .tb-market-heading{justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+#market-promos{flex:1;min-width:0;position:relative}
+#market-promos .promo-viewport{overflow:hidden;border-radius:13px;touch-action:pan-y}
+#market-promos .promo-track{display:flex;transition:transform .48s cubic-bezier(.22,.75,.25,1);will-change:transform}
+#market-promos .promo-slide{position:relative;display:flex;align-items:center;gap:8px;text-align:left;flex:0 0 100%;width:100%;min-width:0;height:44px;padding:4px 8px;border-radius:13px;border:1px solid #5a9ca65c;color:#eaf8ff;overflow:hidden;isolation:isolate}
+body #market-promos .promo-club{background:linear-gradient(115deg,#17334c,#184c57)!important}
+body #market-promos .promo-deals{background:linear-gradient(115deg,#252c4b,#4b365e)!important}
+body #market-promos .promo-alerts{background:linear-gradient(115deg,#143a3d,#195347)!important}
+#market-promos .promo-symbol{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:10px;background:#d1f9ff16;color:#bdefff;box-shadow:inset 0 1px 2px #fff3}
+#market-promos .promo-symbol svg{width:19px;height:19px}
+#market-promos .promo-copy{display:grid;gap:2px;flex:1;min-width:0}
+#market-promos .promo-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market-promos .promo-copy small{font-size:10px;color:#b6d1df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market-promos .promo-slide>svg{width:14px;flex:0 0 14px;color:#c4e9f0}
+#market-promos .promo-slide::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(110deg,transparent 20%,#d6faff18 48%,transparent 75%);transform:translateX(-110%)}
+#market-promos .promo-slide.promo-current::after{animation:promoShimmer 4s ease-in-out infinite}
+@keyframes promoShimmer{0%,20%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
+#market-promos .promo-controls{display:flex;justify-content:center;align-items:center;gap:5px;height:12px}
+body #market-promos .promo-controls button{height:5px;width:12px;padding:0;border:0;border-radius:9px;background:#66818d!important;box-shadow:none}
+body #market-promos .promo-controls button[aria-pressed=true]{background:#8ee2e8!important;width:17px}
+body #market-promos .promo-controls .promo-pause{height:12px;width:20px;font-size:10px;line-height:12px;color:#a9d0db;background:transparent!important}
+@media(prefers-reduced-motion:reduce){#market-promos .promo-track{transition:none}#market-promos .promo-slide::after{animation:none!important}}
+</style><script>
+(()=>{
+const root=document.getElementById('market-promos'),track=root.querySelector('.promo-track'),slides=[...track.children],controls=[...root.querySelectorAll('.promo-controls button')],pause=controls.pop(),viewport=root.querySelector('.promo-viewport');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let index=0,paused=reduced.matches,start=null,swiped=false,timer;
+function show(n){index=(n+slides.length)%slides.length;track.style.transform='translateX(-'+index*100+'%)';slides.forEach((slide,i)=>{slide.classList.toggle('promo-current',i===index);slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index));slide.tabIndex=i===index?0:-1;controls[i].setAttribute('aria-pressed',String(i===index))})}
+function schedule(){clearInterval(timer);if(!paused)timer=setInterval(()=>{if(document.hidden||!document.getElementById('market').classList.contains('active')||!document.getElementById('market-menu').hidden||root.matches(':focus-within')||document.querySelector('dialog[open]'))return;show(index+1)},5000)}
+function setPause(value){paused=value;pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Play promotions':'Pause promotions');pause.textContent=value?'▶':'Ⅱ';schedule()}
+controls.forEach((b,i)=>b.addEventListener('click',()=>{show(i);schedule()}));pause.addEventListener('click',()=>setPause(!paused));reduced.addEventListener?.('change',e=>setPause(e.matches));
+viewport.addEventListener('touchstart',e=>{start=e.touches[0].clientX;swiped=false},{passive:true});
+viewport.addEventListener('touchend',e=>{if(start===null)return;const dx=e.changedTouches[0].clientX-start;start=null;if(Math.abs(dx)>30){swiped=true;show(index+(dx<0?1:-1));schedule();setTimeout(()=>swiped=false,350)}},{passive:true});
+viewport.addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopImmediatePropagation()}},true);
+show(0);setPause(paused);
+})();
+</script>
 </body>
 </html>
