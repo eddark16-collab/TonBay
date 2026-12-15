@@ -534,6 +534,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #sell-price-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:65dvh;overflow:auto;background:linear-gradient(145deg,#102d49,#081c31);color:#eaf5ff;border:1px solid #3478a4;border-radius:22px;padding:18px;box-shadow:0 0 30px #009fff30}#sell-price-dialog::backdrop{background:#020b16bb}#sell-price-form{display:grid;gap:13px}#sell-price-form header,#sell-price-form .sell-price-line{display:flex;align-items:center;justify-content:space-between;gap:10px}#sell-price-form header strong{font-size:20px}.sell-price-gift{display:flex;align-items:center;gap:12px;padding:12px;background:#112e4b;border-radius:14px;overflow-wrap:anywhere}.sell-price-gift svg{color:#75d9ff;flex-shrink:0}#sell-price-input{width:100%;box-sizing:border-box;background:#081a2e;color:white;border:1px solid #32658b;border-radius:14px;padding:14px;font-size:22px}.sell-price-line{font-size:13px}.sell-price-net{padding:12px;background:#123b56;border-radius:12px;color:#8de8ff}#sell-price-form small{color:#a3bfdb;font-size:11px}#sell-price-submit:disabled{opacity:.45}
  
 #sell-price-art{width:76px;height:76px;flex:0 0 76px;border-radius:12px;position:relative;overflow:hidden}#sell-price-traits{display:block;margin-top:6px}#gift-inspector{background:linear-gradient(145deg,#102d49,#081c31);border:1px solid #3478a4;border-radius:22px;max-height:65dvh;color:#eaf5ff}#inspector-body .gift-art{height:180px;border-radius:16px;margin-bottom:12px}#inspector-body .attr-line{padding:11px 12px;margin:5px 0;background:#112e4b;border:1px solid #234967;border-radius:12px}#inspector-body .metrics{margin:12px 0}#inspector-body .sale-chart{padding:12px;border-radius:14px;background:#0b223a}#inspector-actions button{min-height:40px;border-radius:14px}
+#bulk-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:65dvh;overflow:auto;background:linear-gradient(145deg,#102d49,#081c31);color:#eaf5ff;border:1px solid #3478a4;border-radius:22px;padding:16px}#bulk-dialog::backdrop{background:#020b16bb}#bulk-form{display:grid;gap:12px}#bulk-form header,#bulk-form .sell-price-line,.bulk-common,.bulk-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.bulk-row{padding:9px;background:#112e4b;border-radius:12px;margin:5px 0}.bulk-row span{flex:1;overflow-wrap:anywhere;font-size:12px}.bulk-row input:not([type=checkbox]),#bulk-common{min-width:0;width:90px;background:#081a2e;color:white;border:1px solid #32658b;border-radius:10px;padding:8px}#bulk-common{flex:1}#bulk-rows{max-height:30dvh;overflow:auto}#bulk-submit:disabled{opacity:.5}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -707,7 +708,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     <p id="gift-instructions" hidden></p>
     <div class="sell-tabs"><button class="category active" id="sell-ready-tab" onclick="setSellMode('ready')">Available</button><button class="category" id="sell-listed-tab" onclick="setSellMode('listed')">Listed</button><button class="category" id="sell-locked-tab" onclick="setSellMode('locked')">Locked</button></div>
     <p id="sell-status" class="status" role="status">Loading gifts…</p>
-    <div class="market-grid" id="sell-grid"></div>
+    <button id="bulk-open" class="buy-button sell-deposit" onclick="openBulkSell()" hidden>Bulk Sell</button><div class="market-grid" id="sell-grid"></div>
   </section>
 
 <section class="page" id="profile">
@@ -1671,8 +1672,41 @@ function renderSell(){
  byId('sell-available').textContent=ready.length;byId('sell-listed').textContent=listed.length;
  const items={ready,listed,locked}[sellMode];
  byId('sell-status').textContent=marketReady?(items.length?'':'No gifts in this category.'): 'Gift verification unavailable.';
+ byId('bulk-open').hidden=!marketReady||sellMode!=='ready'||!ready.length;
  if(!marketReady)return;
  for(const g of items){storageCard(grid,g);if(sellMode==='listed'){const card=grid.lastElementChild;const button=adminNode(card,'button','Unlist',()=>tradeGift(g,'cancel'));button.className='category sell-deposit';}}
+}
+function openBulkSell(){
+ if(trading||!marketReady)return;
+ const d=byId('bulk-dialog'),rows=byId('bulk-rows'),form=byId('bulk-form'),submit=byId('bulk-submit'),common=byId('bulk-common');
+ if(d.open)return;
+ rows.replaceChildren();common.value='';byId('bulk-result').textContent='';
+ const entries=storedGifts.filter(g=>giftState(g)==='stored').map(g=>{
+ const row=adminNode(rows,'div','');row.className='bulk-row';
+ const check=document.createElement('input');check.type='checkbox';check.setAttribute('aria-label','Select '+g.slug);row.append(check);
+ const name=adminNode(row,'span',g.slug);
+ const input=document.createElement('input');input.inputMode='decimal';input.placeholder='TON';input.maxLength=15;input.setAttribute('aria-label','Price for '+g.slug);row.append(input);
+ check.onchange=input.oninput=update;
+ return {g,check,input};
+ });
+ function parse(v){const p=v.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);if(!p)return null;const n=BigInt(p[1]+(p[2]||'').padEnd(9,'0'));return n>0n&&n<=10000000000000n?n:null;}
+ function update(){
+ const chosen=entries.filter(e=>e.check.checked),values=chosen.map(e=>parse(e.input.value)),valid=chosen.length>0&&chosen.length<=10&&values.every(v=>v!==null);
+ const total=valid?values.reduce((a,b)=>a+b,0n):0n,rate=window.memberFeeBps,known=[120,140,160,180,190,200].includes(rate);
+ const fee=valid&&known?values.reduce((a,b)=>a+b*BigInt(rate)/10000n,0n):null;
+ byId('bulk-total').textContent=valid?formatTon(total):'—';byId('bulk-fee').textContent=fee===null?'—':formatTon(fee);byId('bulk-net').textContent=fee===null?'—':formatTon(total-fee);
+ byId('bulk-count').textContent=chosen.length+' selected · max 10';submit.disabled=!valid||trading;
+ return valid?chosen.map((e,i)=>({g:e.g,nano:values[i].toString()})):null;
+ }
+ byId('bulk-apply').onclick=()=>{for(const e of entries)if(e.check.checked)e.input.value=common.value;update()};
+ form.onsubmit=async e=>{
+ e.preventDefault();const chosen=update();if(!chosen||trading)return;
+ trading=true;submit.disabled=true;byId('bulk-close').disabled=true;for(const el of form.querySelectorAll('input,button'))el.disabled=true;
+ let ok=0;const failed=[];
+ try{for(const item of chosen){byId('bulk-result').textContent='Listing '+(ok+failed.length+1)+' / '+chosen.length+'…';try{const result=await giftRequest({action:'list',id:item.g.id,offer:null,nano:item.nano});if(result.result==='ok')ok++;else failed.push(item.g.slug);}catch{failed.push(item.g.slug);}}}
+ finally{await Promise.allSettled([refreshGifts(),refreshBalance(),syncMember()]);trading=false;byId('bulk-close').disabled=false;byId('bulk-result').textContent=ok+' listed. '+(failed.length?'Not confirmed: '+failed.join(', ')+'. Refresh before retrying.':'All selected gifts listed.');}
+ };
+ d.oncancel=e=>{if(trading)e.preventDefault()};update();d.showModal();
 }
 function askListingPrice(gift,editing=false){
  const d=byId('sell-price-dialog'),form=byId('sell-price-form'),input=byId('sell-price-input');
@@ -1731,7 +1765,7 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
-<dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
+<dialog id="bulk-dialog" aria-labelledby="bulk-title"><form id="bulk-form"><header><strong id="bulk-title">Bulk Sell</strong><button id="bulk-close" type="button" class="balance" onclick="this.closest('dialog').close()">✕</button></header><small id="bulk-count"></small><div class="bulk-common"><input id="bulk-common" inputmode="decimal" placeholder="Same price (TON)"><button type="button" id="bulk-apply" class="category">Apply to selected</button></div><div id="bulk-rows"></div><div class="sell-price-line">Total <strong id="bulk-total">—</strong></div><div class="sell-price-line">Estimated fee <strong id="bulk-fee">—</strong></div><div class="sell-price-line sell-price-net">You receive <strong id="bulk-net">—</strong></div><small>Listings are submitted individually. Some may fail.</small><p id="bulk-result" role="status"></p><button id="bulk-submit" class="buy-button" type="submit">Confirm listings</button></form></dialog><dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · TonBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in TonBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
 <dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
 <script>
 (function(){
