@@ -952,6 +952,11 @@ function showPage(page, button)
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
 
   window.scrollTo(0, 0);
+  // Paint the last authenticated in-memory snapshot immediately; refresh still verifies custody.
+  if(page==='storage' && tg?.initData && tbFirstGiftRead && marketReady){
+    storageStatus('');
+    updateStorage();
+  }
   if(page==='admin') {
     adminView('overview');
     loadAdmin();
@@ -1677,7 +1682,8 @@ async function refreshGifts() {
   const storage=byId('storage').classList.contains('active');
   if(!storage){try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}}
   byId('storage-refresh').disabled=true;
-  if(!storage || byId('gift-storage').hidden) storageStatus('Loading gifts…');
+  if(!tbFirstGiftRead || !marketReady) storageStatus('Loading gifts…');
+  else if(storage) { storageStatus(''); byId('add-gift').hidden=!storedGifts.length; }
   try {
     const data=await giftRequest({action:'read',storage});
     if(seq!==giftRead) return;
