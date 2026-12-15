@@ -578,6 +578,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 }
 @media(prefers-reduced-motion:reduce){#profile .profile-avatar-aura .profile-avatar{animation:none}}
 
+</style><style>
+#collection-bid-list[hidden]{display:none!important}#collection-bid-list{margin-top:16px;text-align:left}#collection-bid-list h3{font-size:15px;margin:0 0 10px;color:#e4f2ff}#collection-bid-list article{display:grid;gap:7px;margin:8px 0;padding:13px;border:1px solid #285477;border-radius:16px;background:linear-gradient(145deg,#102c48,#091d32)}#collection-bid-list article small{color:#75d9ff;font-size:10px;letter-spacing:1px}#collection-bid-list article p{margin:0;font-size:12px;color:#a3bfdb}#collection-bid-list article button{justify-self:start}#gift-inspector .collection-offer-panel[hidden]{display:none!important}#gift-inspector .collection-offer-panel summary{cursor:pointer;color:#75d9ff;font-weight:600}#gift-inspector .collection-offer-panel>div{display:grid;gap:10px;margin-top:12px}
 </style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading TonBay">
@@ -659,6 +661,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
     </div>
     <div id="market-bids" hidden>
       <p id="bid-hold" class="status"></p><div id="bid-list"></div>
+      <section id="collection-bid-list" class="collection-bid-list" hidden></section>
     </div>
     <div id="market-board" hidden>
       <div class="filter-grid">
@@ -894,7 +897,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=2revenue"></script>
   <script src="/insights.js?v=12collection"></script>
-  <script src="/exchange.js?v=13static"></script>
+  <script src="/exchange.js?v=14collection"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11perf"></script>
   <script>
 /* TONBAY MAIN SCRIPT */
