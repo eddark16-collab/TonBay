@@ -408,3 +408,30 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
 :is(#storage,#activity) .storage-heading nav button::after { inset:auto 12% 1px; }
 @media(prefers-reduced-motion:no-preference){:is(#storage,#activity) .storage-heading nav button{transition:transform .24s var(--slide-ease),color .18s ease}}
 @media(max-width:360px){:is(#storage,#activity) .storage-heading nav{gap:10px}:is(#storage,#activity) .storage-heading nav button{font-size:clamp(14px,4.4vw,16px)}}
+
+/* Fit the Storage screen between the real header and floating bottom navigation.
+   Only content overflows on small screens or when a collection is large. */
+body:has(#storage.active) footer{display:none!important}
+body:has(#storage.active) main{padding-bottom:0!important}
+#storage.active{display:flex;flex-direction:column;min-height:0;max-height:var(--storage-available,none)}
+#storage.active>.storage-heading{flex:none;margin-bottom:8px}
+#storage.active>#storage-status{flex:none;margin:0 0 5px;font-size:12px}
+#storage.active>#gift-storage:not([hidden]){display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#storage.active #storage-gifts:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+#storage.active #storage-gifts>.storage-switch{margin:0 0 5px}
+#storage.active #storage-gifts>.storage-switch>button{min-height:34px;padding-block:5px}
+#storage.active #storage-gifts>.storage-actions{margin:3px 0 9px;padding:3px}
+#storage.active #storage-gifts>.storage-actions button{padding:5px 1px;gap:4px;min-height:44px}
+#storage.active #storage-tools .storage-filters{margin-top:6px}
+#storage.active #storage-search,#storage.active #storage-tools #storage-layout{height:38px}
+#storage.active #storage-tools #storage-layout{flex-basis:38px}
+#storage.active #stored-grid{margin-top:7px}
+#storage.active #stored-grid:has(>.storage-empty){flex:1 0 auto;align-content:center}
+#storage.active #stored-grid>.storage-empty{padding:clamp(6px,1.4dvh,14px) 4px 8px}
+#storage.active #stored-grid>.storage-empty plush-pepe{width:clamp(64px,calc(var(--storage-available,480px) * .25),120px);margin-bottom:6px}
+#storage.active #stored-grid>.storage-empty strong{font-size:18px}
+#storage.active #stored-grid>.storage-empty p{margin:4px 0 9px;font-size:13px;line-height:1.3}
+#storage.active #stored-grid>.storage-empty button{min-height:40px;padding:7px 18px}
+#storage.active #gift-admin{margin:6px 0 0;flex:none}
+#storage.active #gift-admin>summary{padding:9px 0;font-size:13px}
+#storage.active #wallet-nfts:not([hidden]){flex:0 1 auto;overflow:auto;min-height:40px;margin:6px 0 0}
