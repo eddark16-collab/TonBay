@@ -204,22 +204,70 @@ function clearStorageFilters() {
   renderStorage();
 }
 
-function storageMarket(){
-  document.querySelector('.bottom-tabs .tab').click();
-  if(byId('market-browse').hidden)marketTab('browse');
-  resetFilters();
+// Use the original Plush Pepe artwork in the empty state and the Telegram guide.
+class PlushPepe extends HTMLElement {
+  connectedCallback(){
+    this.setAttribute('aria-hidden','true');
+    this.poster=new Image();
+    this.poster.alt='';
+    this.poster.loading='lazy';
+    this.poster.src='/plush-pepe.png';
+    this.replaceChildren(this.poster);
+    if(!window.lottie || !window.IntersectionObserver)return;
+    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+    this.visibility=new IntersectionObserver(([entry])=>{
+      this.visible=entry.isIntersecting;
+      this.sync();
+    });
+    this.visibility.observe(this);
+    this.motion.addEventListener('change',this.sync);
+    document.addEventListener('visibilitychange',this.sync);
+    document.addEventListener('toggle',this.sync,true);
+  }
+
+  sync=()=>{
+    const modal=document.querySelector('dialog[open]');
+    if(!this.isConnected || !this.visible || document.hidden || this.motion.matches || (modal && !modal.contains(this))){
+      this.player?.pause();
+      return;
+    }
+    if(!this.player){
+      const stage=document.createElement('span');
+      this.append(stage);
+      try{
+        this.player=window.lottie.loadAnimation({
+          container:stage,renderer:'svg',loop:true,autoplay:false,path:'/plush-pepe.json'
+        });
+      }catch{
+        stage.remove();
+        return;
+      }
+      this.player.addEventListener('DOMLoaded',()=>{this.poster.hidden=true});
+    }
+    this.player.play();
+  };
+
+  disconnectedCallback(){
+    this.visibility?.disconnect();
+    this.motion?.removeEventListener('change',this.sync);
+    document.removeEventListener('visibilitychange',this.sync);
+    document.removeEventListener('toggle',this.sync,true);
+    this.player?.destroy();
+    this.player=null;
+    this.visible=false;
+  }
 }
+customElements.define('plush-pepe',PlushPepe);
 
 function storageEmpty(parent,heading,copy,label,action){
   const empty=adminNode(parent,'div','');
   empty.className='storage-empty';
-  const image=new Image();
-  image.alt='';
-  image.src='/gembay-gift.webp';
-  empty.append(image);
+  empty.append(document.createElement('plush-pepe'));
   adminNode(empty,'strong',heading);
   adminNode(empty,'p',copy);
-  adminNode(empty,'button',label,action).className='buy-button';
+  const button=adminNode(empty,'button',label,action);
+  button.className='buy-button';
+  return button;
 }
 
 function renderStorage() {
@@ -243,10 +291,19 @@ function renderStorage() {
   if(sort==='name') items.sort((a,b)=>a.slug.localeCompare(b.slug,undefined,{numeric:true}));
   if(sort==='number') items.sort((a,b)=>a.slug.split('-')[1]-b.slug.split('-')[1]);
   if(sort==='price') items.sort((a,b)=>(b.price||0)-(a.price||0));
+  // Keep the player and focus intact on background refreshes.
+  if(!storedGifts.length && grid.querySelector('.storage-guide'))return;
   grid.replaceChildren();
+  if(!storedGifts.length){
+    const help=storageEmpty(grid,'No gifts yet','You can add your gifts through our bot.',
+      'How do I add gifts?',()=>toggleGiftHelp(true));
+    help.classList.add('storage-guide');
+    help.setAttribute('aria-haspopup','dialog');
+    help.setAttribute('aria-controls','gift-help');
+    return;
+  }
   if(!items.length) {
     if(group.length)storageEmpty(grid,'No matching gifts','Try another search or change your filters.','Clear filters',clearStorageFilters);
-    else if(!storedGifts.length)storageEmpty(grid,'No gifts yet','Find a collectible in the marketplace.','Go to market',storageMarket);
     else if(listedOnly)storageEmpty(grid,'No listings yet','Choose a gift from Unlisted to sell it.','View unlisted',()=>storageListing(false));
     else storageEmpty(grid,'All gifts are listed','Manage your listings or add another gift.','View listed',()=>storageListing(true));
     return;

@@ -1,9 +1,9 @@
 /* GemBay Storage */
 #storage {
-  --tray: linear-gradient(135deg,#253952,#1a283c 72%);
+  --tray: var(--action-tray);
   --muted-ink: #a4b9d4;
-  --rim: 1px solid #91b8ed30;
-  --round: 19px;
+  --rim: var(--action-border);
+  --round: var(--action-radius);
 }
 #storage [hidden] { display: none !important; }
 #storage .storage-heading {
@@ -38,42 +38,6 @@
 #storage-refresh { border-radius: 50%; color: #aad8ff; }
 #storage-refresh svg,#storage-tools svg { width: 18px; height: 18px; }
 #storage-status:empty { display: none; }
-.storage-switch {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  border-radius: 99px;
-  background: #0f1b2c;
-  border: var(--rim);
-  padding: 4px;
-  box-shadow: inset 0 2px 5px #020a183d;
-}
-.storage-switch::before {
-  content: "";
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: calc(50% - 4px);
-  background: linear-gradient(160deg,#fff,#cfe5ff 98%);
-  border-radius: inherit;
-  box-shadow: 0 2px 12px #050e2266,inset 0 1px #fff;
-}
-.storage-switch:has(button:last-child[aria-pressed=true])::before { transform: translateX(100%); }
-.storage-switch button {
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 3px;
-  background: transparent;
-  border-radius: inherit;
-  border: 0;
-  font-weight: 650;
-  font-size: 14px;
-  color: var(--muted-ink);
-}
-.storage-switch button[aria-pressed=true] { color: #10203c; }
 .storage-switch button span {
   display: grid;
   place-items: center;
@@ -86,36 +50,8 @@
   background: #ffffff12;
 }
 .storage-switch button[aria-pressed=true] span { background: #23478421; color: #254774; }
-.storage-actions {
-  display: grid;
-  grid-template-columns: .9fr 1.25fr 1fr .95fr .95fr;
-  padding: 5px 3px;
-  margin: 10px 0 15px;
-  background: var(--tray);
-  border: var(--rim);
-  border-radius: var(--round);
-  box-shadow: var(--control-shadow);
-}
-.storage-actions button {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  padding: 8px 1px;
-  border-radius: 14px;
-  background: none;
-  color: #e2eeff;
-  font-size: clamp(11px,3.25vw,14px);
-  font-weight: 550;
-}
-.storage-actions svg { width: 21px; height: 21px; color: #acd5ff; }
-.storage-actions #add-gift svg { color: #6cb4ff; fill: #6cb4ff; stroke: #132139; width: 24px; height: 24px; margin: -1.5px; }
-.storage-actions button:active { background: #88bbff1a; }
-@media(hover:hover) {
-  .storage-actions button:hover { background: #88bbff12; }
-}
+.storage-actions { grid-template-columns: .9fr 1.25fr 1fr .95fr .95fr; }
+#storage .storage-actions #add-gift svg { color: #6cb4ff; fill: #6cb4ff; stroke: #132139; width: 24px; height: 24px; margin: -1.5px; }
 .storage-search-row,.storage-filters,#storage-more-filters { display: flex; align-items: center; gap: 7px; }
 .storage-search-row label { display: flex; flex: 1; position: relative; align-items: center; min-width: 0; }
 .storage-search-row label svg { position: absolute; left: 14px; color: var(--muted-ink); pointer-events: none; }
@@ -182,11 +118,19 @@
   align-items: center;
   padding: clamp(22px,6vh,70px) 8px 28px;
 }
-.storage-empty img {
-  width: clamp(92px,15vh,130px);
-  height: auto;
-  filter: drop-shadow(0 14px 20px #0e60f63b);
-  margin-bottom: 21px;
+plush-pepe {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+plush-pepe > :is(img,span) { position: absolute; inset: 0; width: 100%; height: 100%; }
+plush-pepe svg { display: block; }
+.storage-empty plush-pepe {
+  width: clamp(104px,16vh,138px);
+  margin-bottom: 13px;
 }
 .storage-empty strong { font-size: 20px; letter-spacing: -.4px; }
 .storage-empty p { margin: 8px 0 19px; color: var(--muted-ink); font-size: 14px; line-height: 1.4; }
@@ -307,8 +251,8 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
 .deposit-route>div { display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
 .deposit-route>div:last-child img { border-radius: 50%; }
 .deposit-route>svg { color: #7d96b3; width: 21px; transform: translateY(-9px); }
-.route-from svg { background: #2869eb; color: #fff; padding: 15px; width: 64px; height: 64px; border-radius: 50%; }
-#gift-help[data-source=telegram] .route-from svg,#gift-help[data-source=blockchain] .route-from img { display: none; }
+.route-from > svg { background: #2869eb; color: #fff; padding: 15px; width: 64px; height: 64px; border-radius: 50%; }
+#gift-help[data-source=telegram] .route-from > svg,#gift-help[data-source=blockchain] plush-pepe { display: none; }
 #gift-help .storage-switch { margin: 0 0 12px; }
 #gift-help .storage-switch svg { width: 16px; height: 16px; }
 .deposit-steps { display: grid; gap: 9px; }
@@ -412,18 +356,21 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
   #stored-grid.storage-list .gift-art { width: 58px; }
   #stored-grid.storage-list .gift-bottom button:first-child { padding-inline: 5px; max-width: 84px; }
 }
+@media(max-height:810px) {
+  #storage .storage-empty { padding-top: clamp(8px,26vh - 182px,36px); }
+  .storage-empty plush-pepe { width: clamp(80px,44vh - 232px,128px); margin-bottom: 8px; }
+  .storage-empty p { margin: 5px 0 13px; }
+}
 @media(max-height:590px) {
-  #storage .storage-empty { padding-top: 12px; }
-  .storage-empty img { width: 72px; margin-bottom: 12px; }
   .deposit-hero { min-height: 108px; }
   .deposit-route { padding: 9px 16px; }
-  .deposit-route img,.route-from svg { width: 47px; height: 47px; }
-  .route-from svg { padding: 10px; }
+  .deposit-route>div:last-child img,.route-from > :is(svg,plush-pepe) { width: 47px; height: 47px; }
+  .route-from > svg { padding: 10px; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .storage-heading nav button::after,.storage-switch::before { transition: transform .29s var(--slide-ease); }
+  .storage-heading nav button::after { transition: transform .29s var(--slide-ease); }
   .storage-sheet[open] { animation: sheet-rise .29s var(--slide-ease) both; }
-  .deposit-steps:not([hidden]),.storage-empty img { animation: storage-appear .3s ease-out both; }
+  .deposit-steps:not([hidden]),.storage-empty plush-pepe { animation: storage-appear .3s ease-out both; }
   @keyframes sheet-rise { from { transform: translateY(50px); opacity: 0; } }
   @keyframes storage-appear { from { transform: translateY(4px); opacity: .3; } }
 }

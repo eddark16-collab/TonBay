@@ -1,6 +1,11 @@
 /* Sapphire controls. Use the same slate as the app surface, with blue reserved
    for actions and selection. Components keep their own sizing and layout. */
 :root {
+  --action-tray: linear-gradient(135deg,#253952,#1a283c 72%);
+  --action-border: 1px solid #91b8ed30;
+  --action-radius: 19px;
+  --switch-fill: linear-gradient(160deg,#fff,#cfe5ff 98%);
+  --action-icon: #acd5ff;
   --control-fill: #203043;
   --control-edge: #91b8ed38;
   --control-light: linear-gradient(160deg, #cbe6ff0d, transparent 58%, #0006171a);
@@ -19,10 +24,10 @@
    text links, artwork, list rows and controls owned by the wallet independent. */
 :is(.topbar,main,dialog,#ton-sheet)
   :is(button,input[type="submit"],input[type="button"],.profile-stat,.storage-sort,.filter-grid select,#club a):not(:where(
-    #ton-connect button:not([data-tc-connect-button]),#market-promos *,.market-nav *,.sell-tabs *,.ton-switch *,
+    #ton-connect button:not([data-tc-connect-button]),#market-promos *,.gb-switch button,.gb-actions button,
     .gift-name *,.gift-art *,.admin-menu *,.settings-links *,.market-option,
     #tb-stats,.tier-level-button,#profile-tier-badge,
-    .storage-heading nav button,.storage-actions button,.storage-switch button
+    .storage-heading nav button
   )) {
   background-color: var(--fill,var(--control-fill)) !important;
   background-image:
@@ -106,7 +111,7 @@ button:disabled {
   color: #ffd796;
 }
 
-/* Floating navigation and sliding segments share one highlight. */
+/* Floating navigation */
 body .bottom-tabs {
   isolation: isolate;
   overflow: hidden;
@@ -150,23 +155,111 @@ body .bottom-tabs.liquid-ready .liquid-nav-lens {
   opacity: 1;
   transition: transform .36s var(--slide-ease);
 }
-body #market .market-nav,body #sell .sell-tabs,body #ton-sheet .ton-switch {
-  background: #0e1929;
-  border: 1px solid #97c2ff29;
-  box-shadow: inset 0 2px 5px #010c1e40;
-}
-body .bottom-tabs .liquid-nav-lens,body #market .market-nav::before,
-body #sell .sell-tabs::before,body #ton-sheet .ton-switch [aria-pressed="true"] {
+body .bottom-tabs .liquid-nav-lens {
   box-sizing: border-box;
   background: var(--selection-light),var(--selection-fill);
   border: 1px solid var(--selection-edge);
   box-shadow: inset 0 1px #effaff1f, 0 2px 8px #030d2226;
 }
-body #market .market-nav::before,body #sell .sell-tabs::before {
-  transition: transform .32s var(--slide-ease);
+
+/* Storage's segmented control. All sections share the same selected surface. */
+:is(main,#ton-sheet,#club) .gb-switch {
+  --slots: 2;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--slots),minmax(0,1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: 99px;
+  background: #0f1b2c;
+  border: var(--action-border);
+  box-shadow: inset 0 2px 5px #020a183d;
 }
-#ton-sheet .ton-switch button { border: 1px solid transparent; }
-#ton-sheet .ton-switch button:not([aria-pressed="true"]) { background: transparent; }
+:is(main,#ton-sheet,#club) .gb-switch:has(>button:nth-child(3)) { --slots: 3; }
+:is(main,#ton-sheet,#club) .gb-switch:has(>button:nth-child(4)) { --slots: 4; }
+.gb-switch::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--slots));
+  border-radius: inherit;
+  background: var(--switch-fill);
+  box-shadow: 0 2px 12px #050e2266,inset 0 1px #fff;
+  pointer-events: none;
+}
+.gb-switch:has(>button:nth-child(2):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(100%); }
+.gb-switch:has(>button:nth-child(3):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(200%); }
+.gb-switch:has(>button:nth-child(4)[aria-current=true])::before { transform: translateX(300%); }
+:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: inherit;
+  border: 0;
+  font-size: clamp(12px,3.55vw,14px);
+  font-weight: 650;
+  color: #a4b9d4;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { color: #10203c; }
+:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:focus-visible { outline-offset: -2px; }
+#sell .sell-tabs { margin: 10px 0; }
+#club #club-tabs { overflow: visible; }
+@media(prefers-reduced-motion:no-preference) {
+  .gb-switch::before { transition: transform .29s var(--slide-ease); }
+}
+@supports not selector(:has(*)) {
+  .gb-switch::before { display: none; }
+  :is(#market,#ton-sheet,#sell) .gb-switch { --slots: 3; }
+  #club #club-tabs { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 1fr; }
+  :is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { background: var(--switch-fill); }
+}
+
+/* The compact icon trays use one surface, with separate targets for each action. */
+:is(#profile,#storage) .gb-actions {
+  display: grid;
+  gap: 0;
+  padding: 5px 3px;
+  margin: 10px 0 15px;
+  background: var(--action-tray);
+  border: var(--action-border);
+  border-radius: var(--action-radius);
+  box-shadow: var(--control-shadow);
+}
+#profile .gb-actions { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 10px; }
+:is(#profile,#storage) .gb-actions button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: auto;
+  padding: 8px 1px;
+  color: #e2eeff;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 14px;
+  font-size: clamp(11px,3.25vw,14px);
+  font-weight: 550;
+}
+:is(#profile,#storage) .gb-actions button strong { font-weight: inherit; }
+:is(#profile,#storage) .gb-actions button svg { width: 21px; height: 21px; color: var(--action-icon); filter: none; }
+:is(#profile,#storage) .gb-actions button:is(:active,[aria-expanded=true]) { background: #88bbff1a; }
+@media(hover:hover) {
+  :is(#profile,#storage) .gb-actions button:hover { background: #88bbff12; }
+}
 
 /* Small controls, filters and collection shortcuts. */
 .topbar :is(#header-tier,#ton-balance) {
@@ -185,12 +278,20 @@ body #market .market-nav::before,body #sell .sell-tabs::before {
   min-height: 40px;
   padding: 0;
   color: #c6defb;
-  border-radius: 13px;
+  border-radius: 22px;
   justify-content: center;
 }
 #market .tools .sort-picker-trigger { flex-basis: 68px; width: auto; font-size: 12px; }
 #market .tools .sort-picker-trigger .filter-glass-chevron { display: none; }
-#market .search::placeholder { color: #91a9c7; }
+#market .tools .search,#admin #admin-search .search,#filter-picker input {
+  border-radius: 22px;
+  color: #f4f8ff;
+  background: #101c2a;
+  border: var(--action-border);
+}
+#market .search::placeholder { color: #98afc8; }
+#market .market-search-icon { color: #a4b9d4; }
+#market .tools :is(#filter-control,#fav-toggle) svg { width: 18px; height: 18px; }
 #market .market-filter-bar .market-filter-rail {
   display: grid;
   grid-template-columns: 1.18fr .87fr 1.11fr 1fr;
@@ -200,6 +301,7 @@ body #market .market-nav::before,body #sell .sell-tabs::before {
 #market .market-filter-bar .market-filter-rail>.filter-picker-trigger {
   min-width: 0;
   max-width: none;
+  border-radius: 20px;
   padding: 6px clamp(5px,2vw,12px);
   gap: 4px;
   font-size: clamp(11px,3.1vw,13px);
@@ -216,8 +318,8 @@ body #market .market-nav::before,body #sell .sell-tabs::before {
 #market .tools #fav-toggle[aria-pressed="false"] svg { fill: none; stroke: currentColor; stroke-width: 2; }
 #market .market-filter-bar button,#storage .filter-grid > * { color: #d8e8fc; }
 #market #hot-list button {
-  --fill: #1b2a3d;
-  --light: radial-gradient(ellipse at top right,#397bd338,transparent 80%);
+  --light: var(--action-tray);
+  border-radius: var(--action-radius);
 }
 #market #hot-list button:first-child { --edge: #709fff66; }
 @media(max-width:520px) {
@@ -229,7 +331,7 @@ body #market .market-nav::before,body #sell .sell-tabs::before {
   #market #hot-list button { padding-inline: 8px; }
   #market #hot-list span,#market #hot-list small { font-size: 11px; }
 }
-#market #floor-strip button { --fill: #182738; color: #a6d8ff; }
+#market #floor-strip button { border-radius: 20px; color: #a6d8ff; }
 #market .market-select-row { align-items: center; justify-content: space-between; margin-top: 13px; }
 #market .market-select-row #cart-select:not([hidden]) {
   flex: 0 0 auto;
@@ -240,6 +342,8 @@ body #market .market-nav::before,body #sell .sell-tabs::before {
 }
 #market #cart-select svg { width: 16px; height: 16px; color: #a3d7ff; }
 #market-status:empty { display: none; }
+#market-bids article { background: var(--action-tray); border: var(--action-border); }
+#market-bids #bid-list button { border-radius: 18px; }
 #market #market-menu .market-option:active,.admin-menu button:active,#settings .settings-links button:active {
   background-color: #8ccfff15;
 }
@@ -288,8 +392,28 @@ body #market-promos .promo-controls .promo-pause {
 #sell #sell-grid .gift-bottom { display: grid; grid-template-columns: minmax(0,1fr) 38px; }
 #sell #sell-grid .gift-bottom button { min-height: 38px; font-size: 14px; padding: 5px; }
 #sell #sell-grid .gift-bottom .storage-more { font-size: 18px; padding-bottom: 10px; }
-:is(#storage,#sell,#market) .gift-card .gift-bottom button { border-radius: 12px; }
-#sell .sell-deposit { min-height: 42px; }
+#sell .sell-deposit { min-height: 44px; font-size: 14px; }
+#sell .sell-summary { background: var(--action-tray); border: var(--action-border); border-radius: var(--action-radius); }
+#sell .sell-deposit svg { width: 20px; height: 20px; }
+:is(main,dialog,#ton-sheet) :is(.buy-button,.deposit-action,.primary,.tb-primary,.market-empty button,.inventory-item button),
+#market #cart-select,#profile #invite-info button,#profile #invite-share,#sell .sell-deposit,#ton-sheet .deposit-action,
+#club #club-body :is(button,a),#tb-panel .tb-card button,#tb-panel button.tb-primary,#admin #admin-search button,
+#settings #alert-switch,#settings .profile-expand button,#admin .admin-buttons button,#admin .admin-pager button {
+  border-radius: 24px;
+}
+:is(#storage,#market,#sell) .gift-card .gift-bottom button,
+#sell #sell-grid .gift-card > .sell-deposit { border-radius: 14px; }
+#market .market-nav-row #market-menu-toggle,#settings .settings-heading button.category,#admin .admin-header button,
+:is(dialog,#ton-sheet) header button[aria-label*="Close"],#ton-sheet header button,#club header button { border-radius: 50%; }
+#market .market-nav-row #market-menu-toggle,#settings .settings-heading button.category,#admin .admin-header button {
+  color: var(--action-icon);
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+#settings .settings-heading button.category svg { width: 18px; height: 18px; }
+
 #sell #bulk-open,#profile #admin-panel {
   --fill: #1d3551;
   --edge: #71b4ff50;
@@ -300,7 +424,7 @@ body #market-promos .promo-controls .promo-pause {
 #market .gift-card .listing-actions { display: flex; gap: 6px; margin: 7px 0 0; }
 #market .gift-card .listing-actions button {
   margin: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 12px;
   min-width: 0;
 }
@@ -332,9 +456,10 @@ body #market-promos .promo-controls .promo-pause {
 }
 
 /* Account / admin rows keep one continuous surface with neat dividers. */
-#profile :is(.profile-stat,.profile-shortcut,.profile-club-row button,.profile-invite) {
-  --fill: #1b2b40;
-  --light: linear-gradient(145deg,#91cfff10,transparent 64%);
+#profile :is(.profile-stat,.profile-club-row button,.profile-invite) {
+  --light: var(--action-tray);
+  --edge: #91b8ed30;
+  border-radius: var(--action-radius);
 }
 body #profile :is(.profile-stat-icon,.profile-mini-icon,button.profile-invite>svg:first-child) {
   background: #488bff20;
@@ -343,11 +468,22 @@ body #profile :is(.profile-stat-icon,.profile-mini-icon,button.profile-invite>sv
 }
 body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg { color: #9cd2ff; }
 #profile :is(#portfolio,#invite-info),#admin :is(.admin-menu,#admin-reserves) {
-  background: #1b2b40;
+  background: var(--action-tray);
+  border-radius: var(--action-radius);
   border-color: var(--control-edge);
   box-shadow: var(--control-shadow);
 }
-#settings .settings-links button,#admin .admin-menu button { min-height: 44px; }
+#settings .panel,#admin #admin-overview .panel,#admin .support-card-button,#admin-overview .club-row button,
+#admin #tb-seller-admin,#market #market-menu {
+  --light: var(--action-tray);
+  background: var(--action-tray);
+  border: var(--action-border);
+  border-radius: var(--action-radius);
+}
+#settings .settings-links button,#admin .admin-menu button { min-height: 46px; }
+#settings .settings-links button svg:first-child,#admin .admin-menu button svg:first-child { color: var(--action-icon); filter: none; }
+#settings .settings-links button,#admin .admin-menu button,#market #market-menu .market-option { color: #e2eeff; }
+#settings .settings-links button:active,#admin .admin-menu button:active,#market #market-menu .market-option:active { background-color: #88bbff1a; }
 #settings .settings-links button+button,#admin .admin-menu button+button { border-top-color: #8ebaff24; }
 #tb-panel[data-mode="welcome"] {
   background: radial-gradient(ellipse at 50% 0%,#112555,transparent 46%),linear-gradient(#030a19,#0c1c31 68%);
@@ -364,11 +500,10 @@ body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg {
   mix-blend-mode: screen;
 }
 #tb-panel .tb-hero strong { letter-spacing: -.025em; }
-#club .club-tabs button[aria-current="true"] { color: #fff; }
 #ton-sheet .deposit-action { font-weight: 650; color: #fff; }
 @media(prefers-reduced-motion:reduce) {
   :is(main,dialog,.topbar,.bottom-tabs,#ton-sheet) :is(button,input,select,[role="button"],summary,.storage-sort,a[href],.tab-icon),
-  body #market .market-nav::before,body #sell .sell-tabs::before,body .bottom-tabs .liquid-nav-lens {
+  body .bottom-tabs .liquid-nav-lens {
     transition: none !important;
     scale: 1 !important;
   }

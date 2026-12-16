@@ -277,9 +277,6 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #ton-sheet header button{background:#20344d;width:40px;border-radius:50%;font-size:25px;line-height:1}
 .ton-total{justify-content:flex-start;gap:10px;font-size:clamp(22px,7vw,31px);letter-spacing:-.6px;overflow-wrap:anywhere;margin:3px 0 20px}
 .ton-total svg{flex-shrink:0}
-.ton-switch{display:grid;grid-template-columns:repeat(3,1fr);background:#08172a;border-radius:15px;padding:4px}
-#ton-sheet .ton-switch button{font-size:13px;padding:0;color:#a9bed6}
-#ton-sheet .ton-switch [aria-pressed=true]{background:#214364;color:#fff}
 #ton-body{overflow:auto;overscroll-behavior:contain;min-height:0;margin-top:16px;overflow-wrap:anywhere}
 #ton-sheet small,#deposit-message,#ton-form>div:not(.ton-input),#wallet-history{font-size:13px;color:#aac0d9;line-height:1.45}
 .ton-input{margin:8px 0 10px;background:#09192d;border:1px solid #315170;border-radius:14px;padding:0 15px;color:#70cfff}
@@ -315,13 +312,11 @@ body.wallet-confirming .bottom-tabs { display:none !important }
 #ton-sheet button:focus-visible{outline:2px solid #9deaff;outline-offset:-4px}
 #market .tools{display:flex;gap:8px;margin:14px 0 8px}
 #market .search{min-width:0;flex:1}
-.market-nav,.filter-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
-.market-nav{grid-template-columns:repeat(3,minmax(0,1fr));background:#081827;border:1px solid #183754;border-radius:16px;padding:4px;margin-top:18px}
-.market-nav button,.filter-grid>*,#fav-toggle,#floor-strip button,.make-offer,#bid-list button,#invite-info button,#alert-switch,.market-empty button,.reset-filter{
+.filter-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.filter-grid>*,#fav-toggle,#floor-strip button,.make-offer,#bid-list button,#invite-info button,#alert-switch,.market-empty button,.reset-filter{
  background:#112843;border:1px solid #23496b;color:#cfe9ff;border-radius:12px;font:600 13px system-ui;padding:10px;min-width:0;cursor:pointer}
 .filter-grid>*{min-height:42px}
-.market-nav button{border:1px solid transparent;background:none;padding:10px 3px;color:#95b2cc}
-.market-nav [aria-pressed=true],#alert-switch[aria-pressed=true],#bid-list button:first-of-type,#invite-share{
+#alert-switch[aria-pressed=true],#bid-list button:first-of-type,#invite-share{
  background:linear-gradient(115deg,#0f3258,#04558b);color:#fff;border:1px solid #1ebfff;box-shadow:inset -5px 0 14px #00aaff66,0 0 10px #009fff33}
 #filter-control{display:flex;align-items:center;justify-content:center;gap:8px}
 #filter-control svg{width:16px;height:16px}
@@ -444,7 +439,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 @media(prefers-reduced-motion:no-preference){#tier-levels .tier-benefit-details:not([hidden]){animation:tierContentEnter .2s ease-out both}}
 #profile-tier-badge{display:inline-grid;place-items:center;flex:0 0 23px;width:23px;height:23px;padding:0;margin-left:6px;border:1px solid color-mix(in srgb,var(--tier-color,#a3bfdb) 55%,transparent);border-radius:50%;color:var(--tier-color,#a3bfdb);background:color-mix(in srgb,var(--tier-color,#a3bfdb) 16%,#0b2038);box-shadow:0 0 7px color-mix(in srgb,var(--tier-color,#a3bfdb) 22%,transparent)}#profile-tier-badge[hidden]{display:none!important}#profile-tier-badge svg{width:15px;height:15px;color:inherit}
 
-.sell-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}.sell-summary div{display:grid;gap:6px}.sell-summary small{font-size:11px;color:#a3bfdb}.sell-summary strong{font-size:20px}.sell-deposit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}.sell-tabs{display:flex;gap:6px;margin:14px 0}.sell-tabs button{flex:1;min-width:0;font-size:12px}
+.sell-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}.sell-summary div{display:grid;gap:6px}.sell-summary small{font-size:11px;color:#a3bfdb}.sell-summary strong{font-size:20px}.sell-deposit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}
  
 #tier-dialog > header{position:sticky;top:-12px;z-index:10;background:#0b2038;margin:-12px -12px 8px;padding:12px;border-radius:20px 20px 0 0;box-shadow:0 5px 12px #07152655}#tier-dialog > header .tier-close{flex-shrink:0}
 
@@ -510,12 +505,6 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #market .tb-bell{width:40px;height:40px;display:grid;place-items:center;border-radius:14px}
 #market button#tb-stats{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:30px;padding:4px 2px;margin:0 0 12px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:12px;color:var(--muted)}
 #market #tb-count{color:#8bc6e8}
-#market .market-nav{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 12px;border-radius:18px;background:#101e30;border:1px solid #304659}
-#market .market-nav button{position:relative;z-index:1;min-height:38px;padding:8px 3px;border:1px solid transparent!important;border-radius:13px;background:transparent!important;box-shadow:none!important;font-size:13px;font-weight:600}
-#market .market-nav button[aria-pressed=true]{color:#eefaff}
-#market .market-nav::before{content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:13px;background:linear-gradient(155deg,#416b8b99,#153351dd);border:1px solid #90c9ef50;box-shadow:inset 0 1px 3px #e0f5ff42;transform:translateX(0);transition:transform 340ms cubic-bezier(.22,.75,.25,1);pointer-events:none;box-sizing:border-box}
-#market .market-nav:has(#switch-bids[aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}
-#market .market-nav:has(#switch-board[aria-pressed=true])::before{transform:translateX(calc(200% + 8px))}
 #market #live-activity{margin:0 0 10px;padding:11px 12px;border-radius:15px;background:linear-gradient(145deg,#203648,#142333);border-color:#344c60}
 #market #live-activity summary{font-size:14px;gap:9px}
 #market #live-activity summary small{font-size:11px}
@@ -527,20 +516,12 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #market .club-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 #market .club-row button{flex:1 1 auto;min-height:36px;font-size:12px;padding:8px 10px;border-radius:12px}
 #market .club-row em{font-size:9px}
-@media(prefers-reduced-motion:reduce){#market .market-nav::before{transition:none}}
 </style><style id="sell-glass-style">
 #sell .page-title{font-size:26px;letter-spacing:-.6px;margin:0 0 5px}
 #sell .sell-summary{background:linear-gradient(145deg,#203648,#142333);border:1px solid #344c60;border-radius:15px;padding:14px 8px}
 #sell .sell-deposit{min-height:42px;border-radius:13px;border:1px solid #528b9b55;font-size:13px;font-weight:600}
 #sell .sell-deposit[hidden]{display:none!important}
-#sell .sell-tabs{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:12px 0;border-radius:18px;background:#101e30;border:1px solid #304659}
-#sell .sell-tabs button,#sell .sell-tabs button:active{position:relative;z-index:1;min-height:38px;padding:8px 3px;border:1px solid transparent!important;border-radius:13px;background:transparent!important;box-shadow:none!important;font-size:13px;font-weight:600;color:#95b2cc;scale:1!important;filter:none!important}
-#sell .sell-tabs button.active{color:#eefaff}
-#sell .sell-tabs::before{content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:13px;background:linear-gradient(155deg,#416b8b99,#153351dd);border:1px solid #90c9ef50;box-shadow:inset 0 1px 3px #e0f5ff42;transform:translateX(0);transition:transform 340ms cubic-bezier(.22,.75,.25,1);pointer-events:none;box-sizing:border-box}
-#sell .sell-tabs:has(#sell-listed-tab.active)::before{transform:translateX(calc(100% + 4px))}
-#sell .sell-tabs:has(#sell-locked-tab.active)::before{transform:translateX(calc(200% + 8px))}
 #sell #sell-grid .gift-bottom button{border-radius:12px;min-height:34px;font-size:12px;border:1px solid #528b9b55}
-@media(prefers-reduced-motion:reduce){#sell .sell-tabs::before{transition:none}}
 </style><style id="market-compact-rail">
 #market .market-feature{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px;margin:0 0 12px;border:1px solid #436b8055;border-radius:17px;background:linear-gradient(115deg,#1d3445,#123b47 70%,#174c56);overflow:hidden}
 #market .market-feature-icon{flex:0 0 36px;display:grid;place-items:center;color:#b9eaff}
@@ -552,7 +533,6 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #market .market-filter-bar{display:flex;align-items:center;gap:6px;margin:8px 0;min-width:0}
 #market .market-filter-rail{flex:1;min-width:0;padding:1px 0}
 #market .market-filter-rail>select,#market .market-filter-rail>.filter-picker-trigger,#market .market-filter-rail>button{flex:0 0 auto;width:auto;min-width:78px;max-width:160px;height:40px;font-size:12px;border-radius:12px;padding:8px 10px;white-space:nowrap}
-#market .market-nav button:active{scale:1!important;filter:none!important}
 </style><style id="market-compact-spacing">
 body:has(#market.active) .topbar.topbar{padding-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));padding-bottom:8px}
 body:has(#market.active) main{padding-top:9px}
@@ -560,8 +540,6 @@ body:has(#market.active) main{padding-top:9px}
 #market button#tb-stats{min-height:26px;margin-bottom:8px}
 #market .market-feature{min-height:54px;padding:8px;gap:8px;margin-bottom:9px}
 #market .market-feature button{padding:6px 8px}
-#market .market-nav{margin-bottom:9px}
-#market .market-nav button{min-height:34px;padding:6px 3px;font-size:12px}
 #market #live-activity{padding:9px 11px;margin-bottom:8px}
 #market .tools{margin:8px 0 6px;gap:6px}
 #market .tools .search{height:40px;font-size:13px}
@@ -591,12 +569,8 @@ body:has(#profile.active) #profile{padding-top:max(calc(15cqw + var(--safe)),cal
 #sell .sell-summary{margin:8px 0;padding:11px 8px}
 #sell .sell-summary strong{font-size:18px}
 #sell .sell-deposit{min-height:38px;margin:6px 0}
-#sell .sell-tabs{margin:9px 0}
-#sell .sell-tabs button{min-height:34px;padding:6px 3px;font-size:12px}
 #profile .profile-stats{gap:3cqw}
 #profile .profile-stat{min-height:max(44px,13cqw)}
-#profile .profile-shortcuts{gap:2.5cqw;margin:3cqw 0}
-#profile .profile-shortcut{height:max(44px,15.5cqw);font-size:min(3.3cqw,15px)}
 #profile .profile-invite{padding-block:10px}
 #profile :is(#portfolio,#invite-info,.profile-expand){padding:10px;margin-block:9px}
 body:has(#profile.active) .topbar .settings-button{width:36px;height:36px;min-width:36px;min-height:36px}
@@ -610,8 +584,8 @@ body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
 body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style>
-<link rel="stylesheet" href="/controls.css?v=2">
-<link rel="stylesheet" href="/storage.css?v=2">
+<link rel="stylesheet" href="/controls.css?v=3">
+<link rel="stylesheet" href="/storage.css?v=3">
 <style id="gembay-splash">
 html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer,#deposit-modal),
 html.gem-splash-active dialog,html.gem-splash-active dialog::backdrop{visibility:hidden}
@@ -731,7 +705,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <div id="ton-sheet" data-view="deposit">
     <header><span>Available balance</span><button aria-label="Close" onclick="closeDeposit()">×</button></header>
     <div class="ton-total"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#159eeb"/><path d="M7 10 Q6 8 9 8 H23 Q26 8 25 10 L16 25 Z M16 8V25" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg><strong id="wallet-total">— TON</strong></div>
-    <div class="ton-switch">
+    <div class="ton-switch gb-switch">
       <button data-mode="deposit" onclick="walletView('deposit')">Deposit</button>
       <button data-mode="withdraw" onclick="walletView('withdraw')">Withdraw</button>
       <button data-mode="history" onclick="walletView('history')">History</button>
@@ -780,7 +754,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <section class="page active" id="market">
     <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="GemBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-giveaway" onclick="openClub('home')"><span class="promo-copy"><strong>GEMBAY GIVEAWAY</strong><small>Discover the TimelessBook prize ›</small></span><svg class="giveaway-art" viewBox="10 0 90 70" aria-hidden="true"><defs><linearGradient id="promo-gold" x2=".8" y2="1"><stop stop-color="#fff4bf"/><stop offset=".48" stop-color="#eab74f"/><stop offset="1" stop-color="#94601f"/></linearGradient><radialGradient id="promo-halo"><stop stop-color="#ffc858" stop-opacity=".5"/><stop offset="1" stop-color="#ffc858" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="38" r="35" fill="url(#promo-halo)"/><g class="giveaway-float"><path d="M30 33 60 25 82 34 53 44Z" fill="#ffe5a3"/><path d="M30 33 53 44 53 64 30 52Z" fill="url(#promo-gold)"/><path d="M53 44 82 34 82 54 53 64Z" fill="#b77d2d"/><path d="M40 30 64 40 64 60 59 62 59 42 35 31Z" fill="#fff0b0"/><g class="giveaway-lid"><path d="M27 28 60 19 85 29 53 40Z" fill="#ffe8ac"/><path d="M27 28 53 40 53 45 27 33Z" fill="#d6a03e"/><path d="M53 40 85 29 85 34 53 45Z" fill="#ad7426"/><path d="M52 30C34 27 36 10 46 15C52 18 54 25 54 30C60 12 75 13 72 22C70 28 61 30 54 30Z" fill="none" stroke="#ffdf83" stroke-width="4"/></g><g class="giveaway-prize"><rect x="47" y="14" width="17" height="22" rx="3" fill="#70492a" stroke="#ffe0a0"/><path d="M51 17V33M55 21h5M55 25h5" stroke="#f8d77b" stroke-width="1.5"/></g></g><g class="giveaway-sparks" stroke="#ffdfa0" stroke-linecap="round" stroke-width="1.6"><path d="M18 17h8m-4-4v8M85 10h8m-4-4v8M91 49h6m-3-3v6M17 49h6m-3-3v6M70 7h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-elite" onclick="document.getElementById('tier-dialog').showModal()"><span class="promo-copy"><small class="elite-kicker">GEMBAY ELITE</small><strong>LEVEL UP</strong><small>Trade more. Fees from 1.2% ›</small></span><svg class="elite-art" viewBox="0 0 110 72" aria-hidden="true"><defs><radialGradient id="elite-halo"><stop stop-color="#70bfff" stop-opacity=".6"/><stop offset="1" stop-color="#70bfff" stop-opacity="0"/></radialGradient></defs><ellipse cx="55" cy="36" rx="53" ry="36" fill="url(#elite-halo)"/><g class="elite-float"><g class="elite-rank elite-rank-0" style="--rank-color:#cd9160"><circle cx="55" cy="29" r="23" fill="#cd9160" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cd9160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cd9160">BRONZE</text></g><g class="elite-rank elite-rank-1" style="--rank-color:#c5d5e5"><circle cx="55" cy="29" r="23" fill="#c5d5e5" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5d5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield-check"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#c5d5e5">SILVER</text></g><g class="elite-rank elite-rank-2" style="--rank-color:#ffce54"><circle cx="55" cy="29" r="23" fill="#ffce54" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffce54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="award"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#ffce54">GOLD</text></g><g class="elite-rank elite-rank-3" style="--rank-color:#5debd9"><circle cx="55" cy="29" r="23" fill="#5debd9" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5debd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="gem"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#5debd9">PLATINUM</text></g><g class="elite-rank elite-rank-4" style="--rank-color:#55baff"><circle cx="55" cy="29" r="23" fill="#55baff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#55baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="diamond"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#55baff">DIAMOND</text></g><g class="elite-rank elite-rank-5" style="--rank-color:#cb85ff"><circle cx="55" cy="29" r="23" fill="#cb85ff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cb85ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="crown"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cb85ff">LEGEND</text></g></g><g class="elite-sparks" stroke="#bceaff" stroke-width="1.5" stroke-linecap="round"><path d="M13 18h8m-4-4v8M90 10h8m-4-4v8M92 51h8m-4-4v8M12 53h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-referral" onclick="openReferralPromo()"><span class="promo-copy"><small class="ref-kicker">GEMBAY REFERRAL</small><strong>INVITE &amp; EARN</strong><small>10% of eligible trading fees ›</small></span><svg class="referral-art" viewBox="0 0 110 72" aria-hidden="true"><defs><linearGradient id="ref-coin-gold" x2=".7" y2="1"><stop stop-color="#d0ffe7"/><stop offset=".45" stop-color="#62e4b5"/><stop offset="1" stop-color="#15926c"/></linearGradient><radialGradient id="ref-halo"><stop stop-color="#64ffc0" stop-opacity=".48"/><stop offset="1" stop-color="#64ffc0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="36" rx="54" ry="35" fill="url(#ref-halo)"/><g class="ref-coin ref-coin-0"><circle cx="37" cy="26" r="18" fill="#106d51"/><circle cx="35" cy="23" r="18" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="35" cy="23" r="15" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M26 17h18l-9 17Z M35 17v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-1"><circle cx="81" cy="27" r="16" fill="#106d51"/><circle cx="79" cy="24" r="16" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="79" cy="24" r="13" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M70 18h18l-9 17Z M79 18v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-2"><circle cx="63" cy="52" r="19" fill="#106d51"/><circle cx="61" cy="49" r="19" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="61" cy="49" r="16" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M52 43h18l-9 17Z M61 43v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-sparks" stroke="#d2ffe6" stroke-width="1.5" stroke-linecap="round"><path d="M9 15h8m-4-4v8M94 7h8m-4-4v8M99 49h8m-4-4v8M18 55h6m-3-3v6"/></g></svg></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="GemBay Giveaway" aria-pressed="true"></button><button type="button" aria-label="GemBay Elite Level Up" aria-pressed="false"></button><button type="button" aria-label="GemBay Referral Invite and Earn" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false"></button></div></div></div>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
-    <div class="market-nav-row"><div class="market-nav">
+    <div class="market-nav-row"><div class="market-nav gb-switch">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
       <button id="switch-bids" onclick="marketTab('bids')">Offers</button>
       <button id="switch-board" onclick="marketTab('board')">Top 100</button>
@@ -844,11 +818,11 @@ window.gemBayRevealed = new Promise(resolve => {
     </div>
     <div id="gift-storage" hidden>
       <section id="storage-gifts">
-        <div class="storage-switch" role="group" aria-label="Listing status">
+        <div class="storage-switch gb-switch" role="group" aria-label="Listing status">
           <button id="storage-unlisted" aria-pressed="true" onclick="storageListing(false)">Unlisted <span id="storage-count">0</span></button>
           <button id="storage-listed" aria-pressed="false" onclick="storageListing(true)">Listed <span id="storage-listed-count">0</span></button>
         </div>
-        <div class="storage-actions" role="group" aria-label="Gift actions">
+        <div class="storage-actions gb-actions" role="group" aria-label="Gift actions">
           <button id="add-gift" aria-controls="gift-help" aria-haspopup="dialog" aria-expanded="false" onclick="toggleGiftHelp(true)"><i data-lucide="circle-plus"></i>Add</button>
           <button onclick="pickStoredGift('withdraw')" aria-haspopup="dialog"><i data-lucide="arrow-up-from-line"></i>Withdraw</button>
           <button onclick="pickStoredGift('share')" aria-haspopup="dialog"><i data-lucide="send"></i>Share</button>
@@ -902,14 +876,14 @@ window.gemBayRevealed = new Promise(resolve => {
         <div class="deposit-hero" aria-hidden="true">
           <div class="deposit-route">
             <div class="route-from">
-              <img src="/gembay-gift.webp" width="64" height="64" alt="">
+              <plush-pepe></plush-pepe>
               <i data-lucide="wallet"></i><span id="deposit-origin">Gift</span>
             </div>
             <i data-lucide="chevron-right"></i>
             <div><img src="/gembay-sapphire.webp" width="64" height="64" alt=""><span>GemBay</span></div>
           </div>
         </div>
-        <div class="storage-switch" role="group" aria-label="Gift source">
+        <div class="storage-switch gb-switch" role="group" aria-label="Gift source">
           <button aria-pressed="true" aria-controls="source-telegram" onclick="giftSource('telegram')"><i data-lucide="send"></i>Telegram</button>
           <button aria-pressed="false" aria-controls="source-blockchain" onclick="giftSource('blockchain')"><i data-lucide="link"></i>Blockchain</button>
         </div>
@@ -950,7 +924,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <div class="action-card sell-summary"><div><small>Available to sell</small><strong id="sell-available">—</strong></div><div><small>Active listings</small><strong id="sell-listed">—</strong></div><div><small>Trading fee</small><strong id="sell-current-fee">—</strong></div></div>
     <button class="buy-button sell-deposit" onclick="byId('storage-tab').click();openSellDeposit()"><i data-lucide="plus"></i> Deposit Gift</button>
     <p id="gift-instructions" hidden></p>
-    <div class="sell-tabs"><button class="category active" id="sell-ready-tab" onclick="setSellMode('ready')">Available</button><button class="category" id="sell-listed-tab" onclick="setSellMode('listed')">Listed</button><button class="category" id="sell-locked-tab" onclick="setSellMode('locked')">Locked</button></div>
+    <div class="sell-tabs gb-switch"><button class="category active" id="sell-ready-tab" aria-pressed="true" onclick="setSellMode('ready')">Available</button><button class="category" id="sell-listed-tab" aria-pressed="false" onclick="setSellMode('listed')">Listed</button><button class="category" id="sell-locked-tab" aria-pressed="false" onclick="setSellMode('locked')">Locked</button></div>
     <p id="sell-status" class="status" role="status">Loading gifts…</p>
     <button id="bulk-open" class="buy-button sell-deposit" onclick="openBulkSell()" hidden>Bulk Sell</button><div id="tb-loading-sell" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div class="market-grid" id="sell-grid"></div>
   </section>
@@ -993,7 +967,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
   </button>
   
-  <div class="profile-shortcuts">
+  <div class="profile-shortcuts gb-actions">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
     <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
@@ -1108,7 +1082,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <script src="/admin.js?v=5supportcard"></script><script src="/support-inbox.js?v=2"></script>
   <script src="/insights.js?v=17"></script>
   <script src="/exchange.js?v=17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=17"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
 const gifts = [];
@@ -2050,7 +2024,15 @@ async function refreshGifts() {
 }
 let sellMode='ready',sellDepositPending=false;
 function openSellDeposit(){sellDepositPending=true;if(!byId('gift-storage').hidden){sellDepositPending=false;toggleGiftHelp(true);}}
-function setSellMode(mode){sellMode=mode;for(const key of ['ready','listed','locked'])byId('sell-'+key+'-tab').classList.toggle('active',key===mode);renderSell();}
+function setSellMode(mode){
+  sellMode=mode;
+  for(const key of ['ready','listed','locked']){
+    const tab=byId('sell-'+key+'-tab');
+    tab.classList.toggle('active',key===mode);
+    tab.setAttribute('aria-pressed',String(key===mode));
+  }
+  renderSell();
+}
 function renderSell(){
  const grid=byId('sell-grid');grid.replaceChildren();
  const ready=storedGifts.filter(g=>giftState(g)==='stored'),listed=storedGifts.filter(g=>giftState(g)==='listed'),locked=storedGifts.filter(g=>giftState(g)==='locked');
@@ -2272,7 +2254,7 @@ async function loadTradingControl(next){
 }
 </script><dialog id="club" aria-labelledby="club-title">
 <header><div><small>GEMBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
-<div id="club-tabs"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
+<div id="club-tabs" class="gb-switch"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
 </dialog>
 <script src="/club.js?v=5"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
@@ -2461,11 +2443,6 @@ function openReferralPromo(){
 #profile .profile-stat-icon svg{width:19px;height:19px;filter:none;color:#b5ecff}
 #profile .profile-stat strong{font-size:clamp(13px,4cqw,18px);line-height:1.15;overflow-wrap:anywhere}
 #profile .profile-stat small{font-size:11px;color:#a9c6d8;margin-top:3px}
-#profile .profile-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-#profile .profile-shortcut{height:64px;min-height:64px;border-radius:15px;padding:6px 3px;gap:5px;box-shadow:inset 0 1px 2px #b7efff24,0 3px 9px #0002}
-#profile .profile-shortcut svg{width:23px;height:23px;color:#9ce2f2;filter:none}
-#profile .profile-shortcut strong{font-size:clamp(10px,3.1cqw,13px);font-weight:600;white-space:nowrap}
-#profile .profile-shortcut[aria-expanded=true]{background-color:#0b495a!important;border-color:#75d2e680!important}
 #profile .profile-club-row{margin:9px 0}
 #profile .profile-club-row button,#profile button.profile-invite,#profile #admin-panel:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border-radius:15px;padding:9px 11px;text-align:left;box-shadow:inset 0 1px 2px #b7efff24,0 3px 9px #0002}
 #profile .profile-club-copy,#profile button.profile-invite>div{flex:1;min-width:0;display:grid;gap:3px}
