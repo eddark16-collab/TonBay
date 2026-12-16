@@ -513,3 +513,25 @@ body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg {
 /* Shared refresh motion: rotate only the icon, never the button or its label. */
 .gb-refresh-icon{display:inline-block;flex:none;width:18px;height:18px;vertical-align:middle;transform-origin:center;transform-box:fill-box}
 @media(prefers-reduced-motion:no-preference){button.gb-refresh-running :is(.lucide-refresh-cw,.lucide-refresh-ccw,.gb-refresh-icon,[data-lucide="refresh-cw"],[data-lucide="refresh-ccw"]){animation:gb-refresh-turn 650ms linear 1 both!important}@keyframes gb-refresh-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}}
+
+/* One refresh control style across all GemBay screens. */
+:is(main,dialog,#ton-sheet) button.gb-refresh-control{
+ --fill:#203043;--edge:#91b8ed38;--depth:inset 0 1px #e4f4ff0b,0 2px 5px #0209171f;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:40px;border-radius:999px!important;color:#aad8ff!important;
+ box-sizing:border-box;vertical-align:middle;
+}
+:is(#storage,#activity,#admin) :is(#storage-refresh,.gb-activity-refresh,#admin-refresh){
+ display:grid!important;place-items:center;flex:0 0 40px!important;
+ width:40px!important;min-width:40px!important;max-width:40px!important;
+ height:40px!important;min-height:40px!important;max-height:40px!important;
+ margin:0 0 0 auto!important;padding:0!important;border-radius:50%!important;
+ color:#aad8ff!important;align-self:center;
+}
+:is(#storage,#activity) .storage-heading,#admin .admin-header{
+ min-height:44px;align-items:center;margin-left:0!important;margin-right:0!important;
+}
+:is(#storage,#activity,#admin) :is(#storage-refresh,.gb-activity-refresh,#admin-refresh) svg,
+:is(main,dialog,#ton-sheet) button.gb-refresh-control :is(.lucide-refresh-cw,.lucide-refresh-ccw,.gb-refresh-icon){
+ width:18px!important;height:18px!important;flex:0 0 18px;transform-origin:center;transform-box:fill-box;
+}
