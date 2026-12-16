@@ -63,10 +63,6 @@ module.exports=async(req,res)=>{
 
   const {initData,action,id,offer,nano,ref}=req.body || {};
   if(action==='reserveTick')return require('../lib/trust').reserveTick(req.body.ticket,res);
-  if(action==='translateInvite') {
-    try{return await require('../lib/trust').translateInvite(req.body.ticket,res)}
-    catch{return res.status(502).json({error:'Edit failed.'})}
-  }
   if(action==='inviteOnce')return require('../lib/trust').postInvite(null,req.body.ticket,res);
   if(action==='alertTick') return require('../lib/marketplace').alertTick(req.body.ticket,res,transferError);
   const uid=verify(initData)?.id;
