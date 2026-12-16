@@ -311,8 +311,31 @@ function storageEmpty(parent,heading,copy,label,action){
   const empty=adminNode(parent,'div','');
   empty.className='storage-empty';
   const pepe=document.createElement('plush-pepe');
-  pepe.setAttribute('interactive','');
-  empty.append(pepe);
+  const tap=document.createElement('button');
+  tap.type='button';
+  tap.className='pepe-touch-target';
+  tap.setAttribute('aria-label','Play with Plush Pepe');
+  tap.append(pepe);
+  empty.append(tap);
+  tap.addEventListener('click',()=>{
+    tap.classList.remove('pepe-pop');
+    void tap.offsetWidth;
+    tap.classList.add('pepe-pop');
+    clearTimeout(tap.pepeTimer);
+    tap.querySelector('.pepe-hearts')?.remove();
+    const hearts=document.createElement('span');
+    hearts.className='pepe-hearts';hearts.setAttribute('aria-hidden','true');
+    for(let i=0;i<5;i++){
+      const heart=document.createElement('b');heart.textContent=i%2?'✦':'♥';
+      heart.style.setProperty('--angle',i*72+'deg');
+      heart.style.setProperty('--dx',Math.cos(i*2*Math.PI/5)*65+'px');
+      heart.style.setProperty('--dy',Math.sin(i*2*Math.PI/5)*65+'px');
+      hearts.append(heart);
+    }
+    tap.append(hearts);
+    tap.pepeTimer=setTimeout(()=>{tap.classList.remove('pepe-pop');hearts.remove()},850);
+    try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch{}
+  });
   adminNode(empty,'strong',heading);
   adminNode(empty,'p',copy);
   const button=adminNode(empty,'button',label,action);
