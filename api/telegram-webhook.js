@@ -15,6 +15,16 @@ module.exports = async (req, res) => {
 
   const update = req.body || {};
 
+  if(update.message||update.callback_query||update.my_chat_member){
+    try{
+      if(update.my_chat_member)await require('../lib/bot-jobs').membership(update.my_chat_member);
+      else await require('../lib/bot').handle(update);
+      return res.json({ok:true});
+    }catch{
+      return res.status(503).json({error:'Bot temporarily unavailable.'});
+    }
+  }
+
   if (update.business_connection) {
     const connection = update.business_connection;
 

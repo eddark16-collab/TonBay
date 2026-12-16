@@ -37,7 +37,7 @@ async function run(ticket){
  assert.equal(await run(original),401);
  assert.equal(inspected[0].transferable,false);
  assert.equal(inspected[0].rarities.symbolRarity,3);
- assert.deepEqual(messages,[{chat_id:7,text:'TonBay · Test only'}]);
+ assert.deepEqual(messages,[{chat_id:7,text:'GemBay · Test only'}]);
  locked=false;valid=randomUUID();
  assert.equal(await run(valid),200);
  assert.equal(inspected[1].transferable,true);

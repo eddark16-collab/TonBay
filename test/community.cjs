@@ -25,6 +25,6 @@ const {community,flush}=require('../lib/community');
  assert.equal(hub.feeBps,200);assert.equal(hub.volume,'0');
  assert.equal(hub.link,'https://t.me/TestBot?startapp=ref_'+code);
  await flush();await flush();
- assert.deepEqual(delivered,[{chat_id:12,text:'TonBay · test'}]);
+ assert.deepEqual(delivered,[{chat_id:12,text:'GemBay · test'}]);
  console.log('Invitations and alerts OK');
 })();
