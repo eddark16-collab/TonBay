@@ -374,7 +374,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 #ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
 #ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
-<link rel="stylesheet" href="/admin.css?v=6supportcard">
+<link rel="stylesheet" href="/admin.css?v=7simple">
 <link rel="stylesheet" href="/insights.css?v=2">
 
 <style>
@@ -702,7 +702,7 @@ window.gemBayRevealed = new Promise(resolve => {
     
     <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><span class="tier-badge"><i data-lucide="shield"></i></span><span><strong id="header-tier-value">—</strong></span></button>
   </div>
-  <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/gembay-sapphire.webp" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button><button type="button" id="header-admin" class="balance" hidden aria-label="Admin panel" title="Admin panel" onclick="showPage('admin',byId('profile-tab'))"><i data-lucide="shield-check"></i></button>
+  <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/gembay-sapphire.webp" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button><button type="button" id="header-admin" class="balance" hidden aria-label="Admin panel" title="Admin panel" onclick="showPage('admin',byId('profile-tab'))"><i data-lucide="shield-check"></i><span id="header-admin-count" class="admin-ticket-badge" hidden></span></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
@@ -1021,8 +1021,12 @@ window.gemBayRevealed = new Promise(resolve => {
       <button class="category" id="admin-refresh" aria-label="Refresh admin panel" onclick="loadAdmin()"><i data-lucide="refresh-cw"></i></button>
     </header>
 
-    <div id="admin-overview"><button class="category" id="gb-channel-link" onclick="openStudio('channel')">Channel posts · @tonbaynews</button><button id="tb-seller-admin" onclick="trustPanel('review')">Sellers &amp; launch <span>Review ›</span></button><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>GEMBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
-      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
+    <section id="admin-support-card" aria-label="Customer support">
+      <h2>Customer Support</h2>
+      <button class="support-card-button" type="button" onclick="adminView('support')"><span class="support-card-icon"><i data-lucide="headset"></i></span><span class="support-card-copy"><strong>Support Inbox</strong><small>Manage customer tickets</small></span><span id="admin-support-count" class="admin-ticket-badge" hidden></span><i data-lucide="chevron-right"></i></button>
+    </section>
+<div id="admin-overview">
+<h2 class="admin-section-label">Operations</h2><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
         </button>
@@ -1036,10 +1040,15 @@ window.gemBayRevealed = new Promise(resolve => {
           <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
         </button>
       </nav>
-      
-    </div>
-
-    <details id="admin-reserves" class="admin-list">
+<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
+<h2 class="admin-section-label">Management</h2>
+<nav class="admin-list admin-menu" aria-label="Management">
+<button id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i> Channel posts <span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
+<button id="tb-seller-admin" onclick="trustPanel('review')"><i data-lucide="badge-check"></i> Sellers &amp; launch <span>Review</span><i data-lucide="chevron-right"></i></button>
+<button onclick="openClub('admin')"><i data-lucide="message-square"></i> Beta &amp; feedback <span></span><i data-lucide="chevron-right"></i></button>
+<button onclick="openClub('campaign')"><i data-lucide="gift"></i> News &amp; giveaway <span></span><i data-lucide="chevron-right"></i></button>
+</nav></div>
+<details id="admin-reserves" class="admin-list">
       <summary><i data-lucide="shield-check"></i> TON reserves <span id="admin-coverage" role="status"></span><i data-lucide="chevron-down"></i></summary>
       <div id="admin-backing"></div><p id="tb-monitor" role="status"></p>
       <div class="panel" style="margin-top:12px"><strong>Platform Revenue</strong><div id="admin-revenue" aria-live="polite">Checking revenue…</div></div>
@@ -1049,10 +1058,7 @@ window.gemBayRevealed = new Promise(resolve => {
       <h2>All time <span id="admin-sales"></span></h2>
       <div id="admin-summary"></div>
     </div>
-    <section id="admin-support-card" aria-label="Customer support">
-      <h2>Customer Support</h2>
-      <button class="support-card-button" type="button" onclick="adminView('support')"><span class="support-card-icon"><i data-lucide="headset"></i></span><span class="support-card-copy"><strong>Support Inbox</strong><small>Manage customer tickets</small></span><i data-lucide="chevron-right"></i></button>
-    </section>
+    
     <div id="admin-payouts" hidden></div>
     <div id="admin-users" hidden>
       <form id="admin-search" onsubmit="searchAdmin(event)">
@@ -1108,7 +1114,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <div id="gb-studio-body"></div>
   </dialog>
   <script src="/panels.js?v=11tonshared"></script>
-  <script src="/admin.js?v=6sheets"></script><script src="/support-inbox.js?v=4"></script>
+  <script src="/admin.js?v=7simple"></script><script src="/support-inbox.js?v=5count"></script>
   <script src="/insights.js?v=19"></script>
   <script src="/exchange.js?v=19"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=glow9"></script>
@@ -1557,6 +1563,7 @@ async function refreshBalance() {
   const state = await depositApi({action:'state'});
   byId('admin-panel').hidden=!state.admin;
   byId('header-admin').hidden=!state.admin;
+  window.refreshAdminTicketCount?.();
   window.tierAdmin=state.admin===true;
   window.renderMemberTier?.(window.tierVolume);
   if(!state.admin && byId('admin').classList.contains('active')) byId('profile-tab').click();

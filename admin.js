@@ -12,7 +12,8 @@ function adminView(view){
   }[view];
   const header=byId('admin').querySelector('.admin-header');
   header.parentElement.querySelector(':scope > .gem-banner')?.remove();
-  if(illustration)header.after(GemSheets.route(...illustration));
+  // Compact admin navigation: no decorative banner.
+  window.refreshAdminTicketCount?.(true);
   byId('admin-title').textContent=adminTitles[view];
   byId('admin-back').setAttribute('aria-label',overview?'Back to profile':'Back to admin panel');
   for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;
@@ -201,6 +202,7 @@ async function adminReserves(version){
 async function loadAdmin(){
   if(byId('admin-panel').hidden || !byId('admin').classList.contains('active')) return;
   if(byId('admin').dataset.view==='support')return window.loadSupportInbox?.();
+  window.refreshAdminTicketCount?.(true);
   const version=++adminLoad;
   const status=byId('admin-status');
   status.textContent='Updating…';

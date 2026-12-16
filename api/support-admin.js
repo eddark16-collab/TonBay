@@ -34,6 +34,14 @@ module.exports=async(req,res)=>{
    const rows=await db('gb_support_tickets?uid=eq.'+who+'&select=id,category,status,updated,body&order=updated.desc,id.desc&limit=21&offset='+offset);
    return res.json({tickets:rows.slice(0,20),more:rows.length>20});
  }
+ if(b.action==='count'){
+   const key=process.env.SUPABASE_SERVICE_ROLE_KEY;
+   const response=await fetch(process.env.SUPABASE_URL+'/rest/v1/gb_support_tickets?status=eq.open&select=id',{method:'HEAD',headers:{apikey:key,Authorization:'Bearer '+key,Prefer:'count=exact'},signal:AbortSignal.timeout(8000)});
+   const range=response.headers.get('content-range')||'';
+   const total=range.match(/\/(\d+)$/);
+   if(!response.ok||!total)throw Error('Count unavailable');
+   return res.json({count:Number(total[1])});
+ }
  if(b.action==='list'){
    const status=['open','answered','closed'].includes(b.status)?b.status:'open';
    const filter=['normal','high','urgent'].includes(b.priority)?'&priority=eq.'+b.priority:'';

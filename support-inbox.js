@@ -14,6 +14,26 @@
    if(!r.ok)throw Error(result.error||'Support unavailable.');
    return result;
  }
+ let countBusy=false,lastCount=0;
+ window.refreshAdminTicketCount=async(force=false)=>{
+   const header=byId('header-admin'),badge=byId('header-admin-count'),card=byId('admin-support-count');
+   if(!header||!badge||!card)return;
+   if(byId('admin-panel').hidden){badge.hidden=card.hidden=true;return;}
+   if(document.hidden||countBusy||(!force&&Date.now()-lastCount<20000))return;
+   countBusy=true;
+   try{
+     const data=await request({action:'count'});
+     if(byId('admin-panel').hidden||!Number.isSafeInteger(data.count)||data.count<0)return;
+     const count=data.count;
+     badge.textContent=count>99?'99+':String(count);
+     card.textContent=count+' open';
+     badge.hidden=card.hidden=count===0;
+     header.setAttribute('aria-label',count?'Admin panel, '+count+' open tickets':'Admin panel');
+     lastCount=Date.now();
+   }catch{}finally{countBusy=false}
+ };
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.refreshAdminTicketCount(true)});
+ setInterval(()=>window.refreshAdminTicketCount(),30000);
  function inbox(root,staff){
    let version=0,status='open',offset=0,priority='',search='',photoUrl;
    const alive=v=>v===version&&root.isConnected;
@@ -39,7 +59,7 @@
    }
    async function list(){
      clear();const v=version;
-     if(staff)filters();
+     if(staff){filters();window.refreshAdminTicketCount(true)}
      else{
        button(root,'New ticket',compose,'buy-button gb-wide');
        button(root,'Attach a screenshot via @GemBaySbot',()=>{
@@ -143,6 +163,7 @@
          busy=back.disabled=actions.disabled=true;msg.textContent='Saving…';
          try{
            const r=await request({action,id,answer:writing?answer.value:undefined,priority:level,requestId,revision:t.revision});
+           if(staff)window.refreshAdminTicketCount(true);
            if(alive(v))await view(id,r.duplicate?'Already saved.':r.delivered===false?'Saved. Telegram delivery not confirmed.':'Saved.',action==='priority'?answer?.value:'');
          }catch(e){msg.textContent=e.message}finally{busy=back.disabled=actions.disabled=false}
        }

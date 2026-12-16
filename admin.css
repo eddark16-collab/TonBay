@@ -126,3 +126,22 @@ main:has(#admin.active) {
 #admin .support-card-copy strong{display:block;font-size:15px}
 #admin .support-card-copy small{margin-top:4px;font-weight:400}
 #admin .support-card-button>svg:last-child{width:16px;color:#90b6d3}
+
+/* Simple administrative overview, preserving all existing tools. */
+#admin .admin-section-label{font-size:13px;font-weight:650;color:#a9bfd6;margin:20px 3px 8px}
+#admin .admin-header{margin-bottom:16px}
+#admin .admin-list,#admin-summary>div{background:#1b2b3d;border:1px solid #9dc6f31b;box-shadow:none}
+#admin .admin-menu{margin:0 0 12px;padding:0 12px}
+#admin .admin-menu button{min-height:52px;box-shadow:none;background:none;border-radius:0}
+#admin .admin-menu button+button{border-top:1px solid #9dc6f31b}
+#admin .admin-menu svg:first-child{filter:none;color:#8ccaff}
+#admin #security-center{margin:0 0 12px;background:#1b2b3d;border:1px solid #9dc6f31b;border-radius:16px;padding:0 12px}
+#admin #admin-support-card{margin:0 0 18px}
+#admin #admin-support-card h2{font-size:13px;color:#a9bfd6;margin:0 3px 8px}
+#admin #admin-support-card .support-card-button{min-height:66px;background:#1b2b3d;border:1px solid #9dc6f31b;box-shadow:none;padding:10px 12px;border-radius:16px}
+#header-admin{position:relative}
+.admin-ticket-badge{background:#e64454;color:#fff;border-radius:99px;font-size:11px;font-weight:750;line-height:18px;min-width:18px;padding:0 5px;text-align:center;white-space:nowrap}
+.admin-ticket-badge[hidden]{display:none!important}
+#header-admin-count{position:absolute;right:-5px;top:-6px;border:2px solid #151e29;min-width:21px;line-height:17px;padding:0 4px}
+#admin #admin-support-count{color:white;flex:none}
+#admin .support-card-copy{flex:1}
