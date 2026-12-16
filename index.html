@@ -583,7 +583,8 @@ body:has(#market.active) main{padding-top:9px}
 </style><style id="global-compact-spacing">
 /* Match the compact Marketplace rhythm on every page. */
 body:not(:has(#market.active)):not(:has(#profile.active)) .topbar.topbar{padding-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));padding-bottom:8px}
-body:not(:has(#market.active)):not(:has(#profile.active)) main{padding-top:9px}
+body:not(:has(#market.active)):not(:has(#profile.active)):not(:has(#admin.active)) main{padding-top:9px}
+body:has(#admin.active) main{padding-top:max(100px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 20px));padding-bottom:calc(128px + env(safe-area-inset-bottom));}
 body:has(#profile.active){--header-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));--header-bottom:8px}
 body:has(#profile.active) #profile{padding-top:max(calc(15cqw + var(--safe)),calc(var(--header-top) + 44px))}
 :is(#storage,#sell,#settings,#admin) .page-title{font-size:25px;letter-spacing:-.5px;margin:4px 0}
