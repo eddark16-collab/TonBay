@@ -653,7 +653,13 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
   .splash-progress i{animation:none}
 }
 </style>
-</head>
+<style>
+#profile-tab .nav-profile-icon{position:relative;display:grid;place-items:center;width:24px;height:24px;flex:none}
+#profile-tab .nav-profile-icon svg{width:24px;height:24px}
+#profile-tab .nav-profile-icon img{width:24px;height:24px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
+#profile-tab .nav-profile-icon img[hidden],#profile-tab .nav-profile-icon.has-photo svg,#profile-tab .nav-profile-icon.has-photo i{display:none!important}
+#profile-tab.active .nav-profile-icon img{border-color:#fff;box-shadow:0 0 0 1px #82caff66}
+</style></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading GemBay">
   <div class="splash-brand" aria-hidden="true">
@@ -746,7 +752,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </button>
 
   <button id="profile-tab" class="tab" onclick="showPage('profile',this)">
-    <i data-lucide="user-round"></i>
+    <span class="nav-profile-icon" aria-hidden="true"><i data-lucide="user-round"></i><img id="nav-profile-avatar" alt="" hidden></span>
     <span>Profile</span>
   </button>
 </nav>
@@ -1668,6 +1674,10 @@ if (tg) {
   for (const id of ['header-avatar','profile-avatar']) byId(id).onerror=function(){this.onerror=null;this.src='/gembay-sapphire.webp'};
   document.getElementById('header-avatar').src = user.photo_url;
   document.getElementById('profile-avatar').src = user.photo_url;
+  const navAvatar=byId('nav-profile-avatar');
+  navAvatar.onload=()=>{navAvatar.hidden=false;navAvatar.parentElement.classList.add('has-photo')};
+  navAvatar.onerror=()=>{navAvatar.hidden=true;navAvatar.parentElement.classList.remove('has-photo')};
+  navAvatar.src=user.photo_url;
 }
   }
 }
