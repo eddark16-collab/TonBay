@@ -191,7 +191,7 @@ window.GemSheets=(()=>{
      const ready=typeof tbFirstGiftRead!=='undefined'&&tbFirstGiftRead&&marketReady;
      const count=storedGifts.length;
      const listed=storedGifts.filter(g=>giftState(g)==='listed').length;
-     body.append(metric('Present','Total gifts',ready?String(count):'—',ready?'Your GemBay Storage':'Storage status').panel);
+     body.append(metric('Gift','Total gifts',ready?String(count):'—',ready?'Your GemBay Storage':'Storage status').panel);
      const summary=el('div','gem-gift-summary');
      if(ready){
        for(const [label,value] of [['Unlisted',count-listed],['Listed',listed]]){
