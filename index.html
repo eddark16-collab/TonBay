@@ -966,9 +966,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
-  <button id="admin-panel" class="deposit-action" hidden onclick="showPage('admin',byId('profile-tab'))">
-    <i data-lucide="shield-check"></i> Admin panel <i data-lucide="chevron-right"></i>
-  </button>
+  <span id="admin-panel" hidden aria-hidden="true"></span>
   
   <div class="profile-shortcuts gb-actions">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
