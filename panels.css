@@ -293,3 +293,15 @@ dialog.gem-sheet.gem-fixed[open]:not(#gb-studio,#gift-inspector),
 :is(dialog.storage-sheet,#ton-sheet).gb-sheet-dragging{animation:none!important;transition:none!important;transform:translate3d(0,var(--gb-sheet-y,0px),0)!important;will-change:transform}
 :is(dialog.storage-sheet,#ton-sheet).gb-sheet-settling{animation:none!important;transition:transform .23s cubic-bezier(.2,.75,.25,1)!important;transform:translate3d(0,var(--gb-sheet-y,0px),0)!important;will-change:transform}
 @media(prefers-reduced-motion:reduce){:is(dialog.storage-sheet,#ton-sheet).gb-sheet-settling{transition:none!important}}
+
+/* Compositor-friendly sheet motion with matched backdrop fade. */
+:is(dialog.storage-sheet,#ton-sheet).gb-sheet-settling{
+ transition:transform var(--gb-sheet-duration,320ms) cubic-bezier(.22,.8,.24,1)!important;
+}
+dialog.storage-sheet:is(.gb-sheet-dragging,.gb-sheet-settling)::backdrop{
+ background:rgb(3 9 21 / calc(.71 * var(--gb-sheet-dim,1)));
+ backdrop-filter:blur(calc(5px * var(--gb-sheet-dim,1)));
+ animation:none!important;
+}
+dialog.storage-sheet.gb-sheet-settling::backdrop{transition:background var(--gb-sheet-duration,320ms) ease-out,backdrop-filter var(--gb-sheet-duration,320ms) ease-out}
+@media(prefers-reduced-motion:reduce){dialog.storage-sheet.gb-sheet-settling::backdrop{transition:none!important}}

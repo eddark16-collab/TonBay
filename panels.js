@@ -76,35 +76,45 @@ window.GemSheets=(()=>{
    swipeSheets.add(sheet);
    if(!swipeObserver){swipeObserver=new MutationObserver(syncSwipes);swipeObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','style']})}
    head.classList.add('gb-drag-handle');
-   let drag=null,settling=false,timer;
+   let drag=null,settling=false,timer,frame=0;
+   const paint=y=>{sheet.style.setProperty('--gb-sheet-y',y+'px');sheet.style.setProperty('--gb-sheet-dim',String(Math.max(0,1-y/Math.max(1,sheet.offsetHeight))))};
    const reset=()=>{
-     clearTimeout(timer);drag=null;settling=false;
+     clearTimeout(timer);cancelAnimationFrame(frame);frame=0;drag=null;settling=false;
      sheet.classList.remove('gb-sheet-dragging','gb-sheet-settling');
-     sheet.style.removeProperty('--gb-sheet-y');
+     sheet.style.removeProperty('--gb-sheet-y');sheet.style.removeProperty('--gb-sheet-dim');sheet.style.removeProperty('--gb-sheet-duration');
    };
    const opened=()=>sheet.tagName==='DIALOG'?sheet.open:backdrop.style.display==='flex';
    function begin(x,y,id){
      if(settling||!opened())return false;
-     drag={x,y,id,dy:0,started:performance.now()};
+     drag={x,y,id,dy:0,velocity:0,lastY:y,lastTime:performance.now(),started:performance.now()};
      sheet.classList.add('gb-sheet-dragging');
-     sheet.style.setProperty('--gb-sheet-y','0px');
+     paint(0);
      return true;
    }
    function move(x,y){
      if(!drag)return;
-     drag.dy=Math.max(0,y-drag.y);
-     sheet.style.setProperty('--gb-sheet-y',drag.dy+'px');
+     const now=performance.now(),dt=Math.max(1,now-drag.lastTime);
+     drag.velocity=.65*drag.velocity+.35*(y-drag.lastY)/dt;
+     drag.lastY=y;drag.lastTime=now;
+     const distance=y-drag.y;
+     drag.dy=distance>=0?distance:Math.max(-18,distance*.15);
+     if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(drag)paint(drag.dy)});
    }
    function finish(cancel=false){
      if(!drag)return;
-     const {dy,started}=drag;drag=null;
-     const dismiss=!cancel&&(dy>Math.min(110,sheet.offsetHeight*.25)||dy>42&&dy/Math.max(1,performance.now()-started)>.55);
+     const {dy,velocity,lastTime}=drag;drag=null;
+     cancelAnimationFrame(frame);frame=0;paint(dy);
+     const speed=performance.now()-lastTime<100?Math.max(0,velocity):0;
+     const dismiss=!cancel&&(dy>Math.min(110,sheet.offsetHeight*.25)||dy>32&&speed>.55);
+     const duration=dismiss?Math.round(Math.max(180,Math.min(340,(sheet.offsetHeight-dy)/Math.max(1.6,speed)))):320;
      settling=true;
      sheet.classList.remove('gb-sheet-dragging');
      sheet.classList.add('gb-sheet-settling');
-     sheet.style.setProperty('--gb-sheet-y',dismiss?(sheet.offsetHeight+32)+'px':'0px');
+     sheet.style.setProperty('--gb-sheet-duration',duration+'ms');
+     void sheet.offsetWidth;
+     paint(dismiss?sheet.offsetHeight+32:0);
      const done=()=>{if(dismiss&&opened())close();reset()};
-     timer=setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:240);
+     timer=setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration+25);
    }
    head.addEventListener('pointerdown',e=>{
      if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||e.target.closest('button,input,a,select,textarea'))return;
