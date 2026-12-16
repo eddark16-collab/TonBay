@@ -374,3 +374,15 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
   @keyframes sheet-rise { from { transform: translateY(50px); opacity: 0; } }
   @keyframes storage-appear { from { transform: translateY(4px); opacity: .3; } }
 }
+
+/* Interactive mascot in Storage empty states. The guide mascot stays decorative. */
+.storage-empty plush-pepe[interactive]{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate;outline-offset:6px;border-radius:24px}
+.storage-empty plush-pepe[interactive]::before{content:'';position:absolute;inset:16% 6% 4%;z-index:-1;background:radial-gradient(ellipse,#75dcff29,transparent 72%);filter:blur(9px);pointer-events:none}
+.storage-empty plush-pepe[interactive]:focus-visible{outline:2px solid #8eceff}
+.storage-empty plush-pepe[interactive] > :is(img,span){pointer-events:none}
+.storage-empty plush-pepe[interactive] > .pepe-spark{position:absolute;left:50%;top:45%;color:#9ee9ff;font-size:15px;font-weight:600;pointer-events:none;text-shadow:0 0 8px #64baff88;z-index:3;animation:pepe-spark-out .78s ease-out both}
+.storage-empty plush-pepe[interactive] > .pepe-spark:nth-of-type(odd){color:#8ce8bb}
+.storage-empty plush-pepe[interactive].pepe-touched{filter:brightness(1.2)}
+@keyframes pepe-spark-out{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6)}}
+@media(prefers-reduced-motion:no-preference){.storage-empty plush-pepe[interactive]::before{animation:pepe-glow 3.8s ease-in-out infinite}@keyframes pepe-glow{50%{opacity:.45;scale:1.08}}}
+@media(prefers-reduced-motion:reduce){.storage-empty plush-pepe[interactive] > .pepe-spark{display:none}}
