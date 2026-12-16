@@ -400,3 +400,11 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
  @keyframes gb-pepe-soft-glow{0%,100%{opacity:.55}50%{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){.storage-empty .pepe-glow-group>*{transition:none}}
+
+/* Shared top tabs: emphasize the selected view without shifting neighbors. */
+:is(#storage,#activity) .storage-heading nav { min-width:0; gap:clamp(10px,3.5vw,22px); }
+:is(#storage,#activity) .storage-heading nav button { white-space:nowrap; font-size:clamp(16px,4.7vw,21px); transform-origin:center; }
+:is(#storage,#activity) .storage-heading nav button[aria-pressed=true] { transform:scale(1.12); color:#fff; }
+:is(#storage,#activity) .storage-heading nav button::after { inset:auto 12% 1px; }
+@media(prefers-reduced-motion:no-preference){:is(#storage,#activity) .storage-heading nav button{transition:transform .24s var(--slide-ease),color .18s ease}}
+@media(max-width:360px){:is(#storage,#activity) .storage-heading nav{gap:10px}:is(#storage,#activity) .storage-heading nav button{font-size:clamp(14px,4.4vw,16px)}}
