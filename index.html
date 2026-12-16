@@ -379,7 +379,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 #ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
 #ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
-<link rel="stylesheet" href="/admin.css?v=1">
+<link rel="stylesheet" href="/admin.css?v=5support">
 <link rel="stylesheet" href="/insights.css?v=2">
 <link rel="stylesheet" href="/storage.css?v=1">
 <style>
@@ -686,7 +686,7 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
   .splash-progress i{animation:none}
 }
 </style>
-<style>#admin-support .support-inbox-filters{display:flex;gap:8px;margin:12px 0}#admin-support .support-inbox-filters button{flex:1}#admin-support button[aria-pressed=true]{background:#1765a0;color:#fff}#admin-support .support-inbox-list{display:grid;gap:10px}#admin-support .support-ticket{display:grid;gap:6px;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}#admin-support small{display:block;color:var(--muted);overflow-wrap:anywhere}#admin-support p,#admin-support .support-ticket span{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#admin-support .support-detail{display:grid;gap:10px;margin-top:12px}#admin-support .support-message{background:var(--panel2);padding:12px;border-radius:12px}#admin-support textarea{width:100%;min-height:110px;box-sizing:border-box;resize:vertical}#admin-support img{max-width:100%;max-height:65vh;object-fit:contain;border-radius:12px}</style></head>
+</head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading GemBay">
   <div class="splash-brand" aria-hidden="true">
@@ -974,7 +974,7 @@ window.gemBayRevealed = new Promise(resolve => {
     </header>
 
     <div id="admin-overview"><button id="tb-seller-admin" onclick="trustPanel('review')">Sellers &amp; launch <span>Review ›</span></button><div class="club-row"><button onclick="openClub('admin')">Beta &amp; feedback</button><button onclick="openClub('campaign')">News &amp; giveaway</button></div><div class="panel"><strong>GEMBAY CONTROL CENTER</strong><p>Review reserves, withdrawals and activity before approving transfers.</p></div>
-      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections"><button onclick="adminView('support')"><i data-lucide="headset"></i> Support Inbox <span></span><i data-lucide="chevron-right"></i></button>
+      <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details><nav class="admin-list admin-menu" aria-label="Admin sections">
         <button onclick="adminView('payouts')">
           <i data-lucide="wallet"></i> TON withdrawals <span id="admin-pending"></span><i data-lucide="chevron-right"></i>
         </button>
@@ -988,6 +988,7 @@ window.gemBayRevealed = new Promise(resolve => {
           <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
         </button>
       </nav>
+      <nav class="admin-list admin-menu admin-support-entry" aria-label="Customer support"><button onclick="adminView('support')"><i data-lucide="headset"></i><span class="support-entry-copy"><strong>Support Inbox</strong><small>Manage customer tickets</small></span><i data-lucide="chevron-right"></i></button></nav>
     </div>
 
     <details id="admin-reserves" class="admin-list">
@@ -1038,7 +1039,7 @@ window.gemBayRevealed = new Promise(resolve => {
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="/admin.js?v=4support"></script><script src="/support-inbox.js?v=1"></script>
+  <script src="/admin.js?v=4support"></script><script src="/support-inbox.js?v=2"></script>
   <script src="/insights.js?v=16seller"></script>
   <script src="/exchange.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=15"></script>

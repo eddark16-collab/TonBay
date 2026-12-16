@@ -90,3 +90,29 @@ main:has(#admin.active) {
 #delivery-queue details { margin-top:10px; border-top:1px solid var(--line) }
 #delivery-queue .panel { overflow-wrap:anywhere }
 #delivery-queue .panel .deposit-action:first-of-type { margin-top:12px }
+
+/* Customer support — separate card, consistent mobile controls. */
+#admin .admin-support-entry{margin:16px 0 12px}
+#admin .admin-support-entry button{min-height:72px}
+#admin .admin-support-entry .support-entry-copy{margin:0;flex:1;text-align:left;min-width:0}
+#admin .support-entry-copy strong{display:block;color:#f1f8ff;font-size:14px}
+#admin .support-entry-copy small{margin-top:3px;font-weight:400}
+#admin-support .support-inbox-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid #234765;border-radius:15px;background:#0a1d34;margin:0 0 16px}
+#admin #admin-support button:not(.support-ticket){min-height:44px;border:1px solid #315675;border-radius:12px;background:#112d47;color:#c9e4f7;padding:10px 12px;font-weight:600;line-height:1.25;box-shadow:none}
+#admin #admin-support .support-inbox-filters button{min-width:0;padding:9px 4px;border-color:transparent;background:transparent;font-size:13px}
+#admin #admin-support .support-inbox-filters button[aria-pressed=true]{background:#194b73;border-color:#3b82b2;color:#fff}
+#admin #admin-support button:disabled{opacity:.42;cursor:default}
+#admin-support .support-inbox-list{display:grid;gap:10px}
+#admin #admin-support .support-ticket{display:grid;gap:7px;width:100%;text-align:left;padding:15px;border:1px solid #234765;border-radius:16px;background:linear-gradient(145deg,#102c48,#0a1d34);color:#f1f8ff;box-shadow:inset 0 1px #76eaff0f}
+#admin-support .support-ticket span{font-size:13px;color:#c3d9e9}
+#admin-support small{overflow-wrap:anywhere}
+#admin-support p,#admin-support .support-ticket span{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+#admin-support .support-detail{display:grid;gap:12px;margin-top:14px;padding:16px;border:1px solid #234765;border-radius:18px;background:linear-gradient(145deg,#102c48,#0a1d34)}
+#admin-support .support-detail h2{font-size:18px;margin:0}
+#admin-support .support-message{background:#081b30;padding:12px;border-radius:12px}
+#admin-support textarea{width:100%;min-height:120px;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid #315675;border-radius:12px;background:#081b30;color:#fff;font:inherit}
+#admin-support img{max-width:100%;max-height:65vh;object-fit:contain;border-radius:12px}
+#admin #admin-support .support-controls,#admin #admin-support .support-pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#admin #admin-support .support-controls .buy-button{background:linear-gradient(135deg,#1678b6,#195588);border-color:#4597c6;color:white}
+#admin #admin-support .support-controls .support-close{background:#302432;border-color:#694150;color:#ffb6bc}
+#admin-support .support-empty{text-align:center;padding:24px 12px;border:1px solid #234765;border-radius:16px;color:#9ebada;background:#0a1d34}
