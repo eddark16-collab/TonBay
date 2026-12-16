@@ -68,7 +68,7 @@ async function fetchInsights(){
   const historyChevron=adminNode(historySummary,'i','');historyChevron.className='referral-chevron';historyChevron.setAttribute('data-lucide','chevron-down');
   window.lucide?.createIcons();
   const historyList=adminNode(history,'div','Open to load your trades.');
-  history.addEventListener('toggle',async()=>{if(!history.open)return;historyList.textContent='Loading…';try{const result=await giftRequest({action:'portfolioHistory'});historyList.replaceChildren();if(!result.trades.length){historyList.textContent='No trades yet.';return;}for(const t of result.trades){const row=adminNode(historyList,'div','');row.className='portfolio-trade';const copy=adminNode(row,'div','');adminNode(copy,'strong',t.slug);adminNode(copy,'small',new Date(t.sold_at).toLocaleString());const value=adminNode(row,'div','');value.className=t.side==='sell'?'portfolio-positive':'portfolio-negative';adminNode(value,'strong',(t.side==='sell'?'+':'−')+formatTon(BigInt(t.price)-(t.side==='sell'?BigInt(t.fee):0n)));adminNode(value,'small',t.side==='sell'?'Sold · net':'Bought');}}catch{historyList.textContent='History unavailable. Reopen to retry.';}});
+  history.addEventListener('toggle',()=>{if(history.open)loadPersonalTrades(historyList)});
   adminNode(body,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known GemBay purchase prices only.');
  }catch{
   if(seq!==overviewRequest)return;
@@ -318,4 +318,30 @@ function addCollectionOfferPanel(g,own,body,dialog){
  };
  panel.addEventListener('toggle',()=>{if(panel.open)refresh();});
  refresh();
+}
+
+async function loadPersonalTrades(historyList){
+  const loading=document.createTextNode('Loading…');
+  historyList.replaceChildren(loading);
+  try{
+    const {trades}=await giftRequest({action:'portfolioHistory'});
+    if(!historyList.contains(loading))return;
+    const rows=document.createDocumentFragment();
+    for(const t of trades){
+      const row=adminNode(rows,'div','');
+      row.className='portfolio-trade';
+      const copy=adminNode(row,'div','');
+      adminNode(copy,'strong',t.slug);
+      adminNode(copy,'small',new Date(t.sold_at).toLocaleString());
+      const sell=t.side==='sell';
+      const value=adminNode(row,'div','');
+      value.className=sell?'portfolio-positive':'portfolio-negative';
+      const amount=BigInt(t.price)-(sell?BigInt(t.fee):0n);
+      adminNode(value,'strong',(sell?'+':'−')+formatTon(amount));
+      adminNode(value,'small',sell?'Sold · net':'Bought');
+    }
+    historyList.replaceChildren(trades.length?rows:'No trades yet.');
+  }catch{
+    if(historyList.contains(loading))historyList.textContent='History unavailable. Reopen to retry.';
+  }
 }

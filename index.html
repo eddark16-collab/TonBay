@@ -381,7 +381,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 </style>
 <link rel="stylesheet" href="/admin.css?v=6supportcard">
 <link rel="stylesheet" href="/insights.css?v=2">
-<link rel="stylesheet" href="/storage.css?v=1">
+
 <style>
 .profile-name-row.profile-name-row{display:flex;justify-content:center;align-items:center;gap:0;margin:8px auto 18px;width:100%;max-width:92%}
 .profile-name-row .profile-name{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(20px,6cqw,27px);font-weight:800;letter-spacing:-.5px;line-height:1.2;text-align:center;min-width:0}
@@ -443,16 +443,7 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #tier-levels>div{display:block;padding:0;overflow:hidden}#tier-levels .tier-level-button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:transparent;color:inherit;text-align:left;box-shadow:none;border-radius:12px}#tier-levels .tier-level-button>small{margin-left:auto;white-space:nowrap}#tier-levels .tier-level-button>svg{width:15px;flex:0 0 15px;color:#a9c4dd;transition:transform .2s}#tier-levels .tier-level-button[aria-expanded=true]>svg{transform:rotate(180deg)}#tier-levels .tier-benefit-details{padding:12px;border-top:1px solid #254969;background:#091d32;font-size:12px}#tier-levels .tier-benefit-details[hidden]{display:none}#tier-levels .tier-benefit-details p{margin:8px 0;color:#e4f2ff}#tier-levels .tier-benefit-details small{color:#a9c4dd}#tier-levels .tier-level-button:focus-visible{outline:2px solid #9deaff;outline-offset:-3px}
 @media(prefers-reduced-motion:no-preference){#tier-levels .tier-benefit-details:not([hidden]){animation:tierContentEnter .2s ease-out both}}
 #profile-tier-badge{display:inline-grid;place-items:center;flex:0 0 23px;width:23px;height:23px;padding:0;margin-left:6px;border:1px solid color-mix(in srgb,var(--tier-color,#a3bfdb) 55%,transparent);border-radius:50%;color:var(--tier-color,#a3bfdb);background:color-mix(in srgb,var(--tier-color,#a3bfdb) 16%,#0b2038);box-shadow:0 0 7px color-mix(in srgb,var(--tier-color,#a3bfdb) 22%,transparent)}#profile-tier-badge[hidden]{display:none!important}#profile-tier-badge svg{width:15px;height:15px;color:inherit}
- .storage-pepe-empty{padding:20px 12px 24px}.storage-pepe-art{width:180px;max-width:100%;margin:0 auto 8px}.storage-pepe-art svg{display:block;width:100%;height:auto}.pepe-heart,.pepe-eyes,.pepe-bob{transform-box:fill-box;transform-origin:center}@media(prefers-reduced-motion:no-preference){.pepe-bob{animation:pepeBob 3s ease-in-out infinite}.pepe-heart{animation:pepePulse 1.6s ease-in-out infinite}.pepe-eyes{animation:pepeBlink 5s infinite}@keyframes pepeBob{50%{transform:translateY(-5px)}}@keyframes pepePulse{50%{transform:scale(1.09);filter:drop-shadow(0 0 5px #ff597d)}}@keyframes pepeBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}}
-.storage-pepe-art{position:relative}.pepe-nft-player{width:180px;height:180px;max-width:100%;margin:auto}.pepe-nft-player img{width:100%;height:100%;object-fit:contain}
 
-.storage-pepe-art{isolation:isolate;cursor:pointer;-webkit-tap-highlight-color:transparent}.storage-pepe-art:focus-visible{outline:1px solid #75d9ff;border-radius:24px}.storage-pepe-art::before{content:"";position:absolute;inset:15% -10%;z-index:-1;background:radial-gradient(ellipse,#278bce35,transparent 70%);pointer-events:none}.pepe-nft-player{position:relative;z-index:1}.pepe-sparkles{position:absolute;inset:0;pointer-events:none;z-index:2}.pepe-sparkles span{position:absolute;color:#8ddcff;font-size:10px;opacity:.35}.pepe-sparkles span:nth-child(1){left:8%;top:26%}.pepe-sparkles span:nth-child(2){right:5%;top:19%;font-size:13px}.pepe-sparkles span:nth-child(3){left:2%;bottom:25%}.pepe-sparkles span:nth-child(4){right:8%;bottom:18%}.pepe-sparkles span:nth-child(5){left:25%;top:4%;font-size:7px}
-@media(prefers-reduced-motion:no-preference){.storage-pepe-empty{animation:pepeEnter .45s ease-out both}.pepe-nft-player{animation:pepeFloat 3.5s ease-in-out infinite}.pepe-sparkles span{animation:pepeTwinkle 3s ease-in-out infinite}.pepe-sparkles span:nth-child(2){animation-delay:.6s}.pepe-sparkles span:nth-child(3){animation-delay:1.2s}.pepe-sparkles span:nth-child(4){animation-delay:1.8s}.pepe-sparkles span:nth-child(5){animation-delay:2.4s}.storage-pepe-art.pepe-tapped{animation:pepeTap .55s ease-out}@keyframes pepeEnter{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes pepeFloat{50%{transform:translateY(-5px)}}@keyframes pepeTwinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.8;transform:scale(1.15)}}@keyframes pepeTap{0%,100%{transform:none;filter:none}35%{transform:translateY(-9px) scale(1.05);filter:drop-shadow(0 0 9px #47baff80)}}}
-
-#gift-help{position:fixed;inset:max(110px,calc(var(--safe,0px) + 12px)) 0 16px;margin:auto;width:min(calc(100vw - 32px),380px);max-height:65dvh;overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #24577e;border-radius:22px;background:#0b2038;color:#eaf5ff;box-shadow:0 15px 50px #0008}#gift-help::backdrop{background:#020b17b8}.gift-deposit-head{display:flex;align-items:center;justify-content:space-between}.gift-deposit-head button{width:36px;height:36px;padding:0;display:grid;place-items:center}.gift-deposit-icon{display:grid;place-items:center;width:60px;height:60px;margin:12px auto 6px;border-radius:20px;background:#123b60;color:#75d9ff}.gift-deposit-icon svg{width:30px;height:30px}.gift-deposit-intro{text-align:center;margin:8px 0 14px}.gift-deposit-step{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px}.gift-deposit-step b{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#16466d;color:#8bdcff}.gift-deposit-note{font-size:11px;color:#a3bfdb;line-height:1.5}.gift-deposit-primary{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
- 
-#storage .market-empty .storage-deposit-cta{background:linear-gradient(115deg,#0f3258,#04558b);border:1.5px solid #42c9ff;box-shadow:inset 0 0 10px #39baff38,0 0 15px #219bff40;color:#fff;border-radius:16px;padding:11px 22px;min-height:42px;font-weight:600}#storage .market-empty .storage-deposit-cta:active{transform:scale(.96)}
- 
 .sell-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:12px 0}.sell-summary div{display:grid;gap:6px}.sell-summary small{font-size:11px;color:#a3bfdb}.sell-summary strong{font-size:20px}.sell-deposit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0}.sell-tabs{display:flex;gap:6px;margin:14px 0}.sell-tabs button{flex:1;min-width:0;font-size:12px}
  
 #tier-dialog > header{position:sticky;top:-12px;z-index:10;background:#0b2038;margin:-12px -12px 8px;padding:12px;border-radius:20px 20px 0 0;box-shadow:0 5px 12px #07152655}#tier-dialog > header .tier-close{flex-shrink:0}
@@ -619,7 +610,8 @@ body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
 body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style>
-<link rel="stylesheet" href="/controls.css?v=1">
+<link rel="stylesheet" href="/controls.css?v=2">
+<link rel="stylesheet" href="/storage.css?v=2">
 <style id="gembay-splash">
 html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer,#deposit-modal),
 html.gem-splash-active dialog,html.gem-splash-active dialog::backdrop{visibility:hidden}
@@ -793,10 +785,10 @@ window.gemBayRevealed = new Promise(resolve => {
       <button id="switch-bids" onclick="marketTab('bids')">Offers</button>
       <button id="switch-board" onclick="marketTab('board')">Top 100</button>
     </div><div id="market-menu-wrap"><button type="button" id="market-menu-toggle" class="tb-bell" onclick="setMarketMenu(byId('market-menu').hidden)" aria-label="Market options" aria-expanded="false" aria-controls="market-menu"><i data-lucide="menu"></i><b id="tb-unread" hidden></b></button><div id="market-menu" hidden><button type="button" id="tb-stats" class="market-option" onclick="setMarketMenu(false);trustPanel('sales')"><i data-lucide="chart-no-axes-combined"></i><span class="market-sales-copy"><strong>Sales history</strong><small id="tb-volume">— TON volume</small></span><small id="tb-count">View all ›</small></button><details id="live-activity" class="panel"><summary><span class="activity-dot"></span> Live Activity <i data-lucide="chevron-down"></i></summary><div id="activity-list" role="status">Open to load activity.</div><button class="category" onclick="loadActivity()">Refresh</button></details><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gavel"></i><span>Auctions &amp; swaps</span><em>Beta</em><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('alerts')"><i data-lucide="chart-no-axes-combined"></i><span>Floor alerts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);openClub('deals')"><i data-lucide="gift"></i><span>Discover Telegram gifts</span><i data-lucide="chevron-right"></i></button><button type="button" class="market-option" onclick="setMarketMenu(false);trustPanel('inbox')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right"></i></button></div></div></div>
-    <div id="market-bids" hidden>
+    <div id="market-offers-slot"><div id="market-bids" hidden>
       <p id="bid-hold" class="status"></p><div id="bid-list"></div>
       <section id="collection-bid-list" class="collection-bid-list" hidden></section>
-    </div>
+    </div></div>
     <div id="market-board" hidden>
       <div class="filter-grid">
         <select id="rank-period" onchange="ranks()" aria-label="Period"><option value="week">This week</option><option value="month">This month</option></select>
@@ -836,52 +828,121 @@ window.gemBayRevealed = new Promise(resolve => {
     <p class="notice" id="market-disclosure" hidden>Telegram purchases stay in GemBay Storage. Gift withdrawals require manual transfer by @Gembaybot. External NFTs are view-only.</p>
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
-  <section class="page" id="storage">
+  <section class="page" id="storage" aria-label="Storage">
     <header class="storage-heading">
-      <h1 class="page-title tb-page-label">Storage</h1><span id="storage-count" hidden></span>
-      <button id="add-gift" class="buy-button" aria-controls="gift-help" aria-expanded="false" onclick="toggleGiftHelp()" hidden>
-        <i data-lucide="plus"></i> Add gift
-      </button>
-      <button id="storage-refresh" class="category" aria-label="Refresh gifts" onclick="refreshGifts()"><i data-lucide="refresh-cw"></i></button>
+      <nav aria-label="Storage views">
+        <button aria-controls="storage-gifts" aria-pressed="true" onclick="storageView('gifts')">Gifts</button>
+        <button aria-controls="storage-offers" aria-pressed="false" onclick="storageView('offers')">Offers</button>
+        <button aria-controls="storage-activity" aria-pressed="false" onclick="storageView('activity')">My activity</button>
+      </nav>
+      <button id="storage-refresh" aria-label="Refresh storage" onclick="refreshStorageView()"><i data-lucide="refresh-cw"></i></button>
     </header>
     <p id="storage-status" class="status" role="status">Open GemBay in Telegram to see your gifts.</p>
-    <div id="tb-loading-storage" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="gift-storage" hidden>
-      <dialog id="gift-help" aria-labelledby="gift-deposit-title">
-        <header class="gift-deposit-head"><strong id="gift-deposit-title">Deposit Gift</strong><button class="balance" aria-label="Close" onclick="toggleGiftHelp(false)"><i data-lucide="x"></i></button></header>
-        <div class="gift-deposit-icon"><i data-lucide="gift"></i></div>
-        <p class="gift-deposit-intro">Send your collectible to GemBay.</p>
-        <div class="gift-deposit-step"><b>1</b><span>Open your Telegram gift and tap Transfer.</span></div>
-        <div class="gift-deposit-step"><b>2</b><span>Choose <strong>@Gembaybot</strong> as recipient. Keep your sender visible.</span></div>
-        <div class="gift-deposit-step"><b>3</b><span>Return to Storage. GemBay checks for your verified gift automatically.</span></div>
-        <p class="gift-deposit-note">Telegram may charge Stars for transfers. Only send unique collectible gifts. Withdrawals are manual.</p>
-        <p id="deposit-watch-status" role="status" aria-live="polite"></p><p id="storage-instructions" hidden></p>
-        <button class="buy-button gift-deposit-primary" onclick="openGiftRecipient()"><i data-lucide="send"></i> Open Telegram</button>
-        <button class="category gift-deposit-primary" onclick="toggleGiftHelp(false);refreshGifts()">Refresh Storage</button>
-      </dialog>
-      <div id="storage-tools">
-        <div class="tools">
-          <i data-lucide="search"></i>
-          <input type="search" class="search" id="storage-search" aria-label="Search stored gifts" placeholder="Search gifts" aria-label="Search gifts or numbers" oninput="scheduleStorageSearch()">
+    <div id="tb-loading-storage" class="tb-loading-grid" hidden aria-hidden="true">
+      <div class="tb-loading-card"><span></span><b></b><i></i></div>
+      <div class="tb-loading-card"><span></span><b></b><i></i></div>
+    </div>
+    <div id="gift-storage" hidden>
+      <section id="storage-gifts">
+        <div class="storage-switch" role="group" aria-label="Listing status">
+          <button id="storage-unlisted" aria-pressed="true" onclick="storageListing(false)">Unlisted <span id="storage-count">0</span></button>
+          <button id="storage-listed" aria-pressed="false" onclick="storageListing(true)">Listed <span id="storage-listed-count">0</span></button>
         </div>
-        <div class="filter-grid">
-          <label class="storage-sort">
-            <i data-lucide="arrow-up-down"></i>
-            <select id="storage-sort" aria-label="Sort stored gifts" onchange="renderStorage()">
-              <option value="">Default order</option><option value="name">Name · A–Z</option>
-              <option value="number">Number · Low first</option><option value="price">Price · High first</option>
+        <div class="storage-actions" role="group" aria-label="Gift actions">
+          <button id="add-gift" aria-controls="gift-help" aria-haspopup="dialog" aria-expanded="false" onclick="toggleGiftHelp(true)"><i data-lucide="circle-plus"></i>Add</button>
+          <button onclick="pickStoredGift('withdraw')" aria-haspopup="dialog"><i data-lucide="arrow-up-from-line"></i>Withdraw</button>
+          <button onclick="pickStoredGift('share')" aria-haspopup="dialog"><i data-lucide="send"></i>Share</button>
+          <button onclick="pickStoredGift('sell')" aria-haspopup="dialog"><i data-lucide="tag"></i>Sell</button>
+          <button onclick="openClub('deals')" aria-haspopup="dialog"><i data-lucide="arrow-left-right"></i>Swap</button>
+        </div>
+        <div id="storage-tools">
+          <div class="storage-search-row">
+            <label><i data-lucide="search"></i><input type="search" id="storage-search" aria-label="Search gifts by name, number or model" placeholder="Quick find" oninput="scheduleStorageSearch()"></label>
+            <button id="storage-layout" aria-label="List view" aria-pressed="false" onclick="toggleStorageLayout()"><i data-lucide="list"></i><i data-lucide="layout-grid"></i></button>
+          </div>
+          <div class="storage-filters">
+            <button id="storage-filter" aria-controls="storage-more-filters" aria-expanded="false" aria-label="More filters" onclick="toggleStorageFilters()"><i data-lucide="funnel"></i></button>
+            <label class="storage-sort" title="Sort gifts">
+              <i data-lucide="arrow-up-down"></i>
+              <select id="storage-sort" aria-label="Sort stored gifts" onchange="renderStorage()">
+                <option value="">Default order</option><option value="name">Name · A–Z</option>
+                <option value="number">Number · Low first</option><option value="price">Price · High first</option>
+              </select>
+            </label>
+            <span class="storage-divider" aria-hidden="true"></span>
+            <select id="storage-collection" aria-label="Collection" onchange="storageTraits();renderStorage()"><option value="">Collection</option></select>
+            <select id="storage-model" aria-label="Model" onchange="renderStorage()"><option value="">Model</option></select>
+          </div>
+          <div id="storage-more-filters" hidden>
+            <select id="storage-state" aria-label="Gift status" onchange="renderStorage()">
+              <option value="">Status</option><option value="stored">Available</option><option value="locked">Locked</option>
+              <option value="pending">Withdrawing</option><option value="deal">Reserved</option>
             </select>
-          </label>
-          <select id="storage-collection" aria-label="Storage collection" onchange="renderStorage()"><option value="">Collection</option></select>
-          <select id="storage-state" aria-label="Gift status" onchange="renderStorage()">
-            <option value="">Status</option><option value="stored">In storage</option>
-            <option value="listed">Listed</option><option value="locked">Locked</option><option value="pending">Withdrawing</option>
-          </select>
+            <select id="storage-backdrop" aria-label="Backdrop" onchange="renderStorage()"><option value="">Backdrop</option></select>
+            <button onclick="clearStorageFilters()">Reset</button>
+          </div>
+        </div>
+        <div class="market-grid" id="stored-grid"></div>
+        <details id="gift-admin" class="panel" hidden><summary>Manual transfers <span id="delivery-count"></span></summary><div id="delivery-queue"></div></details>
+      </section>
+      <section id="storage-offers" aria-label="My offers" hidden></section>
+      <section id="storage-activity" aria-label="My activity" hidden>
+        <h2>Purchases &amp; sales</h2>
+        <div id="storage-trades" role="status"></div>
+        <button class="category" onclick="openDeposit();walletView('history')"><i data-lucide="history"></i> TON transaction history</button>
+      </section>
+    </div>
+    <details class="panel" id="wallet-nfts" hidden><summary>Wallet NFTs</summary><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></details>
+    <dialog id="gift-help" class="storage-sheet" aria-labelledby="gift-help-title">
+      <header class="sheet-head">
+        <h2 id="gift-help-title">Add to Storage</h2>
+        <button class="sheet-close" aria-label="Close" onclick="toggleGiftHelp(false)"><i data-lucide="x"></i></button>
+      </header>
+      <div class="sheet-scroll">
+        <div class="deposit-hero" aria-hidden="true">
+          <div class="deposit-route">
+            <div class="route-from">
+              <img src="/gembay-gift.webp" width="64" height="64" alt="">
+              <i data-lucide="wallet"></i><span id="deposit-origin">Gift</span>
+            </div>
+            <i data-lucide="chevron-right"></i>
+            <div><img src="/gembay-sapphire.webp" width="64" height="64" alt=""><span>GemBay</span></div>
+          </div>
+        </div>
+        <div class="storage-switch" role="group" aria-label="Gift source">
+          <button aria-pressed="true" aria-controls="source-telegram" onclick="giftSource('telegram')"><i data-lucide="send"></i>Telegram</button>
+          <button aria-pressed="false" aria-controls="source-blockchain" onclick="giftSource('blockchain')"><i data-lucide="link"></i>Blockchain</button>
+        </div>
+        <div id="source-telegram" class="deposit-steps">
+          <div><i data-lucide="send"></i><div><strong>Check the recipient</strong><p>Open <b>@Gembaybot</b> on Telegram.</p></div></div>
+          <div><i data-lucide="gift"></i><div><strong>Transfer a unique gift</strong><p>Tap Transfer on your gift. Choose @Gembaybot and keep your name visible.</p></div></div>
+          <div><i data-lucide="circle-check"></i><div><strong>Find it in Unlisted</strong><p>Return to Storage. Your gift appears once GemBay verifies the transfer.</p></div></div>
+          <div class="risk"><i data-lucide="shield-alert"></i><div><strong>Beware of impersonators</strong><p>Ignore private messages asking for gifts. Always verify the exact username.</p></div></div>
+          <div class="caution"><i data-lucide="triangle-alert"></i><div><strong>Use your personal account</strong><p>Channel and anonymous transfers cannot be credited to you. Never resend a previously withdrawn gift.</p></div></div>
+          <p class="source-note">Telegram may charge Stars or lock transfers temporarily. Gift withdrawals are manual.</p>
+          <button id="check-gift" onclick="checkStorageNow()"><i data-lucide="refresh-cw"></i> Refresh Storage</button>
+        </div>
+        <div id="source-blockchain" class="deposit-steps" hidden>
+          <div><i data-lucide="wallet"></i><div><strong>Connect your TON wallet</strong><p id="storage-wallet-state">Use the wallet that holds your NFT.</p></div></div>
+          <div><i data-lucide="layers"></i><div><strong>View your wallet NFTs</strong><p>Only gifts already exported to TON appear here. Other gifts use the Telegram tab.</p></div></div>
+          <div><i data-lucide="clipboard-check"></i><div><strong>Request a listing</strong><p>Choose an NFT and enter a price. Requests are pending review. Your NFT stays in your wallet.</p></div></div>
+          <div class="caution"><i data-lucide="triangle-alert"></i><div><strong>Do not send NFTs to an address</strong><p>GemBay does not accept direct blockchain deposits. Wallet NFTs stay separate from Unlisted gifts.</p></div></div>
         </div>
       </div>
-      <div class="market-grid" id="stored-grid"></div>
-      <details id="gift-admin" class="panel" hidden><summary>Manual transfers <span id="delivery-count"></span></summary><div id="delivery-queue"></div></details>
-    </div>
-    <details class="panel" id="wallet-nfts"><summary>Wallet NFTs</summary><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></details>
+      <div class="sheet-foot">
+        <p id="deposit-watch-status" role="status"></p>
+        <button id="deposit-gift-action" class="buy-button" onclick="openGiftRecipient()">Add gift</button>
+        <button id="deposit-wallet-action" class="buy-button" hidden onclick="openStorageWallet()">Connect wallet</button>
+      </div>
+    </dialog>
+    <dialog id="storage-picker" class="storage-sheet" aria-labelledby="storage-picker-title">
+      <header class="sheet-head">
+        <h2 id="storage-picker-title"></h2>
+        <button class="sheet-close" aria-label="Close" onclick="byId('storage-picker').close()"><i data-lucide="x"></i></button>
+      </header>
+      <p id="storage-picker-hint"></p>
+      <div id="storage-choices" class="sheet-scroll"></div>
+    </dialog>
   </section>
 
   <section class="page" id="sell">
@@ -1045,9 +1106,9 @@ window.gemBayRevealed = new Promise(resolve => {
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=5supportcard"></script><script src="/support-inbox.js?v=2"></script>
-  <script src="/insights.js?v=16seller"></script>
+  <script src="/insights.js?v=17"></script>
   <script src="/exchange.js?v=17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=15"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=16"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
 const gifts = [];
@@ -1110,6 +1171,7 @@ function showPage(page, button)
 {
   if(page==='admin' && byId('admin-panel').hidden) return;
   setMarketMenu(false);
+  if(storageActive() && byId('storage-gifts').hidden) storageView('gifts');
   if(byId('admin').classList.contains('active')) clearAdmin();
   document.querySelectorAll('.page').forEach(section => section.classList.toggle('active', section.id === page));
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
@@ -1636,7 +1698,10 @@ if (tg) {
   }
 }
 /* NFT inventory */
+let walletRead=0;
 async function loadInventory(wallet) {
+  const version=++walletRead;
+  updateStorageWallet(wallet);
   const inventory = document.getElementById('my-inventory');
   const status = document.getElementById('wallet-status');
 
@@ -1654,6 +1719,7 @@ async function loadInventory(wallet) {
   try {
     const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
     const data = await response.json();
+    if(version!==walletRead)return;
     if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
     const nfts = Array.isArray(data.nft_items) ? data.nft_items : [];
     inventory.replaceChildren();
@@ -1688,7 +1754,7 @@ async function loadInventory(wallet) {
     });
   } catch (error) {
     console.error('NFT loading failed:', error);
-    inventory.textContent = 'Could not load NFTs. Please try again later.';
+    if(version===walletRead) inventory.textContent = 'Could not load NFTs. Please try again later.';
   }
 }
 
@@ -1866,6 +1932,7 @@ function deliveryButton(parent,gift,action,label) {
     finally {await refreshGifts();trading=false}
   };
   parent.append(b);
+  return b;
 }
 function renderDelivery(data){
   byId('gift-admin').hidden=!data.admin;
@@ -1934,18 +2001,28 @@ async function refreshGifts() {
   if(!storage){try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}}
   byId('storage-refresh').disabled=true;
   if(!tbFirstGiftRead || !marketReady) storageStatus('Loading gifts…');
-  else if(storage) { storageStatus(''); byId('add-gift').hidden=!storedGifts.length; }
+  else if(storage) storageStatus('');
   try {
     const data=await giftRequest({action:'read',storage});
     if(seq!==giftRead) return;
     tbFirstGiftRead=true;
     marketReady=!!data.enabled;
     renderDelivery(data);
-    byId('storage-instructions').textContent=byId('gift-instructions').textContent=marketReady?
+    byId('gift-instructions').textContent=marketReady?
       'Transfer only unique Telegram collectibles to @Gembaybot with visible sender. Transfers may cost Stars. Storage checks automatically after opening Telegram. Sales incur your current tier fee. Withdrawals are manual. Do not send previously withdrawn gifts again.':
       'Gift deposits unavailable.';
     storedGifts=data.mine||[];
-    if(storage&&marketReady&&depositKnown){const fresh=storedGifts.find(g=>!depositKnown.has(g.id));if(fresh){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Gift received: '+fresh.slug;window.tonbaySuccess?.('Deposit successful',fresh.slug);}}
+    if(storage && marketReady && depositKnown){
+      const fresh=storedGifts.find(g=>!depositKnown.has(g.id));
+      if(fresh){
+        clearInterval(depositWatchTimer);
+        depositKnown=null;
+        if(byId('storage-gifts').hidden)storageView('gifts');
+        storageListing(false,true);
+        toggleGiftHelp(false);
+        window.tonbaySuccess?.('Gift received',fresh.slug);
+      }
+    }
     offers=data.market||[];
     controls();
     if(storage) {
@@ -1962,6 +2039,7 @@ async function refreshGifts() {
     if(!storage){renderGifts();if(marketReady)openShared();}
   } catch {
     if(seq!==giftRead) return;
+    marketReady=false;
     byId('gift-instructions').textContent='Gift verification unavailable. Do not send gifts.';
     if(storage) storageStatus('Could not verify gifts. Do not send gifts. Tap refresh to retry.');
     byId('market-status').textContent='Could not refresh Telegram gifts.';
@@ -2056,7 +2134,11 @@ async function tradeGift(gift,action) {
     if (data.result==='insufficient') {
       if (confirm('Insufficient TON. Open Balance?')) await openDeposit();
     } else if (data.result!=='ok') alert('Listing unavailable. Refreshing…');
-    else {window.tonbaySuccess?.(({buy:'Purchase successful',list:'Gift listed',edit:'Price updated',cancel:'Listing removed'})[action]||'Done',gift.slug);if(action==='buy')byId('storage-tab').click();}
+    else {
+      window.tonbaySuccess?.(({buy:'Purchase successful',list:'Gift listed',edit:'Price updated',cancel:'Listing removed'})[action]||'Done',gift.slug);
+      if(action==='buy')byId('storage-tab').click();
+      if(storageActive() && ['buy','list','cancel'].includes(action))storageListing(action==='list',true);
+    }
   } catch(e) { alert(e.message); }
   finally {
     await Promise.allSettled([refreshBalance(),refreshGifts(),syncMember()]);
@@ -2244,8 +2326,6 @@ document.addEventListener('keydown',event=>{const menu=document.getElementById('
 <style id="hide-main-tab-headings">
 .tb-page-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
 #market .tb-market-heading{justify-content:flex-end}
-#storage .storage-heading{justify-content:flex-end}
-#storage .storage-heading #storage-count:not([hidden]){margin-right:auto}
 </style>
 <style id="market-filter-glass">
 #market .filter-picker-trigger{color:#d5edf9;border:1px solid rgba(135,211,229,.25);box-shadow:inset 0 1px 1px #d5f4ff20,0 2px 5px #0002;line-height:1.2;gap:7px;font-weight:600}
@@ -2255,11 +2335,6 @@ document.addEventListener('keydown',event=>{const menu=document.getElementById('
 #filter-picker{background:linear-gradient(155deg,#1c2e46,#111e31);border-color:#405572;box-shadow:0 -10px 40px #0006}
 @media(prefers-reduced-motion:no-preference){#filter-picker[open]{animation:tbFilterSheetIn .24s cubic-bezier(.22,.75,.25,1) both}}
 @keyframes tbFilterSheetIn{from{transform:translateY(18px);opacity:.5}to{transform:translateY(0);opacity:1}}
-</style>
-<style id="storage-search-alignment">
-#storage #storage-tools .tools{position:relative;align-items:center}
-#storage #storage-tools .tools>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;pointer-events:none;z-index:1}
-#storage #storage-search{padding:9px 12px 9px 40px;min-height:40px;width:100%;font-size:13px;box-sizing:border-box}
 </style>
 <style id="market-menu-sales">
 #market #market-menu button#tb-stats{min-height:48px;margin:0 0 4px;padding:9px 10px;gap:9px;color:#e5f4ff;border-bottom:1px solid #55798044!important;border-radius:10px;text-align:left}
@@ -2414,10 +2489,5 @@ diamond:'<path d="M2.7 10.3a2.4 2.4 0 0 0 0 3.4l7.6 7.6a2.4 2.4 0 0 0 3.4 0l7.6-
 crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 };for(const el of document.querySelectorAll('.elite-tier-icon')){const name=el.dataset.tierIcon;const icon=window.lucide?.icons?.[name]||window.lucide?.icons?.[name.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join('')];if(Array.isArray(icon)){for(const [tag,attrs] of icon){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);el.append(node)}}else el.innerHTML=paths[name]||''}})();
 </script>
-<style id="storage-pepe-transparent">
-#storage .market-empty.storage-pepe-empty{background:transparent!important;border:0!important;box-shadow:none!important}
-#storage .storage-pepe-art,#storage .pepe-nft-player,#storage .pepe-nft-player svg,#storage .pepe-nft-player img{background:transparent!important;box-shadow:none!important}
-#storage .storage-pepe-art::before{display:none!important}
-</style>
 <script src="/bot-routes.js?v=1"></script></body>
 </html>

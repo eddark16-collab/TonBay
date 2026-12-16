@@ -21,7 +21,8 @@
   :is(button,input[type="submit"],input[type="button"],.profile-stat,.storage-sort,.filter-grid select,#club a):not(:where(
     #ton-connect button:not([data-tc-connect-button]),#market-promos *,.market-nav *,.sell-tabs *,.ton-switch *,
     .gift-name *,.gift-art *,.admin-menu *,.settings-links *,.market-option,
-    #tb-stats,.tier-level-button,#profile-tier-badge
+    #tb-stats,.tier-level-button,#profile-tier-badge,
+    .storage-heading nav button,.storage-actions button,.storage-switch button
   )) {
   background-color: var(--fill,var(--control-fill)) !important;
   background-image:
@@ -326,12 +327,6 @@ body #market-promos .promo-controls .promo-pause {
   background-repeat: no-repeat;
 }
 #storage #stored-grid .gift-bottom button { min-height: 38px; }
-#storage .pepe-nft-player img.storage-sapphire {
-  -webkit-mask-image: radial-gradient(closest-side,#000 70%,transparent);
-  mask-image: radial-gradient(closest-side,#000 70%,transparent);
-  mix-blend-mode: screen;
-}
-
 @media(hover:hover) and (pointer:fine) {
   :is(#storage,#sell,#market) .gift-name button:hover,.gift-external:hover { text-decoration: underline; }
 }

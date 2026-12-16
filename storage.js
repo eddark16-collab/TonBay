@@ -1,24 +1,151 @@
 let storageTimer, showTransfers=false;
+let listedOnly=false;
+const storageActive=()=>byId('storage').classList.contains('active');
 
 function storageStatus(message) {
   byId('storage-status').textContent=message;
-  for(const id of ['add-gift','gift-storage','storage-count']) byId(id).hidden=!!message;
-  if(message) clearTimeout(storageTimer);
+  byId('gift-storage').hidden=!!message;
+  for(const b of document.querySelectorAll('.storage-heading nav button')) b.disabled=!!message;
+  if(message) {
+    clearTimeout(storageTimer);
+    toggleGiftHelp(false);
+    byId('storage-picker').close();
+  }
+}
+
+// Both pages use the same live offer buttons, reserved balance and expiry state.
+function storageView(view) {
+  for(const button of document.querySelectorAll('.storage-heading nav button')){
+    const id=button.getAttribute('aria-controls');
+    const selected=id==='storage-'+view;
+    byId(id).hidden=!selected;
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  const bids=byId('market-bids');
+  const host=byId(view==='offers'?'storage-offers':'market-offers-slot');
+  if(bids.parentElement!==host){
+    host.append(bids);
+    bids.hidden=view!=='offers' && byId('switch-bids').getAttribute('aria-pressed')!=='true';
+  }
+  if(view==='offers') syncMember();
+  if(view==='activity') loadPersonalTrades(byId('storage-trades'));
+  if(view==='gifts' && !byId('gift-storage').hidden) renderStorage();
+  byId('wallet-nfts').hidden=view!=='gifts'||!connectedWallet?.account;
+}
+
+function refreshStorageView() {
+  if(!byId('storage-offers').hidden) syncMember();
+  if(!byId('storage-activity').hidden) loadPersonalTrades(byId('storage-trades'));
+  refreshGifts();
+}
+
+function storageListing(listed,resetFilters=false) {
+  listedOnly=listed;
+  byId('storage-unlisted').setAttribute('aria-pressed',String(!listed));
+  byId('storage-listed').setAttribute('aria-pressed',String(listed));
+  byId('storage-state').hidden=listed;
+  byId('storage-state').value='';
+  if(resetFilters)clearStorageFilters();
+  else renderStorage();
+}
+
+function toggleStorageLayout() {
+  const list=byId('stored-grid').classList.toggle('storage-list');
+  byId('storage-layout').setAttribute('aria-pressed',String(list));
+}
+
+function toggleStorageFilters() {
+  const more=byId('storage-more-filters');
+  more.hidden=!more.hidden;
+  byId('storage-filter').setAttribute('aria-expanded',String(!more.hidden));
 }
 
 function toggleGiftHelp(open=!byId('gift-help').open) {
   const dialog=byId('gift-help');
-  if(open){if(byId('gift-storage').hidden)return;if(!dialog.open)dialog.showModal();}
-  else if(dialog.open)dialog.close();
-  dialog.onclose=()=>byId('add-gift').setAttribute('aria-expanded','false');
+  if(open){
+    if(byId('gift-storage').hidden||!marketReady||!storageActive())return;
+    giftSource('telegram');
+    if(!depositKnown)byId('deposit-watch-status').textContent='';
+    if(!dialog.open)dialog.showModal();
+    dialog.querySelector('.sheet-scroll').scrollTop=0;
+  }else if(dialog.open)dialog.close();
   byId('add-gift').setAttribute('aria-expanded',String(dialog.open));
 }
+
+function giftSource(source){
+  const dialog=byId('gift-help');
+  const wallet=source==='blockchain';
+  dialog.dataset.source=source;
+  for(const button of dialog.querySelectorAll('.storage-switch button')){
+    const id=button.getAttribute('aria-controls');
+    const selected=id==='source-'+source;
+    byId(id).hidden=!selected;
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  byId('deposit-origin').textContent=wallet?'Wallet':'Gift';
+  byId('deposit-gift-action').hidden=wallet;
+  byId('deposit-wallet-action').hidden=!wallet;
+  byId('deposit-watch-status').hidden=wallet;
+  updateStorageWallet(connectedWallet);
+  dialog.querySelector('.sheet-scroll').scrollTop=0;
+}
+
+let awaitingStorageWallet=false;
+function showStorageWallet(){
+  const inventory=byId('wallet-nfts');
+  inventory.hidden=false;
+  inventory.open=true;
+  inventory.scrollIntoView({block:'start'});
+}
+
+function updateStorageWallet(wallet){
+  const connected=!!wallet?.account;
+  byId('wallet-nfts').hidden=!connected||byId('storage-gifts').hidden;
+  byId('deposit-wallet-action').textContent=connected?'View wallet NFTs':'Connect wallet';
+  byId('storage-wallet-state').textContent=connected?
+    'Wallet connected. You can view your NFTs without transferring them.':
+    'Use the wallet that holds your NFT.';
+  if(connected && awaitingStorageWallet){
+    awaitingStorageWallet=false;
+    if(storageActive() && !byId('storage-gifts').hidden)showStorageWallet();
+  }
+}
+
+async function openStorageWallet(){
+  toggleGiftHelp(false);
+  if(connectedWallet?.account){
+    showStorageWallet();
+    await loadInventory(connectedWallet);
+    return;
+  }
+  if(!tonConnectUI?.openModal)return alert('Wallet connection unavailable. Reopen GemBay to try again.');
+  awaitingStorageWallet=true;
+  try{await tonConnectUI.openModal()}
+  catch{
+    awaitingStorageWallet=false;
+    alert('Could not open the wallet. Try again in Settings.');
+  }
+}
+
 function openGiftRecipient(){
-  if(byId('gift-storage').hidden)return;
+  if(byId('gift-storage').hidden||!marketReady||byId('source-telegram').hidden)return;
   watchGiftDeposit();
   const url='https://t.me/Gembaybot';
   if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);
   else window.open(url,'_blank','noopener');
+}
+
+async function checkStorageNow(){
+  const button=byId('check-gift');
+  if(button.disabled)return;
+  button.disabled=true;
+  try{
+    await refreshGifts();
+    if(!byId('gift-storage').hidden){
+      storageListing(false,true);
+      toggleGiftHelp(false);
+    }
+  }finally{button.disabled=false}
 }
 
 function openTransfers() {
@@ -26,15 +153,27 @@ function openTransfers() {
   byId('storage-tab').click();
 }
 
-function updateStorage() {
-  const select=byId('storage-collection'), last=select.value;
-  const collections=new Set(storedGifts.map(g=>trait(g,'collection')));
+function storageOptions(id,items,key){
+  const select=byId(id),previous=select.value;
+  const values=new Set(items.map(g=>trait(g,key)).filter(Boolean));
   select.length=1;
-  for(const name of [...collections].sort()) select.add(new Option(name,name));
-  if(collections.has(last)) select.value=last;
-  byId('storage-tools').hidden=!storedGifts.length;
-  byId('add-gift').hidden=!storedGifts.length;
-  byId('storage-count').textContent=storedGifts.length;
+  for(const name of [...values].sort()) select.add(new Option(name,name));
+  if(values.has(previous))select.value=previous;
+}
+
+function storageTraits(){
+  const collection=byId('storage-collection').value;
+  const gifts=storedGifts.filter(g=>!collection||trait(g,'collection')===collection);
+  storageOptions('storage-model',gifts,'model');
+  storageOptions('storage-backdrop',gifts,'backdrop');
+}
+
+function updateStorage() {
+  storageOptions('storage-collection',storedGifts,'collection');
+  storageTraits();
+  const listed=storedGifts.filter(g=>giftState(g)==='listed').length;
+  byId('storage-count').textContent=storedGifts.length-listed;
+  byId('storage-listed-count').textContent=listed;
   renderStorage();
   const admin=byId('gift-admin');
   if(showTransfers && !admin.hidden) {
@@ -59,80 +198,135 @@ function lockTime(seconds) {
 }
 
 function clearStorageFilters() {
-  for(const id of ['storage-search','storage-sort','storage-collection','storage-state']) byId(id).value='';
+  byId('storage-search').value='';
+  for(const select of byId('storage-tools').querySelectorAll('select'))select.value='';
+  storageTraits();
   renderStorage();
+}
+
+function storageMarket(){
+  document.querySelector('.bottom-tabs .tab').click();
+  if(byId('market-browse').hidden)marketTab('browse');
+  resetFilters();
+}
+
+function storageEmpty(parent,heading,copy,label,action){
+  const empty=adminNode(parent,'div','');
+  empty.className='storage-empty';
+  const image=new Image();
+  image.alt='';
+  image.src='/gembay-gift.webp';
+  empty.append(image);
+  adminNode(empty,'strong',heading);
+  adminNode(empty,'p',copy);
+  adminNode(empty,'button',label,action).className='buy-button';
 }
 
 function renderStorage() {
   clearTimeout(storageTimer);
   if(typeof storageSearchTimer!=='undefined')clearTimeout(storageSearchTimer);
   const grid=byId('stored-grid');
-  const query=byId('storage-search').value.toLowerCase().replace(/[\s#-]/g,'');
-  const collection=byId('storage-collection').value, status=byId('storage-state').value;
-  const sort=byId('storage-sort').value;
+  const normalize=s=>s.toLowerCase().replace(/[\s#-]/g,'');
+  const query=normalize(byId('storage-search').value);
+  const status=byId('storage-state').value, sort=byId('storage-sort').value;
+  const filters=['collection','model','backdrop'].map(key=>[key,byId('storage-'+key).value]);
   for(const select of byId('storage-tools').querySelectorAll('select')) {
     (select.closest('label')||select).classList.toggle('filtered',!!select.value);
   }
-  const items=storedGifts.filter(g=>{
-    const name=trait(g,'collection');
-    return (!collection||name===collection) && (!status||giftState(g)===status) &&
-      [g.slug,name].some(s=>s.toLowerCase().replace(/[\s#-]/g,'').includes(query));
-  });
+  byId('storage-filter').classList.toggle('filtered',!!status||!!byId('storage-backdrop').value);
+  const group=storedGifts.filter(g=>(giftState(g)==='listed')===listedOnly);
+  const items=group.filter(g=>
+    (!status||giftState(g)===status) &&
+    filters.every(([key,value])=>!value||trait(g,key)===value) &&
+    [g.slug,trait(g,'collection'),trait(g,'model')].some(s=>normalize(s).includes(query))
+  );
   if(sort==='name') items.sort((a,b)=>a.slug.localeCompare(b.slug,undefined,{numeric:true}));
   if(sort==='number') items.sort((a,b)=>a.slug.split('-')[1]-b.slug.split('-')[1]);
-  if(sort==='price') items.sort((a,b)=>b.price-a.price);
-  if(!storedGifts.length && grid.querySelector('.storage-pepe-empty'))return;
+  if(sort==='price') items.sort((a,b)=>(b.price||0)-(a.price||0));
   grid.replaceChildren();
   if(!items.length) {
-    const empty=adminNode(grid,'div','');
-    empty.className='market-empty';
-    if(storedGifts.length) {
-      adminNode(empty,'strong','No matching gifts');
-      adminNode(empty,'span','Try another name, number or filter.');
-      adminNode(empty,'button','Clear filters',clearStorageFilters);
-    } else {
-      empty.classList.add('storage-pepe-empty');
-      const art=adminNode(empty,'div','');art.className='storage-pepe-art';
-      const sparkles=adminNode(art,'div','');sparkles.className='pepe-sparkles';sparkles.setAttribute('aria-hidden','true');
-      for(let i=0;i<5;i++) adminNode(sparkles,'span','✦');
-      const player=adminNode(art,'div','');player.className='pepe-nft-player';
-      art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Play with Plush Pepe');
-      const bounce=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;art.classList.remove('pepe-tapped');void art.offsetWidth;art.classList.add('pepe-tapped');};
-      art.addEventListener('click',bounce);
-      art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bounce();}});
-      art.addEventListener('animationend',e=>{if(e.animationName==='pepeTap')art.classList.remove('pepe-tapped');});
-      const fallback=document.createElement('img');fallback.onerror=()=>{
-        fallback.onerror=null;
-        fallback.src='/gembay-sapphire.webp';
-        fallback.className='storage-sapphire';
-        fallback.alt='';
-        art.setAttribute('aria-label','Animate GemBay logo');
-      };
-      fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
-
-      if(window.lottie&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const animation=window.lottie.loadAnimation({container:player,renderer:'svg',loop:true,autoplay:true,path:'https://cdn.changes.tg/gifts/models/Plush%20Pepe/lottie/Original.json'});
-        animation.addEventListener('DOMLoaded',()=>{fallback.onerror=null;fallback.remove();art.setAttribute('aria-label','Play with Plush Pepe')});
-        const observer=new MutationObserver(()=>{if(!player.isConnected){animation.destroy();observer.disconnect();}});
-        observer.observe(grid,{childList:true});
-      }
-      adminNode(empty,'strong','Your storage is empty');
-      adminNode(empty,'span','Give your first collectible a home!');
-      const deposit=adminNode(empty,'button','Deposit Gift',()=>toggleGiftHelp(true));deposit.className='buy-button storage-deposit-cta';
-    }
+    if(group.length)storageEmpty(grid,'No matching gifts','Try another search or change your filters.','Clear filters',clearStorageFilters);
+    else if(!storedGifts.length)storageEmpty(grid,'No gifts yet','Find a collectible in the marketplace.','Go to market',storageMarket);
+    else if(listedOnly)storageEmpty(grid,'No listings yet','Choose a gift from Unlisted to sell it.','View unlisted',()=>storageListing(false));
+    else storageEmpty(grid,'All gifts are listed','Manage your listings or add another gift.','View listed',()=>storageListing(true));
+    return;
   }
   for(const g of items) storageCard(grid,g);
-  // Update labels in place so playing animations and keyboard focus are preserved.
   const locked=items.filter(g=>giftState(g)==='locked');
-  if(locked.length) {
+  if(locked.length){
     const tick=()=>{
-      if(!byId('storage').classList.contains('active')) return;
-      if(locked.some(g=>giftState(g)!=='locked')) return renderStorage();
-      for(const time of grid.querySelectorAll('time')) time.textContent=lockTime(time.dataset.until);
+      if(!storageActive()) return;
+      if(locked.some(g=>giftState(g)!=='locked'))return renderStorage();
+      for(const time of grid.querySelectorAll('time'))time.textContent=lockTime(time.dataset.until);
       storageTimer=setTimeout(tick,15000);
     };
     storageTimer=setTimeout(tick,15000);
   }
+}
+
+function shareStoredGift(gift){
+  if(gift.offer)return shareListing(gift);
+  const url='https://t.me/share/url?url='+encodeURIComponent('https://t.me/nft/'+gift.slug);
+  if(tg?.openTelegramLink)tg.openTelegramLink(url);
+  else window.open(url,'_blank','noopener');
+}
+
+function pickStoredGift(action){
+  const dialog=byId('storage-picker');
+  if(dialog.open||trading||!marketReady||byId('gift-storage').hidden)return;
+  const [title,hint]={
+    withdraw:['Withdraw a gift','Choose an available gift for manual delivery to your Telegram account. You will confirm before requesting a withdrawal.'],
+    sell:['Sell a gift','Choose an available gift to set its price in TON.'],
+    share:['Share a gift','Share a public gift or listing link. Ownership stays with you.']
+  }[action];
+  byId('storage-picker-title').textContent=title;
+  byId('storage-picker-hint').textContent=hint;
+  const list=byId('storage-choices');
+  list.replaceChildren();
+  const items=storedGifts.filter(g=>action==='share'||giftState(g)==='stored');
+  if(!items.length){
+    if(!storedGifts.length)storageEmpty(list,'No gifts yet','Add a collectible to your Storage.','Add gift',()=>{dialog.close();toggleGiftHelp(true)});
+    else storageEmpty(list,'No available gifts','Listed, locked and reserved gifts or pending withdrawals are unavailable.','Back to gifts',()=>dialog.close());
+  }
+  for(const g of items){
+    const button=action==='withdraw'?deliveryButton(list,g,'request','Withdraw gift'):adminNode(list,'button','',()=>{
+      dialog.close();
+      const current=storedGifts.find(item=>item.id===g.id);
+      if(!current)return alert('This gift is no longer available.');
+      if(action==='share')return shareStoredGift(current);
+      if(giftState(current)==='stored')tradeGift(current,'list');
+      else alert('This gift is no longer available to list.');
+    });
+    button.className='storage-choice';
+    button.replaceChildren();
+    const art=adminNode(button,'span','');art.className='gift-art';giftArtwork(g,art);
+    const copy=adminNode(button,'span','');
+    adminNode(copy,'strong',trait(g,'collection'));
+    adminNode(copy,'small','#'+g.slug.split('-')[1]);
+    adminNode(button,'span','›').setAttribute('aria-hidden','true');
+  }
+  dialog.showModal();
+  list.scrollTop=0;
+}
+
+for(const id of ['gift-help','storage-picker']){
+  const sheet=document.getElementById(id);
+  const handle=sheet.querySelector('.sheet-head');
+  let startY;
+  handle.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.target.closest('button'))return;
+    handle.setPointerCapture(event.pointerId);
+    startY=event.clientY;
+  });
+  handle.addEventListener('pointerup',event=>{
+    if(handle.hasPointerCapture(event.pointerId) && event.clientY-startY>56)sheet.close();
+  });
+  sheet.addEventListener('click',event=>{
+    if(event.target!==sheet)return;
+    const bounds=sheet.getBoundingClientRect();
+    if(event.clientY<bounds.top||event.clientX<bounds.left||event.clientX>bounds.right)sheet.close();
+  });
+  if(id==='gift-help')sheet.addEventListener('close',()=>byId('add-gift').setAttribute('aria-expanded','false'));
 }
 
 function storageCard(grid,g) {
