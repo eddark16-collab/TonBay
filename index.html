@@ -1026,7 +1026,7 @@ window.gemBayRevealed = new Promise(resolve => {
  <small class="profile-alert-note">Start the bot to receive notifications.</small>
 </div>
     <h2 class="settings-group-title">Account &amp; support</h2>
-    <div class="panel settings-links"><button onclick="trustPanel('seller')"><i data-lucide="badge-check"></i> Seller badge <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('inbox')"><i data-lucide="inbox"></i> Inbox <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('welcome')"><i data-lucide="sparkles"></i> Welcome <i data-lucide="chevron-right"></i></button><button onclick="openClub('help')"><i data-lucide="circle-help"></i> Help &amp; terms <i data-lucide="chevron-right"></i></button></div>
+    <div class="panel settings-links"><button onclick="if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink('https://t.me/GemBaySbot');else window.open('https://t.me/GemBaySbot','_blank','noopener')"><i data-lucide="headset"></i> Support Center <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('seller')"><i data-lucide="badge-check"></i> Seller badge <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('inbox')"><i data-lucide="inbox"></i> Inbox <i data-lucide="chevron-right"></i></button><button onclick="trustPanel('welcome')"><i data-lucide="sparkles"></i> Welcome <i data-lucide="chevron-right"></i></button><button onclick="openClub('help')"><i data-lucide="circle-help"></i> Help &amp; terms <i data-lucide="chevron-right"></i></button></div>
     <details class="panel profile-expand"><summary><span class="profile-mini-icon"><i data-lucide="book-open"></i></span><span class="profile-mini-copy"><strong>GemBay guide</strong><small>Learn how to use GemBay</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><p>Deposit TON or follow Storage instructions to transfer a collectible to the verified custody account.</p><p>Review the price and tier fee before trading. Gift withdrawals require manual verification.</p><p>Never share your wallet recovery phrase.</p></details>
   </section>
 </main>
@@ -1372,7 +1372,7 @@ function addTransactionSupport(container, reference) {
     }
   };
   const contact = document.createElement('a');
-  contact.href = 'https://t.me/Gembaybot';
+  contact.href = 'https://t.me/GemBaySbot';
   contact.target = '_blank';
   contact.rel = 'noopener';
   contact.textContent = 'Open support chat';
