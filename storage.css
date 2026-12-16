@@ -386,3 +386,10 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
 @keyframes pepe-spark-out{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6)}}
 @media(prefers-reduced-motion:no-preference){.storage-empty plush-pepe[interactive]::before{animation:pepe-glow 3.8s ease-in-out infinite}@keyframes pepe-glow{50%{opacity:.45;scale:1.08}}}
 @media(prefers-reduced-motion:reduce){.storage-empty plush-pepe[interactive] > .pepe-spark{display:none}}
+
+/* A tap must reach the mascot even when nested in a gift selection sheet. */
+.storage-empty plush-pepe[interactive]{pointer-events:auto!important;position:relative;z-index:2;animation:none!important}
+.storage-empty plush-pepe[interactive] *{pointer-events:none!important}
+.storage-empty plush-pepe[interactive].pepe-bounce > :is(img,span){animation:pepe-tap-bounce .68s cubic-bezier(.2,.75,.3,1) both!important;transform-origin:50% 85%}
+@keyframes pepe-tap-bounce{0%,100%{transform:none}15%{transform:translateY(3px) scale(1.12,.88)}42%{transform:translateY(-19px) rotate(-9deg) scale(.94,1.08)}70%{transform:translateY(-6px) rotate(7deg) scale(1.06)}85%{transform:scale(1.08,.94)}}
+@media(prefers-reduced-motion:reduce){.storage-empty plush-pepe[interactive].pepe-bounce > :is(img,span){animation:none!important}}

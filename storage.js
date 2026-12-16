@@ -213,7 +213,8 @@ class PlushPepe extends HTMLElement {
       this.setAttribute('role','button');
       this.setAttribute('aria-label','Play with Plush Pepe');
       this.tabIndex=0;
-      this.addEventListener('click',this.react);
+      this.addEventListener('click',this.tap);
+      this.addEventListener('pointerdown',this.tap);
       this.addEventListener('keydown',this.activate);
     }else this.setAttribute('aria-hidden','true');
     this.poster=new Image();
@@ -233,6 +234,12 @@ class PlushPepe extends HTMLElement {
     document.addEventListener('toggle',this.sync,true);
   }
 
+  tap=e=>{
+    if(e.type==='pointerdown' && e.button!==0)return;
+    if(e.type==='click' && e.detail!==0 && performance.now()-(this.lastTap||-1000)<650)return;
+    this.lastTap=performance.now();
+    this.react();
+  };
   activate=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)this.react();}
   };
@@ -242,13 +249,11 @@ class PlushPepe extends HTMLElement {
     for(const a of this.querySelectorAll('.pepe-spark'))a.remove();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!reduced){
-      this.reaction=this.animate([
-        {transform:'scale(1) rotate(0deg)'},
-        {transform:'translateY(3px) scale(1.10,.90)'},
-        {transform:'translateY(-13px) scale(.96,1.07) rotate(-7deg)'},
-        {transform:'translateY(-6px) rotate(6deg) scale(1.04)'},
-        {transform:'scale(1) rotate(0deg)'}
-      ],{duration:620,easing:'cubic-bezier(.2,.75,.3,1)'});
+      this.classList.remove('pepe-bounce');
+      void this.offsetWidth;
+      this.classList.add('pepe-bounce');
+      clearTimeout(this.touchTimer);
+      this.touchTimer=setTimeout(()=>this.classList.remove('pepe-bounce'),720);
       for(let i=0;i<6;i++){
         const spark=document.createElement('b');spark.className='pepe-spark';spark.setAttribute('aria-hidden','true');spark.textContent=i%2?'✦':'♥';
         const angle=(i*60-90)*Math.PI/180;
@@ -256,7 +261,7 @@ class PlushPepe extends HTMLElement {
         this.append(spark);
         spark.addEventListener('animationend',()=>spark.remove(),{once:true});
       }
-      this.player?.goToAndPlay(0,true);
+      try{this.player?.goToAndPlay(0,true)}catch{}
     }else{
       this.classList.add('pepe-touched');clearTimeout(this.touchTimer);
       this.touchTimer=setTimeout(()=>this.classList.remove('pepe-touched'),450);
@@ -286,7 +291,8 @@ class PlushPepe extends HTMLElement {
   };
 
   disconnectedCallback(){
-    this.removeEventListener('click',this.react);
+    this.removeEventListener('click',this.tap);
+    this.removeEventListener('pointerdown',this.tap);
     this.removeEventListener('keydown',this.activate);
     this.reaction?.cancel();
     clearTimeout(this.touchTimer);
