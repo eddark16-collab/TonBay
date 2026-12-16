@@ -509,3 +509,7 @@ body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg {
   }
   body .bottom-tabs .tab:is(.active,:active) .tab-icon { transform: none; }
 }
+
+/* Shared refresh motion: rotate only the icon, never the button or its label. */
+.gb-refresh-icon{display:inline-block;flex:none;width:18px;height:18px;vertical-align:middle;transform-origin:center;transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){button.gb-refresh-running :is(.lucide-refresh-cw,.lucide-refresh-ccw,.gb-refresh-icon,[data-lucide="refresh-cw"],[data-lucide="refresh-ccw"]){animation:gb-refresh-turn .65s cubic-bezier(.25,.65,.35,1) both}@keyframes gb-refresh-turn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}}
