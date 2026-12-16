@@ -17,3 +17,11 @@ body:has(#activity.active) footer{display:none}
 #activity .gb-activity-summary-icon{background:#488bff20;color:#a2d3ff;border:1px solid #89c6ff33}
 #activity .gb-activity-summary{padding:14px}
 #activity .gb-event-empty{padding:26px 12px;border:var(--action-border);background:var(--action-tray);border-radius:var(--action-radius)}
+
+/* Activity uses the same top navigation pattern as Storage. */
+#activity{padding-top:0}
+#activity .gb-activity-header.storage-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 13px}
+#activity .gb-activity-top-tabs{flex:1;min-width:0;display:flex;align-items:center;gap:clamp(11px,4vw,24px)}
+#activity .gb-activity-top-tabs button{appearance:none;-webkit-appearance:none;background:none!important;border:0!important;box-shadow:none!important;padding:7px 0 10px;color:#91a5c0;white-space:nowrap;font-size:clamp(17px,5.2vw,23px);font-weight:700;line-height:1.2;letter-spacing:-.025em;position:relative}
+#activity .gb-activity-top-tabs button[aria-pressed=true]{color:#fff}
+#activity .gb-activity-refresh{flex:0 0 36px;width:36px;min-width:36px;height:36px;margin:0;padding:0}
