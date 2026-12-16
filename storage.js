@@ -317,6 +317,43 @@ function renderStorage() {
     help.classList.add('storage-guide');
     help.setAttribute('aria-haspopup','dialog');
     help.setAttribute('aria-controls','gift-help');
+    const empty=help.parentElement,glow=empty.querySelector('.pepe-glow-group');
+    const title=glow.querySelector('strong'),copy=glow.querySelector('p');
+    empty.classList.add('storage-discovery');
+    const slides=[
+      ['No gifts yet','Add your Telegram gifts through our bot.','How do I add gifts?'],
+      ['Find your first collectible','Discover and buy unique gifts in the Marketplace.','Explore Marketplace']
+    ];
+    let page=0,timer,swap;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const active=()=>empty.isConnected&&storageActive()&&!byId('storage-gifts').hidden&&!document.hidden&&!document.querySelector('dialog[open]');
+    const dots=document.createElement('div');dots.className='storage-discovery-dots';
+    const render=()=>{
+      const [heading,description,label]=slides[page];
+      title.textContent=heading;copy.textContent=description;help.textContent=label;
+      glow.setAttribute('aria-label',heading+'. '+description+' Tap for a glow effect.');
+      empty.classList.toggle('storage-discovery-market',page===1);
+      help.onclick=page===0?()=>toggleGiftHelp(true):()=>byId('market-tab').click();
+      if(page===0){help.setAttribute('aria-haspopup','dialog');help.setAttribute('aria-controls','gift-help')}
+      else{help.removeAttribute('aria-haspopup');help.removeAttribute('aria-controls')}
+      [...dots.children].forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===page)));
+    };
+    function schedule(){
+      clearTimeout(timer);
+      if(!empty.isConnected)return;
+      timer=setTimeout(()=>{
+        if(!active()||empty.contains(document.activeElement)||motion.matches){schedule();return}
+        empty.classList.add('storage-discovery-fading');
+        swap=setTimeout(()=>{if(!empty.isConnected)return;page=1-page;render();empty.classList.remove('storage-discovery-fading');schedule()},220);
+      },7000);
+    }
+    dots.setAttribute('role','group');dots.setAttribute('aria-label','Storage tips');
+    for(let i=0;i<2;i++){
+      const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',i?'Show Marketplace tip':'Show deposit tip');
+      dot.onclick=()=>{clearTimeout(swap);page=i;empty.classList.remove('storage-discovery-fading');render();schedule()};dots.append(dot);
+    }
+    empty.append(dots);
+    render();schedule();
     return;
   }
   if(!items.length) {

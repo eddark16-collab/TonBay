@@ -435,3 +435,16 @@ body:has(#storage.active) main{padding-bottom:0!important}
 #storage.active #gift-admin{margin:6px 0 0;flex:none}
 #storage.active #gift-admin>summary{padding:9px 0;font-size:13px}
 #storage.active #wallet-nfts:not([hidden]){flex:0 1 auto;overflow:auto;min-height:40px;margin:6px 0 0}
+
+/* Alternate tips for empty Storage; reuse the original animated mascot. */
+#storage .storage-discovery .pepe-glow-group,#storage .storage-discovery>.buy-button{transition:opacity .22s ease,transform .22s ease}
+#storage .storage-discovery-fading .pepe-glow-group,#storage .storage-discovery-fading>.buy-button{opacity:0;transform:translateY(4px)}
+#storage .storage-discovery-market .pepe-glow-group plush-pepe{filter:hue-rotate(55deg) saturate(1.12) drop-shadow(0 0 10px #86b6ff66)}
+#storage .storage-discovery-market .pepe-glow-group strong{text-shadow:0 0 12px #aabaff65}
+#storage .storage-discovery-market .pepe-glow-group::before{background:radial-gradient(ellipse,#a599ff25,transparent 72%)}
+#storage .storage-discovery-dots{display:flex;gap:2px;margin-top:2px;align-items:center;justify-content:center}
+#storage .storage-discovery-dots button{display:grid;place-items:center;width:28px;height:24px;min-height:24px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
+#storage .storage-discovery-dots button::after{content:'';width:6px;height:6px;border-radius:8px;background:#7791b4}
+#storage .storage-discovery-dots button[aria-pressed=true]::after{width:15px;background:#a9d7ff}
+@media(prefers-reduced-motion:no-preference){#storage .storage-discovery-market .pepe-glow-group plush-pepe{animation:gb-market-pepe 2.8s ease-in-out infinite}@keyframes gb-market-pepe{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}}
+@media(prefers-reduced-motion:reduce){#storage .storage-discovery .pepe-glow-group,#storage .storage-discovery>.buy-button{transition:none}}
