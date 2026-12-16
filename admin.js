@@ -1,7 +1,8 @@
 let adminPage=0, payoutPage=0, adminSearch='', adminLoad=0, paying=false;
-const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log'};
+const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log',support:'Support Inbox'};
 
 function adminView(view){
+  window.clearSupportInbox?.();
   const overview=view==='overview';
   byId('admin').dataset.view=view;
   byId('admin-title').textContent=adminTitles[view];
@@ -11,6 +12,7 @@ function adminView(view){
   byId('admin-stats').hidden=!overview;
   window.scrollTo(0,0);
   byId('admin-title').focus({preventScroll:true});
+  if(view==='support')window.loadSupportInbox?.();
 }
 
 function adminBack(){
@@ -19,6 +21,7 @@ function adminBack(){
 }
 
 function clearAdmin(){
+  window.clearSupportInbox?.();
   ++adminLoad;
   adminPage=payoutPage=0;
   adminSearch='';
@@ -188,6 +191,7 @@ async function adminReserves(version){
 
 async function loadAdmin(){
   if(byId('admin-panel').hidden || !byId('admin').classList.contains('active')) return;
+  if(byId('admin').dataset.view==='support')return window.loadSupportInbox?.();
   const version=++adminLoad;
   const status=byId('admin-status');
   status.textContent='Updating…';
