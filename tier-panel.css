@@ -1,0 +1,22 @@
+
+/* Tier panel: restrained rank-colored aura, stable layout and readable levels. */
+#tier-dialog{--tier-color:#a3bfdb;--tier-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 16px));max-height:min(78dvh,calc(100dvh - var(--tier-top) - var(--tier-bottom)));background:linear-gradient(160deg,#203247,#111d2c 75%);border:1px solid #91b8ed40;box-shadow:0 20px 70px #0009}
+#tier-dialog>header{background:#1a293a}
+#tier-dialog #tier-hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--tier-color) 18%,#1a2c40),#152335 75%);padding:20px 12px}
+#tier-dialog .tier-emblem{position:relative;overflow:visible!important;border-radius:23px;width:78px;height:78px;border:1px solid var(--tier-color);background:linear-gradient(145deg,color-mix(in srgb,var(--tier-color) 18%,#24364a),#122032);box-shadow:0 0 20px color-mix(in srgb,var(--tier-color) 30%,transparent)}
+#tier-dialog[open] .tier-emblem::after{inset:-5px;border-radius:27px;background:none;border:1px solid var(--tier-color);opacity:.35;animation:none}
+#tier-dialog #tier-name{text-shadow:0 0 13px color-mix(in srgb,var(--tier-color) 50%,transparent)}
+#tier-dialog .tier-card{background:var(--action-tray);border:var(--action-border);border-radius:var(--action-radius)}
+#tier-dialog #tier-levels>div{background:#192a3c;border-color:#91b8ed30;transition:border-color .2s,background .2s}
+#tier-dialog #tier-levels>div[data-current=true]{border-color:var(--row-tier);background:color-mix(in srgb,var(--row-tier) 10%,#192a3c);box-shadow:inset 0 0 15px color-mix(in srgb,var(--row-tier) 8%,transparent)}
+#tier-dialog #tier-levels .tier-row-icon{flex:0 0 34px;border:1px solid color-mix(in srgb,var(--row-tier) 32%,transparent)}
+#tier-dialog #tier-levels>div[data-current=true] .tier-row-icon{box-shadow:0 0 10px color-mix(in srgb,var(--row-tier) 35%,transparent)}
+#tier-dialog #tier-levels .tier-benefit-details{background:#142233}
+#tier-dialog #tier-progress::-webkit-progress-value{background:linear-gradient(90deg,color-mix(in srgb,var(--tier-color) 55%,#172e47),var(--tier-color));box-shadow:0 0 8px var(--tier-color)}
+@media(prefers-reduced-motion:no-preference){
+#tier-dialog[open] .tier-emblem::after{animation:gbTierHalo 3s ease-in-out infinite}
+#tier-dialog[open] .tier-emblem svg{animation:gbTierIcon 3s ease-in-out infinite}
+@keyframes gbTierHalo{0%,100%{opacity:.18;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+@keyframes gbTierIcon{0%,100%{filter:drop-shadow(0 0 4px var(--tier-color))}50%{filter:drop-shadow(0 0 11px var(--tier-color))}}
+}
+@media(prefers-reduced-motion:reduce){#tier-dialog[open],#tier-dialog[open] .tier-emblem,#tier-dialog[open] .tier-emblem::after,#tier-dialog[open] .tier-card,#tier-dialog[open] #tier-levels{animation:none!important}}
