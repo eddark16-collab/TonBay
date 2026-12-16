@@ -203,6 +203,25 @@ window.GemSheets=(()=>{
      const note=el('section','gem-gift-note');
      note.append(el('strong','',empty?'No gifts yet':ready?'Your collection':'Storage unavailable'),el('p','',empty?'Add your first Telegram collectible to GemBay Storage.':ready?'View, manage or list your gifts in Storage.':'Open Storage to refresh your gift inventory.'));
      body.append(note);
+     if(ready&&count){
+       const grid=el('div','gem-owned-grid');
+       const states={listed:'Listed',stored:'Unlisted',locked:'Transfer locked',pending:'Pending',deal:'Reserved'};
+       for(const g of storedGifts){
+         const card=el('article','gem-owned-card');
+         const art=el('div','gift-art');
+         giftArtwork(g,art);
+         const title=el('button','gem-owned-name',trait(g,'collection')||g.slug);
+         title.type='button';
+         title.onclick=()=>{box.close();giftDetails(g,true)};
+         const serial=el('small','gem-owned-serial','#'+String(g.slug).split('-').pop());
+         const state=giftState(g);
+         const status=el('span','gem-owned-state',states[state]||'Unlisted');
+         status.dataset.state=state;
+         card.append(art,title,serial,status);
+         grid.append(card);
+       }
+       body.append(grid);
+     }
      const action=el('button','buy-button',empty?'Add gift':'Open Storage');action.type='button';
      action.onclick=()=>{
        box.close();
