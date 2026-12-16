@@ -659,7 +659,7 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
 #profile-tab .nav-profile-icon img{width:32px;height:32px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
 #profile-tab .nav-profile-icon img[hidden],#profile-tab .nav-profile-icon.has-photo svg,#profile-tab .nav-profile-icon.has-photo i{display:none!important}
 #profile-tab.active .nav-profile-icon img{border-color:#fff;box-shadow:0 0 0 1px #82caff66}
-</style><link rel="stylesheet" href="/activity-center.css?v=1"></head>
+</style><link rel="stylesheet" href="/activity-center.css?v=2"></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading GemBay">
   <div class="splash-brand" aria-hidden="true">
@@ -1056,14 +1056,14 @@ window.gemBayRevealed = new Promise(resolve => {
   </section>
 
   <section class="page" id="activity" aria-labelledby="activity-title">
-  <header class="gb-activity-header"><div><h1 id="activity-title">Activity</h1><p>Your GemBay updates, all in one place.</p></div><button class="gb-activity-refresh" type="button" onclick="refreshActivityCenter()" aria-label="Refresh activity"><i data-lucide="refresh-cw"></i></button></header>
+  <header class="gb-activity-header"><div><h1 id="activity-title">Activity</h1><p>Your GemBay updates, all in one place.</p></div><button class="gb-activity-refresh category" type="button" onclick="refreshActivityCenter()" aria-label="Refresh activity"><i data-lucide="refresh-cw"></i></button></header>
   <div class="gb-activity-summary"><div class="gb-activity-summary-icon"><i data-lucide="bell-ring"></i></div><div><small>YOUR INBOX</small><strong id="activity-summary-count">Notifications</strong><span id="activity-summary-caption">Purchases, sales and account updates</span></div></div>
-  <div class="gb-activity-shortcuts">
+  <div class="gb-activity-shortcuts gb-actions">
     <button type="button" onclick="showPage('storage',byId('storage-tab'));storageView('offers')"><i data-lucide="hand-coins"></i><span>Offers</span><i data-lucide="chevron-right"></i></button>
     <button type="button" onclick="openDeposit();walletView('history')"><i data-lucide="wallet"></i><span>TON history</span><i data-lucide="chevron-right"></i></button>
     <button type="button" onclick="showPage('settings',byId('profile-tab'));const d=byId('price-watch-list').closest('details');d.open=true;d.scrollIntoView({block:'center'})"><i data-lucide="bell"></i><span>Price alerts</span><i data-lucide="chevron-right"></i></button>
   </div>
-  <nav class="gb-activity-filters" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav>
+  <nav class="gb-activity-filters gb-switch" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav>
   <div class="gb-activity-list-heading"><strong id="activity-list-title">Recent activity</strong><button id="activity-read-all" type="button" hidden onclick="readActivityCenter()">Mark all read</button></div>
   <div id="gb-activity-feed" aria-live="polite"></div>
 </section>
