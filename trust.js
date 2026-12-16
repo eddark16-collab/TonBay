@@ -73,7 +73,7 @@
    if((page+1)*15<data.sales)action(pager,'Older',()=>trustPanel('sales',page+1));
  }
  function badge(n){
-   const el=byId('tb-unread');el.hidden=!n;el.textContent=n>99?'99+':String(n);
+   for(const id of ['tb-unread','activity-unread']){const el=byId(id);if(el){el.hidden=!n;el.textContent=n>99?'99+':String(n);}}
  }
  async function messages(through=null){
    const ticket=++unreadSeq;
@@ -81,6 +81,7 @@
    if(ticket===unreadSeq)badge(data.unread);
    return data;
  }
+ window.getActivityNotifications=messages;
  async function inbox(through,version){
    const data=await messages(through);
    if(version!==seq)return;

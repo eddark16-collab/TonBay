@@ -659,7 +659,7 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
 #profile-tab .nav-profile-icon img{width:32px;height:32px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
 #profile-tab .nav-profile-icon img[hidden],#profile-tab .nav-profile-icon.has-photo svg,#profile-tab .nav-profile-icon.has-photo i{display:none!important}
 #profile-tab.active .nav-profile-icon img{border-color:#fff;box-shadow:0 0 0 1px #82caff66}
-</style></head>
+</style><link rel="stylesheet" href="/activity-center.css?v=1"></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading GemBay">
   <div class="splash-brand" aria-hidden="true">
@@ -748,6 +748,7 @@ window.gemBayRevealed = new Promise(resolve => {
 
 
 
+  <button id="activity-tab" class="tab" onclick="showPage('activity',this)"><span class="activity-nav-icon"><i data-lucide="activity"></i><b id="activity-unread" hidden></b></span><span>Activity</span></button>
   <button id="profile-tab" class="tab" aria-label="Profile" onclick="showPage('profile',this)">
     <span class="nav-profile-icon" aria-hidden="true"><i data-lucide="user-round"></i><img id="nav-profile-avatar" alt="" hidden></span>
   </button>
@@ -1054,7 +1055,19 @@ window.gemBayRevealed = new Promise(resolve => {
     <div id="admin-activity" hidden></div><div id="admin-support" hidden></div>
   </section>
 
-  <section class="page" id="settings">
+  <section class="page" id="activity" aria-labelledby="activity-title">
+  <header class="gb-activity-header"><div><h1 id="activity-title">Activity</h1><p>Your GemBay updates, all in one place.</p></div><button class="gb-activity-refresh" type="button" onclick="refreshActivityCenter()" aria-label="Refresh activity"><i data-lucide="refresh-cw"></i></button></header>
+  <div class="gb-activity-summary"><div class="gb-activity-summary-icon"><i data-lucide="bell-ring"></i></div><div><small>YOUR INBOX</small><strong id="activity-summary-count">Notifications</strong><span id="activity-summary-caption">Purchases, sales and account updates</span></div></div>
+  <div class="gb-activity-shortcuts">
+    <button type="button" onclick="showPage('storage',byId('storage-tab'));storageView('offers')"><i data-lucide="hand-coins"></i><span>Offers</span><i data-lucide="chevron-right"></i></button>
+    <button type="button" onclick="openDeposit();walletView('history')"><i data-lucide="wallet"></i><span>TON history</span><i data-lucide="chevron-right"></i></button>
+    <button type="button" onclick="showPage('settings',byId('profile-tab'));const d=byId('price-watch-list').closest('details');d.open=true;d.scrollIntoView({block:'center'})"><i data-lucide="bell"></i><span>Price alerts</span><i data-lucide="chevron-right"></i></button>
+  </div>
+  <nav class="gb-activity-filters" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav>
+  <div class="gb-activity-list-heading"><strong id="activity-list-title">Recent activity</strong><button id="activity-read-all" type="button" hidden onclick="readActivityCenter()">Mark all read</button></div>
+  <div id="gb-activity-feed" aria-live="polite"></div>
+</section>
+<section class="page" id="settings">
     <header class="settings-heading"><button class="category" aria-label="Back to profile" onclick="byId('profile-tab').click()"><i data-lucide="arrow-left"></i></button><h1 class="page-title">Settings</h1></header><p class="subtitle">GEMBAY preferences.</p>
     <div class="panel">
       <div class="settings-row"><strong>Account</strong><span>Telegram</span></div>
@@ -1159,6 +1172,7 @@ function showPage(page, button)
     storageStatus('');
     updateStorage();
   }
+  if(page==='activity') { window.refreshActivityCenter?.(); }
   if(page==='admin') {
     adminView('overview');
     loadAdmin();
@@ -2264,7 +2278,7 @@ async function loadTradingControl(next){
 </dialog>
 <script src="/club.js?v=5"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
-<script src="/trust.js?v=5"></script><script>
+<script src="/trust.js?v=6"></script><script src="/activity-center.js?v=1"></script><script>
 function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  const tab=nav.querySelector('button.tab.active');if(!tab)return;
