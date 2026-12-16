@@ -314,7 +314,11 @@ window.GemSheets=(()=>{
      'filter-picker','bulk-offers-dialog','bulk-buy-preview','quick-sell-dialog','bulk-dialog','sell-price-dialog','profile-listings'])mount(find(id));
    const balance=find('wallet-total'),ton=balance.parentElement;
    const coin=ton.querySelector('svg');
-   ton.replaceWith(metric(coin,'Available balance',balance).panel);
+   const coinBadge=el('span','gem-symbol gem-ton-symbol');
+   coinBadge.dataset.icon='Ton';
+   coinBadge.setAttribute('aria-hidden','true');
+   coinBadge.append(coin);
+   ton.replaceWith(metric(coinBadge,'Available balance',balance).panel);
    const sell=document.querySelector('.sell-price-gift');
    const form=sell.parentElement;form.querySelector('header').after(banner(sell));
    const quick=find('quick-sell-art'),name=find('quick-sell-name');
