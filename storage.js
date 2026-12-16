@@ -328,6 +328,8 @@ function renderStorage() {
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const active=()=>empty.isConnected&&storageActive()&&!byId('storage-gifts').hidden&&!document.hidden&&!document.querySelector('dialog[open]');
     const dots=document.createElement('div');dots.className='storage-discovery-dots';
+    const scene=document.createElement('div');scene.className='storage-discovery-scene';
+    empty.insertBefore(scene,glow);scene.append(glow,help);
     const render=()=>{
       const [heading,description,label]=slides[page];
       title.textContent=heading;copy.textContent=description;help.textContent=label;
@@ -338,19 +340,31 @@ function renderStorage() {
       else{help.removeAttribute('aria-haspopup');help.removeAttribute('aria-controls')}
       [...dots.children].forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===page)));
     };
+    function change(next){
+      clearTimeout(swap);
+      if(next===page){scene.classList.remove('is-leaving','is-entering');return}
+      if(motion.matches){page=next;render();return}
+      scene.classList.remove('is-entering');
+      scene.classList.add('is-leaving');
+      swap=setTimeout(()=>{
+        if(!empty.isConnected)return;
+        page=next;render();
+        scene.classList.remove('is-leaving');
+        scene.classList.add('is-entering');
+      },260);
+    }
     function schedule(){
       clearTimeout(timer);
       if(!empty.isConnected)return;
       timer=setTimeout(()=>{
-        if(!active()||empty.contains(document.activeElement)||motion.matches){schedule();return}
-        empty.classList.add('storage-discovery-fading');
-        swap=setTimeout(()=>{if(!empty.isConnected)return;page=1-page;render();empty.classList.remove('storage-discovery-fading');schedule()},220);
+        if(active())change(1-page);
+        schedule();
       },7000);
     }
     dots.setAttribute('role','group');dots.setAttribute('aria-label','Storage tips');
     for(let i=0;i<2;i++){
       const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',i?'Show Marketplace tip':'Show deposit tip');
-      dot.onclick=()=>{clearTimeout(swap);page=i;empty.classList.remove('storage-discovery-fading');render();schedule()};dots.append(dot);
+      dot.onclick=()=>{change(i);schedule()};dots.append(dot);
     }
     empty.append(dots);
     render();schedule();
