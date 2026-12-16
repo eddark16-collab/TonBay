@@ -36,7 +36,7 @@ async function replyTicket(id,t,answer){
  if(!answer||answer.length>3000||t.status==='closed')return send(id,'Reply must contain 1–3000 characters and ticket must not be closed.',adminMenu);
  const updated=await db('gb_support_tickets?id=eq.'+t.id+'&status=neq.closed','PATCH',{answer,status:'answered',answered_at:new Date().toISOString()});
  if(!Array.isArray(updated)||!updated.length)return send(id,'Ticket was closed or no longer exists.',adminMenu);
- try{await send(t.uid,'GemBay Support · '+t.id+'\n\n'+answer);return send(id,'Reply saved and sent.',adminMenu)}catch{return send(id,'Reply saved; Telegram delivery not confirmed. User can view it in My Support Tickets.',adminMenu)}
+ try{await send(t.uid,'GemBay Support · '+t.id+'\n\n'+answer,keyboard([[btn('Continue conversation','follow:'+t.id)]]));return send(id,'Reply saved and sent.',adminMenu)}catch{return send(id,'Reply saved; Telegram delivery not confirmed. User can view it in My Support Tickets.',adminMenu)}
 }
 async function adminCallback(id,k){
  if(!admin(id))return;
@@ -66,6 +66,7 @@ async function handle(u){
  const id=f.id,txt=typeof m.text==='string'?m.text.trim():'';
  if(c){await bot('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});const k=typeof c.data==='string'?c.data:'';
  if(k.startsWith('a:'))return adminCallback(id,k);
+ if(k.startsWith('follow:')){const key=k.slice(7);if(!uuid.test(key))return;const [t]=await db('gb_support_tickets?id=eq.'+key+'&uid=eq.'+id+'&limit=1');if(!t||t.status==='closed')return send(id,'Ticket unavailable or closed.',menu);return bot('sendMessage',{chat_id:id,text:'Continue ticket '+key+'\nReply to this message with your update.',reply_markup:{force_reply:true},protect_content:true});}
  if(k==='mine'){const rows=await db('gb_support_tickets?uid=eq.'+id+'&select=id,category,status,answer&order=created.desc&limit=5');return send(id,rows.length?rows.map(t=>t.id+' · '+categories[t.category]+' · '+t.status+(t.answer?'\nSupport: '+t.answer.slice(0,450):'')).join('\n\n'):'No tickets yet.',menu)}
  const cat=k.startsWith('new:')?k.slice(4):'';if(!Object.hasOwn(categories,cat))return;
  await db('gb_support_drafts?on_conflict=uid','POST',{uid:id,category:cat,expires:new Date(Date.now()+900000).toISOString()},'resolution=merge-duplicates,return=representation');
@@ -85,9 +86,11 @@ async function handle(u){
  if(cmd[1]==='close'){await db('gb_support_tickets?id=eq.'+key,'PATCH',{status:'closed'});return send(id,'Ticket closed.')}
  const answer=(cmd[3]||'').trim();if(!answer||answer.length>3000||t.status==='closed')return send(id,'Reply must contain 1–3000 characters and ticket must not be closed.');
  await db('gb_support_tickets?id=eq.'+key+'&status=neq.closed','PATCH',{answer,status:'answered',answered_at:new Date().toISOString()});
- try{await send(t.uid,'GemBay Support · '+key+'\n\n'+answer);return send(id,'Reply saved and sent.')}catch{return send(id,'Reply saved; Telegram delivery not confirmed. User can view it in My Support Tickets.')}
+ try{await send(t.uid,'GemBay Support · '+key+'\n\n'+answer,keyboard([[btn('Continue conversation','follow:'+key)]]));return send(id,'Reply saved and sent.')}catch{return send(id,'Reply saved; Telegram delivery not confirmed. User can view it in My Support Tickets.')}
  }
  if(txt.startsWith('/'))return home(id);
+ if(m.reply_to_message?.from?.is_bot){const prompt=String(m.reply_to_message.text||'').match(/^Continue ticket ([a-f0-9-]{36})\n/i);if(prompt&&uuid.test(prompt[1])){const result=await db('rpc/gb_support_followup','POST',{person:id,item:prompt[1],event:u.update_id,details:txt});if(result.error)return send(id,result.error,menu);if(!result.duplicate){const operator=Number(process.env.GEMBAY_SUPPORT_ADMIN_ID);if(validId(operator))await send(operator,'New support message · '+prompt[1],keyboard([[btn('Open ticket','a:view:'+prompt[1])]])).catch(()=>{});}return send(id,'Message saved.',keyboard([[btn('Continue conversation','follow:'+prompt[1])]]));}}
+ 
  const photo=Array.isArray(m.photo)?m.photo.at(-1)?.file_id:null;
  const body=(photo?String(m.caption||''):txt).trim();
  if((!body&&!photo)||body.length>3000||photo&&photo.length>512)return send(id,'Send a text message or a screenshot with a short caption.');
@@ -97,7 +100,7 @@ async function handle(u){
  const operator=Number(process.env.GEMBAY_SUPPORT_ADMIN_ID);
  try{const [t]=await db('gb_support_tickets?id=eq.'+result.id+'&limit=1');if(t)await showTicket(operator,t)}catch{}
  }
- return send(id,'Ticket received: '+result.id+'\nCheck My Support Tickets for an answer.',menu);
+ return send(id,'Ticket received: '+result.id+'\nCheck My Support Tickets for an answer.',keyboard([[btn('Continue conversation','follow:'+result.id)],[btn('My Support Tickets','mine')]]));
 }
 async function configure(){
  const token=process.env.GEMBAY_SUPPORT_BOT_TOKEN,secret=process.env.GEMBAY_SUPPORT_WEBHOOK_SECRET;
