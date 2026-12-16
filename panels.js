@@ -37,15 +37,6 @@ window.GemSheets=(()=>{
    const panel=el('div','deposit-hero gem-banner');
    face.classList.add('deposit-route');
    panel.append(face);
-   // The original GemBay artwork is decorative, not an actual transaction.
-   const art=el('div','gem-art-orbit');
-   art.setAttribute('aria-hidden','true');
-   const gift=new Image(),gem=new Image();
-   gift.src='/gembay-gift.webp';gift.alt='';gift.decoding='async';gift.className='gem-orbit-gift';
-   gem.src='/gembay-sapphire.webp';gem.alt='';gem.decoding='async';gem.className='gem-orbit-logo';
-   art.append(gift,gem);
-   panel.prepend(art);
-   panel.dataset.scene=face.classList.contains('gem-route')?'route':face.classList.contains('gem-metric')?'metric':'listing';
    return panel;
  }
  function route(from,source,to,target){

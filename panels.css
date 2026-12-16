@@ -306,32 +306,19 @@ dialog.storage-sheet:is(.gb-sheet-dragging,.gb-sheet-settling)::backdrop{
 dialog.storage-sheet.gb-sheet-settling::backdrop{transition:background var(--gb-sheet-duration,320ms) ease-out,backdrop-filter var(--gb-sheet-duration,320ms) ease-out}
 @media(prefers-reduced-motion:reduce){dialog.storage-sheet.gb-sheet-settling::backdrop{transition:none!important}}
 
-/* Original brand artwork in shared panels only; Add to Storage stays untouched. */
-.gem-banner{isolation:isolate;min-height:clamp(124px,18dvh,164px);background:radial-gradient(ellipse at 15% 100%,#54c5fc65,transparent 65%),linear-gradient(135deg,#254c98,#243a7b 65%,#42367b)}
-.gem-banner[data-scene=metric]{background:radial-gradient(ellipse at 88% 15%,#75cfff40,transparent 65%),linear-gradient(140deg,#1c526d,#244783 75%)}
-.gem-banner[data-scene=listing]{background:radial-gradient(ellipse at 10% 100%,#c6a3ff50,transparent 60%),linear-gradient(135deg,#344a96,#4d337c)}
-.gem-banner .gem-art-orbit{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.gem-banner .gem-art-orbit img{position:absolute;object-fit:contain;filter:drop-shadow(0 5px 9px #13205255);opacity:.84}
-.gem-banner .gem-orbit-gift{width:clamp(43px,15vw,72px);height:auto;left:2%;bottom:7%;transform:rotate(-13deg)}
-.gem-banner .gem-orbit-logo{width:clamp(42px,13vw,64px);height:auto;right:1.5%;top:5%;border-radius:50%;transform:rotate(10deg)}
-.gem-banner>.deposit-route{position:relative;z-index:1;max-width:calc(100% - 86px);background:linear-gradient(150deg,#f9fcff,#e0edff);border:1px solid #fff9;box-shadow:0 10px 30px #10254b35,inset 0 1px #fff;padding:12px 14px}
-.gem-banner>.deposit-route::before,.gem-banner>.deposit-route::after{display:none}
-.gem-banner .gem-caption{min-width:0}
-.gem-banner .gem-caption strong{overflow-wrap:anywhere;line-height:1.2}
-.gem-banner .gem-route>div span{font-size:12px;line-height:1.3;color:#254065}
-.gem-banner .gem-route>div{min-width:48px}
-.gem-banner .gem-route .gem-symbol{width:46px;height:46px}
-.gem-banner .gem-route .gem-symbol svg{width:24px;height:24px}
-.gem-sheet :is(.gb-card,.tb-card,.tb-notice,.gem-detail-body,.tier-card) :is(p,.gb-note){line-height:1.55;font-size:13px;overflow-wrap:anywhere}
-.gem-sheet :is(.gb-card,.tb-card,.gem-detail-body) :is(h3,strong){line-height:1.35;overflow-wrap:anywhere}
-.gem-sheet :is(.gb-card,.tb-card,.tier-card) p{margin:7px 0}
-.gem-sheet .sheet-head :is(h2,strong){min-width:0;overflow-wrap:anywhere}
+
+/* Animate only original in-card symbols; no extra artwork or layout changes. */
 @media(prefers-reduced-motion:no-preference){
- :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-orbit-gift{animation:gb-art-float 3.6s ease-in-out infinite}
- :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-orbit-logo{animation:gb-art-drift 4.4s ease-in-out infinite}
- :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner[data-scene=metric] .gem-orbit-gift{animation-name:gb-art-pulse}
- @keyframes gb-art-float{0%,100%{transform:translateY(0) rotate(-13deg)}50%{transform:translateY(-7px) rotate(-7deg)}}
- @keyframes gb-art-drift{0%,100%{transform:translateY(0) rotate(10deg)}50%{transform:translateY(5px) rotate(2deg)}}
- @keyframes gb-art-pulse{0%,100%{transform:rotate(-13deg) scale(.94)}50%{transform:rotate(-8deg) scale(1.05)}}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol {animation:gb-symbol-breathe 3.4s ease-in-out infinite;transform-origin:center}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-route>div:last-child .gem-symbol{animation-delay:-1.7s}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol[data-icon=Zap]>svg{animation:gb-symbol-zap 2.8s ease-in-out infinite}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol[data-icon=Trophy]>svg{animation:gb-symbol-trophy 3.4s ease-in-out infinite}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol[data-icon=Bell]>svg{animation:gb-symbol-bell 4s ease-in-out infinite}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol[data-icon=ChartNoAxesCombined]>svg{animation:gb-symbol-chart 3.6s ease-in-out infinite}
+  :is(dialog.gem-sheet[open],#deposit-modal[style*="flex"]) .gem-banner .gem-symbol[data-icon=ShieldCheck]>svg{animation:gb-symbol-zap 3.6s ease-in-out infinite}
+  @keyframes gb-symbol-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @keyframes gb-symbol-zap{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(1.1);filter:drop-shadow(0 0 5px #fff9)}}
+  @keyframes gb-symbol-trophy{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-5deg)}}
+  @keyframes gb-symbol-bell{0%,65%,100%{transform:rotate(0)}72%,86%{transform:rotate(-9deg)}79%,93%{transform:rotate(9deg)}}
+  @keyframes gb-symbol-chart{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
 }
-@media(max-width:355px){.gem-banner>.deposit-route{max-width:calc(100% - 56px);gap:9px;padding:9px}.gem-banner .gem-route>div{min-width:42px}.gem-banner .gem-orbit-gift,.gem-banner .gem-orbit-logo{width:40px}}
