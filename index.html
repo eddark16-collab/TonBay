@@ -379,7 +379,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 #ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
 #ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
-<link rel="stylesheet" href="/admin.css?v=5support">
+<link rel="stylesheet" href="/admin.css?v=6supportcard">
 <link rel="stylesheet" href="/insights.css?v=2">
 <link rel="stylesheet" href="/storage.css?v=1">
 <style>
@@ -988,7 +988,7 @@ window.gemBayRevealed = new Promise(resolve => {
           <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
         </button>
       </nav>
-      <nav class="admin-list admin-menu admin-support-entry" aria-label="Customer support"><button onclick="adminView('support')"><i data-lucide="headset"></i><span class="support-entry-copy"><strong>Support Inbox</strong><small>Manage customer tickets</small></span><i data-lucide="chevron-right"></i></button></nav>
+      
     </div>
 
     <details id="admin-reserves" class="admin-list">
@@ -1001,6 +1001,10 @@ window.gemBayRevealed = new Promise(resolve => {
       <h2>All time <span id="admin-sales"></span></h2>
       <div id="admin-summary"></div>
     </div>
+    <section id="admin-support-card" aria-label="Customer support">
+      <h2>Customer Support</h2>
+      <button class="support-card-button" type="button" onclick="adminView('support')"><span class="support-card-icon"><i data-lucide="headset"></i></span><span class="support-card-copy"><strong>Support Inbox</strong><small>Manage customer tickets</small></span><i data-lucide="chevron-right"></i></button>
+    </section>
     <div id="admin-payouts" hidden></div>
     <div id="admin-users" hidden>
       <form id="admin-search" onsubmit="searchAdmin(event)">
@@ -1039,7 +1043,7 @@ window.gemBayRevealed = new Promise(resolve => {
 
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="/admin.js?v=4support"></script><script src="/support-inbox.js?v=2"></script>
+  <script src="/admin.js?v=5supportcard"></script><script src="/support-inbox.js?v=2"></script>
   <script src="/insights.js?v=16seller"></script>
   <script src="/exchange.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=15"></script>

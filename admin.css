@@ -116,3 +116,13 @@ main:has(#admin.active) {
 #admin #admin-support .support-controls .buy-button{background:linear-gradient(135deg,#1678b6,#195588);border-color:#4597c6;color:white}
 #admin #admin-support .support-controls .support-close{background:#302432;border-color:#694150;color:#ffb6bc}
 #admin-support .support-empty{text-align:center;padding:24px 12px;border:1px solid #234765;border-radius:16px;color:#9ebada;background:#0a1d34}
+
+#admin #admin-support-card{display:block;margin:28px 0 16px;padding:0;background:transparent;border:0}
+#admin #admin-support-card[hidden]{display:none!important}
+#admin #admin-support-card h2{font-size:16px;font-weight:650;margin:0 2px 12px;color:#eaf3ff}
+#admin #admin-support-card .support-card-button{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:14px;border:1px solid #234765;border-radius:18px;background:linear-gradient(145deg,#102c48,#0a1d34 80%);color:#f1f8ff;text-align:left;box-shadow:inset 0 1px #76eaff0f,0 5px 16px #02091433}
+#admin .support-card-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;background:#123f5d;border:1px solid #285d7b;border-radius:13px;color:#68deff}
+#admin .support-card-copy{display:block;flex:1;min-width:0}
+#admin .support-card-copy strong{display:block;font-size:15px}
+#admin .support-card-copy small{margin-top:4px;font-weight:400}
+#admin .support-card-button>svg:last-child{width:16px;color:#90b6d3}

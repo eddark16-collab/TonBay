@@ -10,6 +10,7 @@ function adminView(view){
   for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;
   byId('admin-reserves').hidden=!overview && view!=='payouts';
   byId('admin-stats').hidden=!overview;
+  byId('admin-support-card').hidden=!overview;
   window.scrollTo(0,0);
   byId('admin-title').focus({preventScroll:true});
   if(view==='support')window.loadSupportInbox?.();
