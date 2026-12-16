@@ -148,12 +148,12 @@
    action(promo,'Invite sellers via Telegram',()=>{
      if(!member.link)throw Error('Wait for your invite link to load.');
      const url=new URL(member.link);url.searchParams.set('startapp','beta');
-     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Tražimo prodavače prenosivih Telegram giftova za GemBay betu. Prijava je besplatna. Standardna provizija je 2%, a povlačenja su ručna.'));
+     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Have a transferable Telegram gift? Join the GemBay closed beta as a seller. Applying is free. The standard seller fee is 2%. Withdrawals are processed manually.'));
    });
    action(promo,'Contact a partner channel',()=>{
      if(!member.link)throw Error('Wait for the invite link to load.');
      const url=new URL(member.link);url.searchParams.set('startapp','beta');
-     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Pozdrav! Vodim GemBay, Telegram aplikaciju za kolekcionare giftova. Zainteresovani smo za saradnju s vašim kanalom. Da li želite isprobati zatvorenu betu i podijeliti utiske? Vijesti su na @tonbaynews.'));
+     go('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('Hi! I run GemBay, a Telegram Mini App for gift collectors. Would you be interested in trying our closed beta and sharing your feedback? We would love to work with your channel. You can find our updates at @tonbaynews.'));
    });
    const header=block('tb-line');node(header,'strong','Seller reviews');node(header,'small',data.sellers.length+' accounts');
    if(!data.sellers.length)copy(block(),'No seller requests yet.');

@@ -60,5 +60,9 @@ const call=async(body,query)=>{
  assert.equal(sent[0].chat_id,-123);
  assert.match(sent[0].text,/https:\/\/t.me\/TestBot\?startapp=beta$/);
  assert.ok(!sent[0].text.includes('untrusted'));
+ assert.match(sent[0].text,/^Join the GemBay closed beta/);
+ assert.match(sent[0].text,/20 people/);
+ assert.match(sent[0].text,/No TON deposit is required/);
+ assert.match(sent[0].text,/Request a place/);
  console.log('Verified route permissions, privacy, invite destination and deduplication');
 })();
