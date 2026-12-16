@@ -262,9 +262,26 @@ customElements.define('plush-pepe',PlushPepe);
 function storageEmpty(parent,heading,copy,label,action){
   const empty=adminNode(parent,'div','');
   empty.className='storage-empty';
-  empty.append(document.createElement('plush-pepe'));
-  adminNode(empty,'strong',heading);
-  adminNode(empty,'p',copy);
+  const glow=document.createElement('div');
+  glow.className='pepe-glow-group';
+  glow.tabIndex=0;
+  glow.setAttribute('role','button');
+  glow.setAttribute('aria-label',heading+'. '+copy+' Tap for a glow effect.');
+  glow.append(document.createElement('plush-pepe'));
+  adminNode(glow,'strong',heading);
+  adminNode(glow,'p',copy);
+  empty.append(glow);
+  const shine=()=>{
+    glow.classList.remove('pepe-glow-tapped');
+    void glow.offsetWidth;
+    glow.classList.add('pepe-glow-tapped');
+    clearTimeout(glow.glowTimer);
+    glow.glowTimer=setTimeout(()=>glow.classList.remove('pepe-glow-tapped'),650);
+  };
+  glow.addEventListener('click',shine);
+  glow.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)shine();}
+  });
   const button=adminNode(empty,'button',label,action);
   button.className='buy-button';
   return button;

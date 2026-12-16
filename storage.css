@@ -374,3 +374,29 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
   @keyframes sheet-rise { from { transform: translateY(50px); opacity: 0; } }
   @keyframes storage-appear { from { transform: translateY(4px); opacity: .3; } }
 }
+
+/* Subtle mascot and caption glow, independent of the original Lottie player. */
+.storage-empty .pepe-glow-group{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;max-width:100%;text-align:center;position:relative;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  border-radius:20px;outline-offset:3px;
+}
+.storage-empty .pepe-glow-group:focus-visible{outline:2px solid #8eceff}
+.storage-empty .pepe-glow-group>*{pointer-events:none}
+.storage-empty .pepe-glow-group plush-pepe{
+  filter:drop-shadow(0 0 8px #69e8af38) drop-shadow(0 0 14px #63c7ff24);
+  transition:filter .22s ease;
+}
+.storage-empty .pepe-glow-group strong{color:#f2f7ff;text-shadow:0 0 10px #8ed2ff40;transition:text-shadow .22s ease,color .22s ease}
+.storage-empty .pepe-glow-group p{color:#a4b9d4;text-shadow:0 0 9px #79bbff28;transition:text-shadow .22s ease,color .22s ease}
+.storage-empty .pepe-glow-group:is(:active,.pepe-glow-tapped) plush-pepe{
+  filter:drop-shadow(0 0 11px #77f6c6a0) drop-shadow(0 0 24px #66ceff70);
+}
+.storage-empty .pepe-glow-group:is(:active,.pepe-glow-tapped) strong{color:#fff;text-shadow:0 0 7px #a5eaffb0,0 0 20px #63beff75}
+.storage-empty .pepe-glow-group:is(:active,.pepe-glow-tapped) p{color:#d7eaff;text-shadow:0 0 12px #84cfff90}
+@media(prefers-reduced-motion:no-preference){
+ .storage-empty .pepe-glow-group::before{content:'';position:absolute;top:0;left:50%;width:130px;height:130px;transform:translateX(-50%);background:radial-gradient(ellipse,#69d6ff15,transparent 72%);pointer-events:none;animation:gb-pepe-soft-glow 4s ease-in-out infinite}
+ @keyframes gb-pepe-soft-glow{0%,100%{opacity:.55}50%{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.storage-empty .pepe-glow-group>*{transition:none}}
