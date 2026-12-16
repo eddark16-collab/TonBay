@@ -8,7 +8,7 @@ const calls=[],dbCalls=[],seen=new Set();
 let canPost=false,photo=true,webhook={url:'https://tonbay.vercel.app/api/telegram-webhook',allowed_updates:['business_connection','business_message']};
 const ticket=randomUUID(),draft=randomUUID();
 let nextTicket=ticket;
-let jobs=[];
+let jobs=[],locked=false;
 ton.db=async(path,method,data)=>{
  dbCalls.push({path,data});
  if(path==='rpc/gb_seen'){if(seen.has(data.event_id))return false;seen.add(data.event_id);return true}
@@ -20,6 +20,8 @@ ton.db=async(path,method,data)=>{
   if(data.op==='confirm')return {queued:5};
   return {stats:{sales:1,daySales:1,dayVolume:'333000000',volume:'333000000',listed:0},users:6,payouts:2,gifts:1,giveaway:{prize:null},channel:{enabled:true}};
  }
+ if(path.startsWith('tonbay_gifts?slug=eq.'))return [{traits:{model:'Gold',rarity:12},offer:'live',price:50000000,delivery:'stored',owner_id:3}];
+ if(path.startsWith('gb_shields?'))return locked?[{until_at:new Date(Date.now()+86400000).toISOString()}]:[];
  if(path==='rpc/gb_outgoing')return jobs.splice(0);
  if(path.startsWith('gb_subscriptions?'))return data||[];
  if(path.startsWith('gb_channel?')||path.startsWith('gb_queue?'))return [];
@@ -33,7 +35,8 @@ gifts.telegram=async(method,body)=>{
  if(method==='getWebhookInfo')return webhook;
  if(method==='setWebhook'){assert.equal(body.drop_pending_updates,false);webhook=body;return true}
  if(['setMyCommands','setChatMenuButton','answerCallbackQuery'].includes(method))return true;
- if(method==='sendPhoto'&&!photo)throw Error('Image unavailable');
+ if(method==='sendPhoto'&&photo==='timeout')throw Error('timeout');
+ if(method==='sendPhoto'&&!photo)throw Object.assign(Error('Image unavailable'),{status:400});
  if(['sendPhoto','sendMessage'].includes(method))return {message_id:91};
  throw Error('Unexpected Telegram operation');
 };
@@ -64,7 +67,8 @@ const last=()=>calls.at(-1);
  await call(route,start);
  assert.equal(last().method,'sendPhoto');assert.equal(last().body.chat_id,70);
  const buttons=last().body.reply_markup.inline_keyboard.flat();
- for(const page of ['market','storage','invite','balance','giveaway','help'])assert.ok(buttons.some(b=>b.url==='https://t.me/TestGemBayBot?startapp='+page));
+ for(const page of ['market','storage','invite','balance','giveaway'])assert.ok(buttons.some(b=>b.url==='https://t.me/TestGemBayBot?startapp='+page));
+ assert.ok(buttons.some(b=>b.text==='Support'&&b.url==='https://t.me/GemBaySbot'));
  const first=calls.length;
  await call(route,start);
  assert.equal(calls.length,first);
@@ -97,7 +101,19 @@ const last=()=>calls.at(-1);
  canPost=true;
  jobs=[item];assert.equal((await worker.dispatch()).sent,1);
  assert.equal(last().body.chat_id,-300);
- assert.match(last().body.text,/0.05 TON/);
+ assert.match(last().body.caption,/0.05 TON/);
+ assert.match(last().body.caption,/Gold · 1.2%/);
+ assert.equal(last().method,'sendPhoto');
+ jobs=[{...item,kind:'listing',ref:'stale'}];assert.equal((await worker.dispatch()).sent,0);
+ locked=true;
+ jobs=[{...item,kind:'listing',ref:'live'}];assert.equal((await worker.dispatch()).sent,0);
+ locked=false;
+ photo='timeout';
+ jobs=[item];assert.equal((await worker.dispatch()).sent,0);
+ assert.equal(last().method,'sendPhoto');
+ photo=false;
+ jobs=[{...item,kind:'listing',ref:'live'}];assert.equal((await worker.dispatch()).sent,1);
+ assert.equal(last().method,'sendMessage');assert.match(last().body.text,/New listing/);
  jobs=[{id:randomUUID(),recipient:70,kind:'broadcast',text:'Unexpected'}];
  assert.equal((await worker.dispatch()).sent,0);
  assert.equal((await worker.dispatch()).sent,0);

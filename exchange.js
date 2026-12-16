@@ -100,16 +100,23 @@ function marketTab(name){
 }
 async function ranks(){
  const grid=byId('ranked'),version=++rankSeq;
- grid.replaceChildren();for(let i=0;i<3;i++)adminNode(grid,'div','').className='tb-skeleton';
+ const side=byId('rank-side').value,period=byId('rank-period').value,xp=side==='xp';
+ byId('gb-ranking-title').textContent=xp?'Daily mission XP · UTC':'Completed trade volume · UTC';
+ grid.textContent='Loading leaderboard…';
  try{
-  const data=await giftRequest({action:'board',period:byId('rank-period').value,side:byId('rank-side').value});
+  const data=await giftRequest({action:'studio',op:'leaders',period,side});
   if(version!==rankSeq)return;
-  grid.textContent=data.length?'':'No sales in this period yet.';
-  if(!data.length)return;
-  const podium=adminNode(grid,'div','');podium.className='rank-podium';
-  for(const i of [1,0,2]){const r=data[i];if(!r)continue;const card=adminNode(podium,'div','');card.className='rank-medal rank-'+(i+1);adminNode(card,'span',['🥇','🥈','🥉'][i]);adminNode(card,'strong',member.code?.startsWith(r.tag)?'You':r.tag);adminNode(card,'small',formatTon(r.nano));adminNode(card,'small',r.sales+' trades');}
-  data.slice(3).forEach((r,i)=>{const row=adminNode(grid,'article','');adminNode(row,'strong','#'+(i+4)+' · '+(member.code?.startsWith(r.tag)?'You':r.tag));adminNode(row,'span',r.sales+' trades · '+formatTon(r.nano));});
- }catch(e){grid.textContent=e.message}
+  grid.replaceChildren();
+  if(!data.rows.length){grid.textContent='No activity for this period yet.';return}
+  adminNode(grid,'div',data.position?'Your rank · #'+data.position+' of '+data.total:'You are not ranked in this period.').id='gb-rank-me';
+  for(const r of data.rows){
+   const line=adminNode(grid,'div','');
+   line.className='gb-line'+(r.mine?' gb-me':'');
+   const tag=adminNode(line,'span',(['','🥇','🥈','🥉'][r.rank]||'#'+r.rank)+'  '+(r.mine?'You':'Trader '+r.tag));
+   adminNode(tag,'small',r.count+(xp?' missions':' trades'));
+   adminNode(line,'strong',xp?r.score+' XP':formatTon(r.score));
+  }
+ }catch(e){if(version===rankSeq)grid.textContent='Leaderboard unavailable. Try again.'}
 }
 async function syncMember(action='hub',opts={}){
  if(!window.Telegram?.WebApp?.initData)return;

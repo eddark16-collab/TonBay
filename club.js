@@ -79,8 +79,9 @@ function displayChange(chip){
    if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');
  };
  function guide(){
-   const a=card('Need help?','Send your gift name or transaction reference to the custodian. Never share a seed phrase, private key or login code.');
-   link(a,'Contact @Gembaybot','Gembaybot');
+   const a=card('Need help?','Include a gift name or transaction reference in your ticket. Never share a seed phrase, private key or login code.');
+   button(a,'My support tickets',()=>openStudio('tickets'),true);
+   link(a,'Contact @GemBaySbot','GemBaySbot');
    const answers=[
     ['Where is my gift?','Use Telegram Transfer to send a unique collectible to @Gembaybot with your sender visible. Check the recipient carefully. Transfers may cost Stars. Refresh Storage after delivery. Do not resend a previously withdrawn gift.'],
     ['Why is my gift locked?','Telegram sets the transfer date. Storage shows your local time when known. A Sell or Fragment option alone does not confirm eligibility. We check the live inventory again before trading. Enable Telegram alerts in Profile for unlock notices.'],
@@ -149,7 +150,7 @@ function displayChange(chip){
      const draw=card('Giveaway · '+data.prize,'Free entry for approved testers. One entry per account. Closes '+localTime(data.closing)+'. The custodian selects one random entrant and delivers manually.');
      if(data.book?.sponsor)say(draw,data.book.delivered?'Prize delivered.':data.open||data.entries?'Your gift is reserved for the winner.':'No entries. Reservation ended.');
      else if(data.book?.delivered&&data.won)say(draw,'You won! Your gift is in Storage.');
-     else if(data.drawn)say(draw,data.won?'You won! Contact @Gembaybot through Help.':'Draw complete.');
+     else if(data.drawn)say(draw,data.won?'You won! Contact @GemBaySbot through Help.':'Draw complete.');
      else if(!data.open)say(draw,'Entries closed.');
      else if(data.entered)say(draw,'✓ Entry recorded');
      else if(data.admitted&&!data.admin)button(draw,'Enter for free',()=>change('enter',{round:data.round},'Entry recorded.'));

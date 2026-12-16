@@ -161,6 +161,8 @@ async function giftDetails(g,own){
    adminNode(line,'span',label);
    adminNode(line,'strong',trait(g,key)+(key==='model'&&g.traits?.rarity!=null?' · '+g.traits.rarity/10+'%':''));
  }
+ const smart=adminNode(body,'button','Smart Trading · Profit & statistics',()=>openStudio('smart',{id:g.id}));
+ smart.className='category gb-wide';
  const chart=adminNode(body,'div','Loading sales…');
  chart.className='sale-chart';
  const actions=byId('inspector-actions');

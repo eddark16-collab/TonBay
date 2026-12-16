@@ -68,6 +68,7 @@ module.exports=async(req,res)=>{
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    if(action==='studio')return await require('../lib/studio')(req.body,uid,res);
     const {community,flush}=require('../lib/community');
     if(action==='tradingControl'){
       if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
@@ -132,7 +133,7 @@ module.exports=async(req,res)=>{
       const [live,rows,market,queue,verification,deals,verified,prizes]=await Promise.all([
         custody(),
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
-        db('tonbay_gifts?offer=not.is.null&owner_id=neq.'+uid+'&'+fields),
+        db('gb_open_listings?owner_id=neq.'+uid+'&'+fields),
         admin?db('tonbay_gifts?delivery=in.(requested,approved)&select=id,slug,owner_id,delivery,request_id,requested_at&order=requested_at'):[],
         admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[],
         db('tb_live_deals?seller=eq.'+uid+'&select=item,kind'),
@@ -275,7 +276,8 @@ module.exports=async(req,res)=>{
       uid,item:id,operation:action,expected:action==='list'?null:offer,nano:action==='cancel'?null:nano
     });
     return res.json({enabled:true,result});
-  } catch {
+  } catch (error) {
+    if(error.code==='GB423')return res.status(423).json({error:error.message});
     return res.status(503).json({error:'Check Storage and balance before retrying.'});
   }
 };
