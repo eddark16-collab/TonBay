@@ -14,6 +14,7 @@ function adminView(view){
   window.scrollTo(0,0);
   byId('admin-title').focus({preventScroll:true});
   if(view==='support')window.loadSupportInbox?.();
+  if(overview)window.refreshSupportCount?.();
 }
 
 function adminBack(){

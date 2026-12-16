@@ -67,7 +67,8 @@ async function handle(u){
  if(c){await bot('answerCallbackQuery',{callback_query_id:c.id}).catch(()=>{});const k=typeof c.data==='string'?c.data:'';
  if(k.startsWith('a:'))return adminCallback(id,k);
  if(k.startsWith('follow:')){const key=k.slice(7);if(!uuid.test(key))return;const [t]=await db('gb_support_tickets?id=eq.'+key+'&uid=eq.'+id+'&limit=1');if(!t||t.status==='closed')return send(id,'Ticket unavailable or closed.',menu);return bot('sendMessage',{chat_id:id,text:'Continue ticket '+key+'\nReply to this message with your update.',reply_markup:{force_reply:true},protect_content:true});}
- if(k==='mine'){const rows=await db('gb_support_tickets?uid=eq.'+id+'&select=id,category,status,answer&order=created.desc&limit=5');return send(id,rows.length?rows.map(t=>t.id+' · '+categories[t.category]+' · '+t.status+(t.answer?'\nSupport: '+t.answer.slice(0,450):'')).join('\n\n'):'No tickets yet.',menu)}
+ if(k==='mine'){const rows=await db('gb_support_tickets?uid=eq.'+id+'&select=id,category,status,answer&order=created.desc&limit=5');return send(id,rows.length?rows.map(t=>t.id+' · '+categories[t.category]+' · '+t.status+(t.answer?'\nSupport: '+t.answer.slice(0,450):'')).join('\n\n'):'No tickets yet.',keyboard([...rows.filter(t=>t.status!=='closed').map(t=>[btn('Continue · '+categories[t.category],'follow:'+t.id)]),[btn('Main menu','customer-home')]]))} 
+ if(k==='customer-home')return home(id);
  const cat=k.startsWith('new:')?k.slice(4):'';if(!Object.hasOwn(categories,cat))return;
  await db('gb_support_drafts?on_conflict=uid','POST',{uid:id,category:cat,expires:new Date(Date.now()+900000).toISOString()},'resolution=merge-duplicates,return=representation');
  return send(id,categories[cat]+'\nDescribe the issue in one message. Include a transaction reference or gift name/number if relevant. You may attach one screenshot with a caption. /cancel to cancel. Do not include secrets.');}

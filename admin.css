@@ -126,3 +126,5 @@ main:has(#admin.active) {
 #admin .support-card-copy strong{display:block;font-size:15px}
 #admin .support-card-copy small{margin-top:4px;font-weight:400}
 #admin .support-card-button>svg:last-child{width:16px;color:#90b6d3}
+
+#admin #support-unread-count{flex:none;margin-left:auto}#admin #support-unread-count[hidden]{display:none!important}
