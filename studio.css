@@ -4,33 +4,9 @@
 #profile .gb-hub button:first-child { background:#498dfe1f; }
 #profile .gb-hub button:first-child svg { color:#7dddff; }
 #profile .gb-hub .gb-bonus { color:#f8c962; }
-#gb-studio {
- width:min(100%,466px); max-width:100%; padding:0; margin:auto auto 0;
- max-height:calc(100dvh - max(70px,var(--header-top,0px)));
- color:#f3f7ff; background:linear-gradient(155deg,#18293e,#101b2c 65%);
- border:var(--action-border); border-bottom:0; border-radius:27px 27px 0 0;
- box-shadow:0 -14px 60px #0004; overflow:hidden; text-align:left;
-}
-#gb-studio[open] { display:flex; flex-direction:column; }
-#gb-studio::backdrop { background:#020a19b8; backdrop-filter:blur(7px); }
-body:has(#gb-studio[open]) { overflow:hidden; }
-#gb-studio header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:18px 17px 12px; flex:none; }
-#gb-studio h2 { margin:0; font-size:21px; letter-spacing:-.45px; }
-#gb-studio header button { width:36px;height:36px;padding:0;border-radius:50%;font-size:24px;line-height:1; }
-#gb-studio-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 15px max(25px,env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px)); }
 .gb-panel,.gb-card,.gb-ticket-actions { display:grid; gap:11px; grid-template-columns:minmax(0,1fr); }
 .gb-panel,.gb-card,.gb-support-form { min-width:0; overflow-wrap:anywhere; font-size:14px; line-height:1.4; }
 .gb-panel [hidden],.gb-card [hidden] {display:none!important}
-.gb-hero { isolation:isolate;position:relative; overflow:hidden; padding:19px 16px; border-radius:21px; border:1px solid #78b7ff47; background:radial-gradient(ellipse at 100% 0,#27a7ff45,transparent 65%),linear-gradient(140deg,#214975,#202f56); }
-.gb-hero:after { content:'';position:absolute;right:-50px;top:-130px;width:190px;height:190px;border-radius:50%;border:1px solid #a1deff30;box-shadow:0 0 0 25px #a1deff0a,0 0 0 55px #a1deff09;z-index:-1; }
-.gb-hero>small { color:#a6d6ff; font-size:10.5px; font-weight:750;letter-spacing:1.2px; }
-.gb-hero>strong { display:block; margin-top:5px; font-size:clamp(21px,5.7vw,26px);letter-spacing:-.55px;line-height:1.17; }
-.gb-hero .gb-note { margin-top:6px;color:#c8def9; }
-.gb-hero .gb-emblem { float:right; display:grid;place-items:center; margin-left:12px; font-size:35px; width:58px;height:58px; border-radius:18px; background:#c8e6ff18; box-shadow:inset 0 1px #fff2; }
-.gb-hero .gb-emblem.gift-art { overflow:hidden; height:68px; width:68px; }
-.gb-hero progress { appearance:none;display:block;width:100%;height:7px;margin:16px 0 0; border-radius:10px; overflow:hidden; }
-.gb-hero progress::-webkit-progress-bar { background:#0d203c; }
-.gb-hero progress::-webkit-progress-value { background:linear-gradient(100deg,#388fff,#59efdb); border-radius:10px; }
 .gb-card { padding:15px; background:var(--action-tray); border:var(--action-border); border-radius:var(--action-radius); }
 .gb-card h3 { font-size:16px;margin:0;letter-spacing:-.2px; }
 .gb-note { color:#adbfda;line-height:1.45;margin:0;font-size:13px;display:block; }
@@ -77,10 +53,6 @@ body:has(#gb-studio[open]) { overflow:hidden; }
 .gb-thread .gb-answer {background:#244676; margin-left:12px;}
 .gb-thread .gb-question {background:#122239;margin-right:12px;}
 @media(prefers-reduced-motion:no-preference){
- #gb-studio[open] { animation:gb-open .23s var(--slide-ease); }
- .gb-hero .gb-emblem { animation:gb-arrive .64s var(--press-ease); }
  .gb-trend span { animation:gb-bars .45s var(--slide-ease);transform-origin:bottom; }
- @keyframes gb-arrive {0%{opacity:0;transform:translateY(8px) rotate(-15deg) scale(.72)}65%{transform:rotate(6deg) scale(1.08)}}
  @keyframes gb-bars {from{transform:scaleY(.1)}}
- @keyframes gb-open {from{opacity:0;transform:translateY(35px)}}
 }

@@ -50,8 +50,8 @@ async function fetchInsights(){
   const body=adminNode(expand,'div','');body.className='portfolio-expanded-body';
   const top=adminNode(body,'div','');top.className='portfolio-top';
   adminNode(top,'span','Estimated value · GemBay floors');
-  adminNode(top,'button',stats.count+' gifts  ↗',()=>byId('storage-tab').click());
-  adminNode(body,'strong',stats.count?tonValue(stats.estimate):'0 TON').className='portfolio-sum';
+  adminNode(top,'button',stats.count+' gifts ›',()=>{body.closest('dialog')?.close();byId('storage-tab').click()});
+  const sum=adminNode(body,'strong',stats.count?tonValue(stats.estimate):'0 TON');sum.className='portfolio-sum';
   adminNode(body,'small',stats.priced+' of '+stats.count+' gifts priced · Includes your listings');
   const grid=adminNode(body,'div','');
   grid.className='metrics';
@@ -70,6 +70,7 @@ async function fetchInsights(){
   const historyList=adminNode(history,'div','Open to load your trades.');
   history.addEventListener('toggle',()=>{if(history.open)loadPersonalTrades(historyList)});
   adminNode(body,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known GemBay purchase prices only.');
+  GemSheets.detail(expand,'Portfolio',GemSheets.metric('Wallet','Estimated value',sum).panel);
  }catch{
   if(seq!==overviewRequest)return;
   trend.hidden=true;
@@ -142,7 +143,7 @@ async function giftDetails(g,own){
  body.replaceChildren();
  byId('inspector-title').textContent=g.slug;
  const art=adminNode(body,'div','');
- art.className='gift-art';
+ art.className='gift-art deposit-hero';
  giftArtwork(g,art);
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
@@ -188,7 +189,7 @@ async function giftDetails(g,own){
   chart.replaceChildren();
   adminNode(chart,'strong','Price history');
   const tabs=adminNode(chart,'div','');
-  tabs.className='chart-tabs';
+  tabs.className='chart-tabs gb-switch';
   const plot=adminNode(chart,'div','');
   for(const key of ['gift','collection']){
    const button=adminNode(tabs,'button',key==='gift'?'This gift':'Collection',()=>{
@@ -231,7 +232,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 async function setPriceWatch(g){
- const v=prompt('Notify me when '+g.slug+' reaches this price (TON)');
+ const v=await GemSheets.amount({title:'Price alert',gift:g,below:g.price,label:'Target price in TON',action:'Save alert',
+   description:'Listed for '+formatTon(g.price)+'. Get a Telegram alert when this gift reaches your target.'});
  if(v===null)return;
  const p=v.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
  if(!p)return alert('Invalid price.');
@@ -299,8 +301,9 @@ function addCollectionOfferPanel(g,own,body,dialog){
     }catch(e){alert(e.message)}
     finally{busy=false;await refresh();}
    };
-   adminNode(content,'button','Make collection offer',()=>{
-    const value=prompt('Collection offer amount (TON). Funds will be reserved for 24 hours.');
+   adminNode(content,'button','Make collection offer',async()=>{
+    const value=await GemSheets.amount({title:'Collection offer',name:collection,label:'Offer in TON',action:'Review offer',
+      description:'Applies to any eligible gift in this collection. Funds will be reserved for 24 hours after confirmation.'});
     if(value===null)return;
     const p=value.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
     if(!p)return alert('Invalid amount.');

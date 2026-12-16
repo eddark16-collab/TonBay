@@ -386,20 +386,7 @@ function pickStoredGift(action){
 for(const id of ['gift-help','storage-picker']){
   const sheet=document.getElementById(id);
   const handle=sheet.querySelector('.sheet-head');
-  let startY;
-  handle.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary||event.target.closest('button'))return;
-    handle.setPointerCapture(event.pointerId);
-    startY=event.clientY;
-  });
-  handle.addEventListener('pointerup',event=>{
-    if(handle.hasPointerCapture(event.pointerId) && event.clientY-startY>56)sheet.close();
-  });
-  sheet.addEventListener('click',event=>{
-    if(event.target!==sheet)return;
-    const bounds=sheet.getBoundingClientRect();
-    if(event.clientY<bounds.top||event.clientX<bounds.left||event.clientX>bounds.right)sheet.close();
-  });
+  GemSheets.gestures(sheet,handle,()=>sheet.close());
   if(id==='gift-help')sheet.addEventListener('close',()=>byId('add-gift').setAttribute('aria-expanded','false'));
 }
 

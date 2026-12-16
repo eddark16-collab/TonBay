@@ -35,7 +35,10 @@ function displayChange(chip){
  const line=a=>{const row=node(a,'div','');row.className='club-line';return row};
  const card=(heading,copy)=>{
    const a=node(body,'article','');
-   if(heading)node(a,'h3',heading);
+   if(heading){
+     const icons={home:'Gift',deals:'Gavel',alerts:'Bell',help:'LifeBuoy',admin:'Users',campaign:'Megaphone'};
+     GemSheets.heading(node(a,'h3',heading),icons[view]);
+   }
    if(copy)say(a,copy);
    return a;
  };
@@ -289,6 +292,13 @@ function displayChange(chip){
    const request=++seq;
    view=next;
    byId('club-title').textContent=title[next];
+   const art={
+     home:['Sapphire','GemBay','Crown','Club'],deals:['Present','Gift','Gavel','Auction'],
+     alerts:['ChartNoAxesCombined','Floor','Bell','Alert'],help:['BookOpen','Guide','Headset','Support'],
+     admin:['Users','Testers','ShieldCheck','Review'],campaign:['Megaphone','News','Present','Giveaway']
+   };
+   box.querySelector(':scope > .gem-banner')?.remove();
+   byId('club-tabs').before(GemSheets.route(...art[next]));
    const nav=byId('club-tabs');nav.inert=false;nav.replaceChildren();body.replaceChildren();message.textContent='';
    for(const [name,label] of Object.entries(['admin','campaign'].includes(next)?{admin:'Beta',campaign:'Campaigns'}:tabs)){
      const btn=node(nav,'button',label,()=>{if(!busy)openClub(name)});

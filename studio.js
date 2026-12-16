@@ -11,7 +11,11 @@
    const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;p.append(e);return e;
  }
  const note=(p,text)=>make(p,'p',text,'gb-note');
- const card=(p,title)=>{const c=make(p,'section',null,'gb-card');if(title)make(c,'h3',title);return c};
+ function card(p,title,icon='ChartNoAxesCombined'){
+   const c=make(p,'section',null,'gb-card');
+   if(title)GemSheets.heading(make(c,'h3',title),icon);
+   return c;
+ }
  function button(p,text,run,primary=false){
    const b=make(p,'button',text,(primary?'buy-button':'category')+' gb-wide');b.type='button';b.onclick=run;return b;
  }
@@ -28,9 +32,9 @@
    const r=make(p,'div',null,'gb-line');make(r,'span',label);return make(r,'strong',value,cls);
  }
  function hero(p,icon,title,value,sub){
-   const c=make(p,'section',null,'gb-hero');
-   make(c,'span',icon,'gb-emblem').setAttribute('aria-hidden','true');
-   make(c,'small',title);make(c,'strong',value);note(c,sub);return c;
+   const feature=GemSheets.metric(icon,title,value,sub);
+   p.prepend(feature.panel);
+   return feature.text;
  }
  function periods(p,selected,run,all=false){
    const options=[[7,'7 days'],[30,'30 days'],[90,'90 days']];
@@ -56,7 +60,7 @@
  modal.addEventListener('close',()=>{if(!modal.open)body.replaceChildren()});
 
  function calculator(root,{cost,ask,feeBps,owned,example=false}){
-   const box=card(root,example?'Try a resale scenario':'Resale calculator');
+   const box=card(root,example?'Try a resale scenario':'Resale calculator','Calculator');
    const inputs=make(box,'div',null,'gb-fields');
    const base=field(inputs,owned?'Purchase price':'Entry price',cost==null?'':fmt(cost));
    base.readOnly=owned&&cost!=null;
@@ -96,7 +100,7 @@
    choice(root,'Analyze a gift',[...gifts.map(g=>[g.id,(!owned.has(g.id)?'Market':'Storage')+' · '+g.slug]),['example','Example · Heroic Helmet #245']],selected,
     value=>open('smart',{id:value,days}));
    if(selected==='example'){
-     hero(root,'🪖','EXAMPLE ONLY','Heroic Helmet #245','Illustrative purchase of 234 TON');
+     hero(root,'Present','EXAMPLE ONLY','Heroic Helmet #245','Bought for 234 TON');
      calculator(root,{cost:'234000000000',ask:'269000000000',feeBps:200,example:true});
      return;
    }
@@ -104,10 +108,11 @@
    const data=await request('analysis',{id:selected,days});
    if(!root.isConnected)return;
    wait.remove();
-   const art=hero(root,'',data.owned?'IN STORAGE':'ON THE MARKET',data.slug.replace(/-(\d+)$/,' #$1').replace(/([a-z])([A-Z])/g,'$1 $2'),
+   const thumb=document.createElement('span');thumb.className='gem-symbol gift-art';
+   giftArtwork(gifts.find(g=>g.id===selected),thumb);
+   hero(root,thumb,data.owned?'IN STORAGE':'ON THE MARKET',data.slug.replace(/-(\d+)$/,' #$1').replace(/([a-z])([A-Z])/g,'$1 $2'),
       (data.model||'Unknown model')+(data.rarity==null?'':' · '+data.rarity/10+'% model rarity'));
-   const thumb=art.firstChild;thumb.classList.add('gift-art');giftArtwork(gifts.find(g=>g.id===selected),thumb);
-   const summary=card(root,data.collection);
+   const summary=card(root,data.collection,'Layers');
    row(summary,'GemBay floor',money(data.floor));row(summary,'Model floor',money(data.modelFloor));
    row(summary,'Listed',String(data.listed));
    if(data.owned)row(summary,'Purchase price',data.cost==null?'Unknown':money(data.cost));
@@ -132,7 +137,7 @@
      const detail=make(stats,'details');make(detail,'summary','Volume by active day · UTC');
      for(const [day,n,volume] of data.trend)row(detail,day+' · '+n+' sold',money(volume));
    }else note(stats,'No completed sales for this period.');
-   const history=card(root,'This gift · last 25 sales');
+   const history=card(root,'This gift · last 25 sales','History');
    for(const [when,price] of data.history)row(history,date(when),money(price));
    if(!data.history.length)note(history,'No previous GemBay sales.');
    note(root,'Only completed GemBay sales are included. Floor prices reflect active listings.');
@@ -141,7 +146,7 @@
    periods(root,days,n=>open('pnl',{days:n}),true);
    const wait=note(root,'Loading sales…');
    const d=await request('pnl',{days,page});if(!root.isConnected)return;wait.remove();
-   hero(root,'📈','REALIZED NET PROFIT',d.profit==null?'—':net(d.profit),d.known+' of '+d.sales+' sales with a known cost');
+   hero(root,'ChartNoAxesCombined','REALIZED NET PROFIT',d.profit==null?'—':net(d.profit),d.known+' of '+d.sales+' sales with a known cost');
    const c=card(root);
    row(c,'Return on cost',GemMath.percent(d.profit,d.cost),tone(d.profit));
    row(c,'Known purchase costs',money(d.cost));
@@ -149,7 +154,7 @@
    row(c,'Fees on all sales',money(d.fees));
    note(c,'Actual seller fees are deducted. Gifts with unknown cost are excluded from profit and ROI. Extra costs outside GemBay are not tracked.');
    for(const t of d.rows){
-     const item=card(root,t.slug);
+     const item=card(root,t.slug,'Tag');
      note(item,date(t.at));
      row(item,'Bought',t.cost==null?'Unknown':money(t.cost));row(item,'Sold',money(t.price));
      row(item,'Seller fee',money(t.fee));row(item,'Net profit',net(t.net),tone(t.net));
@@ -162,8 +167,8 @@
  async function security(root){
    const wait=note(root,'Checking protection…');
    const d=await request('security');if(!root.isConnected)return;wait.remove();
-   hero(root,'🛡️','ACCOUNT PROTECTION',d.until?'Locked':'Trading unlocked',d.until?'Until '+date(d.until):'Protect your gifts and TON if you suspect unauthorized access.');
-   const c=card(root,'Emergency lock · 24 hours');
+   hero(root,d.until?'LockKeyhole':'ShieldCheck','ACCOUNT PROTECTION',d.until?'Locked':'Trading unlocked',d.until?'Until '+date(d.until):'Gifts and TON');
+   const c=card(root,'Emergency lock · 24 hours','LockKeyhole');
    note(c,'Stops purchases, sales, new offers, swaps and new withdrawals. You may still unlist and cancel queued requests. The lock expires automatically and cannot be lifted early.');
    row(c,'Queued TON requests',d.pendingTon);row(c,'Gift requests',d.pendingGifts);
    row(c,'Already processing',d.processing);
@@ -177,7 +182,7 @@
      });lock.classList.add('gb-danger');
    }
    button(c,'My support tickets',()=>open('tickets'));
-   const activity=card(root,'Recent account events');
+   const activity=card(root,'Recent account events','History');
    if(!d.events.length)note(activity,'No recent events.');
    for(const e of d.events)row(activity,e.kind.replaceAll('.',' ')+' · '+date(e.at),e.amount?money(e.amount):'');
    note(root,'Use Telegram two-step verification and review active devices. GemBay will never ask for your wallet recovery words.');
@@ -188,10 +193,10 @@
    const badge=byId('club-badge');
    if(badge){badge.textContent=d.xp>=100?'VIP':d.xp+' pts';badge.classList.toggle('vip',d.xp>=100)}
    const earned=Object.values(d.earned).reduce((a,b)=>a+b,0);
-   const h=hero(root,celebrate?'🎉':'⚡','LEVEL '+(Math.floor(d.xp/100)+1),d.xp+' XP',d.streak+' day check-in streak · '+earned+' XP today');
+   const h=hero(root,celebrate?'PartyPopper':'Zap','LEVEL '+(Math.floor(d.xp/100)+1),d.xp+' XP',d.streak+' day streak · +'+earned+' XP today');
    const bar=make(h,'progress');bar.max=100;bar.value=d.xp%100;bar.setAttribute('aria-label','XP towards next level');
-   note(h,(100-d.xp%100)+' XP to the next level');
-   const c=card(root,'Daily missions');
+   note(h,(100-d.xp%100)+' XP to level '+(Math.floor(d.xp/100)+2));
+   const c=card(root,'Daily missions','ListChecks');
    const status=note(c,'Resets at 00:00 UTC. XP is the same as Club points and has no cash value.');
    for(const [key,label,xp] of [['daily','Check in',10],['quiz','Safety quiz',5],['star','Favorite a listing',5],['watch','Set a gift price alert',10]]){
      const line=make(c,'div',null,'gb-line');
@@ -200,7 +205,7 @@
      const go=button(line,key==='daily'?'Claim':key==='quiz'?'Start':'Market',async()=>{
        if(key==='quiz'){
          go.disabled=true;
-         const quiz=card(c,'Where does a purchase go first?');
+         const quiz=card(c,'Where does a purchase go first?','ShieldCheck');
          button(quiz,'My wallet',()=>{status.textContent='It stays in GemBay until you request withdrawal. Try again.'});
          button(quiz,'GemBay Storage',()=>claim('quiz'));return;
        }
@@ -219,14 +224,12 @@
      }catch(e){status.textContent=e.message}finally{busy=false}
    }
    note(c,'Tap the heart on a listing to favorite it. To set a price alert, enable Telegram alerts in Profile and open a listed gift.');
-   button(root,'XP leaderboard',()=>returnTo(()=>{
-     document.querySelector('.bottom-tabs button').click();byId('rank-side').value='xp';marketTab('board');
-   }),true);
+   button(root,'XP leaderboard',()=>GemSheets.leaders('xp'),true);
  }
  async function channel(root){
    const wait=note(root,'Checking @tonbaynews…');
    const d=await request('channel');if(!root.isConnected)return;wait.remove();
-   hero(root,'📣','@tonbaynews',d.enabled?'Automatic posts on':'Posts paused',d.can_post?'Last permission check passed':'Posting permission unconfirmed');
+   hero(root,'Megaphone','@tonbaynews',d.enabled?'Auto-posting on':'Posts paused',d.can_post?'Last permission check passed':'Posting permission unconfirmed');
    note(root,'Listings and sales include the gift image, model, rarity and a direct link. Giveaways and daily volume use the same channel.');
    const b=button(root,d.enabled?'Pause automatic posts':'Enable automatic posts',async()=>{
      if(!confirm((d.enabled?'Pause':'Enable')+' automatic posts on @tonbaynews?'))return;
@@ -234,7 +237,7 @@
      try{await request('channel',{enabled:!d.enabled});if(root.isConnected)open('channel')}
      catch(e){note(root,e.message);b.disabled=false}
    });
-   const latest=card(root,'Recent posts');
+   const latest=card(root,'Recent posts','History');
    for(const item of d.recent)row(latest,(item.slug||item.kind)+' · '+date(item.created),item.state,item.state==='failed'?'gb-negative':'');
    if(!d.recent.length)note(latest,'No channel posts yet.');
  }

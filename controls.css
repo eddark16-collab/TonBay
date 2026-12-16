@@ -163,7 +163,7 @@ body .bottom-tabs .liquid-nav-lens {
 }
 
 /* Storage's segmented control. All sections share the same selected surface. */
-:is(main,#ton-sheet,#club) .gb-switch {
+:is(main,#ton-sheet,#club,.gem-sheet) .gb-switch {
   --slots: 2;
   position: relative;
   isolation: isolate;
@@ -176,8 +176,8 @@ body .bottom-tabs .liquid-nav-lens {
   border: var(--action-border);
   box-shadow: inset 0 2px 5px #020a183d;
 }
-:is(main,#ton-sheet,#club) .gb-switch:has(>button:nth-child(3)) { --slots: 3; }
-:is(main,#ton-sheet,#club) .gb-switch:has(>button:nth-child(4)) { --slots: 4; }
+:is(main,#ton-sheet,#club,.gem-sheet) .gb-switch:has(>button:nth-child(3)) { --slots: 3; }
+:is(main,#ton-sheet,#club,.gem-sheet) .gb-switch:has(>button:nth-child(4)) { --slots: 4; }
 .gb-switch::before {
   content: "";
   position: absolute;
@@ -191,7 +191,7 @@ body .bottom-tabs .liquid-nav-lens {
 .gb-switch:has(>button:nth-child(2):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(100%); }
 .gb-switch:has(>button:nth-child(3):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(200%); }
 .gb-switch:has(>button:nth-child(4)[aria-current=true])::before { transform: translateX(300%); }
-:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button {
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club,.gem-sheet,#admin) .gb-switch>button {
   position: relative;
   z-index: 1;
   display: flex;
@@ -211,8 +211,8 @@ body .bottom-tabs .liquid-nav-lens {
   line-height: 1.25;
   white-space: nowrap;
 }
-:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { color: #10203c; }
-:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:focus-visible { outline-offset: -2px; }
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club,.gem-sheet,#admin) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { color: #10203c; }
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club,.gem-sheet,#admin) .gb-switch>button:focus-visible { outline-offset: -2px; }
 #sell .sell-tabs { margin: 10px 0; }
 #club #club-tabs { overflow: visible; }
 @media(prefers-reduced-motion:no-preference) {
@@ -222,7 +222,7 @@ body .bottom-tabs .liquid-nav-lens {
   .gb-switch::before { display: none; }
   :is(#market,#ton-sheet,#sell,#activity) .gb-switch { --slots: 3; }
   #club #club-tabs { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 1fr; }
-  :is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { background: var(--switch-fill); }
+  :is(#market,#storage,#sell,#activity,#ton-sheet,#club,.gem-sheet,#admin) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { background: var(--switch-fill); }
 }
 
 /* The compact icon trays use one surface, with separate targets for each action. */

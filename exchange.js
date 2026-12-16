@@ -190,8 +190,9 @@ async function bidAction(action,b,confirmed=false){
  if(trading)return;
  let nano=String(b.amount);
  if(action==='bid'){
-  const input=prompt('Offer below '+formatTon(b.price)+' for '+b.slug+' (TON)');
-  if(input===null)return;
+  const input=await GemSheets.amount({title:'Make an offer',gift:b,below:b.price,label:'Offer in TON',action:'Review offer',
+    description:'Listed for '+formatTon(b.price)+'. Offer less than the listing price. TON is reserved for up to 24 hours after confirmation.'});
+  if(input===null||trading)return;
   const parts=input.trim().replace(',','.').match(/^(\d{1,5})(?:\.(\d{1,9}))?$/);
   if(!parts)return alert('Enter a valid amount.');
   nano=BigInt(parts[1]+(parts[2]||'').padEnd(9,'0')).toString();

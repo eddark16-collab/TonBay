@@ -5,6 +5,14 @@ function adminView(view){
   window.clearSupportInbox?.();
   const overview=view==='overview';
   byId('admin').dataset.view=view;
+  const illustration={
+    overview:['Sapphire','GemBay','ShieldCheck','Admin'],payouts:['Wallet','TON','ArrowUpRight','Withdraw'],
+    users:['Users','Members','Search','Lookup'],activity:['Clock3','History','ListChecks','Events'],
+    support:['Users','Users','Headset','Support']
+  }[view];
+  const header=byId('admin').querySelector('.admin-header');
+  header.parentElement.querySelector(':scope > .gem-banner')?.remove();
+  if(illustration)header.after(GemSheets.route(...illustration));
   byId('admin-title').textContent=adminTitles[view];
   byId('admin-back').setAttribute('aria-label',overview?'Back to profile':'Back to admin panel');
   for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;

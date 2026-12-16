@@ -21,9 +21,10 @@
      ++version;
      if(photoUrl)URL.revokeObjectURL(photoUrl);
      photoUrl=null;root.replaceChildren();
+     if(!staff){root.append(GemSheets.route('UserRound','You','Headset','Support'));byId('gb-studio-body').scrollTop=0}
    }
    function filters(){
-     const bar=put(root,'div','','support-inbox-filters');
+     const bar=put(root,'div','','support-inbox-filters gb-switch');
      for(const choice of ['open','answered','closed']){
        const b=button(bar,choice[0].toUpperCase()+choice.slice(1),()=>{status=choice;offset=0;list()});
        b.setAttribute('aria-pressed',String(choice===status));
@@ -70,7 +71,7 @@
      clear();const v=version;
      const back=button(root,'← All tickets',list);
      const card=put(root,'div','','gb-card');
-     put(card,'h3','New support ticket');
+     GemSheets.heading(put(card,'h3','New support ticket'),'MessageSquarePlus');
      put(card,'p','Include a gift name or transaction reference. Never share passwords, login codes or recovery words.','gb-note');
      const fields=put(card,'fieldset','','gb-ticket-actions');
      const category=put(fields,'select');category.setAttribute('aria-label','Issue');
@@ -96,7 +97,7 @@
      try{
        const d=await read();if(!alive(v))return;
        const t=d.ticket;card.replaceChildren();
-       put(card,'h3',names[t.category]);
+       GemSheets.heading(put(card,'h3',names[t.category]),'MessagesSquare');
        put(card,'small',t.status.toUpperCase()+(staff?' · '+t.priority.toUpperCase()+' · User '+t.uid:''));
        put(card,'small',id,'gb-note');
        const earlier=button(card,'Earlier messages',async()=>{

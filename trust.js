@@ -180,6 +180,11 @@
    if(!dialog.open)dialog.showModal();
    dialog.scrollTop=0;
    if(mode==='welcome')return welcome();
+   const art={
+     sales:['Present','Gift','Coins','TON'],inbox:['Sapphire','GemBay','Bell','Alerts'],
+     seller:['UserRound','Seller','BadgeCheck','Review'],review:['Users','Sellers','ShieldCheck','Review']
+   };
+   body.append(GemSheets.route(...art[mode]));
    const pending=copy(body,'Loading…');
    try{
      if(mode==='sales')await sales(arg||0,version);

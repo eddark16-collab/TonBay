@@ -1,0 +1,288 @@
+/* Shared with the Add to Storage illustration, segmented controls and gestures. */
+body:has(#deposit-modal[style*="flex"]) { overflow:hidden }
+#deposit-modal {
+  align-items:flex-end;
+  padding:0;
+  background:#030915b5;
+  backdrop-filter:blur(5px);
+}
+:is(#deposit-modal #ton-sheet,dialog.gem-sheet) {
+  --rim:var(--action-border);
+  --sheet-bottom:max(14px,env(safe-area-inset-bottom),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)));
+  box-sizing:border-box;
+  position:fixed;
+  inset:auto 0 0;
+  width:min(100%,500px);
+  max-width:100%;
+  max-height:calc(100vh - 76px);
+  max-height:calc(100dvh - max(76px,var(--header-top,0px),var(--safe,0px)));
+  margin:0 auto;
+  padding:0 13px var(--sheet-bottom);
+  border:var(--rim);
+  border-radius:28px 28px 0 0;
+  border-bottom:0;
+  background:linear-gradient(160deg,#192a40,#111d2e 70%);
+  color:#f4f8ff;
+  box-shadow:0 -16px 50px #02081661;
+  text-align:left;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scroll-padding-block:66px 60px;
+  overflow-wrap:anywhere;
+}
+dialog.gem-sheet[open]:not(#gb-studio,#gift-inspector),#deposit-modal #ton-sheet { display:block }
+dialog.gem-sheet::backdrop { background:#030915b5;backdrop-filter:blur(5px) }
+:is(#gb-studio,#gift-inspector).gem-sheet[open] { display:flex;flex-direction:column;overflow:hidden;padding-bottom:0 }
+:is(#gb-studio-body,#inspector-body) { min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin }
+#gb-studio.gem-sheet #gb-studio-body,#gift-inspector.gem-sheet #inspector-body {
+  margin:0 -13px;
+  padding:0 13px var(--sheet-bottom);
+}
+:is(#deposit-modal #ton-sheet,dialog.gem-sheet) .sheet-head {
+  position:sticky;
+  inset:0 auto auto;
+  z-index:5;
+  margin:0 -13px;
+  padding:17px 13px 10px 18px;
+  background:#192a40;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  width:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+:is(#deposit-modal #ton-sheet,dialog.gem-sheet) .sheet-head :is(h2,strong) {
+  margin:0;
+  font-weight:700;
+  font-size:19px;
+  color:#f4f8ff;
+  line-height:1.22;
+  letter-spacing:-.3px;
+}
+:is(#deposit-modal #ton-sheet,dialog.gem-sheet) .sheet-close {
+  --fill:#142443ee;
+  width:34px;height:34px;
+  min-width:34px;min-height:34px;
+  padding:0;
+  margin:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#eaf3ff;
+}
+.gem-sheet .sheet-close svg { width:18px;height:18px;pointer-events:none }
+#club .sheet-head small,#tier-dialog .tier-kicker {display:none}
+#gb-studio .gb-panel { gap:10px }
+.gem-banner {
+  min-height:clamp(124px,18dvh,164px);
+  padding:15px 0;
+  margin:0 -5px 12px;
+  flex:none;
+}
+.gb-panel>.gem-banner { margin-bottom:2px }
+.gem-banner>.deposit-route {
+  min-width:0;
+  max-width:calc(100% - 76px);
+  gap:14px;
+  padding:13px 18px;
+  line-height:1.25;
+}
+.gem-banner>.deposit-route::before {left:-30px}
+.gem-banner>.deposit-route::after {right:-29px}
+.gem-banner .gem-route>div { min-width:58px;max-width:99px;text-align:center }
+.gem-symbol {
+  --tint:#2a6fea;
+  display:inline-grid;flex:none;place-items:center;
+  width:58px;height:58px;
+  color:white;
+  background:radial-gradient(ellipse at 24% 2%,#ffffff56,transparent 68%),linear-gradient(145deg,#39bbff,var(--tint) 65%);
+  box-shadow:inset 0 1px 2px #ffffff80,inset 0 -3px 8px #153e9d40,0 5px 10px #2349aa25;
+  border-radius:50%;
+}
+.gem-symbol:is([data-icon=Headset],[data-icon=Gavel],[data-icon=Users],[data-icon=Layers],[data-icon=BookOpen]) { --tint:#7350df }
+.gem-symbol:is([data-icon=ShieldCheck],[data-icon=ChartNoAxesCombined],[data-icon=BadgeCheck],[data-icon=ListChecks]) { --tint:#079d80 }
+.gem-symbol:is([data-icon=Crown],[data-icon=Zap],[data-icon=Coins],[data-icon=Trophy],[data-icon=PartyPopper]) { --tint:#ed921c;background:linear-gradient(155deg,#ffdf73,#ffad21 52%,#ee781d) }
+.gem-symbol:is([data-icon=LockKeyhole]) { --tint:#cb365f;background:linear-gradient(155deg,#ff808d,#cb365f) }
+.gem-symbol:has(img:not(.gift-model)) { background:none;box-shadow:none }
+.gem-symbol img { display:block;width:100%;height:100%;object-fit:contain }
+.gem-symbol[data-icon=Sapphire] img { border-radius:50% }
+:is(.gem-banner,#admin .gem-banner) .gem-symbol>svg { width:30px;height:30px;stroke-width:2;filter:drop-shadow(0 2px 2px #17337022) }
+.gem-banner .gem-metric { min-width:min(226px,76%);gap:13px }
+.gem-banner .gem-metric .gift-art { overflow:hidden;position:relative;border-radius:17px;font-size:32px }
+.gem-banner .gem-metric .gift-art img { width:100%;height:100%;object-fit:contain }
+.gem-banner .gem-metric>.gem-caption { display:grid;min-width:0;gap:4px;justify-items:start;text-align:left;color:#132957 }
+.gem-caption small {font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.7px;color:#44618c}
+.gem-caption strong {font-size:clamp(17px,5vw,22px);font-weight:750;letter-spacing:-.5px;line-height:1.12;font-variant-numeric:tabular-nums}
+.gem-caption span,.gem-caption .gb-note { font-size:12px;font-weight:500;line-height:1.25;color:#39547c }
+.gem-caption progress {
+  display:block;appearance:none;width:100%;height:6px;
+  overflow:hidden;border:0;border-radius:99px;background:#c3d8ff;
+}
+.gem-caption progress::-webkit-progress-bar {background:#c3d8ff}
+.gem-caption progress::-webkit-progress-value {background:linear-gradient(100deg,#308aff,#5535e7);border-radius:99px}
+.gem-caption progress::-moz-progress-bar {background:#337aff}
+.gem-heading { display:flex;align-items:center;gap:10px }
+.gem-heading>.gem-symbol {
+  width:26px;height:26px;border-radius:10px;background:var(--tint);
+  box-shadow:inset 0 1px #fff2;
+}
+.gem-heading>.gem-symbol svg { width:16px;height:16px }
+:nth-child(2n)>.gem-heading>.gem-symbol { --tint:#8058ea }
+:nth-child(3n)>.gem-heading>.gem-symbol { --tint:#179d79 }
+#gb-studio .gb-card:has(.gb-danger) .gem-symbol { --tint:#d94661 }
+#gb-studio .gb-card:has(.gb-danger) { background:#f9536e0c;border-color:#fc6b8026 }
+.gem-sheet .gb-card,#club :is(article,details),#tb-panel :is(.tb-card,.tb-notice,.tb-totals,.tb-sale),
+#gift-inspector #inspector-body :is(.attr-line,.sale-chart),#tier-dialog .tier-card,
+.gem-detail-body>p,#my-listings>*,#bulk-dialog .bulk-row,#bulk-buy-items p,#bulk-offers-items label,
+#ton-sheet #ton-form,#ton-sheet #wallet-history>p {
+  padding:13px;
+  background:#86bfff0e;
+  border:1px solid #abceff15;
+  border-radius:16px;
+  overflow-wrap:anywhere;
+}
+#tb-panel .tb-notice.fresh { border-color:#419af7aa }
+#gb-studio .gb-card h3,#club .gem-heading,#admin-support .gem-heading {font-size:15px;letter-spacing:-.15px;margin:0}
+#gb-studio .gb-line { gap:9px }
+#gb-studio .gb-line strong { min-width:0 }
+#gb-studio .gb-line .gb-wide { white-space:nowrap }
+#gb-studio .gb-ticket-actions button,#gb-studio .gb-wide,#gb-studio .gb-card>button,
+#club #club-body :is(a,button),#tb-panel button,#admin-support .gb-ticket-actions button,
+#profile #invite-info .gem-detail-body button,.gem-sheet :is(button.buy-button,#bulk-apply) {
+  border-radius:24px;
+  font-size:14px;
+  min-height:44px;
+  font-weight:650;
+}
+#gb-studio .gb-line button.gb-wide { min-height:36px;font-size:13px }
+#gb-studio .gb-card button.gb-danger { --fill:#57263b;--edge:#fd7b9e5c;color:#ffd0db }
+#club #club-body .club-line button {min-height:37px;font-size:13px}
+#club #club-tabs { margin-bottom:5px;gap:0 }
+#club #club-tabs button {padding:2px;font-size:clamp(12px,3.4vw,14px);min-height:34px}
+#club #club-tabs button[aria-current=true] {background:none;box-shadow:none;border:none}
+#admin-support .support-inbox-filters {margin-bottom:12px;gap:0;padding:4px}
+#admin #admin-support .support-inbox-filters.gb-switch button {background:transparent;border:0;border-radius:24px;flex:1;min-height:34px;font-size:13px;padding:2px}
+#admin #admin-support .support-inbox-filters.gb-switch button[aria-pressed=true] {background:none;border:none;color:#10203c}
+#tb-panel .tb-sale { margin:9px 0 }
+#tb-panel[data-mode=welcome] .sheet-head h2 {width:auto;height:auto;clip-path:none;position:static}
+#tb-panel[data-mode=welcome] .tb-hero {padding-top:10px}
+#tb-panel[data-mode=welcome] .tb-steps {padding:0;background:none;border:0}
+#tb-panel[data-mode=welcome] .tb-steps>div {border:1px solid #abceff15;background:#86bfff0e;padding:12px;border-radius:16px;margin:9px 0}
+#tb-panel[data-mode=welcome] .tb-steps span {background:#208fe4;color:white}
+#tb-panel[data-mode=welcome] .tb-steps>div:nth-child(2) span {background:#8058ea}
+#tb-panel[data-mode=welcome] .tb-steps>div:nth-child(3) span {background:#179d79}
+#admin>.gem-banner,#settings>.gem-banner,#market-board>.gem-banner {margin-inline:0}
+#admin .admin-header {margin-bottom:12px}
+#settings .settings-heading { margin-bottom:12px }
+#tier-dialog #tier-hero { border-radius:22px;margin:0 -5px 12px;border:1px solid #abceff2b;background:radial-gradient(ellipse at 30% 115%,#78cdff 0%,#3588ed 43%,transparent 77%),linear-gradient(130deg,#376fff,#2950d2 84%,#523ff1) }
+#tier-dialog #tier-rank,#tier-dialog #tier-name {color:#fff;text-shadow:0 2px 6px #10205477}
+#tier-dialog #tier-hero .tier-emblem {margin-bottom:12px}
+#profile #profile-listings.gem-sheet {margin:0 auto}
+#profile #invite-info .gem-detail-body button {width:100%;font-size:15px;margin:5px 0;min-height:46px}
+#profile #portfolio .gem-caption small {color:#44618c;font-size:10px}
+#profile .gem-detail .portfolio-expanded-body {margin:0;padding:0;border:0}
+#profile #portfolio .gem-metric .portfolio-sum {font-size:21px;color:#142b51;margin:0;line-height:1.2}
+.gem-detail-body>p,#my-listings-status {font-size:14px;color:#b9cde8;line-height:1.45}
+.gem-detail #market-board .filter-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.gem-detail #market-board select {width:100%;min-width:0;border:var(--action-border);background:#102038;color:#eff6ff;font-size:14px;min-height:42px;border-radius:16px;padding:8px}
+.gem-detail #market-board .status {color:#abbed9;font-size:13px;margin-top:12px}
+#market-board #ranked .gb-line {margin:6px 0;background:#86bfff0e;border:1px solid #abceff15;border-radius:16px;padding:12px 14px}
+#market-board #ranked .gb-me { background:#276ccc35;border-color:#4c9cff55 }
+#market-board #gb-rank-me {margin:10px 0;color:#b1ddff}
+#deposit-modal #ton-sheet .gem-metric>svg {width:48px;height:48px;flex:none;transform:none}
+#deposit-modal #ton-sheet .gem-metric small {color:#44618c;font-size:10px}
+#deposit-modal #ton-sheet #wallet-total {font-size:clamp(20px,6.3vw,27px);color:#132957}
+#deposit-modal #ton-sheet #ton-body {padding:0;margin:12px 0 0;overflow:visible}
+#deposit-modal #ton-sheet #ton-form label {font-size:15px;color:#f4f9ff;font-weight:650}
+#deposit-modal #ton-sheet #ton-form label small {font-size:12px;font-weight:500}
+#deposit-modal #ton-sheet #ton-form .ton-input {margin:10px 0 14px;border-radius:15px}
+#deposit-modal #ton-sheet #ton-form .deposit-action {border-radius:25px;font-size:16px}
+#ton-sheet #ton-form .ton-out:not(button) {padding:10px 12px;color:#ffdbac;background:#ffb13610;border-radius:14px;border:1px solid #f2b25026}
+#ton-sheet #wallet-history>p {margin:8px 0}
+#ton-sheet #deposit-message:empty {display:none}
+#gift-inspector #inspector-body>.gift-art {
+  height:clamp(140px,24dvh,220px);aspect-ratio:auto;
+  grid-template:100% / 100%;border-radius:22px;
+}
+#gift-inspector #inspector-body>.gift-art .gift-model {height:95%;width:95%}
+#gift-inspector #inspector-actions {margin:0 -13px;padding:11px 13px var(--sheet-bottom);border-color:#abceff20;gap:6px}
+#gift-inspector #inspector-actions button {min-width:0;border-radius:24px;padding:6px;line-height:1.2;font-size:13px}
+#gift-inspector #inspector-actions button:only-child {font-size:16px;min-height:48px}
+#gift-inspector #inspector-body .chart-tabs {gap:0;margin:10px 0}
+#gift-inspector .chart-tabs button {padding:0;min-height:34px;font-size:13px;background:none;box-shadow:none;border:none}
+#gift-inspector .chart-tabs [aria-pressed=true] {color:#10203c}
+#gift-inspector .attr-line::before {
+  content:"";width:9px;height:9px;flex:none;margin-right:0;
+  background:#3da6ff;border-radius:50%;box-shadow:0 0 0 4px #3da6ff14;
+}
+#gift-inspector .attr-line:nth-child(even)::before {background:#9869ff;box-shadow:0 0 0 4px #9869ff14}
+#gift-inspector .attr-line span {flex:1}
+#filter-picker.gem-sheet #filter-picker-list,#bulk-dialog #bulk-rows,#bulk-buy-items,#bulk-offers-items {
+  max-height:none!important;overflow:visible!important;
+}
+#filter-picker.gem-sheet #filter-picker-list {padding:0}
+#filter-picker.gem-sheet #filter-picker-search {position:sticky;top:61px;z-index:2}
+#filter-picker.gem-sheet #filter-picker-list button {border-radius:16px}
+#filter-picker.gem-sheet #filter-picker-list button[aria-selected=true] {--fill:#234b80;--edge:#62a8ff}
+.gem-sheet form .gem-banner {margin-block:0}
+#sell-price-dialog .sell-price-gift {gap:11px;text-align:left}
+#sell-price-dialog #sell-price-art,#quick-sell-dialog #quick-sell-art {width:64px;height:64px;flex:none;border-radius:16px;overflow:hidden;position:relative}
+:is(#quick-sell-art,#sell-price-art) img {width:100%;height:100%;object-fit:contain}
+#sell-price-dialog .sell-price-gift>div:last-child {display:block;text-align:left}
+#sell-price-dialog #sell-price-name {font-size:16px}
+#sell-price-dialog #sell-price-traits {color:#436088;font-size:12px}
+#sell-price-dialog #sell-price-form small:not(#sell-price-traits),#quick-sell-status,#bulk-form small {font-size:13px;line-height:1.45;color:#b4c6e2}
+.gem-sheet .sell-price-line {padding:12px 13px;border:1px solid #abceff15;background:#86bfff0e;border-radius:16px;color:#b8cee9}
+.gem-sheet .sell-price-line strong {color:#f1f6ff}
+.gem-sheet .sell-price-net {background:#0fc39b14;border-color:#39f3cc22}
+.gem-sheet .sell-price-net strong {color:#65f4d1;font-size:17px}
+.gem-sheet :is(#sell-price-submit,#quick-sell-confirm,#bulk-submit,#bulk-offers-confirm,#bulk-buy-confirm) {
+  width:100%;min-height:48px;font-size:16px;
+}
+.gem-sheet :is(#bulk-buy-status,#bulk-offers-status) {font-size:13px;color:#b7cae5;margin:12px 0}
+#bulk-buy-preview #bulk-buy-items p,#bulk-offers-dialog #bulk-offers-items label {margin:0 0 10px;font-size:14px}
+#bulk-buy-preview #bulk-buy-items,#bulk-offers-dialog #bulk-offers-items {padding:0}
+dialog.gem-sheet.gem-fixed[open]:not(#gb-studio,#gift-inspector),
+.gem-fixed>:is(#sell-price-form,#quick-sell-form,#bulk-form),.gem-amount>form {
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:0;
+}
+.gem-fixed .gem-form-body {margin:0 -13px;padding:0 13px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:11px;align-content:start}
+.gem-fixed .gem-form-body>p:empty {display:none}
+.gem-fixed .sheet-foot {margin-inline:-13px}
+.gem-fixed .sheet-foot:has(>button[hidden]) {display:none}
+.gem-fixed .sheet-foot button {width:100%;border-radius:24px;font:650 16px/1.25 system-ui;color:white;min-height:48px}
+.gem-fixed .gem-form-body>.gem-banner {margin-bottom:0}
+.gem-amount-field {display:grid;gap:8px;color:#dfefff;font-size:15px;font-weight:600}
+.gem-amount-field input {box-sizing:border-box;min-width:0;width:100%;padding:14px;background:#0d1c2e;color:#eff6ff;border:1px solid #77b4f147;border-radius:16px;font-size:21px}
+.gem-amount-error {color:#ffadbd;margin:0;font-size:13px}
+.gem-sheet [hidden] {display:none!important}
+@media(max-width:355px){
+  .gem-banner>.deposit-route {gap:9px;padding:11px 12px;max-width:calc(100% - 60px)}
+  .gem-banner>.deposit-route::before {left:-24px;font-size:17px}
+  .gem-banner>.deposit-route::after {right:-22px}
+  .gem-symbol {height:46px;width:46px}
+  #sell-price-dialog #sell-price-art {width:50px;height:50px}
+  #profile .gem-detail .gem-metric .portfolio-sum {font-size:17px}
+}
+@media(max-height:610px) {
+  .gem-banner {min-height:92px;padding:9px 0}
+  .gem-banner>.deposit-route {padding-block:9px}
+  .gem-banner .gem-symbol {width:44px;height:44px}
+  .gem-banner .gem-symbol>svg {width:25px;height:25px}
+  .gem-sheet .sheet-head {scroll-margin-bottom:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog.gem-sheet[open],#deposit-modal #ton-sheet {animation:sheet-rise .29s var(--slide-ease) both}
+  .gem-banner>.deposit-route {animation:gem-arrive .38s var(--press-ease) both}
+  .gem-banner .deposit-route::before,.gem-banner .deposit-route::after {animation:gem-glow 2.5s ease-in-out infinite alternate}
+  .gem-banner .deposit-route::after {animation-delay:-1.6s}
+  @keyframes gem-arrive {from {opacity:0;transform:translateY(8px) scale(.97)}}
+  @keyframes gem-glow {from {opacity:.7;scale:.92} to {opacity:1;scale:1.08}}
+}
+@media(prefers-reduced-motion:reduce){
+  dialog.gem-sheet[open],dialog.gem-sheet[open]::backdrop {animation:none!important}
+}
