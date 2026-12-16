@@ -15,7 +15,6 @@
 #club-tabs button{flex:1;font-size:12px;border-radius:12px;white-space:nowrap;padding:7px 9px;min-height:36px}
 #club button[aria-current=true],#club .primary,#club a{background:linear-gradient(128deg,#075da9,#008bce);border-color:#38bcfb;box-shadow:0 0 14px #009df72b,inset 0 1px 5px #7dffff26;color:white}
 #club button:disabled{opacity:.55;cursor:default}
-#club button:active,.club-row button:active{transform:scale(.97)}
 #club article,#club details{border-radius:17px;border:1px solid #23415c;padding:14px;margin:12px 0 0;background:#11294070;overflow-wrap:anywhere}
 #club details{padding:12px}
 #club summary{cursor:pointer;font-size:14px;font-weight:600}

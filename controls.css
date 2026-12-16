@@ -1,0 +1,381 @@
+/* Sapphire controls. Use the same slate as the app surface, with blue reserved
+   for actions and selection. Components keep their own sizing and layout. */
+:root {
+  --control-fill: #203043;
+  --control-edge: #91b8ed38;
+  --control-light: linear-gradient(160deg, #cbe6ff0d, transparent 58%, #0006171a);
+  --control-shadow: inset 0 1px #e4f4ff0b, 0 2px 5px #0209171f;
+  --control-accent: #1e5cd3;
+  --accent-light: linear-gradient(118deg, #7ce9ff30, transparent 45%, #533cf166);
+  --accent-shadow: inset 0 1px #c3edff42, 0 4px 13px #075bd033;
+  --selection-fill: #203f6a;
+  --selection-light: linear-gradient(132deg, #65bdff2b, #465de00c);
+  --selection-edge: #75b8ff70;
+  --slide-ease: cubic-bezier(.22,.75,.24,1);
+  --press-ease: cubic-bezier(.18,.86,.25,1.15);
+}
+
+/* The background and edge replace older, per-page gradient borders. Keep
+   text links, artwork, list rows and controls owned by the wallet independent. */
+:is(.topbar,main,dialog,#ton-sheet)
+  :is(button,input[type="submit"],input[type="button"],.profile-stat,.storage-sort,.filter-grid select,#club a):not(:where(
+    #ton-connect button:not([data-tc-connect-button]),#market-promos *,.market-nav *,.sell-tabs *,.ton-switch *,
+    .gift-name *,.gift-art *,.admin-menu *,.settings-links *,.market-option,
+    #tb-stats,.tier-level-button,#profile-tier-badge
+  )) {
+  background-color: var(--fill,var(--control-fill)) !important;
+  background-image:
+    linear-gradient(112deg, transparent 40%, #e7f6ff20 50%, transparent 60%),
+    var(--light,var(--control-light)) !important;
+  background-size: 320% 100%, 100% 100% !important;
+  background-position: var(--glint-x, 0%) 0, 0 0 !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid var(--edge,var(--control-edge)) !important;
+  box-shadow: var(--depth,var(--control-shadow)) !important;
+}
+
+:where(main,dialog,.topbar,#ton-sheet,.bottom-tabs)
+  :is(button,summary,[role="button"],input[type="submit"],input[type="button"],.storage-sort,a[href]):not(#ton-connect button:not([data-tc-connect-button])) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color .18s, background-color .22s, border-color .22s,
+              box-shadow .24s, filter .2s, scale .28s var(--press-ease),
+              background-position .52s var(--slide-ease);
+}
+:where(main,dialog,.topbar,#ton-sheet,.bottom-tabs)
+  :is(button,summary,[role="button"],select,input,#club a):focus-visible {
+  outline: 2px solid #8eceff;
+  outline-offset: 2px;
+}
+@media (hover:hover) and (pointer:fine) {
+  :where(main,dialog,.topbar,#ton-sheet,.bottom-tabs)
+    :is(button:enabled,summary,.storage-sort,#club a):not(#ton-connect button:not([data-tc-connect-button])):hover {
+    filter: brightness(1.12);
+    --edge: #99ccff80;
+  }
+}
+:where(main,dialog,.topbar,#ton-sheet)
+  :is(button:enabled,summary,[role="button"],.storage-sort,a[href]):not(#ton-connect button:not([data-tc-connect-button])):active {
+  scale: .972;
+  filter: brightness(1.12);
+  /* Reset the off-screen glint instantly, then sweep it on release. */
+  --glint-x: 100%;
+  transition: scale 70ms, filter 70ms;
+}
+button:disabled {
+  cursor: default;
+  --fill: #223144;
+  --edge: #879bb42b;
+  --depth: none;
+  --light: none;
+}
+:is(main,dialog,#ton-sheet) button:disabled { opacity: .58; }
+
+/* Action, selected, and status controls have separate emphasis. */
+:is(main,dialog,#ton-sheet)
+  :is(.buy-button,.deposit-action,.market-empty button,.primary,.tb-primary,#invite-share,#club a,[data-tc-connect-button]):not(:disabled,#bulk-open,#admin-panel) {
+  --fill: var(--control-accent);
+  --light: var(--accent-light);
+  --edge: #70bcff82;
+  --depth: var(--accent-shadow);
+  color: white;
+  font-weight: 650;
+}
+:is(main,dialog,.topbar)
+  button:is(.active,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],[aria-current="true"],[data-selected="true"]):enabled {
+  --fill: var(--selection-fill);
+  --light: var(--selection-light);
+  --edge: var(--selection-edge);
+  --depth: inset 0 1px #c0e3ff24;
+}
+#market :is(#fav-toggle,.heart)[aria-pressed="true"] {
+  --fill: #442a43;
+  --edge: #ee82af88;
+  background-color: #442a43;
+  color: #ff91b3;
+}
+#admin .admin-buttons .category,#admin #pause-toggle {
+  --fill: #352736;
+  --edge: #ff96af47;
+  color: #ffb3c4;
+}
+:is(#storage,#sell) .gift-bottom .countdown {
+  --fill: #322e2b;
+  --edge: #ffcd803b;
+  color: #ffd796;
+}
+
+/* Floating navigation and sliding segments share one highlight. */
+body .bottom-tabs {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #9cc9ff36;
+  background: linear-gradient(165deg,#21334cec,#0e192cf5);
+  box-shadow: inset 0 1px #f1f8ff10, 0 8px 30px #02091580;
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+body .bottom-tabs .tab {
+  position: relative;
+  z-index: 1;
+  color: #a4bad8;
+  font-size: 12px;
+  font-weight: 550;
+}
+body .bottom-tabs .tab-icon { color: inherit; transition: transform .26s var(--press-ease); }
+body .bottom-tabs .tab svg { width: 22px; height: 22px; }
+body .bottom-tabs .tab.active {
+  color: #fff;
+  background: var(--selection-fill);
+  box-shadow: none;
+  filter: none;
+}
+body .bottom-tabs.liquid-ready .tab { background: transparent; }
+body .bottom-tabs .tab.active .tab-icon { color: #a8dcff; transform: translateY(-1px) scale(1.06); }
+body .bottom-tabs .tab:active .tab-icon { transform: scale(.91); }
+body .bottom-tabs .liquid-nav-lens {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  opacity: 0;
+  width: var(--lens-w);
+  height: var(--lens-h);
+  border-radius: 19px;
+  transform: translate3d(var(--lens-x),var(--lens-y),0);
+}
+body .bottom-tabs.liquid-ready .liquid-nav-lens {
+  opacity: 1;
+  transition: transform .36s var(--slide-ease);
+}
+body #market .market-nav,body #sell .sell-tabs,body #ton-sheet .ton-switch {
+  background: #0e1929;
+  border: 1px solid #97c2ff29;
+  box-shadow: inset 0 2px 5px #010c1e40;
+}
+body .bottom-tabs .liquid-nav-lens,body #market .market-nav::before,
+body #sell .sell-tabs::before,body #ton-sheet .ton-switch [aria-pressed="true"] {
+  box-sizing: border-box;
+  background: var(--selection-light),var(--selection-fill);
+  border: 1px solid var(--selection-edge);
+  box-shadow: inset 0 1px #effaff1f, 0 2px 8px #030d2226;
+}
+body #market .market-nav::before,body #sell .sell-tabs::before {
+  transition: transform .32s var(--slide-ease);
+}
+#ton-sheet .ton-switch button { border: 1px solid transparent; }
+#ton-sheet .ton-switch button:not([aria-pressed="true"]) { background: transparent; }
+
+/* Small controls, filters and collection shortcuts. */
+.topbar :is(#header-tier,#ton-balance) {
+  border-radius: 24px;
+  padding-right: 13px;
+  --fill: #1c2c41;
+}
+#ton-balance #header-avatar { border-color: #87c6ff66; }
+#market .tools :is(#fav-toggle,#filter-control),#market .tools .sort-picker-trigger {
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: #c6defb;
+  border-radius: 13px;
+  justify-content: center;
+}
+#market .tools .sort-picker-trigger { flex-basis: 68px; width: auto; font-size: 12px; }
+#market .tools .sort-picker-trigger .filter-glass-chevron { display: none; }
+#market .search::placeholder { color: #91a9c7; }
+#market .market-filter-bar .market-filter-rail {
+  display: grid;
+  grid-template-columns: 1.18fr .87fr 1.11fr 1fr;
+  overflow: visible;
+  gap: 5px;
+}
+#market .market-filter-bar .market-filter-rail>.filter-picker-trigger {
+  min-width: 0;
+  max-width: none;
+  padding: 6px clamp(5px,2vw,12px);
+  gap: 4px;
+  font-size: clamp(11px,3.1vw,13px);
+}
+@media(max-width:365px) {
+  #market .tools { gap: 4px; }
+  #market .tools :is(#fav-toggle,#filter-control) { flex-basis: 36px; }
+  #market .tools .sort-picker-trigger { flex-basis: 57px; font-size: 11px; }
+  #market .tools .search { padding: 0 4px 0 29px; font-size: 12px; }
+  #market .market-search-icon { left: 9px; }
+  #market .market-filter-bar .market-filter-rail>.filter-picker-trigger { justify-content: center; }
+  #market .market-filter-rail .filter-picker-trigger .filter-glass-chevron { display: none; }
+}
+#market .tools #fav-toggle[aria-pressed="false"] svg { fill: none; stroke: currentColor; stroke-width: 2; }
+#market .market-filter-bar button,#storage .filter-grid > * { color: #d8e8fc; }
+#market #hot-list button {
+  --fill: #1b2a3d;
+  --light: radial-gradient(ellipse at top right,#397bd338,transparent 80%);
+}
+#market #hot-list button:first-child { --edge: #709fff66; }
+@media(max-width:520px) {
+  #market #hot-list button:not(:only-child) { flex-basis: calc(50% - 5px); min-width: 0; gap: 4px 7px; }
+  #market #hot-list strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #market #hot-list span { justify-self: end; }
+}
+@media(max-width:365px) {
+  #market #hot-list button { padding-inline: 8px; }
+  #market #hot-list span,#market #hot-list small { font-size: 11px; }
+}
+#market #floor-strip button { --fill: #182738; color: #a6d8ff; }
+#market .market-select-row { align-items: center; justify-content: space-between; margin-top: 13px; }
+#market .market-select-row #cart-select:not([hidden]) {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 12px;
+}
+#market #cart-select svg { width: 16px; height: 16px; color: #a3d7ff; }
+#market-status:empty { display: none; }
+#market #market-menu .market-option:active,.admin-menu button:active,#settings .settings-links button:active {
+  background-color: #8ccfff15;
+}
+body #market-promos .promo-controls { height: 18px; }
+body #market-promos .promo-controls button:not(.promo-pause) { background: #49617c!important; }
+body #market-promos .promo-controls button:not(.promo-pause)[aria-pressed="true"] { background: #8ecaff!important; }
+body #market-promos .promo-controls .promo-pause {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  width: 24px;
+  color: #b7cbe4;
+  font-size: 0;
+}
+.promo-pause::before {
+  content: "";
+  height: 8px;
+  width: 3px;
+  border-inline: 2px solid currentColor;
+}
+.promo-pause[aria-pressed="true"]::before {
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-right: 0;
+  border-left: 7px solid currentColor;
+}
+
+/* Gift titles are links to details, not filled actions. */
+:is(#market,#storage,#sell) .gift-name button {
+  color: #f2f7ff;
+  line-height: 1.3;
+  min-width: 0;
+}
+:is(#sell #sell-grid,#market #gift-grid) .gift-name button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  font-size: clamp(14px,4.1vw,17px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#sell #sell-grid .gift-name { margin: 7px 2px 10px; }
+:is(#sell #sell-grid,#market #gift-grid) .serial { display: block; font-size: 13px; color: #a4bdd9; font-weight: 500; margin-top: 2px; }
+#sell #sell-grid .gift-bottom { display: grid; grid-template-columns: minmax(0,1fr) 38px; }
+#sell #sell-grid .gift-bottom button { min-height: 38px; font-size: 14px; padding: 5px; }
+#sell #sell-grid .gift-bottom .storage-more { font-size: 18px; padding-bottom: 10px; }
+:is(#storage,#sell,#market) .gift-card .gift-bottom button { border-radius: 12px; }
+#sell .sell-deposit { min-height: 42px; }
+#sell #bulk-open,#profile #admin-panel {
+  --fill: #1d3551;
+  --edge: #71b4ff50;
+  --depth: var(--control-shadow);
+  --light: var(--selection-light);
+}
+#market .gift-card .heart { background: #081324be; border: 1px solid #dbf1ff4a; }
+#market .gift-card .listing-actions { display: flex; gap: 6px; margin: 7px 0 0; }
+#market .gift-card .listing-actions button {
+  margin: 0;
+  border-radius: 12px;
+  font-size: 12px;
+  min-width: 0;
+}
+#market .listing-actions .listing-share { flex: 0 0 36px; display: grid; place-items: center; }
+#market .listing-actions .make-offer { padding: 4px; }
+#market .gift-card .gift-name { margin: 9px 2px 3px; }
+#market .gift-card .gift-bottom button { font-size: 14px; min-width: 48px; }
+#market .gift-card .gift-external {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 31px;
+  margin: 4px 0 -3px;
+  text-decoration: none;
+}
+#market .gift-external::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(currentColor,currentColor) top/100% 1px,
+              linear-gradient(currentColor,currentColor) right/1px 100%,
+              linear-gradient(135deg,transparent 44%,currentColor 45% 55%,transparent 56%);
+  background-repeat: no-repeat;
+}
+#storage #stored-grid .gift-bottom button { min-height: 38px; }
+#storage .pepe-nft-player img.storage-sapphire {
+  -webkit-mask-image: radial-gradient(closest-side,#000 70%,transparent);
+  mask-image: radial-gradient(closest-side,#000 70%,transparent);
+  mix-blend-mode: screen;
+}
+
+@media(hover:hover) and (pointer:fine) {
+  :is(#storage,#sell,#market) .gift-name button:hover,.gift-external:hover { text-decoration: underline; }
+}
+
+/* Account / admin rows keep one continuous surface with neat dividers. */
+#profile :is(.profile-stat,.profile-shortcut,.profile-club-row button,.profile-invite) {
+  --fill: #1b2b40;
+  --light: linear-gradient(145deg,#91cfff10,transparent 64%);
+}
+body #profile :is(.profile-stat-icon,.profile-mini-icon,button.profile-invite>svg:first-child) {
+  background: #488bff20;
+  color: #a2d3ff;
+  border-color: #89c6ff33;
+}
+body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg { color: #9cd2ff; }
+#profile :is(#portfolio,#invite-info),#admin :is(.admin-menu,#admin-reserves) {
+  background: #1b2b40;
+  border-color: var(--control-edge);
+  box-shadow: var(--control-shadow);
+}
+#settings .settings-links button,#admin .admin-menu button { min-height: 44px; }
+#settings .settings-links button+button,#admin .admin-menu button+button { border-top-color: #8ebaff24; }
+#tb-panel[data-mode="welcome"] {
+  background: radial-gradient(ellipse at 50% 0%,#112555,transparent 46%),linear-gradient(#030a19,#0c1c31 68%);
+}
+#tb-panel .tb-hero { padding-top: 0; isolation: auto; }
+#tb-panel .tb-hero::before,#tb-panel .tb-hero::after { content: none; }
+#tb-panel .tb-hero img {
+  width: clamp(100px,19vh,164px);
+  height: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: -6px auto -8px;
+  mix-blend-mode: screen;
+}
+#tb-panel .tb-hero strong { letter-spacing: -.025em; }
+#club .club-tabs button[aria-current="true"] { color: #fff; }
+#ton-sheet .deposit-action { font-weight: 650; color: #fff; }
+@media(prefers-reduced-motion:reduce) {
+  :is(main,dialog,.topbar,.bottom-tabs,#ton-sheet) :is(button,input,select,[role="button"],summary,.storage-sort,a[href],.tab-icon),
+  body #market .market-nav::before,body #sell .sell-tabs::before,body .bottom-tabs .liquid-nav-lens {
+    transition: none !important;
+    scale: 1 !important;
+  }
+  body .bottom-tabs .tab:is(.active,:active) .tab-icon { transform: none; }
+}

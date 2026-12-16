@@ -21,7 +21,7 @@
  const closeAnd=fn=>{dialog.close();fn()};
  function welcome(){
    const hero=block('tb-hero');
-   const logo=node(hero,'img','');logo.src='/tonbay-icon.png';logo.alt='';
+   const logo=node(hero,'img','');logo.src='/gembay-sapphire.webp';logo.alt='';
    node(hero,'strong','GemBay');
    copy(hero,'Trade Telegram gifts with TON.');
    const list=block('tb-steps');
@@ -196,7 +196,7 @@
    let seen=false;
    try{seen=!!localStorage.getItem(key)}catch{}
    if(!seen&&!new URLSearchParams(tg.initData).has('start_param')){
-     Promise.allSettled([initialGifts,initialMarket]).then(()=>{
+     Promise.allSettled([initialGifts,initialMarket,window.gemBayRevealed]).then(()=>{
        if(!document.querySelector('dialog[open]')&&byId('market').classList.contains('active')&&!trading&&byId('deposit-modal').style.display==='none')trustPanel('welcome');
      });
    }

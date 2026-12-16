@@ -101,11 +101,18 @@ function renderStorage() {
       art.addEventListener('click',bounce);
       art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bounce();}});
       art.addEventListener('animationend',e=>{if(e.animationName==='pepeTap')art.classList.remove('pepe-tapped');});
-      const fallback=document.createElement('img');fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
+      const fallback=document.createElement('img');fallback.onerror=()=>{
+        fallback.onerror=null;
+        fallback.src='/gembay-sapphire.webp';
+        fallback.className='storage-sapphire';
+        fallback.alt='';
+        art.setAttribute('aria-label','Animate GemBay logo');
+      };
+      fallback.src='https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png';fallback.alt='Plush Pepe';player.append(fallback);
 
       if(window.lottie&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         const animation=window.lottie.loadAnimation({container:player,renderer:'svg',loop:true,autoplay:true,path:'https://cdn.changes.tg/gifts/models/Plush%20Pepe/lottie/Original.json'});
-        animation.addEventListener('DOMLoaded',()=>fallback.remove());
+        animation.addEventListener('DOMLoaded',()=>{fallback.onerror=null;fallback.remove();art.setAttribute('aria-label','Play with Plush Pepe')});
         const observer=new MutationObserver(()=>{if(!player.isConnected){animation.destroy();observer.disconnect();}});
         observer.observe(grid,{childList:true});
       }

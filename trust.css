@@ -19,7 +19,6 @@
 #tb-panel small{display:block;font-size:12px}
 #tb-panel strong,#tb-panel b{font-size:14px;line-height:1.4}
 #tb-panel button{min-height:42px;width:100%;transition:transform .16s}
-#tb-panel button:active,.tb-bell:active{transform:scale(.965)}
 #tb-panel button:disabled{opacity:.6}
 #tb-panel button.tb-primary{border-color:#49beff;background:linear-gradient(125deg,#0576d9,#009bd9);box-shadow:inset 0 1px 4px #ffffff28,0 5px 20px #047ccd38;color:#fff;font-size:14px;min-height:46px}
 #tb-panel .tb-card,#tb-panel .tb-notice,#tb-panel .tb-totals{border-radius:17px;border:1px solid #264762;background:#112c4680;padding:13px;overflow-wrap:anywhere;margin:11px 0}

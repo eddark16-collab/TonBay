@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GEMBAY</title>
+<link rel="preload" as="image" type="image/webp" href="/gembay-sapphire.webp" fetchpriority="high">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#151e29;--panel:#1b2833;--panel2:#202e3a;--line:#30404e;--text:#f5f8ff;--muted:#91a9c7;--blue:#2588ff;--blue2:#176fd1}
@@ -14,27 +15,6 @@
 .balance{background:transparent;border:1px solid var(--blue);border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}
 #ton-connect{min-width:105px}.settings-button{background:var(--blue2);border:1px solid var(--blue);color:white;border-radius:10px;padding:10px 12px;font-weight:700}
 button{cursor:pointer;color:white}
-@media (hover:hover) {
-  button:enabled:hover { filter:brightness(1.12) }
-}
-:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled {
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-  transition:filter 180ms ease-out, box-shadow 180ms ease-out;
-}
-:is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled:active {
-  filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);
-  transition-duration:35ms;
-}
-@media (prefers-reduced-motion:no-preference) {
-  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled {
-    transition:scale 210ms cubic-bezier(.2,.85,.3,1.2), filter 180ms ease-out, box-shadow 180ms ease-out;
-  }
-  :is(.topbar,.bottom-tabs,main,#deposit-modal,#filter-picker,#tier-dialog) button:enabled:active {
-    scale:.95;
-    transition-duration:55ms;
-  }
-}
 .tabs{display:flex;gap:9px;padding:13px 16px;overflow-x:auto;background:transparent;border-bottom:1px solid var(--line)}
 .tab{background:#12345a;border:1px solid #24588e;border-radius:10px;padding:10px 16px;font-weight:700;white-space:nowrap}
 .tab.active{background:var(--blue);border-color:var(--blue)}
@@ -329,28 +309,10 @@ body.wallet-confirming .bottom-tabs { display:none !important }
   background:linear-gradient(120deg,#152f4c,#0b223b);
   border:1px solid #285077;box-shadow:inset 0 1px 6px #2daaff24
 }
-#ton-sheet .ton-switch{box-shadow:inset 0 1px 5px #020913aa,0 1px #468bc044}
-#ton-sheet .ton-switch [aria-pressed=true],#ton-sheet .deposit-action{
-  position:relative;overflow:hidden;color:#fff;border:1px solid transparent;
-  background:linear-gradient(105deg,#09233e,#0a406d) padding-box,
-    linear-gradient(115deg,#316ea1,#009ffb 70%,#39ffff) border-box;
-  box-shadow:inset -6px 0 14px #00aeff66,0 0 12px #009fff40
-}
-#ton-sheet .deposit-action{
-  border-width:2px;border-radius:15px;
-  box-shadow:inset -9px 0 18px #00aeff87,0 0 14px #009fff50
-}
+#ton-sheet .deposit-action{border-radius:15px}
 #ton-body{margin:8px -12px -10px;padding:8px 12px 10px}
 #ton-sheet .ton-input:focus-within{box-shadow:0 0 10px #00aaff42,inset 0 0 10px #008aff18}
 #ton-sheet button:focus-visible{outline:2px solid #9deaff;outline-offset:-4px}
-@media(prefers-reduced-motion:no-preference){
-  #ton-sheet .deposit-action:enabled::after,#ton-sheet .ton-switch [aria-pressed=true]::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(112deg,transparent 34%,#9deaff38 50%,transparent 66%);
-    animation:tonSheen .75s ease-out both
-  }
-  @keyframes tonSheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-}
 #market .tools{display:flex;gap:8px;margin:14px 0 8px}
 #market .search{min-width:0;flex:1}
 .market-nav,.filter-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
@@ -421,23 +383,6 @@ body:has(#profile.active) .topbar .settings-button svg {
 <link rel="stylesheet" href="/insights.css?v=2">
 <link rel="stylesheet" href="/storage.css?v=1">
 <style>
-#tonbay-splash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#07143b,#030922 70%);color:white;text-align:center;transition:opacity .35s;isolation:isolate}
-#tonbay-splash::before,#tonbay-splash::after{content:"";position:absolute;z-index:-1;width:160%;height:32%;border-radius:50%;background:linear-gradient(170deg,#001044,#0052dc 45%,#00baff 49%,#003ba8 51%,#020b32 80%);box-shadow:0 0 28px #006aff;transform:rotate(-24deg)}
-#tonbay-splash::before{top:-27%;left:-65%;border-bottom:1px solid #66edff}
-#tonbay-splash::after{bottom:-24%;right:-55%;border-top:1px solid #66edff}
-#tonbay-splash .splash-art{width:118px;height:118px;object-fit:contain;border-radius:22px;mix-blend-mode:lighten;filter:drop-shadow(0 0 8px #00baff44)}
-#tonbay-splash .splash-name{font-size:36px;font-weight:900;letter-spacing:-1.5px;margin:4px 0 30px;line-height:1}
-#tonbay-splash .splash-name span{color:#00d9f5}
-#tonbay-splash .splash-progress{width:140px;height:10px;padding:2px;border:1px solid #1671c8;border-radius:12px;background:#061b45;box-sizing:border-box}
-#tonbay-splash .splash-progress i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#008cff,#9bffff);box-shadow:0 0 8px #00caff;border-radius:10px;animation:splash-progress 4.5s ease-out both}
-#tonbay-splash .splash-snow{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
-#tonbay-splash .splash-snow span{position:absolute;top:-25px;color:#d8f5ff;text-shadow:0 0 7px #81caff;animation:splash-fall var(--duration) linear infinite;animation-delay:var(--delay);opacity:.75}
-#tonbay-splash.splash-done{opacity:0;pointer-events:none}
-@keyframes splash-fall{to{transform:translate(25px,110vh) rotate(180deg)}}
-@keyframes splash-progress{from{transform:scaleX(.08)}to{transform:scaleX(.95)}}
-@media(prefers-reduced-motion:reduce){#tonbay-splash{transition:none}#tonbay-splash .splash-snow span,#tonbay-splash .splash-progress i{animation:none}}
-</style>
-<style>
 .profile-name-row.profile-name-row{display:flex;justify-content:center;align-items:center;gap:0;margin:8px auto 18px;width:100%;max-width:92%}
 .profile-name-row .profile-name{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(20px,6cqw,27px);font-weight:800;letter-spacing:-.5px;line-height:1.2;text-align:center;min-width:0}
 .profile-name-row .profile-verified{flex:none;font-size:12px;line-height:19px;width:19px;height:19px;padding:0;text-align:center;border-radius:50%}
@@ -445,23 +390,12 @@ body:has(#profile.active) .topbar .settings-button svg {
 </style>
 <style>body:has(#profile.active) .profile-brand{display:none}</style>
 <style>body:has(#profile.active) .topbar.topbar{box-sizing:border-box;left:0;right:0;width:100%;display:flex!important;justify-content:flex-end!important;padding:var(--header-top) var(--header-side) var(--header-bottom)}body:has(#profile.active) .topbar.topbar .right-area{position:static!important;display:flex!important;width:100%;margin:0;justify-content:flex-end!important}body:has(#profile.active) .topbar.topbar .settings-button{margin-left:auto!important}</style>
-<style id="tonbay-button-motion">
-:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:is(:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{filter:brightness(1.18) drop-shadow(0 0 6px #10bcff80)}
-@media(prefers-reduced-motion:no-preference){
-:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])){transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
-:is(:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{scale:.95;transition-duration:55ms}
-}
-</style>
 <script>
 document.addEventListener('click',function(e){
  const b=e.target.closest?.('button,[role="button"],summary,a[href],[onclick]');
  if(e.target.closest?.('.profile-alert-card') && b?.id!=='alert-switch')return;
  if(!b||b.closest('[inert]')||b.disabled||b.getAttribute('aria-disabled')==='true')return;
  if(e.isTrusted){try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch{}}
- if(!b.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- b.getAnimations().filter(a=>a.id==='tonbay-tap').forEach(a=>a.cancel());
- const a=b.animate([{filter:'brightness(1.25) drop-shadow(0 0 7px #10bcff99)'},{filter:'brightness(1.08) drop-shadow(0 0 3px #10bcff44)',offset:.45},{filter:getComputedStyle(b).filter}],{duration:380,easing:'ease-out'});a.id='tonbay-tap';
 },true);
 </script>
 <style>
@@ -526,12 +460,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 #profile #invite-info,#profile .profile-alert-card{background:linear-gradient(145deg,#102c48,#091d32);border:1px solid #285477;border-radius:18px;padding:13px;margin:12px 0;text-align:left;box-shadow:inset 0 1px 8px #218cce12}
 #profile #invite-info summary,.profile-alert-head{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer;color:#eaf5ff}#profile #invite-info summary::-webkit-details-marker{display:none}.profile-mini-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#123d62,#0b2744);border:1px solid #28628c;color:#75d9ff}.profile-mini-icon svg{width:21px;height:21px}.profile-mini-copy{display:grid;gap:4px;flex:1;min-width:0}.profile-mini-copy strong{font-size:14px}.profile-mini-copy small,.profile-alert-note{font-size:11px;color:#a3bfdb;line-height:1.4}.referral-chevron{width:18px;color:#75d9ff;transition:transform .2s}#invite-info[open] .referral-chevron{transform:rotate(180deg)}#profile #invite-info[open] summary{margin-bottom:12px}#profile .profile-alert-note{display:block;margin:10px 0 0 51px}#profile #alert-switch{min-width:54px;min-height:34px;border-radius:12px;font-size:12px;padding:6px 10px}#profile #alert-switch[aria-pressed=true]{background:linear-gradient(115deg,#10416a,#0879ad);border-color:#48cfff;box-shadow:0 0 10px #00aaff40}
  
-@media(prefers-reduced-motion:no-preference){:is(button:enabled,[role="button"]:not([aria-disabled="true"]),summary,a[href],[onclick]:not(button):not([aria-disabled="true"])):active{scale:.95;filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);transition-duration:55ms}}
 
 #profile .profile-alert-card:active,#profile .profile-alert-head:active{filter:none;scale:1;transform:none}
-#profile #alert-switch:enabled{transition:scale 210ms cubic-bezier(.2,.85,.3,1.2),filter 180ms ease-out,box-shadow 180ms ease-out}
-#profile #alert-switch:enabled:active{filter:brightness(1.2) drop-shadow(0 0 6px #10bcff80);transition-duration:55ms}
-@media(prefers-reduced-motion:no-preference){#profile #alert-switch:enabled:active{scale:.95}}
 
 #sell-price-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:65dvh;overflow:auto;background:linear-gradient(145deg,#102d49,#081c31);color:#eaf5ff;border:1px solid #3478a4;border-radius:22px;padding:18px;box-shadow:0 0 30px #009fff30}#sell-price-dialog::backdrop{background:#020b16bb}#sell-price-form{display:grid;gap:13px}#sell-price-form header,#sell-price-form .sell-price-line{display:flex;align-items:center;justify-content:space-between;gap:10px}#sell-price-form header strong{font-size:20px}.sell-price-gift{display:flex;align-items:center;gap:12px;padding:12px;background:#112e4b;border-radius:14px;overflow-wrap:anywhere}.sell-price-gift svg{color:#75d9ff;flex-shrink:0}#sell-price-input{width:100%;box-sizing:border-box;background:#081a2e;color:white;border:1px solid #32658b;border-radius:14px;padding:14px;font-size:22px}.sell-price-line{font-size:13px}.sell-price-net{padding:12px;background:#123b56;border-radius:12px;color:#8de8ff}#sell-price-form small{color:#a3bfdb;font-size:11px}#sell-price-submit:disabled{opacity:.45}
  
@@ -580,62 +510,8 @@ body:has(#profile.active) .topbar .settings-button{box-sizing:border-box;backgro
 
 </style><style>
 #collection-bid-list[hidden]{display:none!important}#collection-bid-list{margin-top:16px;text-align:left}#collection-bid-list h3{font-size:15px;margin:0 0 10px;color:#e4f2ff}#collection-bid-list article{display:grid;gap:7px;margin:8px 0;padding:13px;border:1px solid #285477;border-radius:16px;background:linear-gradient(145deg,#102c48,#091d32)}#collection-bid-list article small{color:#75d9ff;font-size:10px;letter-spacing:1px}#collection-bid-list article p{margin:0;font-size:12px;color:#a3bfdb}#collection-bid-list article button{justify-self:start}#gift-inspector .collection-offer-panel[hidden]{display:none!important}#gift-inspector .collection-offer-panel summary{cursor:pointer;color:#75d9ff;font-weight:600}#gift-inspector .collection-offer-panel>div{display:grid;gap:10px;margin-top:12px}
-</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=1"><link rel="stylesheet" href="/trust.css?v=1"><meta name="theme-color" content="#151e29"><style>html{background:var(--bg)}.gift-card{background:#1b2833;border-color:#30404e}.bottom-tabs{background:#1c2b3b;border-color:#354758}</style><style>
+</style><style>#bulk-buy-bar[hidden]{display:none!important}#bulk-buy-bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.bulk-buy-select{display:flex;align-items:center;gap:6px;font-size:11px;color:#a3bfdb;padding:7px 0}.bulk-buy-select input{accent-color:#219ef0}#bulk-buy-preview{background:#0b2035;color:#eaf5ff;border:1px solid #285477;border-radius:20px;width:min(85vw,380px);padding:16px}#bulk-buy-preview::backdrop{background:#020a14aa}</style><link rel="stylesheet" href="/club.css?v=2"><link rel="stylesheet" href="/trust.css?v=2"><meta name="theme-color" content="#151e29"><style>html{background:var(--bg)}.gift-card{background:#1b2833;border-color:#30404e}.bottom-tabs{background:#1c2b3b;border-color:#354758}</style><style>
 #settings .settings-heading{display:flex;align-items:center;gap:12px}#settings .settings-heading .category{padding:8px;display:grid;place-items:center}#settings .settings-group-title{font-size:13px;color:var(--muted);margin:22px 4px 8px;font-weight:600}#settings .panel{background:var(--panel);border:1px solid var(--line);margin:10px 0;padding:13px;border-radius:17px}#settings .profile-expand summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer}#settings .profile-expand summary::-webkit-details-marker{display:none}#settings .profile-mini-copy{flex:1;display:grid;gap:4px;text-align:left}#settings .profile-mini-copy small{color:var(--muted);font-size:11px}#settings .profile-expand[open] .referral-chevron{transform:rotate(180deg)}#settings .profile-alert-head{display:flex;align-items:center;gap:11px}#settings #alert-switch{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}#settings #alert-switch[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}#settings .settings-links{display:grid;gap:0;padding:4px 12px}#settings .settings-links button{display:flex;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);padding:13px 3px;text-align:left}#settings .settings-links button:last-child{border-bottom:0}#settings .settings-links button svg{width:20px;height:20px;color:#75d9ff}#settings .settings-links button svg:last-child{margin-left:auto;color:var(--muted)}
-</style><style id="tonbay-button-palette">
-:root{--button-base:#022836;--button-raised:#073b49;--button-active:#0b495a;--button-edge:#246071}
-body button,body input[type="button"],body input[type="submit"],body [role="button"],body .profile-shortcut,body .profile-stat,body .deposit-action,body .profile-invite{
- background-color:rgba(2,40,54,.76)!important;
- background-image:linear-gradient(155deg,rgba(185,240,255,.14) 0%,rgba(85,180,205,.045) 46%,rgba(0,10,18,.18) 100%)!important;
- border-color:rgba(135,211,229,.25)!important;
-}
-body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-selected="true"]),body .bottom-tabs .tab.active{
- background-color:rgba(11,73,90,.82)!important;
- background-image:linear-gradient(150deg,rgba(190,246,255,.23),rgba(42,159,185,.07) 55%,rgba(0,24,38,.14))!important;
- border-color:rgba(116,222,245,.48)!important;
-}
-body button.buy-button,body button.deposit-action,body button.storage-deposit-cta{
- background-color:rgba(2,40,54,.86)!important;
- background-image:linear-gradient(150deg,rgba(162,236,250,.2),rgba(23,110,132,.1) 48%,rgba(0,15,24,.22))!important;
- border-color:rgba(107,212,235,.32)!important;
-}
-@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
- body :is(.bottom-tabs,.topbar .settings-button,.profile-invite,.profile-stat,.profile-shortcut,dialog button.buy-button){
-  -webkit-backdrop-filter:blur(8px) saturate(125%);
-  backdrop-filter:blur(8px) saturate(125%);
- }
-}
-body .bottom-tabs{background:linear-gradient(145deg,rgba(19,40,73,.92),rgba(7,19,40,.96));border-color:rgba(105,151,211,.25)}
-body .bottom-tabs button.tab{background-color:transparent!important;background-image:none!important}
-body .bottom-tabs button.tab.active{background-color:rgba(24,55,99,.85)!important;background-image:linear-gradient(145deg,rgba(131,184,255,.16),rgba(8,28,60,.24))!important;border-color:rgba(110,166,240,.35)!important}
-body button:disabled{cursor:default}
-</style>
-<style id="liquid-nav-style">
-body .bottom-tabs{isolation:isolate;overflow:hidden}
-body .bottom-tabs .liquid-nav-lens{position:absolute;left:0;top:0;pointer-events:none;z-index:0;border-radius:28px;opacity:0;background:linear-gradient(155deg,#a5d4ff38 0%,#386eac55 35%,#173861d9 66%,#75b8ff28 100%);border:1px solid #a3cfff65;box-shadow:inset 0 1px 2px #e7f5ff72,inset 0 -2px 5px #78b5f84d,0 3px 14px #0005;transform:translate3d(var(--lens-x,0px),var(--lens-y,0px),0);width:var(--lens-w,0px);height:var(--lens-h,0px);will-change:transform}
-body .bottom-tabs.liquid-ready .liquid-nav-lens{opacity:1;transition:transform 340ms cubic-bezier(.22,.75,.25,1)}
-body .bottom-tabs.liquid-ready button.tab,body .bottom-tabs.liquid-ready button.tab:active{position:relative;z-index:1;background:transparent!important;border-color:transparent!important;box-shadow:none!important;scale:1!important;filter:none!important}
-body .bottom-tabs button.tab .tab-icon{transition:transform 220ms ease-out,color 220ms ease-out}
-body .bottom-tabs button.tab:active .tab-icon{transform:scale(.96)}
-@media(prefers-reduced-motion:reduce){body .bottom-tabs.liquid-ready .liquid-nav-lens,body .bottom-tabs button.tab .tab-icon{transition:none}}
-</style>
-<style id="liquid-buttons-style">
-/* Shared glass response; navigation keeps its dedicated sliding lens. */
-body :is(button,input[type="button"],input[type="submit"],[role="button"]):not(.bottom-tabs *):not(:disabled){
- transition:transform 240ms cubic-bezier(.22,.75,.25,1),scale 240ms cubic-bezier(.22,.75,.25,1),filter 200ms ease-out,box-shadow 240ms ease-out,background-color 240ms ease-out,border-color 240ms ease-out!important;
- -webkit-tap-highlight-color:transparent;touch-action:manipulation;
-}
-body :is(button,input[type="button"],input[type="submit"],[role="button"]):not(.bottom-tabs *):not(:disabled):active{
- scale:.97!important;filter:brightness(1.13)!important;
- box-shadow:inset 0 1px 3px #d3f6ff45,inset 0 -2px 5px #68c9e32b,0 0 10px #54c7e31f!important;
-}
-body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-selected="true"]):not(.bottom-tabs *){
- box-shadow:inset 0 1px 2px #d3f6ff45,inset 0 -2px 5px #68c9e32b,0 3px 10px #0003;
-}
-@media(prefers-reduced-motion:reduce){
- body :is(button,input[type="button"],input[type="submit"],[role="button"]):not(.bottom-tabs *){transition:none!important}
- body :is(button,input[type="button"],input[type="submit"],[role="button"]):not(.bottom-tabs *):active{scale:1!important;transform:none!important}
-}
 </style>
 <style id="market-cleanup">
 #market .tb-market-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
@@ -672,7 +548,7 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
 #sell .sell-tabs::before{content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:13px;background:linear-gradient(155deg,#416b8b99,#153351dd);border:1px solid #90c9ef50;box-shadow:inset 0 1px 3px #e0f5ff42;transform:translateX(0);transition:transform 340ms cubic-bezier(.22,.75,.25,1);pointer-events:none;box-sizing:border-box}
 #sell .sell-tabs:has(#sell-listed-tab.active)::before{transform:translateX(calc(100% + 4px))}
 #sell .sell-tabs:has(#sell-locked-tab.active)::before{transform:translateX(calc(200% + 8px))}
-#sell #sell-grid button:not(.gift-art button){border-radius:12px;min-height:34px;font-size:12px;border:1px solid #528b9b55}
+#sell #sell-grid .gift-bottom button{border-radius:12px;min-height:34px;font-size:12px;border:1px solid #528b9b55}
 @media(prefers-reduced-motion:reduce){#sell .sell-tabs::before{transition:none}}
 </style><style id="market-compact-rail">
 #market .market-feature{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px;margin:0 0 12px;border:1px solid #436b8055;border-radius:17px;background:linear-gradient(115deg,#1d3445,#123b47 70%,#174c56);overflow:hidden}
@@ -683,11 +559,8 @@ body button:is(.active,[aria-pressed="true"],[aria-selected="true"],[data-select
 #market .market-feature button svg{width:13px;height:13px}
 #market .market-search-row{position:relative}#market .market-search-icon{position:absolute;left:12px;top:14px;width:16px;height:16px;color:var(--muted);pointer-events:none}#market .market-search-row .search{padding-left:36px}
 #market .market-filter-bar{display:flex;align-items:center;gap:6px;margin:8px 0;min-width:0}
-#market .market-filter-bar #filter-control{flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px}
-#market .market-filter-rail{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}
-#market .market-filter-rail::-webkit-scrollbar{display:none}
+#market .market-filter-rail{flex:1;min-width:0;padding:1px 0}
 #market .market-filter-rail>select,#market .market-filter-rail>.filter-picker-trigger,#market .market-filter-rail>button{flex:0 0 auto;width:auto;min-width:78px;max-width:160px;height:40px;font-size:12px;border-radius:12px;padding:8px 10px;white-space:nowrap}
-#market .market-filter-bar>select,#market .market-filter-bar>.sort-picker-trigger{flex:0 0 100px;max-width:112px;min-width:0;height:40px;font-size:11px;padding:6px;border-radius:12px}
 #market .market-nav button:active{scale:1!important;filter:none!important}
 </style><style id="market-compact-spacing">
 body:has(#market.active) .topbar.topbar{padding-top:max(76px,calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + max(var(--tg-content-safe-area-inset-top,0px),var(--telegram-controls,0px)) + 12px));padding-bottom:8px}
@@ -704,9 +577,7 @@ body:has(#market.active) main{padding-top:9px}
 #market .market-search-icon{top:12px}
 #market #fav-toggle{flex-basis:40px;width:40px;height:40px}
 #market .market-filter-bar{margin:6px 0;gap:5px}
-#market .market-filter-bar #filter-control{flex-basis:36px;width:36px;height:36px}
 #market .market-filter-rail>select,#market .market-filter-rail>.filter-picker-trigger,#market .market-filter-rail>button{height:36px;min-height:36px;min-width:70px;padding:6px 8px}
-#market .market-filter-bar>select,#market .market-filter-bar>.sort-picker-trigger{height:36px;min-height:36px;flex-basis:94px}
 #market .club-row{margin:8px 0 3px;gap:6px}
 #market .club-row button{min-height:34px;padding:6px 9px}
 </style><style id="global-compact-spacing">
@@ -746,79 +617,111 @@ body .bottom-tabs{padding:7px;gap:4px}
 body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
 body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
-</style><style id="gembay-collector-splash">
-#tonbay-splash{background:#050918;opacity:1;display:grid;place-items:center;padding:16px;box-sizing:border-box;isolation:isolate;transition:opacity .35s ease}
-#tonbay-splash::before{display:block;inset:-30%;width:160%;height:160%;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 28% 38%,#075d7955,transparent 38%),radial-gradient(ellipse at 70% 58%,#5522ad66,transparent 40%),radial-gradient(ellipse at 50% 50%,#123b7655,transparent 65%);animation:rareNebula 8s ease-in-out infinite alternate;transform:none}
-#tonbay-splash::after{display:block;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;background:radial-gradient(circle at 12% 19%,#93dfff 0 1px,transparent 2px),radial-gradient(circle at 84% 27%,#b6a7ff 0 1px,transparent 2px),radial-gradient(circle at 21% 76%,#54dcff 0 1px,transparent 2px),radial-gradient(circle at 78% 81%,#d2c0ff 0 1px,transparent 2px)}
-#tonbay-splash .splash-brand{width:min(100%,410px);display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;transition:transform .35s ease}
-#tonbay-splash .splash-orbit{position:relative;width:min(100%,370px);aspect-ratio:1.08;max-height:43vh;display:grid;place-items:center;pointer-events:none;margin-bottom:12px}
-#tonbay-splash .rare-ring{position:absolute;left:9%;right:9%;top:23%;bottom:23%;border:1px solid #70dfff55;border-radius:50%;box-shadow:0 0 18px #008cff22,inset 0 0 18px #008cff22;transform:rotate(-27deg)}
-#tonbay-splash .rare-ring-b{transform:rotate(32deg);border-color:#a98bff55}
-#tonbay-splash .splash-gift{position:absolute;width:29%;aspect-ratio:1;background:transparent;animation:gemSplashFloat 4s ease-in-out infinite;animation-delay:var(--delay,0s);filter:drop-shadow(0 7px 12px #0008);z-index:2}
-#tonbay-splash .splash-gift-0{left:35%;top:0;width:31%;--delay:-.6s}
-#tonbay-splash .splash-gift-1{left:0;top:30%;--delay:-1.5s}
-#tonbay-splash .splash-gift-2{right:0;top:30%;--delay:-2.5s}
-#tonbay-splash .splash-gift-3{left:15%;bottom:0;--delay:-.9s}
-#tonbay-splash .splash-gift-4{right:15%;bottom:0;--delay:-2.1s}
-#tonbay-splash .splash-gift img,#tonbay-splash .splash-gift-player,#tonbay-splash .splash-gift-player svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
-#tonbay-splash .splash-gem-logo{width:34%;height:auto;z-index:1;filter:drop-shadow(0 0 5px #48efff) drop-shadow(0 0 20px #008cff88);animation:gemLogoBreathe 3s ease-in-out infinite}
-#tonbay-splash .splash-name{font:800 clamp(34px,10vw,48px)/1.1 system-ui,sans-serif;letter-spacing:-1.4px;margin:2px 0 0;color:#f5faff;text-shadow:0 0 24px #59baff55}
-#tonbay-splash .splash-name span{color:#65dfff}
-#tonbay-splash .splash-tagline{font:500 16px/1.4 system-ui,sans-serif;color:#d5e5f5}
-#tonbay-splash .splash-motto{font:400 12px/1.5 system-ui,sans-serif;letter-spacing:1.2px;color:#a6b9d5}
-#tonbay-splash .splash-load{display:grid;justify-items:center;gap:10px;margin-top:24px;color:#a6b9d5;font-size:11px}
-#tonbay-splash .splash-progress{width:min(58vw,235px);height:7px;padding:1px;border:1px solid #8bbcff55;background:#ffffff12;border-radius:10px;overflow:hidden}
-#tonbay-splash .splash-progress i{background:linear-gradient(90deg,#467aff,#66eaff,#b4a1ff);background-size:200% 100%;box-shadow:0 0 10px #57dfff;animation:gemSplashProgress 4.5s ease-out both,rareShine 1.6s linear infinite}
+</style>
+<link rel="stylesheet" href="/controls.css?v=1">
+<style id="gembay-splash">
+html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer,#deposit-modal),
+html.gem-splash-active dialog,html.gem-splash-active dialog::backdrop{visibility:hidden}
+html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-play-state:paused!important}
+#tonbay-splash{
+  position:fixed;inset:0;z-index:2147483647;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;
+  background:radial-gradient(ellipse 90% 60% at 50% 36%,#071532,transparent 80%),#020613;
+  color:#f2f8ff;text-align:center;font-family:system-ui,-apple-system,sans-serif;
+  transition:opacity .26s ease-out;
+}
+.splash-brand{
+  --size:min(104vw,51vh,470px);
+  display:flex;flex-direction:column;align-items:center;padding-bottom:3vh;
+  transition:transform .32s cubic-bezier(.22,.72,.3,1);
+}
+.splash-art{
+  position:relative;width:var(--size);height:var(--size);margin-block:calc(-.1 * var(--size));
+  z-index:-1;display:grid;place-items:center;
+}
+.splash-art img,.tb-hero img{
+  -webkit-mask-image:radial-gradient(closest-side,#000 77%,transparent);
+  mask-image:radial-gradient(closest-side,#000 77%,transparent);
+}
+.splash-art img{width:100%;height:100%;position:absolute;inset:0;opacity:0}
+.splash-art svg{width:50%;filter:drop-shadow(0 3px 18px #2964ff99)}
+.splash-art.loaded img{opacity:1}
+.splash-art.loaded svg{visibility:hidden}
+.splash-name{
+  font-size:clamp(30px,min(10.6vw,6vh),50px);line-height:1.15;font-weight:800;
+  letter-spacing:.1em;padding-left:.1em;
+  background:linear-gradient(#fff 30%,#d0e4ff 66%,#8bb9ff);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+.splash-tagline{margin-top:8px;color:#afc2e2;font-size:clamp(13px,3.85vw,17px);letter-spacing:.04em}
+.splash-tagline strong{color:#e5efff;font-weight:600}
+.splash-progress{
+  margin-top:clamp(22px,6vh,52px);width:min(42vw,182px);height:3px;
+  overflow:hidden;border-radius:999px;background:#23314e;
+}
+.splash-progress i{
+  display:block;width:100%;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#426aff,#62caff 72%,#daffff);
+  transform-origin:left;animation:gem-load 4.5s cubic-bezier(.1,.66,.26,.97) both;
+}
 #tonbay-splash.splash-ready .splash-progress i{animation:none;transform:scaleX(1)}
 #tonbay-splash.splash-done{opacity:0;pointer-events:none}
-#tonbay-splash.splash-done .splash-brand{transform:scale(1.07)}
-@keyframes gemSplashProgress{from{transform:scaleX(.06)}to{transform:scaleX(.9)}}
-@keyframes gemSplashFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-@keyframes gemLogoBreathe{50%{transform:scale(1.04);filter:drop-shadow(0 0 8px #48efff) drop-shadow(0 0 24px #008cff99)}}
-@keyframes rareNebula{to{transform:translate(3%, -2%) rotate(12deg)}}
-@keyframes rareShine{to{background-position:200% 0}}
-@media(prefers-reduced-motion:reduce){#tonbay-splash,#tonbay-splash .splash-brand{transition:none}#tonbay-splash::before,#tonbay-splash .splash-gift,#tonbay-splash .splash-progress i,#tonbay-splash .splash-gem-logo{animation:none}}
-@media(max-height:500px){#tonbay-splash .splash-orbit{width:min(60vw,210px);max-height:36vh;margin-bottom:0}#tonbay-splash .splash-load{margin-top:8px}#tonbay-splash .splash-brand{gap:4px}}
-</style>
-<style id="gembay-premium-wordmark">
-#tonbay-splash .splash-name{font:800 clamp(32px,10.8vw,50px)/1.18 system-ui,sans-serif;letter-spacing:.12em;padding-left:.12em;margin:2px 0 0;color:#f5fbff;background:linear-gradient(180deg,#fff 12%,#cceaff 48%,#7cacf0 54%,#e2f6ff 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 9px #539cff55)}
-#tonbay-splash .splash-name span{color:inherit;-webkit-text-fill-color:inherit}
-#tonbay-splash .splash-tagline{font:400 clamp(13px,4vw,17px)/1.5 system-ui,sans-serif;letter-spacing:.035em;color:#c5d6eb}
-#tonbay-splash .splash-tagline strong{font-weight:650;color:#9cf4ff;text-shadow:0 0 14px #4cceff55}
-#tonbay-splash .splash-motto{display:flex;align-items:center;justify-content:center;gap:10px;font:600 10px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#adbed8;margin-top:5px}
-#tonbay-splash .splash-motto i{width:4px;height:4px;transform:rotate(45deg);background:#7ceaff;box-shadow:0 0 7px #54dfff}
-#tonbay-splash .splash-load small{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.22em}
-@media(prefers-reduced-motion:no-preference){#tonbay-splash .splash-name,#tonbay-splash .splash-tagline,#tonbay-splash .splash-motto{animation:gemTypeReveal .55s cubic-bezier(.2,.7,.2,1) both}#tonbay-splash .splash-tagline{animation-delay:.08s}#tonbay-splash .splash-motto{animation-delay:.16s}}
-@keyframes gemTypeReveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-</style><style id="gembay-splash-performance">
-html.gem-splash-active body>:is(main,.topbar,.bottom-tabs,footer){visibility:hidden}
-html.gem-splash-active body>:is(main,.topbar,.bottom-tabs,footer),html.gem-splash-active body>:is(main,.topbar,.bottom-tabs,footer) *{animation-play-state:paused!important}
-#tonbay-splash::before{animation:none;inset:0;width:100%;height:100%}
-#tonbay-splash .splash-gift{opacity:0;filter:none;animation:none;transition:opacity .18s ease}
-#tonbay-splash .splash-gift.gift-visible{opacity:1;animation:gemSplashFloat 4s ease-in-out infinite;animation-delay:var(--delay,0s);will-change:transform}
-#tonbay-splash .splash-gift-player canvas{display:block;width:100%!important;height:100%!important;background:transparent}
-#tonbay-splash .splash-gift img[hidden]{display:none!important}
-#tonbay-splash .splash-gem-logo{filter:drop-shadow(0 0 9px #36c8ff88)}
-@keyframes gemLogoBreathe{50%{transform:scale(1.04)}}
-#tonbay-splash .splash-progress i{animation:gemSplashProgress 4.5s ease-out both;box-shadow:none}
-#tonbay-splash.splash-ready .splash-progress i{animation:none;transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){#tonbay-splash .splash-gift.gift-visible,#tonbay-splash .splash-progress i{animation:none}}
-</style></head>
-<body>
-<div id="tonbay-splash" role="status" aria-label="Loading GemBay"><div class="splash-brand"><div class="splash-orbit" aria-hidden="true"><div class="rare-ring rare-ring-a"></div><div class="rare-ring rare-ring-b"></div><div class="splash-gift splash-gift-0" data-gift="Plush Pepe"><img alt="" decoding="async" data-src="https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png" hidden></div><div class="splash-gift splash-gift-1" data-gift="Precious Peach"><img alt="" decoding="async" data-src="https://cdn.changes.tg/gifts/models/Precious%20Peach/png/Original.png" hidden></div><div class="splash-gift splash-gift-2" data-gift="Astral Shard"><img alt="" decoding="async" data-src="https://cdn.changes.tg/gifts/models/Astral%20Shard/png/Original.png" hidden></div><div class="splash-gift splash-gift-3" data-gift="Heroic Helmet"><img alt="" decoding="async" data-src="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Original.png" hidden></div><div class="splash-gift splash-gift-4" data-gift="Heart Locket"><img alt="" decoding="async" data-src="https://cdn.changes.tg/gifts/models/Heart%20Locket/png/Original.png" hidden></div><svg viewBox="0 0 120 100" class="splash-gem-logo" aria-hidden="true"><path d="M103 29 85 9H35L10 37 60 90 109 37H56" fill="none" stroke="#50e6ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="splash-name">GEM<span>BAY</span></div><div class="splash-tagline">The Home of <strong>Rare Gifts</strong></div><div class="splash-motto"><span>Discover</span><i></i><span>Collect</span><i></i><span>Trade</span></div><div class="splash-load"><div class="splash-progress" aria-hidden="true"><i></i></div><small>Loading…</small></div></div></div>
-<script>
-(function(){
-const root=document.getElementById('tonbay-splash'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let done=false,mounted=false,poll,timeout;const players=[],jobs=[];
-document.documentElement.classList.add('gem-splash-active');
-function fallback(el){if(done)return;const img=el.querySelector('img');if(!img)return;img.onload=()=>{if(!done){img.hidden=false;el.classList.add('gift-visible')}};img.src=img.dataset.src;}
-function mount(){if(done||mounted||!window.lottie)return;mounted=true;clearInterval(poll);
-const gifts=[...root.querySelectorAll('[data-gift]')];
-gifts.forEach((el,i)=>{if(reduce){fallback(el);return}jobs.push(setTimeout(()=>{if(done)return;try{const host=document.createElement('div');host.className='splash-gift-player';el.append(host);const a=window.lottie.loadAnimation({container:host,renderer:'canvas',loop:true,autoplay:false,rendererSettings:{dpr:1,clearCanvas:true,progressiveLoad:true},path:'https://cdn.changes.tg/gifts/models/'+encodeURIComponent(el.dataset.gift)+'/lottie/Original.json'});players.push(a);a.addEventListener('DOMLoaded',()=>{if(done)return;a.play();requestAnimationFrame(()=>{if(!done)el.classList.add('gift-visible')})});a.addEventListener('data_failed',()=>{try{a.destroy()}catch{}host.remove();fallback(el)});}catch{fallback(el)}},i*110))});
+.splash-done .splash-brand{transform:translateY(-5px) scale(1.025)}
+@keyframes gem-load{from{transform:scaleX(.08)}to{transform:scaleX(.94)}}
+@media(prefers-reduced-motion:no-preference){
+  .splash-art{animation:sapphire-rise .72s cubic-bezier(.18,.69,.23,1) both}
+  @keyframes sapphire-rise{from{transform:scale(.94) translateY(6px)}}
+  .splash-art.loaded::after{
+    content:"";position:absolute;left:43%;top:27%;width:16%;height:16%;border-radius:50%;
+    background:radial-gradient(closest-side,#fff,#9ad7ff66 19%,transparent);
+    animation:sapphire-glint 2.2s ease-in-out infinite;
+  }
+  @keyframes sapphire-glint{
+    0%,70%,100%{transform:translate(-50%,-50%) scale(.32);opacity:0}
+    32%{transform:translate(-50%,-50%);opacity:1}
+  }
 }
-function dismiss(){if(done)return;done=true;clearInterval(poll);clearTimeout(timeout);jobs.forEach(clearTimeout);root.classList.add('splash-ready');setTimeout(()=>{document.documentElement.classList.remove('gem-splash-active');root.classList.add('splash-done');setTimeout(()=>{for(const a of players){try{a.destroy()}catch{}}root.remove()},reduce?0:350)},reduce?0:120)}
-window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTimeout(dismiss,4500);
-})();
+@media(prefers-reduced-motion:reduce){
+  #tonbay-splash,.splash-brand{transition:none}
+  .splash-progress i{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="tonbay-splash" role="status" aria-label="Loading GemBay">
+  <div class="splash-brand" aria-hidden="true">
+    <div class="splash-art">
+      <svg viewBox="0 0 120 100" fill="none" aria-hidden="true">
+        <path d="M103 29 85 9H35L10 37 60 90 109 37H56" stroke="#82caff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <img src="/gembay-sapphire.webp" width="960" height="960" alt="" fetchpriority="high" onload="this.parentElement.classList.add('loaded')">
+    </div>
+    <div class="splash-name">GEMBAY</div>
+    <div class="splash-tagline">The Home of <strong>Rare Gifts</strong></div>
+    <div class="splash-progress"><i></i></div>
+  </div>
+</div>
+<script>
+window.gemBayRevealed = new Promise(resolve => {
+  const root = document.getElementById('tonbay-splash');
+  document.documentElement.classList.add('gem-splash-active');
+  const timeout = setTimeout(dismiss, 4500);
+  function dismiss() {
+    if (root.classList.contains('splash-ready')) return;
+    clearTimeout(timeout);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.add('splash-ready');
+    setTimeout(() => {
+      document.documentElement.classList.remove('gem-splash-active');
+      root.classList.add('splash-done');
+      setTimeout(() => {
+        root.remove();
+        resolve();
+      }, reduced ? 0 : 270);
+    }, reduced ? 0 : 120);
+  }
+  window.tonbaySplashDone = dismiss;
+});
 </script>
 <div class="topbar">
   
@@ -826,7 +729,7 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
     
     <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><span class="tier-badge"><i data-lucide="shield"></i></span><span><strong id="header-tier-value">—</strong></span></button>
   </div>
-  <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/tonbay-icon.png" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
+  <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/gembay-sapphire.webp" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
@@ -882,7 +785,7 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
 </nav>
 <main>
   <section class="page active" id="market">
-    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="GemBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-giveaway" onclick="openClub('home')"><span class="promo-copy"><strong>GEMBAY GIVEAWAY</strong><small>Discover the TimelessBook prize ›</small></span><svg class="giveaway-art" viewBox="10 0 90 70" aria-hidden="true"><defs><linearGradient id="promo-gold" x2=".8" y2="1"><stop stop-color="#fff4bf"/><stop offset=".48" stop-color="#eab74f"/><stop offset="1" stop-color="#94601f"/></linearGradient><radialGradient id="promo-halo"><stop stop-color="#ffc858" stop-opacity=".5"/><stop offset="1" stop-color="#ffc858" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="38" r="35" fill="url(#promo-halo)"/><g class="giveaway-float"><path d="M30 33 60 25 82 34 53 44Z" fill="#ffe5a3"/><path d="M30 33 53 44 53 64 30 52Z" fill="url(#promo-gold)"/><path d="M53 44 82 34 82 54 53 64Z" fill="#b77d2d"/><path d="M40 30 64 40 64 60 59 62 59 42 35 31Z" fill="#fff0b0"/><g class="giveaway-lid"><path d="M27 28 60 19 85 29 53 40Z" fill="#ffe8ac"/><path d="M27 28 53 40 53 45 27 33Z" fill="#d6a03e"/><path d="M53 40 85 29 85 34 53 45Z" fill="#ad7426"/><path d="M52 30C34 27 36 10 46 15C52 18 54 25 54 30C60 12 75 13 72 22C70 28 61 30 54 30Z" fill="none" stroke="#ffdf83" stroke-width="4"/></g><g class="giveaway-prize"><rect x="47" y="14" width="17" height="22" rx="3" fill="#70492a" stroke="#ffe0a0"/><path d="M51 17V33M55 21h5M55 25h5" stroke="#f8d77b" stroke-width="1.5"/></g></g><g class="giveaway-sparks" stroke="#ffdfa0" stroke-linecap="round" stroke-width="1.6"><path d="M18 17h8m-4-4v8M85 10h8m-4-4v8M91 49h6m-3-3v6M17 49h6m-3-3v6M70 7h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-elite" onclick="document.getElementById('tier-dialog').showModal()"><span class="promo-copy"><small class="elite-kicker">GEMBAY ELITE</small><strong>LEVEL UP</strong><small>Trade more. Fees from 1.2% ›</small></span><svg class="elite-art" viewBox="0 0 110 72" aria-hidden="true"><defs><radialGradient id="elite-halo"><stop stop-color="#70bfff" stop-opacity=".6"/><stop offset="1" stop-color="#70bfff" stop-opacity="0"/></radialGradient></defs><ellipse cx="55" cy="36" rx="53" ry="36" fill="url(#elite-halo)"/><g class="elite-float"><g class="elite-rank elite-rank-0" style="--rank-color:#cd9160"><circle cx="55" cy="29" r="23" fill="#cd9160" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cd9160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cd9160">BRONZE</text></g><g class="elite-rank elite-rank-1" style="--rank-color:#c5d5e5"><circle cx="55" cy="29" r="23" fill="#c5d5e5" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5d5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield-check"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#c5d5e5">SILVER</text></g><g class="elite-rank elite-rank-2" style="--rank-color:#ffce54"><circle cx="55" cy="29" r="23" fill="#ffce54" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffce54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="award"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#ffce54">GOLD</text></g><g class="elite-rank elite-rank-3" style="--rank-color:#5debd9"><circle cx="55" cy="29" r="23" fill="#5debd9" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5debd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="gem"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#5debd9">PLATINUM</text></g><g class="elite-rank elite-rank-4" style="--rank-color:#55baff"><circle cx="55" cy="29" r="23" fill="#55baff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#55baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="diamond"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#55baff">DIAMOND</text></g><g class="elite-rank elite-rank-5" style="--rank-color:#cb85ff"><circle cx="55" cy="29" r="23" fill="#cb85ff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cb85ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="crown"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cb85ff">LEGEND</text></g></g><g class="elite-sparks" stroke="#bceaff" stroke-width="1.5" stroke-linecap="round"><path d="M13 18h8m-4-4v8M90 10h8m-4-4v8M92 51h8m-4-4v8M12 53h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-referral" onclick="openReferralPromo()"><span class="promo-copy"><small class="ref-kicker">GEMBAY REFERRAL</small><strong>INVITE &amp; EARN</strong><small>10% of eligible trading fees ›</small></span><svg class="referral-art" viewBox="0 0 110 72" aria-hidden="true"><defs><linearGradient id="ref-coin-gold" x2=".7" y2="1"><stop stop-color="#d0ffe7"/><stop offset=".45" stop-color="#62e4b5"/><stop offset="1" stop-color="#15926c"/></linearGradient><radialGradient id="ref-halo"><stop stop-color="#64ffc0" stop-opacity=".48"/><stop offset="1" stop-color="#64ffc0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="36" rx="54" ry="35" fill="url(#ref-halo)"/><g class="ref-coin ref-coin-0"><circle cx="37" cy="26" r="18" fill="#106d51"/><circle cx="35" cy="23" r="18" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="35" cy="23" r="15" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M26 17h18l-9 17Z M35 17v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-1"><circle cx="81" cy="27" r="16" fill="#106d51"/><circle cx="79" cy="24" r="16" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="79" cy="24" r="13" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M70 18h18l-9 17Z M79 18v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-2"><circle cx="63" cy="52" r="19" fill="#106d51"/><circle cx="61" cy="49" r="19" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="61" cy="49" r="16" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M52 43h18l-9 17Z M61 43v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-sparks" stroke="#d2ffe6" stroke-width="1.5" stroke-linecap="round"><path d="M9 15h8m-4-4v8M94 7h8m-4-4v8M99 49h8m-4-4v8M18 55h6m-3-3v6"/></g></svg></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="GemBay Giveaway" aria-pressed="true"></button><button type="button" aria-label="GemBay Elite Level Up" aria-pressed="false"></button><button type="button" aria-label="GemBay Referral Invite and Earn" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false">Ⅱ</button></div></div></div>
+    <div class="tb-market-heading"><h1 class="page-title tb-page-label">Marketplace</h1><div id="market-promos" role="region" aria-label="GemBay promotions"><div class="promo-viewport"><div class="promo-track"><button type="button" class="promo-slide promo-giveaway" onclick="openClub('home')"><span class="promo-copy"><strong>GEMBAY GIVEAWAY</strong><small>Discover the TimelessBook prize ›</small></span><svg class="giveaway-art" viewBox="10 0 90 70" aria-hidden="true"><defs><linearGradient id="promo-gold" x2=".8" y2="1"><stop stop-color="#fff4bf"/><stop offset=".48" stop-color="#eab74f"/><stop offset="1" stop-color="#94601f"/></linearGradient><radialGradient id="promo-halo"><stop stop-color="#ffc858" stop-opacity=".5"/><stop offset="1" stop-color="#ffc858" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="38" r="35" fill="url(#promo-halo)"/><g class="giveaway-float"><path d="M30 33 60 25 82 34 53 44Z" fill="#ffe5a3"/><path d="M30 33 53 44 53 64 30 52Z" fill="url(#promo-gold)"/><path d="M53 44 82 34 82 54 53 64Z" fill="#b77d2d"/><path d="M40 30 64 40 64 60 59 62 59 42 35 31Z" fill="#fff0b0"/><g class="giveaway-lid"><path d="M27 28 60 19 85 29 53 40Z" fill="#ffe8ac"/><path d="M27 28 53 40 53 45 27 33Z" fill="#d6a03e"/><path d="M53 40 85 29 85 34 53 45Z" fill="#ad7426"/><path d="M52 30C34 27 36 10 46 15C52 18 54 25 54 30C60 12 75 13 72 22C70 28 61 30 54 30Z" fill="none" stroke="#ffdf83" stroke-width="4"/></g><g class="giveaway-prize"><rect x="47" y="14" width="17" height="22" rx="3" fill="#70492a" stroke="#ffe0a0"/><path d="M51 17V33M55 21h5M55 25h5" stroke="#f8d77b" stroke-width="1.5"/></g></g><g class="giveaway-sparks" stroke="#ffdfa0" stroke-linecap="round" stroke-width="1.6"><path d="M18 17h8m-4-4v8M85 10h8m-4-4v8M91 49h6m-3-3v6M17 49h6m-3-3v6M70 7h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-elite" onclick="document.getElementById('tier-dialog').showModal()"><span class="promo-copy"><small class="elite-kicker">GEMBAY ELITE</small><strong>LEVEL UP</strong><small>Trade more. Fees from 1.2% ›</small></span><svg class="elite-art" viewBox="0 0 110 72" aria-hidden="true"><defs><radialGradient id="elite-halo"><stop stop-color="#70bfff" stop-opacity=".6"/><stop offset="1" stop-color="#70bfff" stop-opacity="0"/></radialGradient></defs><ellipse cx="55" cy="36" rx="53" ry="36" fill="url(#elite-halo)"/><g class="elite-float"><g class="elite-rank elite-rank-0" style="--rank-color:#cd9160"><circle cx="55" cy="29" r="23" fill="#cd9160" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cd9160" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cd9160">BRONZE</text></g><g class="elite-rank elite-rank-1" style="--rank-color:#c5d5e5"><circle cx="55" cy="29" r="23" fill="#c5d5e5" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5d5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="shield-check"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#c5d5e5">SILVER</text></g><g class="elite-rank elite-rank-2" style="--rank-color:#ffce54"><circle cx="55" cy="29" r="23" fill="#ffce54" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffce54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="award"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#ffce54">GOLD</text></g><g class="elite-rank elite-rank-3" style="--rank-color:#5debd9"><circle cx="55" cy="29" r="23" fill="#5debd9" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#5debd9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="gem"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#5debd9">PLATINUM</text></g><g class="elite-rank elite-rank-4" style="--rank-color:#55baff"><circle cx="55" cy="29" r="23" fill="#55baff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#55baff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="diamond"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#55baff">DIAMOND</text></g><g class="elite-rank elite-rank-5" style="--rank-color:#cb85ff"><circle cx="55" cy="29" r="23" fill="#cb85ff" fill-opacity=".16"/><svg x="38" y="12" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#cb85ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="elite-tier-icon" data-tier-icon="crown"></svg><text x="55" y="65" text-anchor="middle" font-size="9" font-weight="700" fill="#cb85ff">LEGEND</text></g></g><g class="elite-sparks" stroke="#bceaff" stroke-width="1.5" stroke-linecap="round"><path d="M13 18h8m-4-4v8M90 10h8m-4-4v8M92 51h8m-4-4v8M12 53h6m-3-3v6"/></g></svg></button><button type="button" class="promo-slide promo-referral" onclick="openReferralPromo()"><span class="promo-copy"><small class="ref-kicker">GEMBAY REFERRAL</small><strong>INVITE &amp; EARN</strong><small>10% of eligible trading fees ›</small></span><svg class="referral-art" viewBox="0 0 110 72" aria-hidden="true"><defs><linearGradient id="ref-coin-gold" x2=".7" y2="1"><stop stop-color="#d0ffe7"/><stop offset=".45" stop-color="#62e4b5"/><stop offset="1" stop-color="#15926c"/></linearGradient><radialGradient id="ref-halo"><stop stop-color="#64ffc0" stop-opacity=".48"/><stop offset="1" stop-color="#64ffc0" stop-opacity="0"/></radialGradient></defs><ellipse cx="56" cy="36" rx="54" ry="35" fill="url(#ref-halo)"/><g class="ref-coin ref-coin-0"><circle cx="37" cy="26" r="18" fill="#106d51"/><circle cx="35" cy="23" r="18" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="35" cy="23" r="15" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M26 17h18l-9 17Z M35 17v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-1"><circle cx="81" cy="27" r="16" fill="#106d51"/><circle cx="79" cy="24" r="16" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="79" cy="24" r="13" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M70 18h18l-9 17Z M79 18v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-coin ref-coin-2"><circle cx="63" cy="52" r="19" fill="#106d51"/><circle cx="61" cy="49" r="19" fill="url(#ref-coin-gold)" stroke="#b6ffe0" stroke-width="1.3"/><circle cx="61" cy="49" r="16" fill="none" stroke="#187d60" stroke-opacity=".6"/><path d="M52 43h18l-9 17Z M61 43v17" stroke="#115d48" stroke-width="1.8" fill="none" stroke-linejoin="round"/></g><g class="ref-sparks" stroke="#d2ffe6" stroke-width="1.5" stroke-linecap="round"><path d="M9 15h8m-4-4v8M94 7h8m-4-4v8M99 49h8m-4-4v8M18 55h6m-3-3v6"/></g></svg></button></div></div><div class="promo-controls" aria-label="Choose promotion"><button type="button" aria-label="GemBay Giveaway" aria-pressed="true"></button><button type="button" aria-label="GemBay Elite Level Up" aria-pressed="false"></button><button type="button" aria-label="GemBay Referral Invite and Earn" aria-pressed="false"></button><button type="button" class="promo-pause" aria-label="Pause promotions" aria-pressed="false"></button></div></div></div>
     <p class="subtitle">Discover and collect Telegram gifts.</p>
     <div class="market-nav-row"><div class="market-nav">
       <button id="switch-browse" aria-pressed="true" onclick="marketTab('browse')">Explore</button>
@@ -903,14 +806,15 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
     <div id="market-browse"><div id="tb-loading-market" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div>
     <p id="expired-link" hidden>This listing has ended or is no longer available.</p>
     <div id="trending" hidden><strong>Trending collections</strong><small>24h volume</small><div id="hot-list"></div></div>
-    <div class="tools market-search-row"><i data-lucide="search" class="market-search-icon"></i><input class="search" id="search" placeholder="Search gifts or numbers" oninput="scheduleGiftSearch()">
+    <div class="tools market-search-row"><i data-lucide="search" class="market-search-icon"></i><input class="search" id="search" placeholder="Search gifts" aria-label="Search gifts or numbers" oninput="scheduleGiftSearch()">
       <button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22 3 13C-3 6 6-2 12 5 18-2 27 6 21 13Z"/></svg>
       </button>
+      <button id="filter-control" aria-label="More filters" aria-controls="more-filters" aria-expanded="false" onclick="byId('more-filters').hidden=!byId('more-filters').hidden;this.setAttribute('aria-expanded',String(!byId('more-filters').hidden));if(!byId('more-filters').hidden)loadCatalog()"><i data-lucide="sliders-horizontal"></i></button>
+      <select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
     </div>
     <div class="market-filter-bar">
-      <button id="filter-control" aria-label="More filters" aria-controls="more-filters" aria-expanded="false" onclick="byId('more-filters').hidden=!byId('more-filters').hidden;this.setAttribute('aria-expanded',String(!byId('more-filters').hidden));if(!byId('more-filters').hidden)loadCatalog()"><i data-lucide="sliders-horizontal"></i></button>
-      <div class="market-filter-rail"><select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select><select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select><select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select><select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select></div><select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select>
+      <div class="market-filter-rail"><select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select><select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select><select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select><select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select></div>
     </div>
     <div id="more-filters" hidden><div class="filter-grid">
       
@@ -924,7 +828,7 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
 <input id="by-number" type="number" min="1" step="1" placeholder="Gift number" aria-label="Gift number" oninput="renderGifts()">
 </div><p class="status" id="catalog-status" aria-live="polite">Catalog loads when filters open.</p><button class="reset-filter" onclick="resetFilters()">Clear filters</button></div>
     <div id="floor-strip"></div>
-    <div class="club-row market-select-row"><button id="cart-select" onclick="toggleBulkBuy()" hidden>Select</button></div>
+    <div class="club-row market-select-row"><strong>Listings</strong><button id="cart-select" onclick="toggleBulkBuy()" hidden><i data-lucide="list-checks"></i> Select</button></div>
     <p class="status" id="market-status">Loading marketplace…</p>
     <section class="discovery-panel" id="recent-gifts" hidden><h3>Recently viewed</h3><div class="discovery-rail"></div></section><section class="discovery-panel" id="recommended-gifts" hidden><h3>You may also like</h3><div class="discovery-rail"></div></section>
     <div id="bulk-buy-bar" class="panel" hidden><button class="category" onclick="toggleBulkBuy()">Select NFTs</button><button id="bulk-offers-review" class="category" onclick="reviewBulkOffers()" disabled>Make offers</button><button id="bulk-buy-review" class="buy-button" onclick="reviewBulkBuy()" disabled>Review selection</button></div><div class="market-grid" id="gift-grid"></div>
@@ -956,7 +860,7 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
       <div id="storage-tools">
         <div class="tools">
           <i data-lucide="search"></i>
-          <input type="search" class="search" id="storage-search" aria-label="Search stored gifts" placeholder="Search gifts or numbers" oninput="scheduleStorageSearch()">
+          <input type="search" class="search" id="storage-search" aria-label="Search stored gifts" placeholder="Search gifts" aria-label="Search gifts or numbers" oninput="scheduleStorageSearch()">
         </div>
         <div class="filter-grid">
           <label class="storage-sort">
@@ -994,7 +898,7 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
 
 
     <div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
-      src="/tonbay-icon.png" alt="Profile"></div>
+      src="/gembay-sapphire.webp" alt="Profile"></div>
 
     <div class="profile-name-row">
       <h1 id="telegram-username" class="profile-name">Telegram user</h1><button type="button" id="profile-tier-badge" hidden aria-label="Membership tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i></button>
@@ -1136,8 +1040,8 @@ window.tonbaySplashDone=dismiss;poll=setInterval(mount,80);mount();timeout=setTi
 <script src="https://unpkg.com/lucide@latest"></script>
   <script src="/admin.js?v=3reserve"></script>
   <script src="/insights.js?v=16seller"></script>
-  <script src="/exchange.js?v=16seller"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=14prize"></script>
+  <script src="/exchange.js?v=17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=15"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
 const gifts = [];
@@ -1719,7 +1623,7 @@ if (tg) {
     document.getElementById('telegram-username').textContent = username.replace(/^@/, '');
 
     if (user.photo_url) {
-  for (const id of ['header-avatar','profile-avatar']) byId(id).onerror=function(){this.onerror=null;this.src='/tonbay-icon.png'};
+  for (const id of ['header-avatar','profile-avatar']) byId(id).onerror=function(){this.onerror=null;this.src='/gembay-sapphire.webp'};
   document.getElementById('header-avatar').src = user.photo_url;
   document.getElementById('profile-avatar').src = user.photo_url;
 }
@@ -1993,7 +1897,8 @@ function renderDelivery(data){
   }
 }
 function giftLink(parent,gift) {
-  const link=adminNode(parent,'a','View gift ↗');
+  const link=adminNode(parent,'a','View gift');
+  link.className='gift-external';
   link.href='https://t.me/nft/'+encodeURIComponent(gift.slug);
   link.target='_blank';
   link.rel='noopener';
@@ -2204,7 +2109,18 @@ Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDon
  if(!list.children.length)list.textContent='No matching options';
  }
  const pairs=[];
- function sync(){for(const [select,button] of pairs){{button.firstChild.textContent=select.selectedOptions[0]?.text||select.getAttribute('aria-label');button.dataset.selected=String(select.id==='gift-sort'?select.value!=='asc':!!select.value)}}if(dialog.open)draw()}
+ function sync(){
+   for(const [select,button] of pairs){
+     const sort=select.id==='gift-sort';
+     const option=select.selectedOptions[0]?.text||select.getAttribute('aria-label');
+     const label=sort?({asc:'Price ↑',desc:'Price ↓',rare:'Rarity'}[select.value]||option):option;
+     button.firstChild.textContent=label;
+     button.title=option;
+     button.setAttribute('aria-label',sort?'Sort gifts, '+option:option);
+     button.dataset.selected=String(sort?select.value!=='asc':!!select.value);
+   }
+   if(dialog.open)draw();
+ }
  for(const select of document.querySelectorAll('#market .market-filter-rail select,#more-filters select,#gift-sort')){
  const button=document.createElement('button');button.type='button';button.className='filter-picker-trigger';if(select.id==='gift-sort')button.classList.add('sort-picker-trigger');button.setAttribute('aria-haspopup','dialog');
  const label=document.createElement('span'),arrow=document.createElement('span');arrow.className='filter-glass-chevron';arrow.setAttribute('aria-hidden','true');button.append(label,arrow);
@@ -2272,7 +2188,7 @@ async function loadTradingControl(next){
 </dialog>
 <script src="/club.js?v=5"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
-<script src="/trust.js?v=4"></script><script>
+<script src="/trust.js?v=5"></script><script>
 function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  const tab=nav.querySelector('button.tab.active');if(!tab)return;
@@ -2295,7 +2211,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 #market #market-menu-wrap{position:relative;flex:0 0 auto}
 #market #market-menu-toggle{padding:0}
 #market #market-menu-toggle>svg{width:19px;height:19px}
-#market #market-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(310px,calc(100vw - 36px));max-height:min(65vh,420px);overflow:auto;overscroll-behavior:contain;z-index:80;padding:6px;box-sizing:border-box;border:1px solid #55798099;border-radius:17px;background:linear-gradient(145deg,rgba(36,53,58,.98),rgba(17,30,36,.98));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 35px #0008;text-align:left;animation:marketMenuIn .2s ease-out both}
+#market #market-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(310px,calc(100vw - 36px));max-height:min(65vh,420px);overflow:auto;overscroll-behavior:contain;z-index:80;padding:6px;box-sizing:border-box;border:1px solid #55798099;border-radius:17px;background:#142135;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 35px #0008;text-align:left;animation:marketMenuIn .2s ease-out both}
 #market #market-menu[hidden],#market .market-select-row:has(#cart-select[hidden]){display:none!important}
 #market #market-menu .market-option,#market #market-menu #live-activity summary{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px;box-sizing:border-box;border:0;border-radius:10px;background:transparent;color:#e5f4ff;font:600 13px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
 #market #market-menu .market-option span{flex:1;min-width:0}
@@ -2327,11 +2243,10 @@ document.addEventListener('keydown',event=>{const menu=document.getElementById('
 </style>
 <style id="market-filter-glass">
 #market .filter-picker-trigger{color:#d5edf9;border:1px solid rgba(135,211,229,.25);box-shadow:inset 0 1px 1px #d5f4ff20,0 2px 5px #0002;line-height:1.2;gap:7px;font-weight:600}
-#market .market-filter-rail>.filter-picker-trigger{flex:0 0 auto;min-width:76px;max-width:160px;padding:6px 9px}
 #market .filter-picker-trigger .filter-glass-chevron{display:block;flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.8}
 #market .filter-picker-trigger[data-selected=true]{color:#fff;border-color:#74dff5;box-shadow:inset 0 1px 2px #d3f6ff45,0 0 8px #54c7e32a}
 #market .market-filter-rail>select:not([hidden]),#market #gift-sort:not([hidden]){color-scheme:dark;color:#d5edf9;background:#123542;border:1px solid #446570}
-#filter-picker{background:linear-gradient(155deg,#20333e,#13242e);border-color:#426575;box-shadow:0 -10px 40px #0006}
+#filter-picker{background:linear-gradient(155deg,#1c2e46,#111e31);border-color:#405572;box-shadow:0 -10px 40px #0006}
 @media(prefers-reduced-motion:no-preference){#filter-picker[open]{animation:tbFilterSheetIn .24s cubic-bezier(.22,.75,.25,1) both}}
 @keyframes tbFilterSheetIn{from{transform:translateY(18px);opacity:.5}to{transform:translateY(0);opacity:1}}
 </style>
@@ -2376,7 +2291,7 @@ const root=document.getElementById('market-promos'),track=root.querySelector('.p
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');let index=0,paused=reduced.matches,start=null,swiped=false,timer;
 function show(n){index=(n+slides.length)%slides.length;track.style.transform='translateX(-'+index*100+'%)';slides.forEach((slide,i)=>{slide.classList.toggle('promo-current',i===index);slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index));slide.tabIndex=i===index?0:-1;controls[i].setAttribute('aria-pressed',String(i===index))})}
 function schedule(){clearInterval(timer);if(!paused)timer=setInterval(()=>{if(document.hidden||!document.getElementById('market').classList.contains('active')||!document.getElementById('market-menu').hidden||root.matches(':focus-within')||document.querySelector('dialog[open]'))return;show(index+1)},5000)}
-function setPause(value){paused=value;pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Play promotions':'Pause promotions');pause.textContent=value?'▶':'Ⅱ';schedule()}
+function setPause(value){paused=value;pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Play promotions':'Pause promotions');schedule()}
 controls.forEach((b,i)=>b.addEventListener('click',()=>{show(i);schedule()}));pause.addEventListener('click',()=>setPause(!paused));reduced.addEventListener?.('change',e=>setPause(e.matches));
 viewport.addEventListener('touchstart',e=>{start=e.touches[0].clientX;swiped=false},{passive:true});
 viewport.addEventListener('touchend',e=>{if(start===null)return;const dx=e.changedTouches[0].clientX-start;start=null;if(Math.abs(dx)>30){swiped=true;show(index+(dx<0?1:-1));schedule();setTimeout(()=>swiped=false,350)}},{passive:true});

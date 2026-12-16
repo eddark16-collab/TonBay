@@ -1,22 +1,33 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GEMBAY Webhook Setup</title>
+  <link rel="stylesheet" href="/controls.css?v=1">
+  <style>
+    body { margin:0; background:#151e29; color:#f2f7ff; font:15px system-ui,sans-serif }
+    main { max-width:440px; margin:12vh auto; padding:20px }
+    input,button { width:100%; padding:13px; border-radius:13px; box-sizing:border-box; font:inherit }
+    input { color:inherit; background:#101e30; border:1px solid var(--control-edge) }
+    button { margin-top:12px; cursor:pointer }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  </style>
 </head>
 <body>
-  <h2>GEMBAY Webhook Setup</h2>
-  <input
-    id="secret"
-    type="password"
-    placeholder="Enter GEMBAY setup secret"
-    style="width:100%;padding:12px;box-sizing:border-box"
-  >
-  <button onclick="register()" style="padding:12px;margin-top:12px">
-    Register Telegram Webhook
-  </button>
-  <pre id="result"></pre>
+  <main>
+    <h2>GemBay Webhook Setup</h2>
+    <input
+      id="secret"
+      type="password"
+      placeholder="Enter GEMBAY setup secret"
+      aria-label="GemBay setup secret"
+    >
+    <button onclick="register()" class="primary">
+      Register Telegram Webhook
+    </button>
+    <pre id="result" role="status"></pre>
+  </main>
 
   <script>
     async function register() {

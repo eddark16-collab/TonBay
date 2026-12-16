@@ -225,18 +225,27 @@ function decorateGift(g,card){
  art.onclick=e=>{if(!e.target.closest('button'))open()};
  const title=card.querySelector('.gift-name');
  title.replaceChildren();
- adminNode(title,'button',g.slug+'  ›',open);
- if(g.offer)adminNode(card,'button','Share',()=>shareListing(g)).className='listing-share';
+ const name=adminNode(title,'button',trait(g,'collection'),open);
+ name.title=g.slug;
+ name.setAttribute('aria-label','View '+g.slug);
+ adminNode(title,'span','#'+g.slug.split('-')[1]).className='serial';
+ const actions=adminNode(card,'div','');
+ actions.className='listing-actions';
+ adminNode(actions,'button','Make offer',()=>bidAction('bid',g)).className='make-offer';
+ if(g.offer){
+   const share=adminNode(actions,'button','',()=>shareListing(g));
+   share.className='listing-share';
+   share.setAttribute('aria-label','Share '+g.slug);
+   share.title='Share';
+   share.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>';
+ }
  const liked=member.stars.includes(g.id);
  const heart=adminNode(art,'button',liked?'♥':'♡',()=>syncMember('favorite',{id:g.id,on:!liked}));
  heart.className='heart';heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(liked));
- const bid=adminNode(card,'button','Make offer',()=>bidAction('bid',g));
- bid.className='make-offer';
  const details=[t.model,t.backdrop,t.symbol].filter(Boolean);
  if(t.rarity!=null)details.push('Model '+t.rarity/10+'%');
  const prices=[...offers,...storedGifts].filter(x=>x.price&&trait(x,'collection')===trait(g,'collection')).map(x=>x.price);
- const tag=card.querySelector('.gift-label');
- tag.textContent=trait(g,'collection');
+ card.querySelector('.gift-label').remove();
  if(g.sellerBadge){
    const mark=adminNode(art,'button','✓',open);mark.className='tb-verified';
    mark.setAttribute('aria-label','Verified seller · View profile');
