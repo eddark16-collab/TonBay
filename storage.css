@@ -338,8 +338,8 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
   .storage-heading button { gap:4px; padding-inline:8px }
 }
 @media(prefers-reduced-motion:no-preference){
-  #storage-refresh:disabled svg { animation:storage-spin 1s linear infinite }
-  @keyframes storage-spin { to { transform:rotate(360deg) } }
+  /* Refresh rotation is controlled by the shared refresh-motion system. */
+
 }
 #stored-grid.storage-list { grid-template-columns: minmax(0,1fr); gap: 9px; }
 #stored-grid.storage-list .gift-card { display: grid; grid-template-columns: 70px minmax(0,1fr) auto; align-items: center; gap: 9px; }
