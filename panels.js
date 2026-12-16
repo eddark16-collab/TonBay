@@ -59,16 +59,69 @@ window.GemSheets=(()=>{
    return {panel,text};
  }
  // The same dismissal rules as Add to Storage, including native cancel handlers.
+ // Disable Telegram's vertical minimize gesture while an app-owned sheet is open.
+ const swipeSheets=new Set();
+ let swipesLocked=false,previousSwipes=true,swipeObserver;
+ function syncSwipes(){
+   const app=window.Telegram?.WebApp;
+   if(!app?.disableVerticalSwipes||!app?.enableVerticalSwipes)return;
+   const open=[...swipeSheets].some(s=>s.isConnected&&(s.tagName==='DIALOG'?s.open:find('deposit-modal')?.style.display==='flex'));
+   if(open&&!swipesLocked){previousSwipes=app.isVerticalSwipesEnabled!==false;try{app.disableVerticalSwipes();swipesLocked=true}catch{}}
+   else if(!open&&swipesLocked){try{if(previousSwipes)app.enableVerticalSwipes()}catch{}swipesLocked=false}
+   for(const s of swipeSheets)if(!s.isConnected)swipeSheets.delete(s);
+ }
  function gestures(sheet,head,close,backdrop=sheet){
-   let start;
+   if(sheet.dataset.gbGesture==='1')return;
+   sheet.dataset.gbGesture='1';
+   swipeSheets.add(sheet);
+   if(!swipeObserver){swipeObserver=new MutationObserver(syncSwipes);swipeObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','style']})}
+   head.classList.add('gb-drag-handle');
+   let drag=null,settling=false,timer;
+   const reset=()=>{
+     clearTimeout(timer);drag=null;settling=false;
+     sheet.classList.remove('gb-sheet-dragging','gb-sheet-settling');
+     sheet.style.removeProperty('--gb-sheet-y');
+   };
+   const opened=()=>sheet.tagName==='DIALOG'?sheet.open:backdrop.style.display==='flex';
+   function begin(x,y,id){
+     if(settling||!opened())return false;
+     drag={x,y,id,dy:0,started:performance.now()};
+     sheet.classList.add('gb-sheet-dragging');
+     sheet.style.setProperty('--gb-sheet-y','0px');
+     return true;
+   }
+   function move(x,y){
+     if(!drag)return;
+     drag.dy=Math.max(0,y-drag.y);
+     sheet.style.setProperty('--gb-sheet-y',drag.dy+'px');
+   }
+   function finish(cancel=false){
+     if(!drag)return;
+     const {dy,started}=drag;drag=null;
+     const dismiss=!cancel&&(dy>Math.min(110,sheet.offsetHeight*.25)||dy>42&&dy/Math.max(1,performance.now()-started)>.55);
+     settling=true;
+     sheet.classList.remove('gb-sheet-dragging');
+     sheet.classList.add('gb-sheet-settling');
+     sheet.style.setProperty('--gb-sheet-y',dismiss?(sheet.offsetHeight+32)+'px':'0px');
+     const done=()=>{if(dismiss&&opened())close();reset()};
+     timer=setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:240);
+   }
    head.addEventListener('pointerdown',e=>{
-     if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
-     head.setPointerCapture(e.pointerId);
-     start=e.clientY;
+     if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||e.target.closest('button,input,a,select,textarea'))return;
+     if(begin(e.clientX,e.clientY,e.pointerId)){try{head.setPointerCapture(e.pointerId)}catch{}}
    });
-   head.addEventListener('pointerup',e=>{
-     if(head.hasPointerCapture(e.pointerId)&&e.clientY-start>56)close();
-   });
+   head.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)move(e.clientX,e.clientY)});
+   head.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)finish()});
+   head.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)finish(true)});
+   head.addEventListener('touchstart',e=>{
+     if(e.touches.length!==1||e.target.closest('button,input,a,select,textarea'))return;
+     const t=e.touches[0];
+     if(begin(t.clientX,t.clientY,'touch')){if(e.cancelable)e.preventDefault();syncSwipes()}
+   },{passive:false});
+   head.addEventListener('touchmove',e=>{if(drag?.id!=='touch')return;if(e.cancelable)e.preventDefault();const t=e.touches[0];if(t)move(t.clientX,t.clientY)},{passive:false});
+   head.addEventListener('touchend',e=>{if(drag?.id==='touch'){if(e.cancelable)e.preventDefault();finish()}},{passive:false});
+   head.addEventListener('touchcancel',()=>{if(drag?.id==='touch')finish(true)});
+   sheet.addEventListener('close',()=>{reset();syncSwipes()});
    const outside=e=>{
      if(e.target!==backdrop)return false;
      const rect=sheet.getBoundingClientRect();
@@ -76,7 +129,7 @@ window.GemSheets=(()=>{
    };
    let beganOutside=false;
    backdrop.addEventListener('pointerdown',e=>{beganOutside=outside(e)});
-   backdrop.addEventListener('click',e=>{if(beganOutside&&outside(e))close();beganOutside=false});
+   backdrop.addEventListener('click',e=>{if(beganOutside&&outside(e)&&!settling)close();beganOutside=false});
  }
  function mount(sheet){
    const head=sheet.querySelector('header,.picker-head');
