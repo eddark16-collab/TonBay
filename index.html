@@ -654,9 +654,9 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
 }
 </style>
 <style>
-#profile-tab .nav-profile-icon{position:relative;display:grid;place-items:center;width:24px;height:24px;flex:none}
+#profile-tab .nav-profile-icon{position:relative;display:grid;place-items:center;width:32px;height:32px;flex:none}
 #profile-tab .nav-profile-icon svg{width:24px;height:24px}
-#profile-tab .nav-profile-icon img{width:24px;height:24px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
+#profile-tab .nav-profile-icon img{width:32px;height:32px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
 #profile-tab .nav-profile-icon img[hidden],#profile-tab .nav-profile-icon.has-photo svg,#profile-tab .nav-profile-icon.has-photo i{display:none!important}
 #profile-tab.active .nav-profile-icon img{border-color:#fff;box-shadow:0 0 0 1px #82caff66}
 </style></head>
@@ -751,9 +751,8 @@ window.gemBayRevealed = new Promise(resolve => {
     <span>Sell</span>
   </button>
 
-  <button id="profile-tab" class="tab" onclick="showPage('profile',this)">
+  <button id="profile-tab" class="tab" aria-label="Profile" onclick="showPage('profile',this)">
     <span class="nav-profile-icon" aria-hidden="true"><i data-lucide="user-round"></i><img id="nav-profile-avatar" alt="" hidden></span>
-    <span>Profile</span>
   </button>
 </nav>
 <main>
