@@ -180,6 +180,42 @@ window.GemSheets=(()=>{
    box.addEventListener('close',()=>{expand.open=false});
    if(expand.open)toggle();
  }
+ function gifts(){
+   if(document.querySelector('dialog.gem-profile-gifts[open]'))return;
+   const box=dialog('My gifts');
+   box.classList.add('gem-profile-gifts');
+   const body=el('div','gem-profile-gifts-body');
+   box.append(body);
+   const render=()=>{
+     body.replaceChildren();
+     const ready=typeof tbFirstGiftRead!=='undefined'&&tbFirstGiftRead&&marketReady;
+     const count=storedGifts.length;
+     const listed=storedGifts.filter(g=>giftState(g)==='listed').length;
+     body.append(metric('Present','Total gifts',ready?String(count):'—',ready?'Your GemBay Storage':'Storage status').panel);
+     const summary=el('div','gem-gift-summary');
+     if(ready){
+       for(const [label,value] of [['Unlisted',count-listed],['Listed',listed]]){
+         const item=el('div');item.append(el('small','',label),el('strong','',String(value)));summary.append(item);
+       }
+       body.append(summary);
+     }
+     const empty=ready&&count===0;
+     const note=el('section','gem-gift-note');
+     note.append(el('strong','',empty?'No gifts yet':ready?'Your collection':'Storage unavailable'),el('p','',empty?'Add your first Telegram collectible to GemBay Storage.':ready?'View, manage or list your gifts in Storage.':'Open Storage to refresh your gift inventory.'));
+     body.append(note);
+     const action=el('button','buy-button',empty?'Add gift':'Open Storage');action.type='button';
+     action.onclick=()=>{
+       box.close();
+       find('storage-tab').click();
+       storageView('gifts');storageListing(false,true);
+       if(empty)toggleGiftHelp(true);
+     };
+     body.append(action);
+   };
+   box.addEventListener('close',()=>box.remove(),{once:true});
+   document.body.append(box);render();box.showModal();
+   Promise.resolve(refreshGifts()).then(()=>{if(box.open)render()}).catch(()=>{});
+ }
  function leaders(side){
    const board=find('market-board'),origin=board.parentElement,after=board.nextSibling;
    if(origin.tagName==='DIALOG')return;
@@ -278,5 +314,5 @@ window.GemSheets=(()=>{
    detail(find('settings').querySelector('details:last-child'),'GemBay guide',route('Present','Gift','Sapphire','GemBay'));
    find('settings').querySelector('.settings-heading').after(route('UserRound','Account','Settings2','Settings'));
  }
- return {init,gestures,route,banner,metric,badge,heading,leaders,detail,amount};
+ return {init,gestures,route,banner,metric,badge,heading,leaders,detail,amount,gifts};
 })();
