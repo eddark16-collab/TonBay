@@ -191,7 +191,7 @@ body .bottom-tabs .liquid-nav-lens {
 .gb-switch:has(>button:nth-child(2):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(100%); }
 .gb-switch:has(>button:nth-child(3):is([aria-pressed=true],[aria-current=true]))::before { transform: translateX(200%); }
 .gb-switch:has(>button:nth-child(4)[aria-current=true])::before { transform: translateX(300%); }
-:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button {
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button {
   position: relative;
   z-index: 1;
   display: flex;
@@ -211,8 +211,8 @@ body .bottom-tabs .liquid-nav-lens {
   line-height: 1.25;
   white-space: nowrap;
 }
-:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { color: #10203c; }
-:is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:focus-visible { outline-offset: -2px; }
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { color: #10203c; }
+:is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:focus-visible { outline-offset: -2px; }
 #sell .sell-tabs { margin: 10px 0; }
 #club #club-tabs { overflow: visible; }
 @media(prefers-reduced-motion:no-preference) {
@@ -220,13 +220,13 @@ body .bottom-tabs .liquid-nav-lens {
 }
 @supports not selector(:has(*)) {
   .gb-switch::before { display: none; }
-  :is(#market,#ton-sheet,#sell) .gb-switch { --slots: 3; }
+  :is(#market,#ton-sheet,#sell,#activity) .gb-switch { --slots: 3; }
   #club #club-tabs { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 1fr; }
-  :is(#market,#storage,#sell,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { background: var(--switch-fill); }
+  :is(#market,#storage,#sell,#activity,#ton-sheet,#club) .gb-switch>button:is([aria-pressed=true],[aria-current=true]) { background: var(--switch-fill); }
 }
 
 /* The compact icon trays use one surface, with separate targets for each action. */
-:is(#profile,#storage) .gb-actions {
+:is(#profile,#storage,#activity) .gb-actions {
   display: grid;
   gap: 0;
   padding: 5px 3px;
@@ -237,7 +237,7 @@ body .bottom-tabs .liquid-nav-lens {
   box-shadow: var(--control-shadow);
 }
 #profile .gb-actions { grid-template-columns: repeat(3,minmax(0,1fr)); margin-bottom: 10px; }
-:is(#profile,#storage) .gb-actions button {
+:is(#profile,#storage,#activity) .gb-actions button {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -254,11 +254,11 @@ body .bottom-tabs .liquid-nav-lens {
   font-size: clamp(11px,3.25vw,14px);
   font-weight: 550;
 }
-:is(#profile,#storage) .gb-actions button strong { font-weight: inherit; }
-:is(#profile,#storage) .gb-actions button svg { width: 21px; height: 21px; color: var(--action-icon); filter: none; }
-:is(#profile,#storage) .gb-actions button:is(:active,[aria-expanded=true]) { background: #88bbff1a; }
+:is(#profile,#storage,#activity) .gb-actions button strong { font-weight: inherit; }
+:is(#profile,#storage,#activity) .gb-actions button svg { width: 21px; height: 21px; color: var(--action-icon); filter: none; }
+:is(#profile,#storage,#activity) .gb-actions button:is(:active,[aria-expanded=true]) { background: #88bbff1a; }
 @media(hover:hover) {
-  :is(#profile,#storage) .gb-actions button:hover { background: #88bbff12; }
+  :is(#profile,#storage,#activity) .gb-actions button:hover { background: #88bbff12; }
 }
 
 /* Small controls, filters and collection shortcuts. */
