@@ -748,7 +748,7 @@ body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style></head>
 <body>
-<div id="tonbay-splash" role="status" aria-label="Loading GemBay"><div class="splash-brand"><div class="splash-orbit" aria-hidden="true"><div class="splash-gift splash-gift-0" data-gift="Plush Pepe"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-1" data-gift="Precious Peach"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Precious%20Peach/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-2" data-gift="Astral Shard"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Astral%20Shard/png/Original.png" onerror="this.hidden=true"></div></div><svg viewBox="0 0 120 100" class="splash-gem-logo" aria-hidden="true"><path d="M103 29 85 9H35L10 37 60 90 109 37H56" fill="none" stroke="#50e6ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="splash-name">Gem<span>Bay</span></div><div class="splash-tagline">The Home of Rare Gifts</div><div class="splash-motto">Discover · Collect · Trade</div><div class="splash-load"><div class="splash-progress" aria-hidden="true"><i></i></div><small>Loading…</small></div></div></div>
+<div id="tonbay-splash" role="status" aria-label="Loading GemBay"><div class="splash-brand"><div class="splash-orbit" aria-hidden="true"><div class="rare-ring rare-ring-a"></div><div class="rare-ring rare-ring-b"></div><div class="splash-gift splash-gift-0" data-gift="Plush Pepe"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Plush%20Pepe/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-1" data-gift="Precious Peach"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Precious%20Peach/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-2" data-gift="Astral Shard"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Astral%20Shard/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-3" data-gift="Heroic Helmet"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Heroic%20Helmet/png/Original.png" onerror="this.hidden=true"></div><div class="splash-gift splash-gift-4" data-gift="Heart Locket"><img alt="" decoding="async" src="https://cdn.changes.tg/gifts/models/Heart%20Locket/png/Original.png" onerror="this.hidden=true"></div><svg viewBox="0 0 120 100" class="splash-gem-logo" aria-hidden="true"><path d="M103 29 85 9H35L10 37 60 90 109 37H56" fill="none" stroke="#50e6ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="splash-name">Gem<span>Bay</span></div><div class="splash-tagline">The Home of Rare Gifts</div><div class="splash-motto">Discover · Collect · Trade</div><div class="splash-load"><div class="splash-progress" aria-hidden="true"><i></i></div><small>Loading…</small></div></div></div>
 <script>
 (function(){
 const root=document.getElementById('tonbay-splash'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2439,28 +2439,37 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #storage .storage-pepe-art::before{display:none!important}
 </style>
 <style id="gembay-collector-splash">
-#tonbay-splash{background:radial-gradient(ellipse at 50% 40%,#152b3b 0%,#101b27 38%,#0c131d 78%);display:grid;place-items:center;padding:16px;box-sizing:border-box}
-#tonbay-splash::before,#tonbay-splash::after{display:none}
-#tonbay-splash .splash-brand{width:min(100%,380px);display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
-#tonbay-splash .splash-orbit{position:relative;width:100%;height:clamp(90px,22vh,160px);display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none}
-#tonbay-splash .splash-gift{position:relative;width:min(28%,100px);aspect-ratio:1;background:transparent;animation:gemSplashFloat 3.8s ease-in-out infinite;animation-delay:var(--delay,0s)}
-#tonbay-splash .splash-gift-0{width:min(34%,120px);order:2;--delay:-.6s}
-#tonbay-splash .splash-gift-1{order:1;--delay:-1.5s}
-#tonbay-splash .splash-gift-2{order:3;--delay:-2.5s}
+#tonbay-splash{background:#050918;opacity:1;display:grid;place-items:center;padding:16px;box-sizing:border-box;isolation:isolate;transition:opacity .35s ease}
+#tonbay-splash::before{display:block;inset:-30%;width:160%;height:160%;border:0;border-radius:0;box-shadow:none;background:radial-gradient(ellipse at 28% 38%,#075d7955,transparent 38%),radial-gradient(ellipse at 70% 58%,#5522ad66,transparent 40%),radial-gradient(ellipse at 50% 50%,#123b7655,transparent 65%);animation:rareNebula 8s ease-in-out infinite alternate;transform:none}
+#tonbay-splash::after{display:block;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;transform:none;background:radial-gradient(circle at 12% 19%,#93dfff 0 1px,transparent 2px),radial-gradient(circle at 84% 27%,#b6a7ff 0 1px,transparent 2px),radial-gradient(circle at 21% 76%,#54dcff 0 1px,transparent 2px),radial-gradient(circle at 78% 81%,#d2c0ff 0 1px,transparent 2px)}
+#tonbay-splash .splash-brand{width:min(100%,410px);display:flex;flex-direction:column;align-items:center;gap:9px;position:relative;transition:transform .35s ease}
+#tonbay-splash .splash-orbit{position:relative;width:min(100%,370px);aspect-ratio:1.08;max-height:43vh;display:grid;place-items:center;pointer-events:none;margin-bottom:12px}
+#tonbay-splash .rare-ring{position:absolute;left:9%;right:9%;top:23%;bottom:23%;border:1px solid #70dfff55;border-radius:50%;box-shadow:0 0 18px #008cff22,inset 0 0 18px #008cff22;transform:rotate(-27deg)}
+#tonbay-splash .rare-ring-b{transform:rotate(32deg);border-color:#a98bff55}
+#tonbay-splash .splash-gift{position:absolute;width:29%;aspect-ratio:1;background:transparent;animation:gemSplashFloat 4s ease-in-out infinite;animation-delay:var(--delay,0s);filter:drop-shadow(0 7px 12px #0008);z-index:2}
+#tonbay-splash .splash-gift-0{left:35%;top:0;width:31%;--delay:-.6s}
+#tonbay-splash .splash-gift-1{left:0;top:30%;--delay:-1.5s}
+#tonbay-splash .splash-gift-2{right:0;top:30%;--delay:-2.5s}
+#tonbay-splash .splash-gift-3{left:15%;bottom:0;--delay:-.9s}
+#tonbay-splash .splash-gift-4{right:15%;bottom:0;--delay:-2.1s}
 #tonbay-splash .splash-gift img,#tonbay-splash .splash-gift-player,#tonbay-splash .splash-gift-player svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
-#tonbay-splash .splash-gem-logo{width:clamp(62px,19vw,88px);height:auto;filter:drop-shadow(0 0 6px #00baff66);animation:gemLogoBreathe 3s ease-in-out infinite}
-#tonbay-splash .splash-name{font:700 clamp(32px,9vw,42px)/1.15 system-ui,sans-serif;letter-spacing:-1.7px;margin:2px 0 0;color:#f1f7fa}
-#tonbay-splash .splash-name span{color:#f1f7fa}
-#tonbay-splash .splash-tagline{font:500 15px/1.4 system-ui,sans-serif;color:#c0d0df}
-#tonbay-splash .splash-motto{font:400 12px/1.5 system-ui,sans-serif;letter-spacing:.5px;color:#90a5b6}
-#tonbay-splash .splash-load{display:grid;justify-items:center;gap:9px;margin-top:24px;color:#90a5b6;font-size:11px}
-#tonbay-splash .splash-progress{width:min(46vw,190px);height:4px;padding:0;border:0;background:#ffffff15;border-radius:8px;overflow:hidden}
-#tonbay-splash .splash-progress i{background:linear-gradient(90deg,#398bab,#85eaff);box-shadow:none;animation:gemSplashProgress 4.5s ease-out both}
+#tonbay-splash .splash-gem-logo{width:34%;height:auto;z-index:1;filter:drop-shadow(0 0 5px #48efff) drop-shadow(0 0 20px #008cff88);animation:gemLogoBreathe 3s ease-in-out infinite}
+#tonbay-splash .splash-name{font:800 clamp(34px,10vw,48px)/1.1 system-ui,sans-serif;letter-spacing:-1.4px;margin:2px 0 0;color:#f5faff;text-shadow:0 0 24px #59baff55}
+#tonbay-splash .splash-name span{color:#65dfff}
+#tonbay-splash .splash-tagline{font:500 16px/1.4 system-ui,sans-serif;color:#d5e5f5}
+#tonbay-splash .splash-motto{font:400 12px/1.5 system-ui,sans-serif;letter-spacing:1.2px;color:#a6b9d5}
+#tonbay-splash .splash-load{display:grid;justify-items:center;gap:10px;margin-top:24px;color:#a6b9d5;font-size:11px}
+#tonbay-splash .splash-progress{width:min(58vw,235px);height:7px;padding:1px;border:1px solid #8bbcff55;background:#ffffff12;border-radius:10px;overflow:hidden}
+#tonbay-splash .splash-progress i{background:linear-gradient(90deg,#467aff,#66eaff,#b4a1ff);background-size:200% 100%;box-shadow:0 0 10px #57dfff;animation:gemSplashProgress 4.5s ease-out both,rareShine 1.6s linear infinite}
 #tonbay-splash.splash-ready .splash-progress i{animation:none;transform:scaleX(1)}
+#tonbay-splash.splash-done{opacity:0;pointer-events:none}
+#tonbay-splash.splash-done .splash-brand{transform:scale(1.07)}
 @keyframes gemSplashProgress{from{transform:scaleX(.06)}to{transform:scaleX(.9)}}
-@keyframes gemSplashFloat{50%{transform:translateY(-6px)}}
-@keyframes gemLogoBreathe{50%{opacity:.85}}
-@media(prefers-reduced-motion:reduce){#tonbay-splash .splash-gift,#tonbay-splash .splash-progress i,#tonbay-splash .splash-gem-logo{animation:none}}
-@media(max-height:440px){#tonbay-splash .splash-orbit{height:75px}#tonbay-splash .splash-gem-logo{width:48px}#tonbay-splash .splash-load{margin-top:8px}#tonbay-splash .splash-brand{gap:4px}}
+@keyframes gemSplashFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes gemLogoBreathe{50%{transform:scale(1.04);filter:drop-shadow(0 0 8px #48efff) drop-shadow(0 0 24px #008cff99)}}
+@keyframes rareNebula{to{transform:translate(3%, -2%) rotate(12deg)}}
+@keyframes rareShine{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){#tonbay-splash,#tonbay-splash .splash-brand{transition:none}#tonbay-splash::before,#tonbay-splash .splash-gift,#tonbay-splash .splash-progress i,#tonbay-splash .splash-gem-logo{animation:none}}
+@media(max-height:500px){#tonbay-splash .splash-orbit{width:min(60vw,210px);max-height:36vh;margin-bottom:0}#tonbay-splash .splash-load{margin-top:8px}#tonbay-splash .splash-brand{gap:4px}}
 </style></body>
 </html>
