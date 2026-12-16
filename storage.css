@@ -374,38 +374,3 @@ body:has(.storage-sheet[open]) { overflow: hidden; }
   @keyframes sheet-rise { from { transform: translateY(50px); opacity: 0; } }
   @keyframes storage-appear { from { transform: translateY(4px); opacity: .3; } }
 }
-
-/* Interactive mascot in Storage empty states. The guide mascot stays decorative. */
-.storage-empty plush-pepe[interactive]{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;isolation:isolate;outline-offset:6px;border-radius:24px}
-.storage-empty plush-pepe[interactive]::before{content:'';position:absolute;inset:16% 6% 4%;z-index:-1;background:radial-gradient(ellipse,#75dcff29,transparent 72%);filter:blur(9px);pointer-events:none}
-.storage-empty plush-pepe[interactive]:focus-visible{outline:2px solid #8eceff}
-.storage-empty plush-pepe[interactive] > :is(img,span){pointer-events:none}
-.storage-empty plush-pepe[interactive] > .pepe-spark{position:absolute;left:50%;top:45%;color:#9ee9ff;font-size:15px;font-weight:600;pointer-events:none;text-shadow:0 0 8px #64baff88;z-index:3;animation:pepe-spark-out .78s ease-out both}
-.storage-empty plush-pepe[interactive] > .pepe-spark:nth-of-type(odd){color:#8ce8bb}
-.storage-empty plush-pepe[interactive].pepe-touched{filter:brightness(1.2)}
-@keyframes pepe-spark-out{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6)}}
-@media(prefers-reduced-motion:no-preference){.storage-empty plush-pepe[interactive]::before{animation:pepe-glow 3.8s ease-in-out infinite}@keyframes pepe-glow{50%{opacity:.45;scale:1.08}}}
-@media(prefers-reduced-motion:reduce){.storage-empty plush-pepe[interactive] > .pepe-spark{display:none}}
-
-/* A tap must reach the mascot even when nested in a gift selection sheet. */
-.storage-empty plush-pepe[interactive]{pointer-events:auto!important;position:relative;z-index:2;animation:none!important}
-.storage-empty plush-pepe[interactive] *{pointer-events:none!important}
-.storage-empty plush-pepe[interactive].pepe-bounce > :is(img,span){animation:pepe-tap-bounce .68s cubic-bezier(.2,.75,.3,1) both!important;transform-origin:50% 85%}
-@keyframes pepe-tap-bounce{0%,100%{transform:none}15%{transform:translateY(3px) scale(1.12,.88)}42%{transform:translateY(-19px) rotate(-9deg) scale(.94,1.08)}70%{transform:translateY(-6px) rotate(7deg) scale(1.06)}85%{transform:scale(1.08,.94)}}
-@media(prefers-reduced-motion:reduce){.storage-empty plush-pepe[interactive].pepe-bounce > :is(img,span){animation:none!important}}
-
-/* Native button hit target, independent of the animation player's SVG. */
-:is(#storage,#storage-picker) .storage-empty .pepe-touch-target{
- display:block;position:relative;flex:none;width:clamp(104px,16vh,138px);aspect-ratio:1;
- margin:0 auto 13px;padding:0!important;border:0!important;background:none!important;
- box-shadow:none!important;overflow:visible;touch-action:manipulation;cursor:pointer;
- -webkit-tap-highlight-color:transparent;isolation:isolate;
-}
-.storage-empty .pepe-touch-target plush-pepe{width:100%;height:100%;margin:0;pointer-events:none!important;animation:none!important}
-.storage-empty .pepe-touch-target *{pointer-events:none!important}
-.storage-empty .pepe-touch-target.pepe-pop plush-pepe{animation:pepe-tap-bounce .68s cubic-bezier(.2,.75,.3,1) both!important}
-.pepe-hearts{position:absolute;inset:0;z-index:5;pointer-events:none}
-.pepe-hearts b{position:absolute;left:50%;top:50%;font-size:19px;color:#ff9bda;text-shadow:0 0 8px #ff6dbb80;animation:pepe-spark-out .8s ease-out both}
-.pepe-hearts b:nth-child(even){color:#9ee9ff}
-@media(max-height:810px){:is(#storage,#storage-picker) .storage-empty .pepe-touch-target{width:clamp(80px,44vh - 232px,128px);margin-bottom:8px}}
-@media(prefers-reduced-motion:reduce){.storage-empty .pepe-touch-target.pepe-pop plush-pepe{animation:none!important;filter:brightness(1.25)}.pepe-hearts b{animation:none;transform:translate(var(--dx),var(--dy))}}
