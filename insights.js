@@ -162,7 +162,11 @@ async function giftDetails(g,own){
  const rarityKeys={model:'rarity',backdrop:'backdropRarity',symbol:'symbolRarity'};
  const missingRarity=[];
  const validRarity=n=>Number.isInteger(n)&&n>=0&&n<=1000;
- const traitText=(name,n)=>name+(validRarity(n)?' · '+n/10+'%':'');
+ const setRarity=(badge,n)=>{
+   badge.hidden=!validRarity(n);
+   badge.textContent=validRarity(n)?n/10+'%':'';
+   if(validRarity(n))badge.setAttribute('aria-label',n/10+' percent rarity');
+ };
  for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
    const name=trait(g,key);
    if(!name)continue;
@@ -171,8 +175,13 @@ async function giftDetails(g,own){
    line.dataset.giftTrait=key;
    adminNode(line,'span',label);
    const n=rarityKeys[key]?g.traits?.[rarityKeys[key]]:null;
-   const value=adminNode(line,'strong',traitText(name,n));
-   if(rarityKeys[key]&&!validRarity(n))missingRarity.push({key,name,value});
+   if(rarityKeys[key]){
+     const badge=adminNode(line,'small','');
+     badge.className='gift-rarity-rate';
+     setRarity(badge,n);
+     if(!validRarity(n))missingRarity.push({key,name,badge});
+   }
+   adminNode(line,'strong',name);
  }
  // Older gifts may lack trait rarities. Read the existing public catalog;
  // do not invent percentages or overwrite known Telegram metadata.
@@ -192,7 +201,7 @@ async function giftDetails(g,own){
          const values=data?.visuals?.[item.key];
          if(!values||!Object.hasOwn(values,item.name))continue;
          const n=values[item.name]?.rarity;
-         if(validRarity(n))item.value.textContent=traitText(item.name,n);
+         if(validRarity(n))setRarity(item.badge,n);
        }
      }).catch(()=>{});
    }
