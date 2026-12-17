@@ -498,7 +498,7 @@ function storageCard(grid,g) {
 function storageDetails(g,body,actions,dialog) {
   const info=document.createElement('div');
   info.className='storage-info';
-  body.querySelector('.gift-art').after(info);
+  (body.querySelector('.gift-detail-hero')||body.querySelector('.gift-art')).after(info);
   const trade=(label,action)=>{
     adminNode(actions,'button',label,()=>{dialog.close();tradeGift(g,action)}).className='buy-button';
   };
