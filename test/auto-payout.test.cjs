@@ -32,3 +32,24 @@ test('successful submission is not confirmation of payment',async()=>{
  const result=await processQueued(p,good,{claim:async()=>({...p,status:'signing'}),signer:{submitOnce:async()=>{}}});
  assert.equal(result.reason,'await_chain_verification');
 });
+
+test('reject invalid or sub-minimum amounts without rounding',()=>{
+ for(const amount of ['99999999','0.1','-1','abc',null])assert.notEqual(assess({...p,amount},good).route,'auto');
+});
+test('daily caps are inclusive at the exact nanoTON boundary',()=>{
+ assert.equal(assess(p,{...good,userDailyNano:'9900000000'}).route,'auto');
+ assert.equal(assess(p,{...good,userDailyNano:'9900000001'}).reason,'daily_limit');
+ assert.equal(assess(p,{...good,globalDailyNano:'49900000000'}).route,'auto');
+ assert.equal(assess(p,{...good,globalDailyNano:'49900000001'}).reason,'daily_limit');
+});
+test('claim mismatch prevents submission for any changed immutable field',async()=>{
+ const context={...good,sourceRaw:'mock-source'};
+ for(const patch of [{id:'wrong'},{source_raw:'wrong'},{amount:'200000000'},{destination:'wrong'},{status:'paid'}]){
+  const result=await processQueued(p,context,{claim:async()=>({...p,status:'signing',source_raw:context.sourceRaw,...patch}),signer:{submitOnce:async()=>assert.fail('unexpected submit')}});
+  assert.equal(result.reason,'claim_mismatch_reconcile');
+ }
+});
+test('disabled worker neither claims nor submits',async()=>{
+ const result=await processQueued(p,{...good,enabled:false},{claim:async()=>assert.fail('unexpected claim'),signer:{submitOnce:async()=>assert.fail('unexpected submit')}});
+ assert.equal(result.reason,'disabled');
+});
