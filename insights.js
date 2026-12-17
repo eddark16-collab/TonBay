@@ -136,8 +136,86 @@ function plotSales(container,points){
  }
  adminNode(container,'small',values.length+' latest sales · Low '+formatTon(low)+' · High '+formatTon(high));
 }
+// Extend the existing composite artwork by reflecting only its outer strips.
+// Drawing a remote image for display is allowed even when pixel reads are not.
+// Keep the original image, dimensions and alt text; never read or export pixels.
+function paintInspectorBackdrop(ctx,img,w,h,iw,ih){
+ const sw=img.naturalWidth,sh=img.naturalHeight;
+ if(!(sw>0&&sh>0&&w>0&&h>0&&iw>0&&ih>0))return;
+ const scale=Math.min(iw/sw,ih/sh,w/sw,h/sh);
+ const dw=sw*scale,dh=sh*scale,x=(w-dw)/2,y=(h-dh)/2;
+ const edge=Math.max(1,Math.floor(sw*.12)),tile=edge*scale;
+ const band=(dy,hh,sy,srcH)=>{
+   if(hh<=0)return;
+   ctx.drawImage(img,0,sy,sw,srcH,x,dy,dw,hh);
+   const side=(right)=>{
+     const extent=right?w-x-dw:x;
+     for(let offset=0,index=0;offset<extent;offset+=tile,index++){
+       const dx=right?x+dw+offset:x-offset-tile;
+       ctx.save();
+       if(index%2===0){ctx.translate(dx+tile,0);ctx.scale(-1,1);}
+       else ctx.translate(dx,0);
+       ctx.drawImage(img,right?sw-edge:0,sy,edge,srcH,0,dy,tile,hh);
+       ctx.restore();
+     }
+   };
+   side(false);side(true);
+ };
+ const strip=Math.min(sh,Math.max(1,y/scale));
+ band(0,y,0,strip);
+ band(y,dh,0,sh);
+ band(y+dh,h-y-dh,sh-strip,strip);
+}
+let inspectorBackdropCleanup=null;
+function extendInspectorBackdrop(art,dialog){
+ const img=art.querySelector('img.gift-model');
+ if(!img)return;
+ const canvas=document.createElement('canvas');
+ canvas.className='gift-backdrop-extension';canvas.setAttribute('aria-hidden','true');
+ canvas.hidden=true;
+ art.prepend(canvas);
+ const draw=()=>{
+   // Only Fragment's complete collectible image contains the original backdrop.
+   // Telegram sticker/thumbnail fallbacks keep their existing gradient.
+   if(!dialog.open||!img.isConnected||!img.complete||!img.naturalWidth||
+      !/^https:\/\/nft\.fragment\.com\/gift\//.test(img.currentSrc||img.src)){
+     canvas.hidden=true;return;
+   }
+   const w=art.clientWidth,h=art.clientHeight;
+   const iw=img.clientWidth,ih=img.clientHeight;
+   if(!w||!h||!iw||!ih)return;
+   const dpr=Math.min(window.devicePixelRatio||1,2);
+   try{
+     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+     const ctx=canvas.getContext('2d');
+     if(!ctx)return;
+     ctx.scale(dpr,dpr);
+     paintInspectorBackdrop(ctx,img,w,h,iw,ih);
+     canvas.hidden=false;
+   }catch{canvas.hidden=true}
+ };
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(draw):null;
+ observer?.observe(art);
+ img.addEventListener('load',draw);
+ img.addEventListener('error',draw);
+ window.addEventListener('resize',draw);
+ const cleanup=()=>{
+   observer?.disconnect();
+   img.removeEventListener('load',draw);
+   img.removeEventListener('error',draw);
+   window.removeEventListener('resize',draw);
+   dialog.removeEventListener('close',cleanup);
+   canvas.remove();
+   if(inspectorBackdropCleanup===cleanup)inspectorBackdropCleanup=null;
+ };
+ inspectorBackdropCleanup=cleanup;
+ dialog.addEventListener('close',cleanup,{once:true});
+ draw();
+}
+
 async function giftDetails(g,own){
  if(!own){rememberRecentGift(g);renderDiscovery();}
+ inspectorBackdropCleanup?.();
  const seq=++priceRequest;
  const dialog=byId('gift-inspector'),body=byId('inspector-body');
  body.replaceChildren();
@@ -210,6 +288,7 @@ async function giftDetails(g,own){
  addCollectionOfferPanel(g,own,body,dialog);
  actions.hidden=!actions.children.length;
  if(!dialog.open)dialog.showModal();
+ extendInspectorBackdrop(art,dialog);
  body.scrollTop=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.querySelector('.play-gift')?.click();
  try{
