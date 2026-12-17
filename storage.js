@@ -204,14 +204,17 @@ function clearStorageFilters() {
   renderStorage();
 }
 
-// Use the original Plush Pepe artwork in the empty state and the Telegram guide.
+// Reuse the same collectible player and glow for Plush Pepe and Heart Locket.
 class PlushPepe extends HTMLElement {
   connectedCallback(){
     this.setAttribute('aria-hidden','true');
     this.poster=new Image();
     this.poster.alt='';
     this.poster.loading='lazy';
-    this.poster.src='/plush-pepe.png';
+    const golden=this.dataset.gift==='heart-locket';
+    const heartBase='https://cdn.changes.tg/gifts/models/Heart%20Locket/';
+    this.poster.src=golden?heartBase+'png/Golden.png':'/plush-pepe.png';
+    this.animationPath=golden?heartBase+'lottie/Golden.json':'/plush-pepe.json';
     this.replaceChildren(this.poster);
     if(!window.lottie || !window.IntersectionObserver)return;
     this.motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -236,7 +239,7 @@ class PlushPepe extends HTMLElement {
       this.append(stage);
       try{
         this.player=window.lottie.loadAnimation({
-          container:stage,renderer:'svg',loop:true,autoplay:false,path:'/plush-pepe.json'
+          container:stage,renderer:'svg',loop:true,autoplay:false,path:this.animationPath
         });
       }catch{
         stage.remove();
@@ -319,6 +322,9 @@ function renderStorage() {
     help.setAttribute('aria-controls','gift-help');
     const empty=help.parentElement,glow=empty.querySelector('.pepe-glow-group');
     const title=glow.querySelector('strong'),copy=glow.querySelector('p');
+    const heart=document.createElement('plush-pepe');
+    heart.dataset.gift='heart-locket';
+    glow.insertBefore(heart,title);
     empty.classList.add('storage-discovery');
     const slides=[
       ['No gifts yet','Add your Telegram gifts through our bot.','How do I add gifts?'],
