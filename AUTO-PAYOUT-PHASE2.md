@@ -14,3 +14,9 @@ Proposed dedicated Turnkey hot wallet: UQDQDZz0K5r2aknA5OQNw_vKW0jU4y7ASAjHT5bhc
 - The draft verification route queries the attempt table even for manual payouts. Deploying it before the schema is ready would break existing manual verification. Do not merge or deploy the branch to main as-is.
 - The beta build at f5ad6ec was READY, but did not execute the Turnkey signature test. The prior real off-chain test authenticated and retrieved the expected ED25519 account, but signing failed. The corrected signing parameter has not been verified against Turnkey. A green build is not proof of signing.
 - Required before release: match staging guard schema, test claim/confirm with synthetic data and actual Postgres transactions, distinguish automated from manual attempts in admin UI, verify signer integration and testnet delivery, and reconcile reserves. Keep both kill switches disabled; no real funds should be transferred to the proposed wallet for testing.
+
+### Staging security parity follow-up
+- Applied `staging_payout_shield_parity` to the staging database only. Added the protection table, guard functions and payout guard trigger, with production-equivalent grants and RLS. No production data copied.
+- Verified anonymous and authenticated access denial, service role guard execution, enabled trigger, and restricted direct payout UPDATE. A rollback-only synthetic test confirmed protected account rejection (GB423) and unprotected account acceptance; zero test rows remain.
+- Additional blocker: both payout tables grant service_role INSERT/SELECT but not UPDATE, so the draft SECURITY INVOKER auto claim/confirm functions cannot directly perform status transitions. Do not broaden table grants; obtain reviewed, narrowly scoped database transition design before applying the automatic payout migration. Production unchanged.
+- Live signer and testnet payment are still unverified; no release authorization implied by passing staging guard tests.
