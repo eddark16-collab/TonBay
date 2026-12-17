@@ -22,7 +22,9 @@ const handle = endpoint(async (body,uid,res) => {
   const payout=(proof=null)=>db('rpc/tb_payout','POST',{actor:uid,ref:body.id,op:body.action,proof});
   if(body.action==='autoPayoutControl'){
     if(!admin)return res.status(403).json({error:'Admin access required.'});
-    if(body.operation==='enable'&&body.betaAccessRevoked!==true)return fail('Revoke beta signing access first.');
+    if(['enable','activate'].includes(body.operation)&&body.betaAccessRevoked!==true)return fail('Revoke beta signing access first.');
+    if(body.operation==='activate'&&(body.wallet!==HOT_WALLET||body.acceptNetworkFee!==true))
+      return fail('Confirm the dedicated wallet and network fee.');
     const outcome=await require('../lib/auto-payout-job').control(body.operation);
     return outcome.error?fail(outcome.error):res.json(outcome);
   }

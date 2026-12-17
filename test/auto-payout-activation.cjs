@@ -1,0 +1,50 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const {randomBytes}=require('node:crypto');
+const {Blockchain}=require('@ton/sandbox');
+const {loadMessage,WalletContractV4}=require('@ton/ton');
+const {keyPairFromSeed,sign}=require('@ton/crypto');
+const {buildActivation,describe,activate}=require('../lib/auto-payout-activation');
+
+test('V4R2 initialization pays fees only, seqno 1, no outgoing messages, no replay',async()=>{
+  const keys=keyPairFromSeed(randomBytes(32));
+  const wallet=WalletContractV4.create({workchain:0,publicKey:keys.publicKey});
+  const chain=await Blockchain.create();
+  const boot=await chain.treasury('activation');
+  const opened=chain.openContract(wallet);
+  await boot.send({to:wallet.address,value:210000000n,bounce:false});
+  const before=await opened.getBalance();
+  const {message,expires}=await buildActivation(wallet,h=>sign(h,keys.secretKey));
+  const body=loadMessage(message.beginParse()).body.beginParse();
+  body.skip(512);
+  assert.equal(body.loadUint(32),wallet.walletId);
+  assert.equal(body.loadUint(32),expires);
+  assert.ok(expires<=Date.now()/1000+61);
+  assert.equal(body.loadUint(32),0);
+  assert.equal(body.loadUint(8),0);
+  assert.equal(body.remainingRefs,0);
+  assert.equal(body.remainingBits,0);
+  const {transactions}=await chain.sendMessage(message);
+  assert.equal(transactions.length,1);
+  assert.equal(transactions[0].outMessagesCount,0);
+  assert.equal(await opened.getSeqno(),1);
+  const after=await opened.getBalance();
+  assert.ok(after>=200000000n&&after<before);
+  assert.equal(before-after,transactions[0].totalFees.coins);
+  await assert.rejects(chain.sendMessage(message));
+  assert.equal(await opened.getSeqno(),1);
+  assert.equal(await opened.getBalance(),after);
+});
+
+test('empty, stale, wrong and already active wallets cannot request initialization',async()=>{
+  const wallet=WalletContractV4.create({workchain:0,publicKey:randomBytes(32)});
+  const empty={state:'uninitialized',sync_utime:100,code:'',data:'',balance:'0'};
+  assert.equal(describe(wallet,empty,100).activationReady,false);
+  assert.equal(describe(wallet,{...empty,balance:'209999999'},100).activationReady,false);
+  assert.equal(describe(wallet,{...empty,balance:'210000000'},100).activationReady,true);
+  assert.throws(()=>describe(wallet,empty,200));
+  assert.throws(()=>describe(wallet,{...empty,balance:'invalid'},100));
+  assert.ok(!describe(wallet,{...empty,state:'frozen',balance:'500000000'},100).activationReady);
+  await assert.rejects(activate(wallet,()=>assert.fail('must not sign')));
+});

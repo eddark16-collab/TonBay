@@ -106,6 +106,10 @@ function adminAutomation(queue,a){
   if(!a.unavailable){
     adminNode(body,'small','Dedicated TON wallet');
     adminNode(body,'code',a.wallet);
+    adminNode(body,'button','Copy address',async()=>{
+      try{await navigator.clipboard.writeText(a.wallet);alert('Dedicated wallet address copied.')}
+      catch{prompt('Copy the dedicated TON address',a.wallet)}
+    }).className='category';
     adminNode(body,'p',a.checked?'Last check · '+new Date(a.checked).toLocaleString()+' · '+String(a.state).replaceAll('_',' '):'Waiting for the first scheduler check.');
     adminNode(body,'p',a.ready?'Verify the signer and wallet before enabling. Only new requests qualify.':'Production signing is unavailable. New withdrawals require manual review.').className='status';
   }
@@ -113,21 +117,30 @@ function adminAutomation(queue,a){
   actions.className='admin-buttons';
   function add(label,operation){
     const button=adminNode(actions,'button',label,async()=>{
-      const enable=operation==='enable';
+      const enable=operation==='enable',activate=operation==='activate';
+      if(activate&&!confirm('Confirm beta signing access was revoked. Activate this V4R2 wallet on mainnet? Only the TON network fee will be charged to this wallet. No payment will be sent. Withdrawals stay paused.\n'+a.wallet))return;
       if(enable&&!confirm('Confirm you revoked beta signing access in Turnkey and verified the dedicated production wallet. Enable new automatic withdrawals up to 0.1 TON total per rolling 24 hours, plus network fees?'))return;
       button.disabled=true;
       try{
-        const r=await depositApi({action:'autoPayoutControl',operation,betaAccessRevoked:enable});
+        const r=await depositApi({action:'autoPayoutControl',operation,betaAccessRevoked:enable||activate,acceptNetworkFee:activate,wallet:a.wallet});
         alert(r.result);
+        if(operation==='check'){
+          activation.hidden=!r.activationReady;
+          return;
+        }
         await loadAdmin();
       }catch(e){alert(e.message)}
       finally{button.disabled=false}
     });
     button.className='category';
+    return button;
   }
+  let activation;
   if(a.enabled||a.unavailable)add('Pause','pause');
   if(a.ready){
     add('Check signer & wallet','check');
+    activation=add('Activate wallet','activate');
+    activation.hidden=true;
     if(!a.enabled)add('Enable','enable');
   }
 }
