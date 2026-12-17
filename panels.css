@@ -209,6 +209,13 @@ dialog.gem-sheet::backdrop { background:#030915b5;backdrop-filter:blur(5px) }
   grid-template:100% / 100%;border-radius:22px;
 }
 #gift-inspector #inspector-body>.gift-art .gift-model {height:95%;width:95%}
+#gift-inspector #inspector-body>.gift-art>.gift-backdrop-extension {
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;border-radius:inherit;
+}
+#gift-inspector #inspector-body>.gift-art>.gift-backdrop-extension[hidden] {display:none}
+#gift-inspector #inspector-body>.gift-art>.gift-model {position:relative;z-index:1}
+
 #gift-inspector #inspector-actions {margin:0 -13px;padding:11px 13px var(--sheet-bottom);border-color:#abceff20;gap:6px}
 #gift-inspector #inspector-actions button {min-width:0;border-radius:24px;padding:6px;line-height:1.2;font-size:13px}
 #gift-inspector #inspector-actions button:only-child {font-size:16px;min-height:48px}
