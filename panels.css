@@ -311,7 +311,7 @@ dialog.gem-sheet.gem-fixed[open]:not(#gb-studio,#gift-inspector),
   dialog.gem-sheet[open],dialog.gem-sheet[open]::backdrop {animation:none!important}
 }
 
-/* Shared drag dismissal. Drag only the header, never scrollable form content. */
+/* Drag dismissal from the sheet surface; native content scrolling remains available. */
 .gb-drag-handle{touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab;overscroll-behavior:none}
 .gb-drag-handle :is(button,input,a,select,textarea){touch-action:manipulation}
 :is(dialog.storage-sheet,#ton-sheet).gb-sheet-dragging{animation:none!important;transition:none!important;transform:translate3d(0,var(--gb-sheet-y,0px),0)!important;will-change:transform}
