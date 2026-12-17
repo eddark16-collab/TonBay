@@ -1,0 +1,14 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {verifySourceHistory}=require('../lib/auto-payout-recovery');
+const raw='0:'+'a'.repeat(64),address=BigInt('0x'+'a'.repeat(64)),h1='b'.repeat(64),h2='c'.repeat(64);
+const claimed=1700000000000,state={headHash:h1,headLt:'2'},decode=row=>row.tx;
+const old={hash:h2,account:{address:raw},tx:{address,lt:1n,now:1699999900}};
+const recent={hash:h1,account:{address:raw},tx:{address,lt:2n,now:1700000010,inMessage:{info:{type:'internal'}},outMessages:{size:0},prevTransactionHash:BigInt('0x'+h2),prevTransactionLt:1n}};
+test('contiguous source history with no send',()=>assert.equal(verifySourceHistory([recent,old],state,claimed,raw,decode),h1));
+test('reject incomplete history',()=>assert.throws(()=>verifySourceHistory([recent],state,claimed,raw,decode)));
+test('reject stale head',()=>assert.throws(()=>verifySourceHistory([old],state,claimed,raw,decode)));
+test('reject outgoing message',()=>assert.throws(()=>verifySourceHistory([{...recent,tx:{...recent.tx,outMessages:{size:1}}},old],state,claimed,raw,decode)));
+test('reject external wallet command',()=>assert.throws(()=>verifySourceHistory([{...recent,tx:{...recent.tx,inMessage:{info:{type:'external-in'}}}},old],state,claimed,raw,decode)));
+test('reject broken history link',()=>assert.throws(()=>verifySourceHistory([recent,{...old,hash:'d'.repeat(64)}],state,claimed,raw,decode)));
