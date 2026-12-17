@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 let running=false,lastWalletRead=0,interaction=0;
 const safe=()=>!document.hidden&&!document.documentElement.classList.contains('gem-splash-active')&&
  !document.body.classList.contains('wallet-confirming')&&!sending&&!checking&&!paying&&!trading&&
- !document.querySelector('dialog[open]')&&!document.querySelector('#nft-details-modal[style*="display: flex"]')&&
+ !document.querySelector('dialog[open]')&&(!document.getElementById('nft-details-modal')||document.getElementById('nft-details-modal').style.display!=='flex')&&
  !document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
 const walletOpen=()=>$('deposit-modal').style.display==='flex';
 const walletSafe=()=>safe()&&walletOpen()&&$('ton-sheet').dataset.view==='history'&&
@@ -42,6 +42,7 @@ async function refreshPage(){
   else{
    const reads=[refreshBalance(),syncMember()];
    if(['market','storage','sell','profile'].includes(page))reads.push(refreshGifts());
+   if(page==='storage'&&!$('storage-activity').hidden)reads.push(loadPersonalTrades($('storage-trades')));
    if(page==='market')reads.push(loadMarketplace());
    const results=await Promise.allSettled(reads);
    if(results.some(r=>r.status==='rejected'))throw Error('Refresh incomplete');
