@@ -703,6 +703,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <button type="button" class="balance" id="header-tier" onclick="document.getElementById('tier-dialog').showModal()"><span class="tier-badge"><i data-lucide="shield"></i></span><span><strong id="header-tier-value">—</strong></span></button>
   </div>
   <div class="right-area"><button class="balance" id="ton-balance" onclick="openDeposit()"><img id="header-avatar" class="avatar" src="/gembay-sapphire.webp" alt="Your Telegram profile"><span id="ton-balance-value">— TON</span></button><button type="button" id="header-admin" class="balance" hidden aria-label="Admin panel" title="Admin panel" onclick="showPage('admin',byId('profile-tab'))"><i data-lucide="shield-check"></i><span id="header-admin-count" class="admin-ticket-badge" hidden></span></button>
+    <button type="button" id="gb-app-refresh" class="balance" aria-label="Refresh GemBay" title="Refresh GemBay"><i data-lucide="refresh-cw"></i></button>
     <button class="settings-button" aria-label="Settings" onclick="showPage('settings',this)"><i data-lucide="settings"></i></button>
   </div>
 </div>
@@ -729,7 +730,7 @@ window.gemBayRevealed = new Promise(resolve => {
       <p role="status" id="deposit-message"></p>
       <div id="ton-activity" hidden>
         <details id="ton-pending"><summary id="pending-caption"></summary><div id="pending-list"></div></details>
-        <h4>Transactions</h4>
+        <div class="gb-wallet-history-heading"><h4>Transactions</h4><button type="button" id="gb-wallet-refresh" class="category" aria-label="Refresh wallet history"><i data-lucide="refresh-cw"></i> Refresh</button></div>
         <div id="wallet-history"></div>
       </div>
     </div>
@@ -1087,6 +1088,7 @@ window.gemBayRevealed = new Promise(resolve => {
       <div class="settings-row wallet-settings"><div><strong>TON Wallet</strong><span>Manage your connected wallet</span></div><div id="ton-connect"></div></div>
       <div class="settings-row"><strong>Theme</strong><span>Dark gray</span></div>
       <div class="settings-row"><strong>Deposits</strong><span id="deposit-status">Unavailable</span></div>
+      <div class="settings-row"><strong>App version</strong><button type="button" id="gb-app-reload" class="category">Reload GemBay</button></div>
     </div>
     <h2 class="settings-group-title">Notifications</h2>
     <details class="panel profile-expand" ontoggle="if(this.open)loadPriceWatches()"><summary><span class="profile-mini-icon"><i data-lucide="bell"></i></span><span class="profile-mini-copy"><strong>Price Alerts</strong><small>Track your target gift prices</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary><div id="price-watch-list"></div></details>
@@ -1417,7 +1419,7 @@ function walletView(view){
   byId('ton-body').scrollTop=0;
   if(view==='history') showHistory();
 }
-let historyVersion=0;
+let historyVersion=0, historyOffset=0, historyFingerprint=null;
 const transactionStatuses = {
   confirmed: 'Deposit confirmed',
   queued: 'Awaiting approval',
@@ -1457,13 +1459,17 @@ function addTransactionSupport(container, reference) {
   contact.textContent = 'Open support chat';
   report.append(contact);
 }
-async function showHistory(offset=0) {
+async function showHistory(offset=0, options={}) {
   const version=++historyVersion;
+  historyOffset=offset;
   const list=byId('wallet-history');
-  list.textContent='Loading…';
+  if(!options.silent){historyFingerprint=null;list.textContent='Loading…';}
   try {
     const rows=await depositApi({action:'history',offset});
-    if(version!==historyVersion) return;
+    if(version!==historyVersion || (options.canApply&&!options.canApply())) return;
+    const fingerprint=JSON.stringify([offset,rows]);
+    if(options.silent&&fingerprint===historyFingerprint)return;
+    historyFingerprint=fingerprint;
     list.textContent=rows.length?'':'No transactions on this page.';
     function button(label,fn) {
       const b=document.createElement('button');
@@ -1499,7 +1505,7 @@ async function showHistory(offset=0) {
     }
     if(offset) button('Newer',()=>showHistory(offset-20));
     if(rows.length===20) button('Older',()=>showHistory(offset+20));
-  } catch(e){if(version===historyVersion) list.textContent=e.message}
+  } catch(e){if(version===historyVersion&&!options.silent) list.textContent=e.message; if(options.silent)throw e;}
 }
 async function requestWithdrawal(){
   if(sending) return;
@@ -2524,5 +2530,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=2"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=2"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script></body>
 </html>
