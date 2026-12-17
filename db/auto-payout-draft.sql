@@ -3,11 +3,11 @@ begin;
 -- Serialize payout writes before row locks, including existing manual paths.
 -- Use existing column privileges rather than granting unrestricted UPDATE.
 create function public.gb_payout_write_lock()
-returns trigger language plpgsql security invoker set search_path='' as $
+returns trigger language plpgsql security invoker set search_path='' as $gb_lock$
 begin
  perform pg_advisory_xact_lock(8270416);
  return null;
-end $;
+end $gb_lock$;
 revoke all on function public.gb_payout_write_lock() from public,anon,authenticated,service_role;
 grant execute on function public.gb_payout_write_lock() to service_role;
 create trigger gb_payout_write_lock before insert or update or delete
