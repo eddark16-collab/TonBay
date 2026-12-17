@@ -1471,27 +1471,46 @@ async function showHistory(offset=0, options={}) {
     if(options.silent&&fingerprint===historyFingerprint)return;
     historyFingerprint=fingerprint;
     list.textContent=rows.length?'':'No transactions on this page.';
-    function button(label,fn) {
+    function button(label,fn,parent=list) {
       const b=document.createElement('button');
+      b.type='button';
       b.className='deposit-action';
       b.textContent=label;
       b.onclick=()=>{b.disabled=true;fn()};
-      list.append(b);
+      parent.append(b);
     }
     for(const r of rows){
-      const line=document.createElement('p');
-      line.textContent=r.kind+' · '+(r.status==='cancelled'?'':r.delta<0?'−':'+')+
-        formatTon(Math.abs(r.delta))+' · '+(transactionStatuses[r.status] || r.status)+' · '+new Date(r.at_time).toLocaleString()+
-        (r.detail?' · '+r.detail:'')+(r.fee?' · Fee '+formatTon(r.fee):'');
-      list.append(line);
+      const card=document.createElement('article');
+      card.className='gb-history-card';
+      const state=String(r.status||'');
+      const incoming=r.delta>=0;
+      const tone=state==='cancelled'?'cancelled':state==='queued'||state==='signing'?'pending':incoming?'incoming':'outgoing';
+      card.dataset.tone=tone;
+      const icons={cancelled:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',pending:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',incoming:'<path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',outgoing:'<path d="M12 17V4m-5 5 5-5 5 5M4 17v4h16v-4"/>'};
+      const row=document.createElement('div');row.className='gb-history-row';
+      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',class:'gb-history-icon'}))icon.setAttribute(key,value);
+      icon.innerHTML=icons[tone];
+      const info=document.createElement('div');info.className='gb-history-info';
+      const title=document.createElement('strong');title.textContent=r.kind;
+      const status=document.createElement('span');status.className='gb-history-status';status.textContent=transactionStatuses[state]||state;
+      const time=document.createElement('time');time.textContent=new Date(r.at_time).toLocaleString();
+      info.append(title,status,time);
+      const amount=document.createElement('strong');amount.className='gb-history-amount';
+      amount.textContent=(state==='cancelled'?'':incoming?'+':'−')+formatTon(Math.abs(r.delta))+' TON';
+      row.append(icon,info,amount);card.append(row);
+      if(r.detail||r.fee){
+        const detail=document.createElement('div');detail.className='gb-history-detail';
+        detail.textContent=(r.detail||'')+(r.fee?(r.detail?' · ':'')+'Fee '+formatTon(r.fee):'');card.append(detail);
+      }
       if(r.hash){
         const link=document.createElement('a');
         link.href='https://tonviewer.com/transaction/'+r.hash;
-        link.textContent='View transaction ↗';
-        link.style.color='#65ceff';
+        link.textContent='View transaction';
+        link.className='gb-history-link';
         link.target='_blank';
         link.rel='noopener';
-        list.append(link);
+        card.append(link);
       }
       if(r.status==='queued'||r.status==='signing'){
         const cancel=r.status==='queued';
@@ -1499,9 +1518,10 @@ async function showHistory(offset=0, options={}) {
           try {await depositApi({action:cancel?'cancelWithdrawal':'verifyWithdrawal',id:r.id})}
           catch(e){alert(e.message)}
           await refreshBalance().catch(()=>showHistory());
-        });
+        },card);
       }
-      addTransactionSupport(list,r.id);
+      addTransactionSupport(card,r.id);
+      list.append(card);
     }
     if(offset) button('Newer',()=>showHistory(offset-20));
     if(rows.length===20) button('Older',()=>showHistory(offset+20));
@@ -2521,7 +2541,7 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 <link rel="stylesheet" href="/studio.css?v=2">
 <script src="/trade-math.js?v=1"></script><script src="/studio.js?v=2"></script>
 <link rel="stylesheet" href="/tier-panel.css?v=1">
-<link rel="stylesheet" href="/panels.css?v=16premiumrefine"><link rel="stylesheet" href="/sheet-controls.css?v=2premium">
+<link rel="stylesheet" href="/panels.css?v=16premiumrefine"><link rel="stylesheet" href="/sheet-controls.css?v=3history">
 <script>GemSheets.init()</script><script src="/sheet-controls.js?v=2premium"></script>
 <script src="/bot-routes.js?v=1"></script><style>
 #header-admin[hidden]{display:none!important}
