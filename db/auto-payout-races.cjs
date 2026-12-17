@@ -37,9 +37,10 @@ async function run(){
     if(suffix==='protection_support')await db.query(file('db/support-v1.sql'));
     await db.query(file('supabase/migrations/'+fs.readdirSync('supabase/migrations').find(n=>n.endsWith('_'+suffix+'.sql'))));
   }
-  await db.query(file('db/auto-payout-draft.sql'));
-  await db.query(file('db/auto-payout-seal.sql'));
+  await db.query(file('supabase/migrations/20261217074800_gembay_automatic_withdrawals.sql'));
   await db.query(file('db/check-auto-payout.sql'));
+  const old=randomUUID();
+  await db.query("insert into tonbay_payouts(id,telegram_id,destination,amount) values($1,707,$2,100000000)",[old,dest]);
   await db.query("update gb_auto_payout_config set enabled=true,source_raw=$1",[src]);
   const a=await connect(name),b=await connect(name);
   for(const c of [a,b])await c.query('set role service_role');
@@ -67,40 +68,46 @@ async function run(){
   }
   // A new scratch database per run, no cleanup against an existing database.
   await db.query("insert into tonbay_topups(telegram_id,recipient,memo,amount_nano,after_lt,confirmed_at,tx_hash) values(1,'test','test',60000000000,'1',now(),repeat('a',64))");
-  let n=0;
-  const pay=async(id,auto=true)=>{
-    const hash=(++n).toString(16).padStart(64,'0');
-    if(auto)assert((await a.query('select gb_auto_confirm($1,$2) as ok',[id,hash])).rows[0].ok);
-    else assert.equal((await a.query("select * from tb_payout($1,$2,'checkPayout',$3)",[actor,id,hash])).rowCount,1);
-  };
-  const first=await add(1),second=await add(2);
   const seal=(c,id)=>c.query("select gb_auto_seal($1,$2,$3,100000000,1,repeat('b',64),extract(epoch from clock_timestamp())::bigint+60,100000000000,20000000000,clock_timestamp()) as granted",[id,src,dest]);
-  await race('auto vs auto for different requests',()=>claim(a,first),()=>claim(b,second));
+  assert.equal((await claim(a,old)).rowCount,0);
+  assert.equal((await claim(a,await add(80,'100000001'))).rowCount,0);
+  const ticket=randomUUID();
+  await db.query("insert into gb_auto_tickets(token,expires) values($1,now()+interval '10 seconds')",[ticket]);
+  const consumed=await Promise.all([a,b].map(c=>c.query('select gb_take_auto_ticket($1) ok',[ticket])));
+  assert.equal(consumed.filter(r=>r.rows[0].ok).length,1);
+  console.log('PASS existing manual queue, amount and single-use scheduler ticket');
+  const manualFirst=await add(3);
+  await race('manual vs auto',()=>manual(a,manualFirst),()=>claim(b,manualFirst));
+  assert.equal((await a.query("select * from tb_payout($1,$2,'checkPayout',repeat('c',64))",[actor,manualFirst])).rowCount,1);
+  const cancelled=await add(4);
+  await race('cancel vs auto',()=>manual(a,cancelled,'cancelWithdrawal',4),()=>claim(b,cancelled));
+  const first=await add(1),second=await add(2);
+  for(const [label,compete] of [
+    ['auto vs auto for different requests',()=>claim(b,second)],
+    ['auto vs manual',()=>manual(b,first)],
+    ['auto vs cancel',()=>manual(b,first,'cancelWithdrawal',1)],
+    ['same request twice',()=>claim(b,first)]
+  ]){
+    await race(label,()=>claim(a,first),compete);
+    if(label!=='same request twice'){
+      await db.query('delete from gb_auto_payout_attempts where payout_id=$1',[first]);
+      await db.query("update tonbay_payouts set status='queued',claimed_at=null where id=$1",[first]);
+    }
+  }
+  assert.equal((await a.query("select gb_auto_confirm($1,repeat('f',64)) ok",[first])).rows[0].ok,false);
   const seals=await Promise.all([seal(a,first),seal(b,first)]);
   assert.equal(seals.filter(r=>r.rows[0].granted).length,1);
-  console.log('PASS concurrent authorization of the same signed message');
-  await pay(first);
-  await race('auto vs manual',()=>claim(a,second),()=>manual(b,second));
-  await pay(second);
-  const third=await add(3);
-  await race('manual vs auto',()=>manual(a,third),()=>claim(b,third));
-  await pay(third,false);
-  const fourth=await add(4);
-  await race('cancel vs auto',()=>manual(a,fourth,'cancelWithdrawal',4),()=>claim(b,fourth));
-  const fifth=await add(5);
-  await race('auto vs cancel',()=>claim(a,fifth),()=>manual(b,fifth,'cancelWithdrawal',5));
-  await pay(fifth);
-  const sixth=await add(6,'10000000000');
-  await race('same request twice',()=>claim(a,sixth),()=>claim(b,sixth));
-  await pay(sixth);
-  assert.equal((await claim(a,await add(6))).rowCount,0);
-  for(const i of [7,8,9,10]){
-    const id=await add(i,i===10?'9700000000':'10000000000');
-    assert.equal((await claim(a,id)).rowCount,1);
-    await pay(id);
-  }
-  assert.equal((await claim(a,await add(11))).rowCount,0);
-  console.log('PASS rolling user and global limits at 10 and 50 TON');
+  console.log('PASS concurrent authorization of one signed message');
+  assert((await a.query("select gb_auto_confirm($1,repeat('f',64)) ok",[first])).rows[0].ok);
+  const during=await add(9);
+  assert.equal((await claim(a,during)).rowCount,0);
+  await db.query("update gb_auto_payout_attempts set confirmed_at=now()-interval '25 hours', claimed_at=now()-interval '25 hours'");
+  await db.query("update tonbay_payouts set created_at=now()-interval '24 hours' where id=$1",[during]);
+  assert.equal((await claim(a,during)).rowCount,0);
+  const next=await add(10);
+  assert.equal((await claim(a,next)).rowCount,1);
+  assert.equal((await seal(a,next)).rows[0].granted,false);
+  console.log('PASS global rolling 0.1 TON limit, fresh requests only, no sequence reuse');
 }
 run().catch(err=>{console.error(err.message,err.where||'');process.exitCode=1})
  .finally(()=>Promise.allSettled(clients.map(c=>c.end())));

@@ -5,6 +5,7 @@ module.exports=async(req,res)=>{
   const secret=process.env.TONBAY_CRON_SECRET;
   const supplied=req.headers.authorization;
   if(req.method!=='POST') return res.status(405).json({error:'POST only'});
+  if(req.body?.action==='autoPayoutTick')return require('../lib/auto-payout-job').run(req,res);
   if(!secret || typeof supplied!=='string') return res.status(401).json({error:'Unauthorized'});
   const a=Buffer.from(supplied),b=Buffer.from('Bearer '+secret);
   if(a.length!==b.length || !timingSafeEqual(a,b)) return res.status(401).json({error:'Unauthorized'});

@@ -20,6 +20,12 @@ const handle = endpoint(async (body,uid,res) => {
   const fail=error=>res.status(400).json({error});
   const admin=uid===8176178257;
   const payout=(proof=null)=>db('rpc/tb_payout','POST',{actor:uid,ref:body.id,op:body.action,proof});
+  if(body.action==='autoPayoutControl'){
+    if(!admin)return res.status(403).json({error:'Admin access required.'});
+    if(body.operation==='enable'&&body.betaAccessRevoked!==true)return fail('Revoke beta signing access first.');
+    const outcome=await require('../lib/auto-payout-job').control(body.operation);
+    return outcome.error?fail(outcome.error):res.json(outcome);
+  }
   if(body.action==='reserves'){
     if(!admin) return res.status(403).json({error:'Admin access required.'});
     return res.json(await require('../lib/community').reserves(uid,wallet));
@@ -37,6 +43,7 @@ const handle = endpoint(async (body,uid,res) => {
         const automated=new Set(attempts.map(a=>a.payout_id));
         for(const p of stats.payouts)p.automated=automated.has(p.id);
       }
+      if(hasAutoSchema())stats.automation=await require('../lib/auto-payout-job').status().catch(()=>({unavailable:true}));
       return res.json({...stats,source:wallet.toRawString(),wallet:configured});
     }
     if (typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id)) return fail('Invalid request.');

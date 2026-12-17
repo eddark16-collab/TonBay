@@ -96,8 +96,45 @@ function adminSummary(data){
   }
 }
 
+function adminAutomation(queue,a){
+  const card=adminNode(queue,'details','');
+  card.className='admin-list';
+  const summary=adminNode(card,'summary','');
+  const mode=a.unavailable?'Unavailable':a.enabled?(a.ready?'Enabled':'Blocked'):'Paused';
+  adminRow(summary,'Automatic withdrawals','0.1 TON per transfer · 0.1 TON total per 24h',mode);
+  const body=adminNode(card,'div','');
+  if(!a.unavailable){
+    adminNode(body,'small','Dedicated TON wallet');
+    adminNode(body,'code',a.wallet);
+    adminNode(body,'p',a.checked?'Last check · '+new Date(a.checked).toLocaleString()+' · '+String(a.state).replaceAll('_',' '):'Waiting for the first scheduler check.');
+    adminNode(body,'p',a.ready?'Verify the signer and wallet before enabling. Only new requests qualify.':'Production signing is unavailable. New withdrawals require manual review.').className='status';
+  }
+  const actions=adminNode(body,'div','');
+  actions.className='admin-buttons';
+  function add(label,operation){
+    const button=adminNode(actions,'button',label,async()=>{
+      const enable=operation==='enable';
+      if(enable&&!confirm('Confirm you revoked beta signing access in Turnkey and verified the dedicated production wallet. Enable new automatic withdrawals up to 0.1 TON total per rolling 24 hours, plus network fees?'))return;
+      button.disabled=true;
+      try{
+        const r=await depositApi({action:'autoPayoutControl',operation,betaAccessRevoked:enable});
+        alert(r.result);
+        await loadAdmin();
+      }catch(e){alert(e.message)}
+      finally{button.disabled=false}
+    });
+    button.className='category';
+  }
+  if(a.enabled||a.unavailable)add('Pause','pause');
+  if(a.ready){
+    add('Check signer & wallet','check');
+    if(!a.enabled)add('Enable','enable');
+  }
+}
+
 function adminPayouts(data){
   const queue=byId('admin-payouts');
+  if(data.automation)adminAutomation(queue,data.automation);
   if(!data.payouts.length) adminNode(queue,'p','No pending withdrawals.').className='admin-empty';
   for(const p of data.payouts){
     const queued=p.status==='queued';

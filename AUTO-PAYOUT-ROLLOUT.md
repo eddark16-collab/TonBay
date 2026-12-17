@@ -1,14 +1,24 @@
-# Guarded automatic TON payouts — draft, NOT enabled
-The current receiving wallet is configured in lib/receiver.js. Its control is not established. Do not change the receiver, deposit destination, custody ledger or payout source before reconciling all liabilities and transfers. Never import a recovery phrase into Vercel or GitHub; provision a low-balance dedicated signer through a secure signing service. Do not share recovery phrases in chat.
+# GemBay TON withdrawals
 
-See [the beta status and repeatable checks](AUTO-PAYOUT-PHASE2.md) for current implementation and evidence. The following checklist describes the production rollout.
+Automatic withdrawals start paused. The existing deposit and manual payout wallet stays in lib/receiver.js. Only the dedicated Turnkey V4R2 account in lib/auto-payout-config.js can send automatic withdrawals. A transfer from the treasury is never part of setup.
 
-## Proposed rollout gates
-1. Establish ownership of current treasury through a verified harmless signature (not a transfer); verify on-chain balances and reconcile pending deposits and payouts. A signing payout must be resolved on-chain before enabling any automated flow.
-2. Select a segregated, low-balance hot wallet. Change source verification only through an audited per-payout immutable source record. Existing manual payouts continue to verify against the original receiver. Reconcile reserves across both wallets without double counting.
-3. Implement a service-role-only atomic claim RPC with a global transaction lock, daily totals (10 TON per account and 50 TON overall, including attempted/unresolved automatic payouts), security locks, immutable payout details, audit record, kill switch, and single in-flight automatic payout; enforce the same checks at the signer. Keep current manual claim and cancellation semantics, ensuring both compete atomically for queued rows.
-4. Use a durable idempotency key (payout UUID) and fixed TBOUT memo. Persist signed message identity before broadcasting; never automatically resend, unlock or refund an ambiguous submission. Verify source, recipient, exact nanoTON amount, memo, non-aborted final transaction and unique hash before marking paid.
-5. Implement signer and database adapters, authenticated scheduled worker, reconciliation worker, and admin review/status UI. Notify users only after confirmed payment; enqueue idempotent notifications. Disable worker on reserve shortfall, stale chain data, unexpected sender activity or unresolved transfer. Never expose signing credentials to browser or preview.
-6. Run unit tests: node --test test/auto-payout.test.cjs. Run DB concurrency, cap, cancellation, manual/auto races and testnet end-to-end checks in isolated staging. Obtain a treasury owner review before production activation. Keep automatic mode off by default.
+## Limits
 
-Default proposed limits: 0.1–10 TON inclusive, 10 TON per user per rolling 24h, 50 TON aggregate per rolling 24h, minimum 0.1 TON network-fee buffer above liabilities (raise if actual fees require it). These are design defaults, not active production settings. Amounts above 10 TON or risk flags require manual review. No production funds used for tests.
+- Each automatic withdrawal pays exactly 100,000,000 nanoTON (0.1 TON). This is the existing minimum and the approved maximum.
+- Across all users the total is 0.1 TON per rolling 24 hours. The clock starts at verified delivery. Unconfirmed attempts block other submissions. The database serializes manual and automatic claims, cancellations and dispatches.
+- Requests made before enabling, during a hold, over the cap or older than ten minutes stay manual. Pausing and re-enabling resets the cutoff. Users can cancel while queued.
+- The dedicated wallet needs 0.2 TON available before a payout. This includes a 0.1 TON buffer for network fees. Combined reserves must also cover outstanding liabilities plus that buffer. The global payout cap measures the amount delivered. Actual network fees are additional.
+
+## Operating procedure
+
+1. Apply the automatic withdrawals migration, deploy the production server, then install the production-only schedule. The scheduler issues single-use 55-second tickets. Check for a paused heartbeat every 15 minutes or one check per minute when enabled or awaiting confirmation.
+2. Revoke the beta signing credential in Turnkey before funding this account. Give the production service a separate key with only the required account read and signing access. Keep its TURNKEY_API_PUBLIC_KEY and TURNKEY_API_PRIVATE_KEY in Vercel as Sensitive, Production only. Never enter a seed phrase or wallet private key. Redeploy after changing variables.
+3. The production environment requires the pinned organization, database and project, TONAPI_KEY and GB_AUTO_PAYOUTS_ENABLED=true. The database switch remains off independently. Select Admin → TON withdrawals → Automatic withdrawals → Check signer & wallet. This verifies a fresh off-chain signature even when the wallet is empty.
+4. Verify account ownership, policies, reserves and the derived address before separately funding and initializing the dedicated V4R2 account. The worker never initializes a wallet or sweeps treasury funds. First expected sequence is 1. A zero sequence, unexpected key, code, plugins, stale state or unexpected sequence stops the worker.
+5. After a successful check, enable in Admin. Only the verified Telegram administrator can change the switch. The server repeats the checks. For emergency pause use Pause, or update public.gb_auto_payout_config set enabled=false where singleton. The environment flag can also be set to false with a redeploy. Leave the schema flag defined to preserve reconciliation.
+
+## Investigation
+
+Check the latest scheduler result, queue, immutable attempt, dispatch and recipient transaction. A sealed message alone does not prove delivery. Require the expected source, destination, amount, TBOUT memo, successful decoded transaction and at least 30 seconds of confirmation. If a submission is uncertain, leave it locked for manual investigation. Never resend, unlock or refund based on a timeout. A pause cannot recall an already submitted transfer.
+
+See [testnet receipts and offline checks](AUTO-PAYOUT-PHASE2.md).

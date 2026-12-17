@@ -13,7 +13,8 @@ async function testLedger({source,id,amount,destination}){
   const guards=fs.readFileSync('supabase/migrations/20261216222841_gembay_protection_support.sql','utf8');
   await pg.exec(guards.slice(0,guards.indexOf('create index gb_shield_expiry'))+
     guards.slice(guards.indexOf('create function public.gb_assert_open'),guards.indexOf('create function public.gb_enforce_shield')));
-  for(const f of ['auto-payout-draft','auto-payout-seal','check-auto-payout'])await execFile('db/'+f+'.sql');
+  await execFile('supabase/migrations/20261217074800_gembay_automatic_withdrawals.sql');
+  await execFile('db/check-auto-payout.sql');
   const query=async(sql,args=[])=>(await pg.query(sql,args)).rows;
   await query('update gb_auto_payout_config set enabled=true,source_raw=$1',[source]);
   await pg.exec("insert into tb_members(uid,alerts) values(7,true);set role service_role");

@@ -7,8 +7,8 @@ const p={id:'example',status:'queued',amount:'100000000',destination:'test-only'
 const good={enabled:true,sourceVerified:true,signerReady:true,securityClear:true,destinationVerified:true,unresolvedSigning:false,walletNano:'100000000000',liabilitiesNano:'50000000000',userDailyNano:'0',globalDailyNano:'0'};
 test('eligible exact nanoTON and inclusive upper limit',()=>{
  assert.equal(assess(p,good).route,'auto');
- assert.equal(assess({...p,amount:'10000000000'},good).route,'auto');
- assert.equal(assess({...p,amount:'10000000001'},good).route,'manual');
+ assert.equal(assess({...p,amount:'100000000'},good).route,'auto');
+ assert.equal(assess({...p,amount:'100000001'},good).route,'manual');
 });
 test('fails closed when disabled, unknown custody, security, missing data or signing',()=>{
  for(const patch of [{enabled:false},{sourceVerified:false},{signerReady:false},{securityClear:false},{destinationVerified:false},{unresolvedSigning:true},{walletNano:null}])assert.notEqual(assess(p,{...good,...patch}).route,'auto');
@@ -37,10 +37,10 @@ test('reject invalid or sub-minimum amounts without rounding',()=>{
  for(const amount of ['99999999','0.1','-1','abc',null])assert.notEqual(assess({...p,amount},good).route,'auto');
 });
 test('daily caps are inclusive at the exact nanoTON boundary',()=>{
- assert.equal(assess(p,{...good,userDailyNano:'9900000000'}).route,'auto');
- assert.equal(assess(p,{...good,userDailyNano:'9900000001'}).reason,'daily_limit');
- assert.equal(assess(p,{...good,globalDailyNano:'49900000000'}).route,'auto');
- assert.equal(assess(p,{...good,globalDailyNano:'49900000001'}).reason,'daily_limit');
+ assert.equal(assess(p,{...good,userDailyNano:'0'}).route,'auto');
+ assert.equal(assess(p,{...good,userDailyNano:'1'}).reason,'daily_limit');
+ assert.equal(assess(p,{...good,globalDailyNano:'0'}).route,'auto');
+ assert.equal(assess(p,{...good,globalDailyNano:'1'}).reason,'daily_limit');
 });
 test('claim mismatch prevents submission for any changed immutable field',async()=>{
  const context={...good,sourceRaw:'mock-source'};

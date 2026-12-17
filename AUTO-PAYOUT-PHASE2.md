@@ -1,6 +1,6 @@
 # GemBay automatic withdrawals · beta status
 
-Production continues to use manual withdrawals. The automatic worker has no public route, mainnet broadcast adapter or schedule. The beta app runs in the tonbay-beta Vercel project. Its production environment points at TonBay-Staging. Keep both switches off.
+This records the isolated beta checks. See [production controls and limits](AUTO-PAYOUT-ROLLOUT.md) for the current setup.
 
 ## What passed
 
@@ -25,13 +25,5 @@ The staging evidence table holds two outgoing message hashes and one recipient t
 
 1. Run `npm ci` and `npm test` for the local regression suite. It cannot perform a real signature or transfer.
 2. For actual lock contention, start an empty PostgreSQL cluster with TCP disabled and a private Unix socket under /tmp. Run `GB_TEST_PG_SOCKET=/tmp/path-to-private-socket node db/auto-payout-races.cjs`. The test creates roles and a fresh scratch database in that disposable cluster.
-3. On clean staging only, `db/check-auto-payout.sql` uses a single transaction and rolls back all its changes. It depends on both `db/auto-payout-draft.sql` and `db/auto-payout-seal.sql`. Check that enabled is false, source_raw is null, and the attempt and dispatch tables are empty afterwards.
-4. For a real signature, run `npm run check:beta-signer` as a one-off build command in the isolated beta environment with its existing secrets. Confirm the explicit ED25519 PASS line, wallet version and test balance in build logs. A normal deployment does not run this command. The check accepts no external payload and writes no credentials or site files.
-
-## Remaining release gates
-
-This was an isolated public testnet withdrawal. The target mainnet wallet is V4R2, and production currently has no automatic sender. Never reuse the testnet addresses, balances or evidence for production verification.
-
-Before a production rollout, review the signer policy, treasury control, liabilities, available fee buffer and source activity. The live adapter must bind the approved account, inspect fresh wallet state and seqno, validate the recipient and submit only after the exact dispatch authorization. A new V4 wallet needs separate initialization, since its first transfer has no effective expiry. The automation also needs a protected scheduler and monitoring. Keep public signing and broadcast disabled until the end-to-end test and owner review are complete.
-
-The dispatch log stores the external message hash and sequence number, never the signed message. A sealed record does not establish delivery. If a submission is ambiguous, reconcile against the recorded source, amount, destination and TBOUT memo. Never send the same payout manually or automatically a second time.
+3. On clean staging only, `db/check-auto-payout.sql` uses a single transaction and rolls back all its changes. It depends on `supabase/migrations/20261217074800_gembay_automatic_withdrawals.sql`. Check that enabled is false, source_raw is null, and the attempt and dispatch tables are empty afterwards.
+4. Use the production administrator's off-chain check only after securely provisioning the dedicated credentials. The original beta credential must be revoked before funding the wallet. Never reuse testnet balances or transaction evidence as production verification.

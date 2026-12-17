@@ -22,8 +22,8 @@ declare
  expires bigint:=extract(epoch from clock_timestamp())::bigint+60;
  proof text:=replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','');
 begin
- insert into public.tonbay_payouts(id,telegram_id,amount,destination)
- values(test_ref,uid,100000000,dest);
+ insert into public.tonbay_payouts(id,telegram_id,amount,destination,created_at)
+ values(test_ref,uid,100000000,dest,clock_timestamp());
  if exists(select from public.gb_auto_claim(test_ref,src,mock_treasury,199999999,clock_timestamp()))
  or exists(select from public.gb_auto_claim(test_ref,src,mock_treasury,200000000,clock_timestamp()-interval '31 seconds'))
  or exists(select from public.gb_auto_claim(test_ref,'0:'||repeat('b',64),mock_treasury,200000000,clock_timestamp()))

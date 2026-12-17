@@ -7,6 +7,8 @@ const source=ton.Address.parse('UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc
 let claims=0,attemptReads=0;
 delete process.env.GB_AUTO_PAYOUTS_ENABLED;
 ton.db=async(path,method,payload)=>{
+ if(path.startsWith('gb_auto_payout_config?'))return [{enabled:false}];
+ if(path.startsWith('gb_auto_monitor?'))return [{checked:null,state:null}];
  if(path==='rpc/tonbay_dashboard')return {payouts:[{id,status:'signing'},{id:crypto.randomUUID(),status:'queued'}]};
  if(path.startsWith('gb_auto_payout_attempts?select=payout_id')){
    attemptReads++;
@@ -27,7 +29,7 @@ function call(uid,action){
  return api({method:'POST',body:{initData:params.toString(),uid:8176178257,id,source,action}},res);
 }
 (async()=>{
- for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves'])
+ for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves','autoPayoutControl'])
   assert.equal((await call(123,op)).code,403);
  assert.equal(claims,0);
  const first=await call(8176178257,'claimPayout');
@@ -37,7 +39,9 @@ function call(uid,action){
  assert.equal((await call(8176178257,'dashboard')).body.payouts[0].automated,undefined);
  assert.equal(attemptReads,0);
  process.env.GB_AUTO_PAYOUTS_ENABLED='false';
- const payouts=(await call(8176178257,'dashboard')).body.payouts;
+ const {payouts,automation}= (await call(8176178257,'dashboard')).body;
+ assert.equal(automation.enabled,false);
+ assert.equal(automation.ready,false);
  assert.equal(payouts[0].automated,true);
  assert.equal(payouts[1].automated,false);
  assert.equal(attemptReads,1);
