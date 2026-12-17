@@ -19,3 +19,44 @@ dialog.storage-sheet,dialog.gem-sheet,#ton-sheet{--sheet-row-bg:#14263a;--sheet-
 :is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) .sheet-foot>button{width:100%}
 :is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) button[hidden]{display:none!important}
 @media(max-width:360px){#gift-help .deposit-steps>div{gap:9px;padding:11px 9px}#gift-help .deposit-steps>div>svg{width:34px;height:34px;flex-basis:34px;padding:7px}:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) .gb-switch>button .gb-sheet-action-icon{width:14px;height:14px;flex-basis:14px}}
+
+/* Shared visual language from Add to Storage. Keep the original sheet layout,
+   safe-area footer, scrolling, gestures, forms and native button states. */
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet){
+ --gb-premium-row:linear-gradient(140deg,#1b2c40,#182438);
+ --gb-premium-edge:#9dbde51d;
+ --gb-premium-action:linear-gradient(105deg,#277dd2,#2c48dc 85%,#3c3ddb);
+}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.deposit-steps>div,.gem-gift-note,.gem-gift-summary>div,.gb-card,.tb-card,.tb-notice,.tb-sale,.tb-totals,.tier-card,.gem-detail-body>p,#wallet-history>p,.attr-line,.sale-chart,.sell-price-line,.bulk-row,#bulk-buy-items p,#bulk-offers-items label,#my-listings>*,#ton-form,#club-body article,#club-body details,#ranked .gb-line){
+ border-radius:17px;background:var(--gb-premium-row);border-color:var(--gb-premium-edge);
+ box-shadow:inset 0 1px 0 #d5eaff06;
+}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gb-card,.tb-card,.tb-notice,.tier-card,.gem-gift-note) :is(h3,strong.gem-heading){line-height:1.35}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gb-note,.gb-card p,.tb-card p,.tb-notice p,.gem-gift-note p){line-height:1.45;color:#b7c9df}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gem-heading>.gem-symbol,#gift-help .deposit-steps>div>svg){
+ border-radius:12px;box-shadow:inset 0 1px 2px #ffffff28,0 3px 8px #020b1825;
+}
+#gift-help .deposit-steps>div{align-items:flex-start;background:var(--gb-premium-row);border-color:var(--gb-premium-edge)}
+#gift-help .deposit-steps>div.risk{background:linear-gradient(135deg,#2a2537,#202337);border-color:#ed64852b}
+#gift-help .deposit-steps>div.caution{background:linear-gradient(135deg,#302b2b,#232737);border-color:#e8a44130}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.sheet-foot,.gem-fixed .sheet-foot,#inspector-actions){background:#142235;border-top:1px solid #a8c9f323}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(button.buy-button,button.deposit-action,.sheet-foot>button:not(.category)):not(.gb-danger):not([disabled]):not([aria-disabled=true]){
+ background:var(--gb-premium-action);border:1px solid #83c8ff70;color:#f8fbff;
+ box-shadow:inset 0 1px 2px #bce6ff36,0 4px 14px #194ed52b;
+ font-weight:650;min-height:46px;border-radius:999px;
+}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(button.category,button.gb-wide):not(.buy-button):not(.gb-danger){
+ border-radius:22px;min-height:38px;
+}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gb-switch,.chart-tabs,.deposit-source){border-radius:999px}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) button:has(>.gb-sheet-action-icon){gap:8px;min-width:0}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) button>.gb-sheet-action-icon{width:18px;height:18px;flex:0 0 18px}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.sheet-foot>button,button.buy-button,button.deposit-action)>.gb-sheet-action-icon{width:20px;height:20px;flex-basis:20px}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gb-switch,.chart-tabs)>button>.gb-sheet-action-icon{width:15px;height:15px;flex-basis:15px}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(button:disabled,button[aria-disabled=true])>.gb-sheet-action-icon{opacity:.65}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(button.gb-danger,.tb-notice.risk,.gb-card:has(.gb-danger)){border-color:#ed648538}
+:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) .sell-price-net{background:#0fc39b14;border-color:#39f3cc22}
+@media(max-width:360px){
+ :is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) button:has(>.gb-sheet-action-icon){gap:5px}
+ :is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet) :is(.gb-switch,.chart-tabs)>button>.gb-sheet-action-icon{width:13px;height:13px;flex-basis:13px}
+}
