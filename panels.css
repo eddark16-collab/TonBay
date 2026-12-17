@@ -220,6 +220,30 @@ dialog.gem-sheet::backdrop { background:#030915b5;backdrop-filter:blur(5px) }
   background:#3da6ff;border-radius:50%;box-shadow:0 0 0 4px #3da6ff14;
 }
 #gift-inspector .attr-line:nth-child(even)::before {background:#9869ff;box-shadow:0 0 0 4px #9869ff14}
+
+/* Only the four gift trait indicator dots breathe; the rows stay static. */
+#gift-inspector .attr-line[data-gift-trait]::before {
+  --trait-glow:#3da6ff; --trait-rgb:61,166,255;
+  background:var(--trait-glow);
+  animation:gift-trait-pulse 2.6s ease-in-out infinite;
+  transform-origin:center;
+}
+#gift-inspector .attr-line[data-gift-trait="collection"]::before,
+#gift-inspector .attr-line[data-gift-trait="backdrop"]::before {
+  --trait-glow:#9869ff; --trait-rgb:152,105,255;
+}
+#gift-inspector .attr-line[data-gift-trait="model"]::before,
+#gift-inspector .attr-line[data-gift-trait="symbol"]::before {
+  animation-delay:-1.3s;
+}
+@keyframes gift-trait-pulse {
+  0%,100% {transform:scale(1);box-shadow:0 0 0 3px rgba(var(--trait-rgb),.12)}
+  50% {transform:scale(1.18);box-shadow:0 0 0 5px rgba(var(--trait-rgb),.08),0 0 9px rgba(var(--trait-rgb),.65)}
+}
+@media (prefers-reduced-motion:reduce) {
+  #gift-inspector .attr-line[data-gift-trait]::before {animation:none}
+}
+
 #gift-inspector .attr-line span {flex:1}
 #filter-picker.gem-sheet #filter-picker-list,#bulk-dialog #bulk-rows,#bulk-buy-items,#bulk-offers-items {
   max-height:none!important;overflow:visible!important;

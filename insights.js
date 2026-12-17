@@ -155,12 +155,42 @@ async function giftDetails(g,own){
  metric(metrics,'Listed price',tonValue(g.price));
  metric(metrics,'Collection floor','…');
  const floor=metrics.lastChild.lastChild;
+ const rarityKeys={model:'rarity',backdrop:'backdropRarity',symbol:'symbolRarity'};
+ const missingRarity=[];
+ const validRarity=n=>Number.isInteger(n)&&n>=0&&n<=1000;
+ const traitText=(name,n)=>name+(validRarity(n)?' · '+n/10+'%':'');
  for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
-   if(!trait(g,key))continue;
+   const name=trait(g,key);
+   if(!name)continue;
    const line=adminNode(body,'div','');
    line.className='attr-line';
+   line.dataset.giftTrait=key;
    adminNode(line,'span',label);
-   adminNode(line,'strong',trait(g,key)+(key==='model'&&g.traits?.rarity!=null?' · '+g.traits.rarity/10+'%':''));
+   const n=rarityKeys[key]?g.traits?.[rarityKeys[key]]:null;
+   const value=adminNode(line,'strong',traitText(name,n));
+   if(rarityKeys[key]&&!validRarity(n))missingRarity.push({key,name,value});
+ }
+ // Older gifts may lack trait rarities. Read the existing public catalog;
+ // do not invent percentages or overwrite known Telegram metadata.
+ if(missingRarity.length){
+   const key=collectionKey(g);
+   if(/^[a-z0-9]+$/.test(key)){
+     (async()=>{
+       let data=catalogTraits[key];
+       if(!data?.visuals){
+         const response=await fetch('/api/gifts?catalog='+encodeURIComponent(key),{signal:AbortSignal.timeout(6500)});
+         if(!response.ok)return;
+         data=await response.json();
+       }
+       if(seq!==priceRequest||!dialog.open)return;
+       for(const item of missingRarity){
+         const values=data?.visuals?.[item.key];
+         if(!values||!Object.hasOwn(values,item.name))continue;
+         const n=values[item.name]?.rarity;
+         if(validRarity(n))item.value.textContent=traitText(item.name,n);
+       }
+     })().catch(()=>{});
+   }
  }
  const smart=adminNode(body,'button','Smart Trading · Profit & statistics',()=>openStudio('smart',{id:g.id}));
  smart.className='category gb-wide';
