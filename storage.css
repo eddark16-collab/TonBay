@@ -450,8 +450,10 @@ body:has(#storage.active) main{padding-bottom:0!important}
 #storage .storage-discovery-market .pepe-glow-group strong{text-shadow:0 0 12px #aabaff65}
 /* Tiny carousel timer: keep tap targets larger than the visible marks. */
 #storage .storage-discovery-dots{display:flex;gap:0;justify-content:center;align-items:center;margin-top:2px}
-#storage.active #stored-grid .storage-discovery-dots button{display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
-#storage .storage-discovery-dots button::after{content:'';display:block;width:4px;height:4px;border-radius:999px;background:#8ba7c45c;transition:width .18s ease}
+#storage.active #stored-grid .storage-discovery-dots button{display:grid;place-items:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
+#storage.active #stored-grid .storage-discovery-dots button:first-child{justify-items:end;padding-right:2px}
+#storage.active #stored-grid .storage-discovery-dots button:last-child{justify-items:start;padding-left:2px}
+#storage .storage-discovery-dots button::after{content:'';display:block;width:4px;height:4px;border-radius:999px;background:#8ba7c45c;transition:width .32s cubic-bezier(.22,.8,.25,1),height .32s cubic-bezier(.22,.8,.25,1)}
 #storage .storage-discovery-dots button[aria-pressed=true]::after{width:14px;height:3px;background:linear-gradient(90deg,#a9ddff 50%,#8ba7c440 50%);background-size:200% 100%;background-position:100% 0}
 #storage .storage-discovery-market .storage-discovery-dots button[aria-pressed=true]::after{background-image:linear-gradient(90deg,#c1b7ff 50%,#8ba7c440 50%)}
 #storage .storage-discovery-dots.is-loading button[aria-pressed=true]::after{animation:gb-discovery-progress 7s linear forwards}
@@ -459,10 +461,10 @@ body:has(#storage.active) main{padding-bottom:0!important}
 @keyframes gb-discovery-progress{to{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){#storage .storage-discovery-dots button::after{transition:none}#storage .storage-discovery-dots.is-loading button[aria-pressed=true]::after{animation:none;background:#a9ddff}}
 @media(prefers-reduced-motion:no-preference){
-#storage .storage-discovery-scene.is-leaving{animation:gb-discovery-out 260ms ease-in both;pointer-events:none}
+#storage .storage-discovery-scene.is-leaving{animation:gb-discovery-out 260ms cubic-bezier(.4,0,.6,1) both;pointer-events:none}
 #storage .storage-discovery-scene.is-entering{animation:gb-discovery-in 380ms cubic-bezier(.22,.75,.24,1) both}
 #storage .storage-discovery-market plush-pepe{animation:gb-market-pepe 2.8s ease-in-out infinite}
-@keyframes gb-discovery-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-16px)}}
-@keyframes gb-discovery-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes gb-discovery-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-6px)}}
+@keyframes gb-discovery-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
 @keyframes gb-market-pepe{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 }
