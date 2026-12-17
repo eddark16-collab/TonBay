@@ -366,3 +366,57 @@ dialog.storage-sheet.gb-sheet-settling::backdrop{transition:background var(--gb-
 #deposit-modal #ton-sheet .gem-ton-symbol{background:none;box-shadow:none}
 #deposit-modal #ton-sheet .gem-ton-symbol>svg{display:block;width:100%;height:100%;filter:none}
 @media(max-height:610px){#deposit-modal #ton-sheet .gem-ton-symbol{width:44px;height:44px}}
+
+/* Gift detail only: rarity on the left, original artwork on the right. */
+#gift-inspector #inspector-body>.gift-detail-hero {
+  display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);
+  gap:10px;align-items:center;min-width:0;margin:0 0 12px;
+}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-detail-rarity {
+  display:grid;gap:6px;min-width:0;
+  animation:gift-detail-traits-in .32s ease-out both;
+}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line {
+  display:grid;grid-template-columns:8px minmax(0,1fr);
+  gap:3px 7px;align-items:center;justify-content:start;
+  min-width:0;margin:0;padding:7px 8px;border-radius:12px;
+  text-align:left;
+}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line::before {
+  grid-column:1;grid-row:1;width:7px;height:7px;
+}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line>span {
+  grid-column:2;grid-row:1;font-size:11px;line-height:1.2;min-width:0;
+}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line>strong {
+  grid-column:2;grid-row:2;font-size:12px;line-height:1.25;
+  font-weight:650;min-width:0;overflow-wrap:anywhere;
+}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-art {
+  width:100%;height:auto;min-width:0;min-height:0;max-height:none;
+  aspect-ratio:1;grid-template:100% / 100%;border-radius:18px;
+  margin:0;padding:0;
+  animation:gift-detail-art-in .36s cubic-bezier(.22,.8,.24,1) both;
+}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-art .gift-model {
+  width:100%;height:100%;object-fit:contain;
+}
+#gift-inspector #inspector-body>.gift-detail-hero.gift-detail-no-traits {
+  grid-template-columns:minmax(0,1fr);
+}
+#gift-inspector #inspector-body>.gift-detail-no-traits>.gift-detail-rarity {display:none}
+#gift-inspector #inspector-body>.gift-detail-no-traits>.gift-art {
+  width:min(100%,220px);justify-self:center;
+}
+@keyframes gift-detail-traits-in {
+  from {opacity:0;transform:translateX(-8px)}
+  to {opacity:1;transform:translateX(0)}
+}
+@keyframes gift-detail-art-in {
+  from {opacity:.65;transform:translateX(-12px) scale(.97)}
+  to {opacity:1;transform:translateX(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #gift-inspector #inspector-body>.gift-detail-hero>.gift-art,
+  #gift-inspector #inspector-body>.gift-detail-hero>.gift-detail-rarity {animation:none}
+}
