@@ -168,6 +168,16 @@ function adminPayouts(data){
     const action=queued?'claimPayout':'checkPayout';
     adminNode(actions,'button',queued?'Review & sign':'Verify on TON',()=>payoutAction(action,p,data)).className='buy-button';
     if(queued) adminNode(actions,'button','Decline',()=>payoutAction('declinePayout',p,data)).className='category';
+    if(!queued&&p.automated&&data.automation?.enabled===false){
+      const recovery=adminNode(actions,'button','Recover unsent withdrawal',async()=>{
+        if(!confirm('Cancel only if fresh blockchain checks prove no outgoing transfer and no dispatch was recorded? The reserved amount will return to available balance. Auto withdrawals stay paused.'))return;
+        recovery.disabled=true;
+        try{const r=await depositApi({action:'autoPayoutRecovery',id:p.id,confirmed:true});alert(r.result);await loadAdmin();}
+        catch(e){alert(e.message)}
+        finally{recovery.disabled=false}
+      });
+      recovery.className='category';
+    }
   }
   adminPager(queue,payoutPage,10,data.pending,n=>payoutPage=n);
 }
