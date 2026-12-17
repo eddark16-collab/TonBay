@@ -119,7 +119,8 @@ function adminAutomation(queue,a){
     const button=adminNode(actions,'button',label,async()=>{
       const enable=operation==='enable',activate=operation==='activate';
       if(activate&&!confirm('Confirm beta signing access was revoked. Activate this V4R2 wallet on mainnet? Only the TON network fee will be charged to this wallet. No payment will be sent. Withdrawals stay paused.\n'+a.wallet))return;
-      if(enable&&!confirm('Confirm you revoked beta signing access in Turnkey and verified the dedicated production wallet. Enable new automatic withdrawals up to 0.1 TON total per rolling 24 hours, plus network fees?'))return;
+      if(enable&&!confirm('Confirm you revoked beta signing access in Turnkey and verified the dedicated production wallet. Enable new automatic withdrawals up to 0.1 TON total per rolling 24 hours, plus network fees and Turnkey signing charges? The enable check requests one signature.'))return;
+      if(operation==='check'&&!confirm('This full signer check requests one Turnkey signature, which may be billable. For routine checks use Check wallet & reserves instead. Continue?'))return;
       button.disabled=true;
       try{
         const r=await depositApi({action:'autoPayoutControl',operation,betaAccessRevoked:enable||activate,acceptNetworkFee:activate,wallet:a.wallet});
@@ -138,6 +139,7 @@ function adminAutomation(queue,a){
   let activation;
   if(a.enabled||a.unavailable)add('Pause','pause');
   if(a.ready){
+    add('Check wallet & reserves (no signature)','inspect');
     add('Check signer & wallet','check');
     activation=add('Activate wallet','activate');
     activation.hidden=true;
