@@ -145,6 +145,7 @@ function paintInspectorBackdrop(ctx,img,w,h,iw,ih){
  const scale=Math.min(iw/sw,ih/sh,w/sw,h/sh);
  const dw=sw*scale,dh=sh*scale,x=(w-dw)/2,y=(h-dh)/2;
  const edge=Math.max(1,Math.floor(sw*.12)),tile=edge*scale;
+ if(tile<1||w/tile>160)return;
  const band=(dy,hh,sy,srcH)=>{
    if(hh<=0)return;
    ctx.drawImage(img,0,sy,sw,srcH,x,dy,dw,hh);
@@ -161,7 +162,7 @@ function paintInspectorBackdrop(ctx,img,w,h,iw,ih){
    };
    side(false);side(true);
  };
- const strip=Math.min(sh,Math.max(1,y/scale));
+ const strip=Math.min(Math.max(1,Math.floor(sh*.12)),Math.max(1,y/scale));
  band(0,y,0,strip);
  band(y,dh,0,sh);
  band(y+dh,h-y-dh,sh-strip,strip);
