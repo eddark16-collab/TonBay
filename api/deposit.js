@@ -3,6 +3,7 @@ const {Address,amount,comment,db,history,decode,matches,endpoint} = require('../
 
 const configured = require('../lib/receiver');
 const wallet = Address.parse(configured);
+const hotWallet=Address.parse(require('../lib/auto-payout-config').HOT_WALLET);
 
 async function readiness(state) {
   if (state.receiver !== configured || !process.env.TONAPI_KEY ||
@@ -52,7 +53,7 @@ const handle = endpoint(async (body,uid,res) => {
     if (!nano) return fail('Enter 0.1–10000 TON.');
     let addr;
     try { addr=Address.parseRaw(body.destination); } catch { return fail('Connect a TON wallet.'); }
-    if (addr.workChain!==0 || addr.equals(wallet) || addr.toRawString()!==body.destination)
+    if (addr.workChain!==0 || addr.equals(wallet) || addr.equals(hotWallet) || addr.toRawString()!==body.destination)
       return fail('Choose a different mainnet wallet.');
     const dest=addr.toString({bounceable:false});
     const result=await db('rpc/tonbay_reserve','POST',{uid,nano,dest,ref:require('node:crypto').randomUUID()});
@@ -68,6 +69,14 @@ const handle = endpoint(async (body,uid,res) => {
     }
     const [p]=await db(path+'&status=eq.signing');
     if (!p) return fail('Refresh history.');
+    // Authorization and payout ownership were checked before looking up the attempt.
+    const [attempt]=await db('gb_auto_payout_attempts?payout_id=eq.'+p.id);
+    if(attempt){
+      if(attempt.destination!==p.destination||String(attempt.amount)!==String(p.amount)||String(attempt.telegram_id)!==String(p.telegram_id))
+        return fail('Payout details require manual reconciliation.');
+      const result=await require('../lib/auto-payout-reconcile').reconcile(attempt);
+      return result.confirmed?res.json({result:'verified'}):fail('Payment not verified yet. Check again later.');
+    }
     const addr=Address.parse(p.destination);
     const rows=await history(addr,'limit=100&sort_order=desc');
     const paid=rows.find(row=>{
