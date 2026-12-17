@@ -3,7 +3,8 @@ const {Address,amount,comment,db,history,decode,matches,endpoint} = require('../
 
 const configured = require('../lib/receiver');
 const wallet = Address.parse(configured);
-const hotWallet=Address.parse(require('../lib/auto-payout-config').HOT_WALLET);
+const {HOT_WALLET,hasAutoSchema}=require('../lib/auto-payout-config');
+const hotWallet=Address.parse(HOT_WALLET);
 
 async function readiness(state) {
   if (state.receiver !== configured || !process.env.TONAPI_KEY ||
@@ -30,6 +31,12 @@ const handle = endpoint(async (body,uid,res) => {
       if (![page,payoutPage].every(n=>Number.isInteger(n)&&n>=0&&n<1000000) ||
         typeof search!=='string'||!/^\d{0,19}$/.test(search)) return fail('Invalid search or page.');
       const stats=await db('rpc/tonbay_dashboard','POST',{actor:uid,page_no:page,payout_page:payoutPage,search_id:search});
+      const ids=stats.payouts.filter(p=>p.status==='signing').map(p=>p.id);
+      if(hasAutoSchema()&&ids.length){
+        const attempts=await db('gb_auto_payout_attempts?select=payout_id&payout_id=in.('+ids.join(',')+')');
+        const automated=new Set(attempts.map(a=>a.payout_id));
+        for(const p of stats.payouts)p.automated=automated.has(p.id);
+      }
       return res.json({...stats,source:wallet.toRawString(),wallet:configured});
     }
     if (typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id)) return fail('Invalid request.');
@@ -70,9 +77,10 @@ const handle = endpoint(async (body,uid,res) => {
     const [p]=await db(path+'&status=eq.signing');
     if (!p) return fail('Refresh history.');
     // Authorization and payout ownership were checked before looking up the attempt.
-    const [attempt]=await db('gb_auto_payout_attempts?payout_id=eq.'+p.id);
+    const [attempt]=hasAutoSchema()?await db('gb_auto_payout_attempts?payout_id=eq.'+p.id):[];
     if(attempt){
-      if(attempt.destination!==p.destination||String(attempt.amount)!==String(p.amount)||String(attempt.telegram_id)!==String(p.telegram_id))
+      if(attempt.source_raw!==hotWallet.toRawString()||attempt.claimed_at!==p.claimed_at||
+        attempt.destination!==p.destination||String(attempt.amount)!==String(p.amount)||String(attempt.telegram_id)!==String(p.telegram_id))
         return fail('Payout details require manual reconciliation.');
       const result=await require('../lib/auto-payout-reconcile').reconcile(attempt);
       return result.confirmed?res.json({result:'verified'}):fail('Payment not verified yet. Check again later.');

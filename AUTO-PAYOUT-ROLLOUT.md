@@ -1,7 +1,7 @@
 # Guarded automatic TON payouts — draft, NOT enabled
 The current receiving wallet is configured in lib/receiver.js. Its control is not established. Do not change the receiver, deposit destination, custody ledger or payout source before reconciling all liabilities and transfers. Never import a recovery phrase into Vercel or GitHub; provision a low-balance dedicated signer through a secure signing service. Do not share recovery phrases in chat.
  
-Implemented in this draft: pure nanoTON eligibility policy, dependency-injected single-attempt worker, mock tests. No public endpoint, schedule, real signer or DB mutation is included. Nothing here can pay users until adapters are implemented, reviewed and deployed.
+See [the beta status and repeatable checks](AUTO-PAYOUT-PHASE2.md) for current implementation and evidence. The following checklist describes the production rollout.
 
 ## Proposed rollout gates
 1. Establish ownership of current treasury through a verified harmless signature (not a transfer); verify on-chain balances and reconcile pending deposits and payouts. A signing payout must be resolved on-chain before enabling any automated flow.

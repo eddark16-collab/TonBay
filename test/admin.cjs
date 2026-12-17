@@ -4,8 +4,15 @@ process.env.TELEGRAM_BOT_TOKEN='mock';
 const ton=require('../lib/ton');
 const id=crypto.randomUUID();
 const source=ton.Address.parse('UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc').toRawString();
-let claims=0;
+let claims=0,attemptReads=0;
+delete process.env.GB_AUTO_PAYOUTS_ENABLED;
 ton.db=async(path,method,payload)=>{
+ if(path==='rpc/tonbay_dashboard')return {payouts:[{id,status:'signing'},{id:crypto.randomUUID(),status:'queued'}]};
+ if(path.startsWith('gb_auto_payout_attempts?select=payout_id')){
+   attemptReads++;
+   assert(path.endsWith('in.('+id+')'));
+   return [{payout_id:id}];
+ }
  assert.equal(path,'rpc/tb_payout');
  assert.equal(method,'POST');
  assert.equal(payload.op,'claimPayout');assert.equal(payload.actor,8176178257);assert.equal(payload.ref,id);
@@ -27,5 +34,12 @@ function call(uid,action){
  assert.equal(first.body.message.amount,'100000000');
  assert.equal(first.body.message.payload,ton.comment('TBOUT-'+id).toBoc().toString('base64'));
  assert.equal((await call(8176178257,'claimPayout')).code,400);
+ assert.equal((await call(8176178257,'dashboard')).body.payouts[0].automated,undefined);
+ assert.equal(attemptReads,0);
+ process.env.GB_AUTO_PAYOUTS_ENABLED='false';
+ const payouts=(await call(8176178257,'dashboard')).body.payouts;
+ assert.equal(payouts[0].automated,true);
+ assert.equal(payouts[1].automated,false);
+ assert.equal(attemptReads,1);
  console.log('Admin API OK');
 })();

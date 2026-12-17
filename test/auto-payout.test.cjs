@@ -44,7 +44,7 @@ test('daily caps are inclusive at the exact nanoTON boundary',()=>{
 });
 test('claim mismatch prevents submission for any changed immutable field',async()=>{
  const context={...good,sourceRaw:'mock-source'};
- for(const patch of [{id:'wrong'},{source_raw:'wrong'},{amount:'200000000'},{destination:'wrong'},{status:'paid'}]){
+ for(const patch of [{id:'wrong'},{telegram_id:123},{source_raw:'wrong'},{amount:'200000000'},{destination:'wrong'},{status:'paid'}]){
   const result=await processQueued(p,context,{claim:async()=>({...p,status:'signing',source_raw:context.sourceRaw,...patch}),signer:{submitOnce:async()=>assert.fail('unexpected submit')}});
   assert.equal(result.reason,'claim_mismatch_reconcile');
  }

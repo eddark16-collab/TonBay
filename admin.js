@@ -104,13 +104,13 @@ function adminPayouts(data){
     const row=adminNode(queue,'details','');
     row.className='admin-list';
     const summary=adminNode(row,'summary','');
-    const state=adminRow(summary,formatTon(p.nano),'ID '+p.requester,queued?'Queued':'Verify');
+    const state=adminRow(summary,formatTon(p.nano),'ID '+p.requester,queued?'Queued':p.automated?'Auto · Verify':'Manual · Verify');
     state.className=queued?'pending':'verify';
     const body=adminNode(row,'div','');
     adminNode(body,'small','Requested '+new Date(p.created_at).toLocaleString());
     adminNode(body,'code',p.destination);
     if(!queued){
-      adminNode(body,'p','Check the transfer before continuing. Never resend.').className='admin-warning';
+      adminNode(body,'p',p.automated?'Automatic withdrawal. Verify the on-chain transfer. Never pay this request manually.':'Check the transfer before continuing. Never resend.').className='admin-warning';
       adminNode(body,'code','Memo TBOUT-'+p.id);
     }
     const actions=adminNode(body,'div','');
@@ -175,7 +175,11 @@ async function adminReserves(version){
     const delta=r.walletNano==null?null:BigInt(r.walletNano)-BigInt(r.liabilities);
     status.textContent=delta===null?'Unavailable':delta<0?'Short by '+formatTon(-delta):'Covered';
     status.className=delta===null?'':delta<0?'shortfall':'covered';
-    adminPair(box,'Wallet',r.walletNano==null?'—':formatTon(r.walletNano));
+    if('hotNano' in r){
+      adminPair(box,'Treasury',r.treasuryNano==null?'—':formatTon(r.treasuryNano));
+      adminPair(box,'Withdrawal wallet',r.hotNano==null?'—':formatTon(r.hotNano));
+    }
+    adminPair(box,'hotNano' in r?'Combined reserves':'Wallet',r.walletNano==null?'—':formatTon(r.walletNano));
     adminPair(box,'Owed incl. holds',formatTon(r.liabilities));
     adminPair(box,'Referral credits',formatTon(r.rewards));
     const revenue=byId('admin-revenue');

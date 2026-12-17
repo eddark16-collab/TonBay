@@ -2,11 +2,17 @@
   "name": "tonbay",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "check:beta-signer": "node scripts/turnkey-offchain-check.cjs --beta-check",
+    "test": "node --test --test-concurrency=2 test/*.js test/*.cjs db/test-*.cjs"
+  },
   "dependencies": {
     "@ton/core": "^0.63.0",
     "@ton/ton": "^15.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.3",
+    "@ton/sandbox": "0.38.0",
+    "pg": "8.16.3"
   }
 }

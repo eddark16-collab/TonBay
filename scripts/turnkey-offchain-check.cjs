@@ -14,7 +14,8 @@ async function run() {
   console.log('GemBay testnet balance (nanoTON) '+info.result.balance);
 }
 
-if(require.main===module && process.argv[2]==='--beta-check'){
+if(require.main===module){
+  if(process.argv[2]!=='--beta-check')throw Error('Use npm run check:beta-signer inside isolated beta only');
   run().catch(err=>{
     // Do not print requests, remote bodies, stacks or credentials.
     const safe=/^(?:Turnkey HTTP \d+ [a-z0-9,]*|Testnet balance unavailable, HTTP \d+|[A-Za-z0-9 .-]{1,65})$/.test(err.message);

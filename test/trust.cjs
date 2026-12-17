@@ -3,6 +3,10 @@ const {randomUUID}=require('node:crypto');
 const gifts=require('../lib/gifts'),ton=require('../lib/ton');
 const ticket=randomUUID(),ops=[],sent=[];
 let allowed=false,claimed=false,delivered=false;
+delete process.env.GB_AUTO_PAYOUTS_ENABLED;
+let source=null,hotBalance=400000000;
+const treasury=ton.Address.parse(require('../lib/receiver')).toRawString();
+const hot=ton.Address.parse(require('../lib/auto-payout-config').HOT_WALLET).toRawString();
 ton.db=async(path,method,args)=>{
  ops.push({path,args});
  if(path==='rpc/tb_market_report')return {history:[{slug:'Book-1',buyer:9,seller:7,receipt:'private',nano:'100',at:'today'}]};
@@ -15,6 +19,7 @@ ton.db=async(path,method,args)=>{
    if(args.state==='posted')delivered=true;
    return [];
  }
+ if(path==='gb_auto_payout_config?singleton=eq.true')return [{source_raw:source,enabled:false}];
  if(path==='rpc/tb_take_reserve_token')return args.ticket===ticket;
  if(path==='rpc/tonbay_topup_state')return {receiver:require('../lib/receiver')};
  if(path==='rpc/tb_record_reserves')return 'covered';
@@ -29,7 +34,11 @@ gifts.telegram=async (method,args)=>{
  throw Error('Unexpected Telegram method');
 };
 require.cache[require.resolve('../lib/telegram')].exports=x=>x==='member'?{id:12}:null;
-require('../lib/community').walletBalance=async()=>'900000000';
+global.fetch=async url=>{
+ const address=decodeURIComponent(url.split('/').pop());
+ assert([treasury,hot].includes(address));
+ return {ok:true,json:async()=>({address,balance:address===treasury?900000000:hotBalance})};
+};
 const api=require('../api/gifts');
 const call=async(body,query)=>{
  const res={code:200,setHeader(){},status(s){this.code=s;return this},end(){return [this.code]},json(data){return [this.code,data]}};
@@ -44,6 +53,13 @@ const call=async(body,query)=>{
  assert.equal((await call({action:'reserveTick',ticket:randomUUID()}))[0],401);
  assert.equal((await call({action:'reserveTick',ticket,wallet_nano:'0'}))[0],200);
  assert.deepEqual(ops.at(-1).args,{wallet_nano:'900000000'});
+ process.env.GB_AUTO_PAYOUTS_ENABLED='false';
+ for(const [sourceRaw,hotNano,total] of [[null,400000000,'900000000'],[hot,400000000,'1300000000'],[hot,null,null],[treasury,400000000,null]]){
+   source=sourceRaw;hotBalance=hotNano;
+   assert.equal((await call({action:'reserveTick',ticket}))[0],200);
+   assert.deepEqual(ops.at(-1).args,{wallet_nano:total});
+ }
+ delete process.env.GB_AUTO_PAYOUTS_ENABLED;
  const report=(await call({},{report:'sales',page:'0'}))[1];
  assert.deepEqual(report.history,[{slug:'Book-1',nano:'100',at:'today'}]);
  assert.equal((await call({},{report:'sales',page:'-1'}))[0],400);
