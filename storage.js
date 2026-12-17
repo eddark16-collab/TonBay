@@ -355,16 +355,20 @@ function renderStorage() {
     }
     function schedule(){
       clearTimeout(timer);
+      dots.classList.remove('is-loading');
       if(!empty.isConnected)return;
+      if(!active()){timer=setTimeout(schedule,250);return}
+      void dots.offsetWidth;
+      dots.classList.add('is-loading');
       timer=setTimeout(()=>{
-        if(active())change(1-page);
-        schedule();
+        if(active()){change(1-page);timer=setTimeout(schedule,motion.matches?0:260)}
+        else schedule();
       },7000);
     }
     dots.setAttribute('role','group');dots.setAttribute('aria-label','Storage tips');
     for(let i=0;i<2;i++){
       const dot=document.createElement('button');dot.type='button';dot.setAttribute('aria-label',i?'Show Marketplace tip':'Show deposit tip');
-      dot.onclick=()=>{change(i);schedule()};dots.append(dot);
+      dot.onclick=()=>{change(i);clearTimeout(timer);timer=setTimeout(schedule,motion.matches||i===page?0:260)};dots.append(dot);
     }
     empty.append(dots);
     render();schedule();
