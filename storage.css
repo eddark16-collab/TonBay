@@ -446,8 +446,7 @@ body:has(#storage.active) main{padding-bottom:0!important}
 #storage.active #stored-grid>.storage-discovery strong{font-size:17px;line-height:1.2}
 #storage.active #stored-grid>.storage-discovery p{min-height:32px;margin:5px 0 7px;font-size:12px;line-height:1.35;max-width:250px}
 #storage .storage-discovery-scene>.buy-button{min-height:36px;min-width:180px;padding:7px 15px;font-size:12px;border-radius:22px}
-#storage .storage-discovery-market plush-pepe{filter:hue-rotate(55deg) saturate(1.12) drop-shadow(0 0 10px #86b6ff66)}
-#storage .storage-discovery-market .pepe-glow-group strong{text-shadow:0 0 12px #aabaff65}
+#storage .storage-discovery:not(.storage-discovery-market) plush-pepe[data-gift=heart-locket],#storage .storage-discovery-market plush-pepe:not([data-gift=heart-locket]){display:none}
 /* Tiny carousel timer: keep tap targets larger than the visible marks. */
 #storage .storage-discovery-dots{display:flex;gap:0;justify-content:center;align-items:center;margin-top:2px}
 #storage.active #stored-grid .storage-discovery-dots button{display:grid;place-items:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
@@ -463,8 +462,6 @@ body:has(#storage.active) main{padding-bottom:0!important}
 @media(prefers-reduced-motion:no-preference){
 #storage .storage-discovery-scene.is-leaving{animation:gb-discovery-out 260ms cubic-bezier(.4,0,.6,1) both;pointer-events:none}
 #storage .storage-discovery-scene.is-entering{animation:gb-discovery-in 380ms cubic-bezier(.22,.75,.24,1) both}
-#storage .storage-discovery-market plush-pepe{animation:gb-market-pepe 2.8s ease-in-out infinite}
 @keyframes gb-discovery-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-6px)}}
 @keyframes gb-discovery-in{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
-@keyframes gb-market-pepe{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 }
