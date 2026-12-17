@@ -22,7 +22,7 @@ async function run(){
     const signature=c.sign('sha256',Buffer.from(json),key).toString('hex');
     const stamp=Buffer.from(JSON.stringify({publicKey:pub,signature,scheme:'SIGNATURE_SCHEME_TK_API_P256'})).toString('base64url');
     const r=await fetch('https://api.turnkey.com/public/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Stamp':stamp},body:json,signal:AbortSignal.timeout(15000),redirect:'error'});
-    if(!r.ok){console.log('GemBay test HTTP status:',r.status);throw Error('API rejected')}
+    if(!r.ok){const err=await r.json().catch(()=>({}));const msg=String(err.message||'').toLowerCase();const categories=['policy','consensus','permission','denied','approval','hash','payload','encoding','length','ed25519','invalid','unsupported','signer','address','activity'];console.log('GemBay test HTTP status:',r.status,'category:',categories.filter(x=>msg.includes(x)).join(','),'code:',Number.isInteger(err.code)?err.code:'unknown');throw Error('API rejected')}
     return r.json();
   }
   phase='wallet account';
@@ -32,9 +32,8 @@ async function run(){
   check(/^[a-fA-F0-9]{64}$/.test(pk||''));
   console.log('GemBay test: expected ED25519 wallet verified');
   phase='nontransaction signature';
-  // This is an arbitrary domain-separated message longer than a TON cell hash,
-  // not a transaction or a valid TON transfer payload. Never broadcast anything.
-  const message=Buffer.concat([Buffer.from('GEMBAY OFFCHAIN SIGNER HEALTH CHECK ONLY - NO TRANSACTION - '),c.randomBytes(32)]);
+  // Random domain-separated digest; no TON message constructed or broadcast.
+  const message=c.createHash('sha256').update('GEMBAY OFFCHAIN SIGNER HEALTH CHECK ONLY - NO TRANSACTION - ').update(c.randomBytes(32)).digest();
   const {activity}=await post('submit/sign_raw_payload',{type:'ACTIVITY_TYPE_SIGN_RAW_PAYLOAD_V2',timestampMs:String(Date.now()),organizationId:org,parameters:{signWith:wallet,payload:message.toString('hex'),encoding:'PAYLOAD_ENCODING_HEXADECIMAL',hashFunction:'HASH_FUNCTION_NO_OP'}});
   console.log('GemBay test activity status:',String(activity?.status||'unknown').replace(/[^A-Z_]/g,'').slice(0,60));
   check(activity?.status==='ACTIVITY_STATUS_COMPLETED');
