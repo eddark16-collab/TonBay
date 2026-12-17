@@ -20,6 +20,12 @@ const handle = endpoint(async (body,uid,res) => {
   const fail=error=>res.status(400).json({error});
   const admin=uid===8176178257;
   const payout=(proof=null)=>db('rpc/tb_payout','POST',{actor:uid,ref:body.id,op:body.action,proof});
+  if(body.action==='autoPayoutRecovery'){
+    if(!admin)return res.status(403).json({error:'Admin access required.'});
+    if(body.confirmed!==true||typeof body.id!=='string')return fail('Confirm recovery of an unsent withdrawal.');
+    try{return res.json(await require('../lib/auto-payout-recovery').recoverUnsealed(body.id));}
+    catch{return res.status(409).json({error:'Recovery not verified. Keep automatic withdrawals paused; do not resend.'});}
+  }
   if(body.action==='autoPayoutControl'){
     if(!admin)return res.status(403).json({error:'Admin access required.'});
     if(['enable','activate'].includes(body.operation)&&body.betaAccessRevoked!==true)return fail('Revoke beta signing access first.');
