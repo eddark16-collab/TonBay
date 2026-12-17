@@ -1,6 +1,6 @@
 # Guarded automatic TON payouts — draft, NOT enabled
 The current receiving wallet is configured in lib/receiver.js. Its control is not established. Do not change the receiver, deposit destination, custody ledger or payout source before reconciling all liabilities and transfers. Never import a recovery phrase into Vercel or GitHub; provision a low-balance dedicated signer through a secure signing service. Do not share recovery phrases in chat.
- 
+
 See [the beta status and repeatable checks](AUTO-PAYOUT-PHASE2.md) for current implementation and evidence. The following checklist describes the production rollout.
 
 ## Proposed rollout gates
@@ -10,5 +10,5 @@ See [the beta status and repeatable checks](AUTO-PAYOUT-PHASE2.md) for current i
 4. Use a durable idempotency key (payout UUID) and fixed TBOUT memo. Persist signed message identity before broadcasting; never automatically resend, unlock or refund an ambiguous submission. Verify source, recipient, exact nanoTON amount, memo, non-aborted final transaction and unique hash before marking paid.
 5. Implement signer and database adapters, authenticated scheduled worker, reconciliation worker, and admin review/status UI. Notify users only after confirmed payment; enqueue idempotent notifications. Disable worker on reserve shortfall, stale chain data, unexpected sender activity or unresolved transfer. Never expose signing credentials to browser or preview.
 6. Run unit tests: node --test test/auto-payout.test.cjs. Run DB concurrency, cap, cancellation, manual/auto races and testnet end-to-end checks in isolated staging. Obtain a treasury owner review before production activation. Keep automatic mode off by default.
- 
+
 Default proposed limits: 0.1–10 TON inclusive, 10 TON per user per rolling 24h, 50 TON aggregate per rolling 24h, minimum 0.1 TON network-fee buffer above liabilities (raise if actual fees require it). These are design defaults, not active production settings. Amounts above 10 TON or risk flags require manual review. No production funds used for tests.
