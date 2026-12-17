@@ -20,3 +20,8 @@ Proposed dedicated Turnkey hot wallet: UQDQDZz0K5r2aknA5OQNw_vKW0jU4y7ASAjHT5bhc
 - Verified anonymous and authenticated access denial, service role guard execution, enabled trigger, and restricted direct payout UPDATE. A rollback-only synthetic test confirmed protected account rejection (GB423) and unprotected account acceptance; zero test rows remain.
 - Additional blocker: both payout tables grant service_role INSERT/SELECT but not UPDATE, so the draft SECURITY INVOKER auto claim/confirm functions cannot directly perform status transitions. Do not broaden table grants; obtain reviewed, narrowly scoped database transition design before applying the automatic payout migration. Production unchanged.
 - Live signer and testnet payment are still unverified; no release authorization implied by passing staging guard tests.
+
+### Staging permission correction
+- Column-level inspection confirmed service_role already has UPDATE on status, claimed_at and tx_hash only. The previous blocker was the table-level SHARE ROW EXCLUSIVE lock, which the actual service role could not obtain.
+- Replaced that table lock with a transaction advisory lock shared by a BEFORE STATEMENT payout write trigger. No additional UPDATE grants. Applied staging_auto_payout_disabled_schema only to staging after correcting the SQL quoting. Config disabled, source unset, attempts zero.
+- Verified service role can invoke the disabled claim and reject a nonexistent confirmation; anon/authenticated cannot execute the corresponding functions. Amount remains protected, write lock enabled. Full enabled-path, concurrency, and signer/testnet verification remain mandatory; do not enable or merge before those pass. Production unchanged.
