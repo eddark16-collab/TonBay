@@ -1,0 +1,12 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {activationReadiness}=require('../lib/auto-payout-activation-readiness');
+const now=100000;
+const account={state:'uninitialized',balance:'0',sync_utime:now};
+test('empty uninitialized wallet needs funds',()=>assert.equal(activationReadiness(account,now).state,'uninitialized_low_balance'));
+test('funded uninitialized wallet still requires initialization',()=>assert.equal(activationReadiness({...account,balance:'200000000'},now).state,'uninitialized_funded'));
+test('funded active wallet still needs contract and sequence verification',()=>assert.equal(activationReadiness({...account,state:'active',balance:'200000000'},now).state,'active_requires_validation'));
+test('active balance below threshold fails',()=>assert.equal(activationReadiness({...account,state:'active',balance:'199999999'},now).state,'active_low_balance'));
+test('frozen state is never eligible',()=>assert.equal(activationReadiness({...account,state:'frozen',balance:'200000000'},now).state,'frozen'));
+test('invalid or stale data fails closed',()=>{for(const patch of [{sync_utime:now-61},{sync_utime:now+11},{balance:'0.2'},{balance:'-1'},{state:'unknown'}])assert.equal(activationReadiness({...account,...patch},now).state,'unavailable')});
