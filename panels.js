@@ -76,7 +76,18 @@ window.GemSheets=(()=>{
    swipeSheets.add(sheet);
    if(!swipeObserver){swipeObserver=new MutationObserver(syncSwipes);swipeObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','style']})}
    head.classList.add('gb-drag-handle');
-   let drag=null,settling=false,timer,frame=0;
+   let drag=null,settling=false,timer,frame=0,touch=null,suppressClick=false;
+   const blocked=()=>document.body.classList.contains('wallet-confirming')||
+     (typeof sending!=='undefined'&&sending)||(typeof paying!=='undefined'&&paying)||
+     (typeof trading!=='undefined'&&trading)||(typeof checking!=='undefined'&&checking);
+   const editable=target=>target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+   function atTop(target){
+     for(let node=target;node;node=node.parentElement){
+       if(node.scrollTop>1&&node.scrollHeight>node.clientHeight+1&&/auto|scroll|overlay/.test(getComputedStyle(node).overflowY))return false;
+       if(node===sheet)return true;
+     }
+     return false;
+   }
    const paint=y=>{sheet.style.setProperty('--gb-sheet-y',y+'px');sheet.style.setProperty('--gb-sheet-dim',String(Math.max(0,1-y/Math.max(1,sheet.offsetHeight))))};
    const reset=()=>{
      clearTimeout(timer);cancelAnimationFrame(frame);frame=0;drag=null;settling=false;
@@ -85,7 +96,7 @@ window.GemSheets=(()=>{
    };
    const opened=()=>sheet.tagName==='DIALOG'?sheet.open:backdrop.style.display==='flex';
    function begin(x,y,id){
-     if(settling||!opened())return false;
+     if(settling||!opened()||blocked())return false;
      drag={x,y,id,dy:0,velocity:0,lastY:y,lastTime:performance.now(),started:performance.now()};
      sheet.classList.add('gb-sheet-dragging');
      paint(0);
@@ -105,7 +116,7 @@ window.GemSheets=(()=>{
      const {dy,velocity,lastTime}=drag;drag=null;
      cancelAnimationFrame(frame);frame=0;paint(dy);
      const speed=performance.now()-lastTime<100?Math.max(0,velocity):0;
-     const dismiss=!cancel&&(dy>Math.min(110,sheet.offsetHeight*.25)||dy>32&&speed>.55);
+     const dismiss=!cancel&&!blocked()&&(dy>Math.min(110,sheet.offsetHeight*.25)||dy>32&&speed>.55);
      const duration=dismiss?Math.round(Math.max(180,Math.min(340,(sheet.offsetHeight-dy)/Math.max(1.6,speed)))):320;
      settling=true;
      sheet.classList.remove('gb-sheet-dragging');
@@ -113,7 +124,7 @@ window.GemSheets=(()=>{
      sheet.style.setProperty('--gb-sheet-duration',duration+'ms');
      void sheet.offsetWidth;
      paint(dismiss?sheet.offsetHeight+32:0);
-     const done=()=>{if(dismiss&&opened())close();reset()};
+     const done=()=>{if(dismiss&&opened()&&!blocked())close();reset()};
      timer=setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:duration+25);
    }
    head.addEventListener('pointerdown',e=>{
@@ -123,15 +134,50 @@ window.GemSheets=(()=>{
    head.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)move(e.clientX,e.clientY)});
    head.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)finish()});
    head.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)finish(true)});
-   head.addEventListener('touchstart',e=>{
-     if(e.touches.length!==1||e.target.closest('button,input,a,select,textarea'))return;
+   // Observe the entire sheet, but yield to native scrolling until a fresh
+   // downward gesture starts at the top of its scrollable content.
+   sheet.addEventListener('touchstart',e=>{
+     suppressClick=false;
+     if(e.touches.length!==1||settling||!opened()||blocked()||!sheet.contains(e.target)||editable(e.target)){
+       touch=null;if(drag?.id==='touch')finish(true);return;
+     }
      const t=e.touches[0];
-     if(begin(t.clientX,t.clientY,'touch')){if(e.cancelable)e.preventDefault();syncSwipes()}
+     touch={x:t.clientX,y:t.clientY,id:t.identifier,eligible:head.contains(e.target)||atTop(e.target)};
+   },{passive:true});
+   sheet.addEventListener('touchmove',e=>{
+     if(!touch)return;
+     if(e.touches.length!==1||blocked()||!opened()){
+       touch=null;if(drag?.id==='touch')finish(true);return;
+     }
+     const t=e.touches[0];
+     if(t.identifier!==touch.id)return;
+     if(drag?.id==='touch'){
+       if(e.cancelable)e.preventDefault();
+       move(t.clientX,t.clientY);return;
+     }
+     const dx=t.clientX-touch.x,dy=t.clientY-touch.y;
+     if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
+     if(!touch.eligible||dy<9||dy<Math.abs(dx)*1.35||!e.cancelable){
+       touch=null;return;
+     }
+     if(begin(touch.x,touch.y,'touch')){
+       suppressClick=true;e.preventDefault();syncSwipes();move(t.clientX,t.clientY);
+     }
    },{passive:false});
-   head.addEventListener('touchmove',e=>{if(drag?.id!=='touch')return;if(e.cancelable)e.preventDefault();const t=e.touches[0];if(t)move(t.clientX,t.clientY)},{passive:false});
-   head.addEventListener('touchend',e=>{if(drag?.id==='touch'){if(e.cancelable)e.preventDefault();finish()}},{passive:false});
-   head.addEventListener('touchcancel',()=>{if(drag?.id==='touch')finish(true)});
-   sheet.addEventListener('close',()=>{reset();syncSwipes()});
+   sheet.addEventListener('touchend',e=>{
+     if(drag?.id==='touch'){
+       if(e.cancelable)e.preventDefault();
+       finish(e.touches.length>0);
+     }
+     touch=null;
+   },{passive:false});
+   sheet.addEventListener('touchcancel',()=>{touch=null;if(drag?.id==='touch')finish(true)});
+   // Prevent a swipe that started on a button from also activating the button.
+   sheet.addEventListener('pointerdown',()=>{suppressClick=false},true);
+   sheet.addEventListener('click',e=>{
+     if(suppressClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppressClick=false}
+   },true);
+   sheet.addEventListener('close',()=>{touch=null;reset();syncSwipes()});
    const outside=e=>{
      if(e.target!==backdrop)return false;
      const rect=sheet.getBoundingClientRect();
