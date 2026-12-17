@@ -448,13 +448,16 @@ body:has(#storage.active) main{padding-bottom:0!important}
 #storage .storage-discovery-scene>.buy-button{min-height:36px;min-width:180px;padding:7px 15px;font-size:12px;border-radius:22px}
 #storage .storage-discovery-market plush-pepe{filter:hue-rotate(55deg) saturate(1.12) drop-shadow(0 0 10px #86b6ff66)}
 #storage .storage-discovery-market .pepe-glow-group strong{text-shadow:0 0 12px #aabaff65}
-#storage .storage-discovery-dots{display:flex;gap:3px;justify-content:center;margin-top:3px}
-#storage.active #stored-grid .storage-discovery-dots button{display:grid;place-items:center;width:26px;height:20px;min-height:20px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
-#storage .storage-discovery-dots button::after{content:'';width:6px;height:6px;border-radius:8px;background:#7791b4;transition:width .25s}
-#storage .storage-discovery-dots button[aria-pressed=true]::after{width:22px;background:linear-gradient(90deg,#a9d7ff 50%,#536c88 50%);background-size:200% 100%;background-position:100% 0}
+/* Tiny carousel timer: keep tap targets larger than the visible marks. */
+#storage .storage-discovery-dots{display:flex;gap:0;justify-content:center;align-items:center;margin-top:2px}
+#storage.active #stored-grid .storage-discovery-dots button{display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;background:none!important;border:0!important;box-shadow:none!important}
+#storage .storage-discovery-dots button::after{content:'';display:block;width:4px;height:4px;border-radius:999px;background:#8ba7c45c;transition:width .18s ease}
+#storage .storage-discovery-dots button[aria-pressed=true]::after{width:14px;height:3px;background:linear-gradient(90deg,#a9ddff 50%,#8ba7c440 50%);background-size:200% 100%;background-position:100% 0}
+#storage .storage-discovery-market .storage-discovery-dots button[aria-pressed=true]::after{background-image:linear-gradient(90deg,#c1b7ff 50%,#8ba7c440 50%)}
 #storage .storage-discovery-dots.is-loading button[aria-pressed=true]::after{animation:gb-discovery-progress 7s linear forwards}
+#storage .storage-discovery-dots button:focus-visible{outline:1px solid #a9ddff;outline-offset:-2px;border-radius:12px}
 @keyframes gb-discovery-progress{to{background-position:0 0}}
-@media(prefers-reduced-motion:reduce){#storage .storage-discovery-dots.is-loading button[aria-pressed=true]::after{animation:none;background:#a9d7ff}}
+@media(prefers-reduced-motion:reduce){#storage .storage-discovery-dots button::after{transition:none}#storage .storage-discovery-dots.is-loading button[aria-pressed=true]::after{animation:none;background:#a9ddff}}
 @media(prefers-reduced-motion:no-preference){
 #storage .storage-discovery-scene.is-leaving{animation:gb-discovery-out 260ms ease-in both;pointer-events:none}
 #storage .storage-discovery-scene.is-entering{animation:gb-discovery-in 380ms cubic-bezier(.22,.75,.24,1) both}
