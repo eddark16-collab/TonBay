@@ -1,5 +1,18 @@
 -- DRAFT ONLY. Do not apply in production until reviewed and tested.
 begin;
+-- Serialize payout writes before row locks, including existing manual paths.
+-- Use existing column privileges rather than granting unrestricted UPDATE.
+create function public.gb_payout_write_lock()
+returns trigger language plpgsql security invoker set search_path='' as $
+begin
+ perform pg_advisory_xact_lock(8270416);
+ return null;
+end $;
+revoke all on function public.gb_payout_write_lock() from public,anon,authenticated,service_role;
+grant execute on function public.gb_payout_write_lock() to service_role;
+create trigger gb_payout_write_lock before insert or update or delete
+ on public.tonbay_payouts for each statement execute function public.gb_payout_write_lock();
+
 create table public.gb_auto_payout_config (
  singleton boolean primary key default true check(singleton),
  enabled boolean not null default false,
@@ -36,8 +49,7 @@ declare p public.tonbay_payouts%rowtype;
  owed numeric; user_total numeric; global_total numeric;
 begin
  perform pg_advisory_xact_lock(8270416);
- -- Serialize against manual claims and cancellations for the same queue.
- lock table public.tonbay_payouts in share row exclusive mode;
+ -- The statement trigger uses the same transaction lock for all payout writes.
  select * into cfg from public.gb_auto_payout_config where singleton;
  if cfg.enabled is distinct from true or cfg.source_raw is null
  or expected_source is distinct from cfg.source_raw then return; end if;
@@ -73,7 +85,7 @@ declare a public.gb_auto_payout_attempts%rowtype;
 begin
  if proof is null or proof !~ '^[0-9a-f]{64}$' then return false; end if;
  perform pg_advisory_xact_lock(8270416);
- lock table public.tonbay_payouts in share row exclusive mode;
+ -- The statement trigger shares this lock.
  select * into a from public.gb_auto_payout_attempts where payout_id=ref for update;
  if not found then return false; end if;
  if a.verified_hash is not null then return a.verified_hash=proof; end if;
