@@ -142,7 +142,11 @@ async function giftDetails(g,own){
  const dialog=byId('gift-inspector'),body=byId('inspector-body');
  body.replaceChildren();
  byId('inspector-title').textContent=g.slug;
- const art=adminNode(body,'div','');
+ const hero=adminNode(body,'div','');
+ hero.className='gift-detail-hero';
+ const rarity=adminNode(hero,'div','');
+ rarity.className='gift-detail-rarity';
+ const art=adminNode(hero,'div','');
  art.className='gift-art deposit-hero';
  giftArtwork(g,art);
  if(!own&&g.sellerBadge){
@@ -162,7 +166,7 @@ async function giftDetails(g,own){
  for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
    const name=trait(g,key);
    if(!name)continue;
-   const line=adminNode(body,'div','');
+   const line=adminNode(rarity,'div','');
    line.className='attr-line';
    line.dataset.giftTrait=key;
    adminNode(line,'span',label);
@@ -172,10 +176,11 @@ async function giftDetails(g,own){
  }
  // Older gifts may lack trait rarities. Read the existing public catalog;
  // do not invent percentages or overwrite known Telegram metadata.
+ if(!rarity.children.length)hero.classList.add('gift-detail-no-traits');
  if(missingRarity.length){
    const key=collectionKey(g);
    if(/^[a-z0-9]+$/.test(key)){
-     (async()=>{
+     Promise.resolve().then(async()=>{
        let data=catalogTraits[key];
        if(!data?.visuals){
          const response=await fetch('/api/gifts?catalog='+encodeURIComponent(key),{signal:AbortSignal.timeout(6500)});
@@ -189,7 +194,7 @@ async function giftDetails(g,own){
          const n=values[item.name]?.rarity;
          if(validRarity(n))item.value.textContent=traitText(item.name,n);
        }
-     })().catch(()=>{});
+     }).catch(()=>{});
    }
  }
  const smart=adminNode(body,'button','Smart Trading · Profit & statistics',()=>openStudio('smart',{id:g.id}));
