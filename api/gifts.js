@@ -68,6 +68,13 @@ module.exports=async(req,res)=>{
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    if(action==='protectionReview'){
+      if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
+      const {from,to}=req.body;
+      if(!require('../lib/protection').validPeriod(from,to))return res.status(400).json({error:'Choose a valid UTC period (up to 90 days).'});
+      return res.json(await db('rpc/gb_protection_report','POST',{person:uid,from_day:from,to_day:to}));
+    }
+    if(['read','hub'].includes(action)&&!await require('../lib/protection').admit(db,uid,action==='read'?'gift-read':'member-hub',res))return;
     if(action==='studio')return await require('../lib/studio')(req.body,uid,res);
     const {community,flush}=require('../lib/community');
     if(action==='tradingControl'){

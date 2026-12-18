@@ -7,6 +7,7 @@ module.exports = endpoint(async ({depositId},uid,res) => {
   const [deposit] = await db(path);
   if (!deposit) return res.status(404).json({error:'Payment request not found.'});
   if (deposit.tx_hash) return res.json({status:'confirmed'});
+  if(!await require('../lib/protection').admit(db,uid,'ton-check',res))return;
   const wallet = Address.parse(deposit.recipient);
   // Scan forward from the last known transaction, even after a long absence.
   const rows = await history(wallet,'limit=1000&sort_order=asc&after_lt='+deposit.after_lt);
