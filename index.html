@@ -813,7 +813,6 @@ window.gemBayRevealed = new Promise(resolve => {
         <button aria-controls="storage-offers" aria-pressed="false" onclick="storageView('offers')">Offers</button>
         <button aria-controls="storage-activity" aria-pressed="false" onclick="storageView('activity')">My activity</button>
       </nav>
-      <button id="storage-refresh" aria-label="Refresh storage" onclick="refreshStorageView()"><i data-lucide="refresh-cw"></i></button>
     </header>
     <p id="storage-status" class="status" role="status">Open GemBay in Telegram to see your gifts.</p>
     <div id="tb-loading-storage" class="tb-loading-grid" hidden aria-hidden="true">
@@ -1074,7 +1073,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </section>
 
   <section class="page" id="activity" aria-label="Activity">
-  <header class="gb-activity-header storage-heading" id="activity-title"><nav class="gb-activity-top-tabs" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav><button class="gb-activity-refresh category" type="button" onclick="refreshActivityCenter()" aria-label="Refresh activity"><i data-lucide="refresh-cw"></i></button></header>
+  <header class="gb-activity-header storage-heading" id="activity-title"><nav class="gb-activity-top-tabs" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav></header>
   <div class="gb-activity-summary"><div class="gb-activity-summary-icon"><i data-lucide="bell-ring"></i></div><div><small>YOUR INBOX</small><strong id="activity-summary-count">Notifications</strong><span id="activity-summary-caption">Purchases, sales and account updates</span></div></div>
   <div class="gb-activity-shortcuts gb-actions">
     <button type="button" onclick="showPage('storage',byId('storage-tab'));storageView('offers')"><i data-lucide="hand-coins"></i><span>Offers</span><i data-lucide="chevron-right"></i></button>
@@ -2041,9 +2040,9 @@ function giftCards(items,grid,search) {
     grid.append(card);
   }
 }
-let giftRead=0,depositWatchUntil=0,depositWatchTimer=null,depositKnown=null;
+let giftRead=0,depositWatchUntil=0,depositWatchTimer=null,depositKnown=null,giftRefreshBusy=false;
 function watchGiftDeposit(){depositKnown=new Set(storedGifts.map(g=>g.id));depositWatchUntil=Date.now()+180000;byId('deposit-watch-status').textContent='Waiting for verified deposit…';clearInterval(depositWatchTimer);depositWatchTimer=setInterval(checkGiftDeposit,10000);}
-function checkGiftDeposit(){if(Date.now()>depositWatchUntil){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Still waiting? Refresh Storage after transfer.';return;}if(document.hidden||!byId('storage').classList.contains('active')||byId('storage-refresh').disabled||trading)return;refreshGifts();}
+function checkGiftDeposit(){if(Date.now()>depositWatchUntil){clearInterval(depositWatchTimer);depositKnown=null;byId('deposit-watch-status').textContent='Still waiting? Refresh Storage after transfer.';return;}if(document.hidden||!byId('storage').classList.contains('active')||giftRefreshBusy||trading)return;refreshGifts();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&depositKnown)checkGiftDeposit();});
 let tbFirstGiftRead=false;
 function tbLoading(on){for(const page of ['market','storage','sell','profile']){const el=byId('tb-loading-'+page);if(el)el.hidden=!on||tbFirstGiftRead||!byId(page).classList.contains('active');}}
@@ -2053,7 +2052,7 @@ async function refreshGifts() {
   tbLoading(true);
   const storage=byId('storage').classList.contains('active');
   if(!storage){try { Promise.resolve(updateInsights()).catch(()=>{}); } catch {}}
-  byId('storage-refresh').disabled=true;
+  giftRefreshBusy=true;
   if(!tbFirstGiftRead || !marketReady) storageStatus('Loading gifts…');
   else if(storage) storageStatus('');
   try {
@@ -2099,7 +2098,7 @@ async function refreshGifts() {
     byId('market-status').textContent='Could not refresh Telegram gifts.';
     if(byId('sell').classList.contains('active'))byId('sell-status').textContent='Could not verify gifts. Reopen Sell to retry.';
   } finally {
-    if(seq===giftRead){byId('storage-refresh').disabled=false;tbLoading(false);}
+    if(seq===giftRead){giftRefreshBusy=false;tbLoading(false);}
   }
 }
 let sellMode='ready',sellDepositPending=false;
@@ -2566,5 +2565,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=2single"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script></body>
 </html>
