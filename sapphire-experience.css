@@ -108,3 +108,5 @@ body .bottom-tabs .tab.active svg{filter:drop-shadow(0 0 5px #73c6ff6b)}
 @media(prefers-reduced-motion:reduce){
  .gb-sapphire-empty-art,.gb-sapphire-rarity,main>.page.active,body .bottom-tabs .tab.active svg,#profile.active .profile-avatar-aura .profile-avatar{animation:none!important}
 }
+
+#market .gb-sapphire-floor{display:table;margin-top:5px;padding:3px 7px;background:#1a635744;color:#a1ead4;border:1px solid #6ed4b141;border-radius:8px;font-size:10px;font-weight:650}

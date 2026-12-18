@@ -33,3 +33,9 @@ test('Sapphire integration keeps progress real, existing empty actions and cache
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
  assert.ok(css.includes('#stored-grid.storage-list .gb-sapphire-rarity{display:none}'));
 });
+
+test('lowest visible price requires real comparable listings in the same collection',()=>{
+ const exchange=read('exchange.js');const code=exchange.slice(exchange.indexOf('function sapphireLowestVisible('),exchange.indexOf('function decorateGift('));const lowest=new Function(code+';return sapphireLowestVisible')();
+ const a={id:1,offer:'a',price:'100000000',collection:'pepe'},b={id:2,offer:'b',price:'200000000',collection:'pepe'},c={id:3,offer:'c',price:'100',collection:'other'};const key=g=>g.collection;
+ assert.equal(lowest(a,[a,b,c],key),true);assert.equal(lowest(b,[a,b,c],key),false);assert.equal(lowest(a,[a,c],key),false);assert.equal(lowest(a,[a,{...b,price:'bad'}],key),false);
+});

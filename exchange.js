@@ -242,6 +242,19 @@ function sapphireRarityBadge(g,card,art){
  card.dataset.gbRarity=percent<=0.5?'exceptional':'rare';
  art.append(badge);
 }
+function sapphireLowestVisible(g,list,key){
+ const nano=value=>{
+   if(typeof value==='number'&&(!Number.isSafeInteger(value)||value<=0))return null;
+   if((typeof value!=='string'&&typeof value!=='number')||!/^\d+$/.test(String(value)))return null;
+   const n=BigInt(value);return n>0n?n:null;
+ };
+ const current=nano(g.price),group=key(g);
+ if(current===null||!group||!g.offer)return false;
+ const peers=list.filter(x=>x.offer&&key(x)===group);
+ if(!peers.some(x=>x.id===g.id)||new Set(peers.map(x=>x.id)).size<2)return false;
+ const prices=peers.map(x=>nano(x.price));
+ return prices.every(p=>p!==null&&p>=current);
+}
 function decorateGift(g,card){
  const art=card.querySelector('.gift-art'),t=g.traits||{};
  giftArtwork(g,art);
@@ -279,6 +292,7 @@ function decorateGift(g,card){
  note.className='traits';
  note.textContent=details.join(' · ');
  if(prices.length)adminNode(note,'strong','Floor '+formatTon(Math.min(...prices)));
+ if(sapphireLowestVisible(g,offers,collectionKey))adminNode(note,'span','Lowest visible price').className='gb-sapphire-floor';
  card.querySelector('.gift-name').after(note);
 }
 function dispatchAlerts(){giftRequest({action:'flush'}).catch(()=>{})}
