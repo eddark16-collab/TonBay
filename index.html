@@ -659,7 +659,7 @@ html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer) *{animation-
 #profile-tab .nav-profile-icon img{width:32px;height:32px;box-sizing:border-box;object-fit:cover;border-radius:50%;border:1px solid #b4cde5}
 #profile-tab .nav-profile-icon img[hidden],#profile-tab .nav-profile-icon.has-photo svg,#profile-tab .nav-profile-icon.has-photo i{display:none!important}
 #profile-tab.active .nav-profile-icon img{border-color:#fff;box-shadow:0 0 0 1px #82caff66}
-</style><link rel="stylesheet" href="/activity-center.css?v=4"></head>
+</style><link rel="stylesheet" href="/activity-center.css?v=5days"></head>
 <body>
 <div id="tonbay-splash" role="status" aria-label="Loading GemBay">
   <div class="splash-brand" aria-hidden="true">
@@ -1080,6 +1080,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </div>
   
   <div class="gb-activity-list-heading"><strong id="activity-list-title">Recent activity</strong><button id="activity-read-all" type="button" hidden onclick="readActivityCenter()">Mark all read</button></div>
+  <div class="gb-activity-period-bar"><label class="gb-activity-period-control"><i data-lucide="calendar-days"></i><select id="activity-period" aria-label="Activity date range" onchange="setActivityPeriod(this.value)"><option value="all">All recent days</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">Last 7 days</option><optgroup id="activity-date-options" label="Choose a day"></optgroup></select><i data-lucide="chevron-down"></i></label><span id="activity-period-count" aria-live="polite"></span></div>
   <div id="gb-activity-feed" aria-live="polite"></div>
 </section>
 <section class="page" id="settings">
@@ -2342,7 +2343,7 @@ async function loadTradingControl(next){
 </dialog>
 <script src="/club.js?v=7"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
-<script src="/trust.js?v=7"></script><script src="/activity-center.js?v=1"></script><script>
+<script src="/trust.js?v=7"></script><script src="/activity-center.js?v=2days"></script><script>
 function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  const tab=nav.querySelector('button.tab.active');if(!tab)return;
