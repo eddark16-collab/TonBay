@@ -1042,7 +1042,7 @@ window.gemBayRevealed = new Promise(resolve => {
           <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
         </button>
       </nav>
-<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
+<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="row"><label>From <input type="date" id="protection-from"></label><label>Until <input type="date" id="protection-to"></label></div><button class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
 <h2 class="admin-section-label">Management</h2>
 <nav class="admin-list admin-menu" aria-label="Management">
 <button id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i> Channel posts <span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
@@ -2319,6 +2319,25 @@ window.renderMemberTier=function(volume){
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
 </style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style><script>
+async function loadProtectionReview(){
+ const el=byId('protection-review'),from=byId('protection-from'),to=byId('protection-to');
+ if(!from.value)from.value=new Date(Date.now()-6*86400000).toISOString().slice(0,10);
+ if(!to.value)to.value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ el.textContent='Loading protection data…';
+ try{
+  const data=await giftRequest({action:'protectionReview',from:from.value,to:to.value});
+  el.replaceChildren();adminNode(el,'h3','API usage · '+data.day+' UTC');
+  if(!data.usage.length)adminNode(el,'p','No monitored requests yet.');
+  for(const u of data.usage)adminNode(el,'p',u.scope+': '+u.admitted+' admitted · '+u.blocked+' blocked');
+  adminNode(el,'h3','Referral rankings · '+data.registrations+' registrations');
+  if(!data.leaders.length)adminNode(el,'p','No registrations in this period.');
+  for(const r of data.leaders)adminNode(el,'p','#'+r.rank+' · Account '+r.inviter+' · '+r.registrations);
+  adminNode(el,'h3','Review signals');
+  if(!data.bursts.length)adminNode(el,'p','No hourly referral bursts (5 or more).');
+  for(const r of data.bursts)adminNode(el,'p','Account '+r.inviter+' · '+r.registrations+' in '+r.hour_utc+' UTC');
+  adminNode(el,'small','Telegram IDs are not proof of unique people. Review ties and suspicious activity manually. No automatic award.');
+ }catch{el.textContent='Protection report unavailable. Check the date range and retry.';}
+}
 async function loadSecurityReview(){
  const el=byId('security-review');el.textContent='Checking recent trades…';
  try{const data=await giftRequest({action:'securityReview'});el.replaceChildren();

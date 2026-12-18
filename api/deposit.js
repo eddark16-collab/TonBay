@@ -115,6 +115,7 @@ const handle = endpoint(async (body,uid,res) => {
     if (!saved) return fail('Refresh payout status.');
     return res.json({result:'verified'});
   }
+  if (!await require('../lib/protection').admit(db,uid,body.action==='state'?'ton-state':'ton-create',res)) return;
   const state = await db('rpc/tonbay_topup_state','POST',{uid});
   const latest = await readiness(state).catch(()=>null);
   const enabled = Boolean(latest);
