@@ -1,0 +1,15 @@
+# Public launch safety gate — 2026-12-18
+
+**Status: NOT approved for unrestricted public trading.** Do not raise auto-payout caps or enable untested trading features. Keep production and test funds separate.
+
+## Evidence and remaining gates
+- Production audit: RLS enabled on all public base tables; no callable public RPCs for anon/authenticated; no duplicate payment hashes; available balances nonnegative. Reserve snapshot 2.271541944 TON vs 0.2 TON liabilities (system report, not independent chain audit).
+- Beta: Emergency Stop table and three trading triggers restored; rollback-only test verified admin authorization, listing block and resume. Existing beta gifts preserved and auto payout disabled. Referral attribution/duplicate checks passed in rollback-only SQL test. Live Telegram referral test still required.
+- Schema parity: run db/schema-parity-review.sql on each database and compare. Export schema only using Supabase CLI, reconcile migration history, review object dependencies, and test on isolated beta. Do not copy production user data, cron tickets, credentials, signer configuration or wallet activation. Beta collection-offer reservations differ; do not overwrite ledger functions in isolation.
+- CI: run npm test with synthetic data and no secrets; require successful Offline regression tests and Vercel checks before merge. In GitHub Settings > Rules > Rulesets configure main: require PR and passing checks, block force pushes and deletion. No reviewer requirement that would lock a sole owner out. Verify current rules in dashboard.
+- Abuse: signed Telegram initData and immutable referral registration are necessary but not proof of unique people. Run db/referral-campaign-review.sql with approved UTC start/end, manually review suspected multi-account entries and ties; do not publish personal IDs or automatically award. Publish eligibility, no purchase requirement and tie rules before campaign.
+- Cost: UI refresh gap 5 seconds; auto wallet polling remains 30 seconds. This is not distributed server-side rate limiting. Confirm TON API price units, quotas, dashboard billing alerts and spending cap; add distributed authenticated request limits and measure traffic before launch. Never throttle or retry ambiguous financial writes blindly.
+- Backups: verify retention/PITR in Supabase dashboard and restore into isolated non-production project, compare counts/constraints, keep scheduled jobs and signing disabled. Do not restore over production.
+- Turnkey: owner must verify production-only least-privilege policies, revoked beta key, destination/amount policies and emergency pause. Keep 0.1 TON global 24h cap until separate audited approval.
+- End-to-end: two distinct Telegram accounts Android/iOS; login/referral, TON deposit, list/edit/cancel/buy, bid, NFT delivery, payout/manual reconciliation, support, alerts, stale prices, simultaneous buyer tests and failure paths in isolated beta. Record evidence, never use production funds for races.
+- Launch: publish approved terms/privacy/custody/fees/support; conduct staged rollout only after critical gates pass.
