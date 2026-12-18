@@ -110,3 +110,53 @@ body .bottom-tabs .tab.active svg{filter:drop-shadow(0 0 5px #73c6ff6b)}
 }
 
 #market .gb-sapphire-floor{display:table;margin-top:5px;padding:3px 7px;background:#1a635744;color:#a1ead4;border:1px solid #6ed4b141;border-radius:8px;font-size:10px;font-weight:650}
+
+/* Sapphire collectible details: real attributes, prices and sales only. */
+#gift-inspector #inspector-body>.gift-detail-hero{display:flex;flex-direction:column;align-items:stretch;padding:10px;gap:10px;background:radial-gradient(ellipse at 50% 0%,#4766ac33,transparent 65%),linear-gradient(145deg,#233751,#142438);border-radius:22px}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-art{width:100%;height:clamp(155px,29dvh,255px);aspect-ratio:auto;max-height:255px;min-height:0;border-radius:16px}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-art .gift-model{width:100%;height:100%;object-fit:contain}
+#gift-inspector .gb-detail-art-caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 3px}
+#gift-inspector .gb-detail-art-caption strong{font-size:17px;overflow-wrap:anywhere}
+#gift-inspector .gb-detail-art-caption small{font-size:10px;color:#b5cbe4;text-align:right}
+#gift-inspector #inspector-body>.gift-detail-hero>.gift-detail-rarity{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line{grid-template-columns:7px minmax(0,1fr);gap:5px;padding:8px 7px;border-radius:12px;align-content:start;background:#9bc5ff0c}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line[data-gift-trait=collection]{grid-column:1/-1;grid-template-columns:7px auto minmax(0,1fr);align-items:center}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line[data-gift-trait=collection]>span{grid-column:2;grid-row:1}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line[data-gift-trait=collection]>strong{grid-column:3;grid-row:1;text-align:right}
+#gift-inspector #inspector-body .gift-detail-rarity>.attr-line>strong{grid-column:1/-1;grid-row:2;font-size:12px}
+#gift-inspector .gift-detail-rarity .gift-rarity-rate{grid-column:1/-1;grid-row:3;justify-self:start;font-size:11px}
+#gift-inspector .gift-detail-rarity .gift-rarity-rate[data-rarity-tone=rare]{color:#ddc8ff;background:#9869ff25;border-color:#b48fff50}
+#gift-inspector .gift-detail-rarity .gift-rarity-rate[data-rarity-tone=exceptional]{color:#b9f5ff;background:#249acb30;border-color:#7fe0ff70}
+#gift-inspector #inspector-body>.gift-detail-no-traits>.gift-detail-rarity{display:none}
+#gift-inspector #inspector-body .gb-detail-price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#gift-inspector .gb-detail-price>div{display:grid;grid-template-columns:20px minmax(0,1fr);gap:5px 7px;padding:12px 10px;min-width:0;border:1px solid #88baf135;background:linear-gradient(145deg,#253d57,#182b43);border-radius:15px}
+#gift-inspector .gb-detail-price>div>svg{width:17px;height:17px;color:#92d6ff;grid-row:1}
+#gift-inspector .gb-detail-price>div>small{grid-column:2;font-size:11px;color:#adc5df}
+#gift-inspector .gb-detail-price>div>strong{grid-column:1/-1;font-size:clamp(15px,4.7vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#f3faff}
+#gift-inspector .gb-detail-smart{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;color:#bce6ff;border:1px solid #83baf44a;background:#223c59;min-height:43px;border-radius:20px}
+#gift-inspector .gb-detail-smart>svg{width:18px;height:18px}
+#gift-inspector #inspector-body .gb-detail-chart{background:linear-gradient(150deg,#20354e,#142438);border:1px solid #87b8ec30;padding:12px;border-radius:18px}
+#gift-inspector .gb-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#gift-inspector .gb-chart-heading>strong{display:flex;align-items:center;gap:6px;font-size:14px}
+#gift-inspector .gb-chart-heading svg{width:17px;height:17px;color:#94d7ff}
+#gift-inspector .gb-chart-heading select{min-width:0;max-width:48%;padding:7px 9px;border-radius:12px;background:#17283e;color:#dcecff;border:1px solid #91baf140;font-size:11px}
+#gift-inspector .gb-sale-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#gift-inspector .gb-sale-stats>div{min-width:0;display:grid;gap:4px;background:#10243b85;padding:8px 6px;border:1px solid #8db8e921;border-radius:10px}
+#gift-inspector .gb-sale-stats small{font-size:10px;color:#aac2df}
+#gift-inspector .gb-sale-stats strong{font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#gift-inspector .gb-sale-plot>svg{display:block;width:100%;height:auto;margin:7px 0}
+#gift-inspector .gb-sale-dates{display:flex;justify-content:space-between;gap:8px;color:#a8bdd6;font-size:10px}
+#gift-inspector .gb-sale-readout{display:grid;gap:3px;margin:10px 0 5px;padding:9px 11px;background:#95d1ff10;border-radius:11px}
+#gift-inspector .gb-sale-readout strong{font-size:16px;color:#b7e6ff;font-variant-numeric:tabular-nums}
+#gift-inspector .gb-sale-readout small,#gift-inspector .gb-sale-plot>small{font-size:11px;color:#acc2db}
+#gift-inspector .gb-sale-plot input[type=range]{width:100%;accent-color:#75cfff;margin:7px 0 10px}
+#gift-inspector .gb-sale-empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:20px 8px;color:#d3e6fa}
+#gift-inspector .gb-sale-empty svg{width:30px;height:30px;color:#9ed7ff}
+#gift-inspector .gb-sale-empty small{font-size:11px;color:#a9bfd9}
+#gift-inspector #inspector-actions[data-layout=market]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#gift-inspector #inspector-actions[data-layout=market]>button{min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;background:#263d58;border:1px solid #91baf135;color:#d7edff}
+#gift-inspector #inspector-actions[data-layout=market]>button.buy-button{grid-column:1/-1;min-height:46px;background:linear-gradient(110deg,#277fd0,#344bdc);font-size:16px;color:white}
+#gift-inspector #inspector-actions button>svg{width:17px;height:17px;flex:none}
+#gift-inspector #inspector-actions button.buy-button>svg{width:20px;height:20px}
+@media(max-width:360px){#gift-inspector #inspector-body .gift-detail-rarity>.attr-line{padding:7px 5px}#gift-inspector #inspector-actions[data-layout=market]>button{font-size:11px;gap:4px}}
+@media(prefers-reduced-motion:reduce){#gift-inspector #inspector-body .gift-detail-rarity>.attr-line::before{animation:none!important}}

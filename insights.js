@@ -96,45 +96,70 @@ function openShared(){
  if(g)giftDetails(g,storedGifts.includes(g));
  else byId('expired-link').hidden=false;
 }
-function plotSales(container,points){
+function giftSaleNano(value){
+ if(typeof value==='number'&&(!Number.isSafeInteger(value)||value<=0))return null;
+ if((typeof value!=='string'&&typeof value!=='number')||!/^\d+$/.test(String(value)))return null;
+ const n=BigInt(value);return n>0n?n:null;
+}
+function giftSalePoints(points,period='all',now=Date.now()){
+ const cutoff=period==='7d'?now-7*86400000:period==='30d'?now-30*86400000:-Infinity;
+ if(!Array.isArray(points))return [];
+ return points.flatMap(p=>{
+   if(!Array.isArray(p)||typeof p[0]!=='string')return [];
+   const time=Date.parse(p[0]),nano=giftSaleNano(p[1]);
+   return Number.isFinite(time)&&time>=cutoff&&time<=now&&nano!==null?[{time,nano}]:[];
+ }).sort((a,b)=>a.time-b.time);
+}
+function giftSaleStats(points){
+ if(!points.length)return null;
+ let low=points[0].nano,high=low;
+ for(const p of points){if(p.nano<low)low=p.nano;if(p.nano>high)high=p.nano;}
+ return {low,high,latest:points.at(-1).nano,count:points.length};
+}
+function giftDetailIcon(parent,name){
+ const glyph=document.createElement('i');glyph.setAttribute('data-lucide',name);glyph.setAttribute('aria-hidden','true');parent.prepend(glyph);
+}
+function plotSales(container,points,period='all'){
  container.replaceChildren();
- if(!points.length){adminNode(container,'p','No GemBay sales recorded yet.');return}
- const values=points.map(p=>p[1]);
- const times=points.map(p=>Date.parse(p[0]));
- const low=Math.min(...values),high=Math.max(...values);
- const range=times.at(-1)-times[0];
- const coords=points.map((p,i)=>[points.length===1?150:10+280*(range?(times[i]-times[0])/range:i/(points.length-1)),high===low?57:100-86*(p[1]-low)/(high-low)]);
+ const sales=giftSalePoints(points,period),stats=giftSaleStats(sales);
+ if(!stats){
+   const empty=adminNode(container,'div','');empty.className='gb-sale-empty';giftDetailIcon(empty,'chart-no-axes-combined');
+   adminNode(empty,'strong',period==='all'?'No GemBay sales recorded yet.':'No recorded sales in this period.');
+   adminNode(empty,'small','A chart appears when actual sales are available.');window.lucide?.createIcons?.();return;
+ }
+ const summary=adminNode(container,'div','');summary.className='gb-sale-stats';
+ for(const [label,value] of [['Latest sale',stats.latest],['Low',stats.low],['High',stats.high]])metric(summary,label,formatTon(value.toString()));
+ const first=sales[0].time,last=sales.at(-1).time,range=last-first;
+ const coords=sales.map((p,i)=>[sales.length===1?150:10+280*(range?(p.time-first)/range:i/(sales.length-1)),stats.high===stats.low?57:100-86*Number((p.nano-stats.low)*1000000n/(stats.high-stats.low))/1000000]);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 300 115');
- svg.setAttribute('role','img');
- svg.setAttribute('aria-label',points.length+' sales from '+formatTon(low)+' to '+formatTon(high));
+ svg.setAttribute('viewBox','0 0 300 115');svg.setAttribute('role','img');
+ svg.setAttribute('aria-label',stats.count+' recorded sales from '+formatTon(stats.low.toString())+' to '+formatTon(stats.high.toString()));
  function shape(tag,attrs){
   const el=document.createElementNS(svg.namespaceURI,tag);
   for(const k in attrs)el.setAttribute(k,attrs[k]);
   svg.append(el);return el;
  }
- for(const y of [14,57,100])shape('line',{x1:0,x2:300,y1:y,y2:y,stroke:'#234361','stroke-dasharray':'4 4'});
- if(points.length>1){
-  shape('polygon',{points:'10,110 '+coords.join(' ')+' 290,110',fill:'#13b9ff1c'});
-  shape('polyline',{points:coords.join(' '),fill:'none',stroke:'#48d9ff','stroke-linejoin':'round','stroke-width':2.5});
+ for(const y of [14,57,100])shape('line',{x1:0,x2:300,y1:y,y2:y,stroke:'#52779866','stroke-dasharray':'4 4'});
+ if(sales.length>1){
+  shape('polygon',{points:coords[0][0]+',110 '+coords.join(' ')+' '+coords.at(-1)[0]+',110',fill:'#53b7ff20'});
+  shape('polyline',{points:coords.join(' '),fill:'none',stroke:'#75cfff','stroke-linejoin':'round','stroke-width':2.5,'stroke-linecap':'round'});
  }
- coords.forEach(([cx,cy],i)=>shape('circle',{cx,cy,r:i===points.length-1?4:2,fill:'#8df4ff'}));
- const readout=adminNode(container,'p','');
- function show(i){readout.textContent=formatTon(values[i])+' · '+new Date(times[i]).toLocaleString()}
- show(values.length-1);
+ coords.forEach(([cx,cy],i)=>shape('circle',{cx,cy,r:i===sales.length-1?4:2,fill:'#a5e5ff'}));
  container.append(svg);
- if(values.length>1){
-  const slider=adminNode(container,'input','');
-  slider.type='range';slider.min=0;slider.max=values.length-1;slider.value=slider.max;
-  slider.setAttribute('aria-label','Select sale');
+ const dates=adminNode(container,'div','');dates.className='gb-sale-dates';
+ for(const time of [first,last])adminNode(dates,'span',new Date(time).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}));
+ const readout=adminNode(container,'div','');readout.className='gb-sale-readout';
+ const amount=adminNode(readout,'strong',''),when=adminNode(readout,'small','');
+ function show(i){amount.textContent=formatTon(sales[i].nano.toString());when.textContent=new Date(sales[i].time).toLocaleString()}
+ show(sales.length-1);
+ if(sales.length>1){
+  const slider=adminNode(container,'input','');slider.type='range';slider.min=0;slider.max=sales.length-1;slider.value=slider.max;
+  slider.setAttribute('aria-label','Select recorded sale');
   const highlight=shape('circle',{r:5,stroke:'#fff',fill:'#109cff'});
-  slider.oninput=()=>{
-   const i=Number(slider.value);
-   show(i);highlight.setAttribute('cx',coords[i][0]);highlight.setAttribute('cy',coords[i][1]);
-  };
+  slider.oninput=()=>{const i=Number(slider.value);show(i);highlight.setAttribute('cx',coords[i][0]);highlight.setAttribute('cy',coords[i][1]);slider.setAttribute('aria-valuetext',amount.textContent+' · '+when.textContent)};
   slider.oninput();
  }
- adminNode(container,'small',values.length+' latest sales · Low '+formatTon(low)+' · High '+formatTon(high));
+ adminNode(container,'small',stats.count+' recorded '+(stats.count===1?'sale':'sales')+' in selected period · up to 50 latest records');
 }
 async function giftDetails(g,own){
  if(!own){rememberRecentGift(g);renderDiscovery();}
@@ -149,23 +174,29 @@ async function giftDetails(g,own){
  const art=adminNode(hero,'div','');
  art.className='gift-art deposit-hero';
  giftArtwork(g,art);
+ hero.prepend(art);
+ const artCaption=adminNode(hero,'div','');artCaption.className='gb-detail-art-caption';
+ adminNode(artCaption,'strong',trait(g,'collection')||g.slug);
+ adminNode(artCaption,'small',own?'Your collectible':'GemBay collectible');
+ art.after(artCaption);
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
    adminNode(badge,'p',g.sellerBadge.sales+' completed sales · Reviewed by GemBay on '+new Date(g.sellerBadge.since).toLocaleDateString()+'. A badge does not guarantee a sale or transfer.');
  }
  const metrics=adminNode(body,'div','');
- metrics.className='metrics';
- metric(metrics,'Listed price',tonValue(g.price));
+ metrics.className='metrics gb-detail-price';
+ metric(metrics,g.offer?'Listed price':'Listing price',tonValue(g.price));
  metric(metrics,'Collection floor','…');
  const floor=metrics.lastChild.lastChild;
+ giftDetailIcon(metrics.firstChild,'tag');giftDetailIcon(metrics.lastChild,'layers');
  const rarityKeys={model:'rarity',backdrop:'backdropRarity',symbol:'symbolRarity'};
  const missingRarity=[];
  const validRarity=n=>Number.isInteger(n)&&n>=0&&n<=1000;
  const setRarity=(badge,n)=>{
    badge.hidden=!validRarity(n);
    badge.textContent=validRarity(n)?n/10+'%':'';
-   if(validRarity(n))badge.setAttribute('aria-label',n/10+' percent rarity');
+   if(validRarity(n)){badge.setAttribute('aria-label',n/10+' percent rarity');badge.dataset.rarityTone=n<=5?'exceptional':n<=20?'rare':'standard';}
  };
  for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
    const name=trait(g,key);
@@ -207,9 +238,9 @@ async function giftDetails(g,own){
    }
  }
  const smart=adminNode(body,'button','Smart Trading · Profit & statistics',()=>openStudio('smart',{id:g.id}));
- smart.className='category gb-wide';
+ smart.className='category gb-wide gb-detail-smart';giftDetailIcon(smart,'chart-no-axes-combined');
  const chart=adminNode(body,'div','Loading sales…');
- chart.className='sale-chart';
+ chart.className='sale-chart gb-detail-chart';chart.setAttribute('aria-live','polite');
  const actions=byId('inspector-actions');
  actions.replaceChildren();
  if(g.offer){
@@ -223,6 +254,13 @@ async function giftDetails(g,own){
  if(own) storageDetails(g,body,actions,dialog);
  addCollectionOfferPanel(g,own,body,dialog);
  actions.hidden=!actions.children.length;
+ actions.dataset.layout=!own&&g.offer?'market':'standard';
+ for(const button of actions.querySelectorAll('button')){
+   const name=button.textContent.trim();
+   const glyph=({'Share':'share-2','Price Alert':'bell','Offer':'hand-coins','Buy':'shopping-cart','Quick Sell':'zap','Edit Price':'pencil','Unlist':'x','Sell':'tag','Withdraw gift':'arrow-up-from-line','Cancel request':'x','Manage deal':'settings'})[name];
+   if(glyph&&!button.querySelector('svg,i[data-lucide],img'))giftDetailIcon(button,glyph);
+ }
+ window.lucide?.createIcons?.();
  if(!dialog.open)dialog.showModal();
  body.scrollTop=0;
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)art.querySelector('.play-gift')?.click();
@@ -231,19 +269,31 @@ async function giftDetails(g,own){
   if(seq!==priceRequest||!dialog.open)return;
   floor.textContent=tonValue(data.floor);
   chart.replaceChildren();
-  adminNode(chart,'strong','Price history');
-  const tabs=adminNode(chart,'div','');
-  tabs.className='chart-tabs gb-switch';
-  const plot=adminNode(chart,'div','');
+  const header=adminNode(chart,'div','');header.className='gb-chart-heading';
+  const title=adminNode(header,'strong','Price history');giftDetailIcon(title,'chart-no-axes-combined');
+  const range=adminNode(header,'select','');range.setAttribute('aria-label','Price history period');
+  for(const [value,label] of [['all','Latest sales'],['7d','Last 7 days'],['30d','Last 30 days']]){
+    const option=adminNode(range,'option',label);option.value=value;
+  }
+  const tabs=adminNode(chart,'div','');tabs.className='chart-tabs gb-switch';
+  const plot=adminNode(chart,'div','');plot.className='gb-sale-plot';
+  let selected='gift';
+  const refreshPlot=()=>plotSales(plot,data[selected],range.value);
+  range.onchange=refreshPlot;
   for(const key of ['gift','collection']){
    const button=adminNode(tabs,'button',key==='gift'?'This gift':'Collection',()=>{
-    for(const child of tabs.children)child.setAttribute('aria-pressed',String(child===button));
-    plotSales(plot,data[key]);
+    selected=key;for(const child of tabs.children)child.setAttribute('aria-pressed',String(child===button));
+    refreshPlot();
    });
   }
-  tabs.firstChild.click();
+  tabs.firstChild.setAttribute('aria-pressed','true');tabs.lastChild.setAttribute('aria-pressed','false');
+  refreshPlot();window.lucide?.createIcons?.();
  }catch(e){
-  floor.textContent='—';chart.textContent=e.message;
+  if(seq!==priceRequest||!dialog.open)return;
+  floor.textContent='—';chart.replaceChildren();
+  const error=adminNode(chart,'div','');error.className='gb-sale-empty';giftDetailIcon(error,'alert-circle');
+  adminNode(error,'strong','Price history unavailable');adminNode(error,'small',e.message);
+  window.lucide?.createIcons?.();
  }
 }
 
