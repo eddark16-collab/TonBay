@@ -9,3 +9,6 @@ No production backup or restore was performed in this change. The connected Supa
 5. Production incident: stop financial writes using approved admin controls, preserve ledger and dispatch evidence, reconcile all uncertain transfers with chain and custody records before resuming. Restore only following owner-approved recovery plan.
 
 A successful synthetic regression test is not evidence of a production backup.
+
+## Automated synthetic recovery drill
+Run `node --test db/test-recovery.cjs`. It uses the existing synthetic TON ledger, disables auto-payouts, exports a local PGlite archive and loads it into a separate in-memory database. It checks balances, pending payout state, uniqueness and anonymous permissions. It does not produce, access or restore a real Supabase backup and does not contact providers. PGlite archive format is not a Supabase restore format.
