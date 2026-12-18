@@ -226,9 +226,26 @@ function giftArtwork(g,art){
  img.onerror=()=>{index++;if(index<sources.length)img.src=sources[index];else{img.remove();art.prepend('🎁');}};
  art.replaceChildren(img);img.src=sources[0];
 }
+function sapphireModelRarity(value){
+ if(value==null||typeof value==='boolean'||(typeof value!=='number'&&typeof value!=='string')||String(value).trim()==='')return null;
+ const n=Number(value);
+ return Number.isFinite(n)&&n>0&&n<=1000?n/10:null;
+}
+function sapphireRarityBadge(g,card,art){
+ const percent=sapphireModelRarity(g.traits?.rarity);
+ if(percent===null||percent>2)return;
+ const badge=document.createElement('span');
+ badge.className='gb-sapphire-rarity';
+ badge.textContent=percent+'% model';
+ badge.title='Model rarity: '+percent+'%';
+ badge.setAttribute('aria-label',badge.title);
+ card.dataset.gbRarity=percent<=0.5?'exceptional':'rare';
+ art.append(badge);
+}
 function decorateGift(g,card){
  const art=card.querySelector('.gift-art'),t=g.traits||{};
  giftArtwork(g,art);
+ sapphireRarityBadge(g,card,art);
  const open=()=>giftDetails(g,false);
  art.onclick=e=>{if(!e.target.closest('button'))open()};
  const title=card.querySelector('.gift-name');
