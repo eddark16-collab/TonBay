@@ -1,0 +1,112 @@
+/* GemBay 3.0 – Sapphire Experience. Presentation only. Revert this layer to restore 2.0. */
+:root{
+ --bg:#101b2d;--panel:#192a40;--panel2:#20334b;--line:#354c65;--text:#f5f8ff;--muted:#a6bad3;
+ --gb-sapphire-surface:linear-gradient(150deg,#20334a,#162337 70%);
+ --gb-sapphire-border:#91baf12b;--gb-sapphire-shadow:0 5px 14px #040d1b38,inset 0 1px #e7f5ff0c;
+ --gb-sapphire-cta:linear-gradient(110deg,#277fd0,#344bdc);
+}
+html,body{background-color:var(--bg)}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+body>.topbar{background:linear-gradient(180deg,#101b2df5,#101b2dc4,transparent)}
+main>.page :is(.page-title,.storage-heading h1,.admin-section-label,.settings-heading h1){letter-spacing:-.45px;font-weight:700}
+main>.page :is(.subtitle,.status,.notice){line-height:1.48}
+main>.page :is(.panel,.action-card,.profile-stat,.profile-shortcut,.profile-club-row>button,#invite-info,#portfolio):not([hidden]){
+ border-color:var(--gb-sapphire-border);box-shadow:var(--gb-sapphire-shadow)
+}
+#market .market-search-row,#storage .storage-search-row{margin-block:10px}
+#market .market-search-row .search,#storage .storage-search-row input{letter-spacing:0;font-size:14px}
+#market .market-filter-rail .filter-picker-trigger{border-color:#8ab7e32f}
+#market #market-promos{border-radius:20px}
+#market .promo-slide{border-color:#b7d8ff35}
+#market .market-grid,#sell .market-grid,#stored-grid:not(.storage-list){gap:10px}
+:is(#market,#sell,#storage) .market-grid .gift-card{
+ background:var(--gb-sapphire-surface);border:1px solid var(--gb-sapphire-border);border-radius:19px;
+ padding:8px;box-shadow:var(--gb-sapphire-shadow);min-width:0
+}
+:is(#market,#sell) .market-grid .gift-card>.gift-art,#stored-grid:not(.storage-list) .gift-card>.gift-art{
+ height:auto;aspect-ratio:1;width:100%;border-radius:14px;position:relative;
+}
+:is(#market,#sell,#storage) .gift-card .gift-name{font-size:clamp(12px,3.5vw,15px);font-weight:700;line-height:1.25;min-width:0}
+:is(#market,#sell,#storage) .gift-card .gift-name button{font-weight:700;min-width:0}
+:is(#market,#sell,#storage) .gift-card .serial{color:#b5c6db;font-size:11px}
+#market .gift-card .traits{font-size:11px;line-height:1.4;color:#afc2d8}
+#market .gift-card .traits strong{color:#91d9ff;font-weight:650}
+#market .gift-card .gift-price{font-weight:720;color:#f7fbff;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.8vw,16px)}
+:is(#market,#sell,#storage) .gift-card .buy-button:not(:disabled):not([aria-disabled=true]){
+ background:var(--gb-sapphire-cta);border:1px solid #9bcfff6b;border-radius:14px;color:#fff;min-height:37px;
+ box-shadow:inset 0 1px #ffffff20,0 3px 9px #1250c533
+}
+#market .gift-card .listing-actions .make-offer{border-color:#84b8ef36;border-radius:12px;color:#c3e6ff;background:#253c57}
+#market .gift-card .heart{border-radius:12px}
+#market .gift-card .heart[aria-pressed=true]{color:#ff94b5;background:#4b294e}
+.gb-sapphire-rarity{position:absolute;z-index:2;pointer-events:none;left:6px;bottom:6px;
+ max-width:calc(100% - 12px);padding:4px 7px;border-radius:9px;background:#131b36dd;color:#dbcdff;
+ border:1px solid #c2a5ff69;font-size:10px;line-height:1.2;font-weight:700;white-space:nowrap;
+ font-variant-numeric:tabular-nums;box-shadow:0 2px 8px #080d2255}
+[data-gb-rarity=exceptional] .gb-sapphire-rarity{color:#b0f0ff;border-color:#8fddff80;background:#0b3654df}
+:is(#market,#sell,#storage) .gift-card[data-gb-rarity=rare]{border-color:#ae8eff55}
+:is(#market,#sell,#storage) .gift-card[data-gb-rarity=exceptional]{border-color:#5cc9ff75}
+#stored-grid.storage-list .gb-sapphire-rarity{display:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :is(#market,#sell,#storage) .gift-card:hover{transform:translateY(-2px);border-color:#7ccaff7a}
+}
+body .bottom-tabs{background:linear-gradient(160deg,#20334aee,#101d30f5);border-color:#8fc3f54a;box-shadow:0 8px 26px #020915a0,inset 0 1px #e4f5ff14;backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%)}
+body .bottom-tabs .liquid-nav-lens{background:linear-gradient(135deg,#367fca75,#3855d16b);border-color:#97d9ff70;box-shadow:inset 0 1px #d4edff40,0 3px 12px #0a275a55}
+body .bottom-tabs .tab.active{color:#fff}
+body .bottom-tabs .tab.active svg{filter:drop-shadow(0 0 5px #73c6ff6b)}
+#profile.active .profile-stat{background:linear-gradient(150deg,#28435cbb,#182c43df);border-color:#a1c9f136}
+#profile.active .profile-stat-icon{background:linear-gradient(150deg,#3e8bce55,#254a6f66);border-radius:11px;color:#b5e7ff}
+#profile.active .profile-avatar-aura{padding:3px;background:conic-gradient(from 35deg,transparent,var(--tier-color),transparent 56%,var(--tier-color),transparent)}
+#profile.active .profile-avatar-aura .profile-avatar{border:2px solid #13233a}
+#profile.active>.gb-actions{background:var(--gb-sapphire-surface);border-color:var(--gb-sapphire-border)}
+#profile.active>.gb-actions button svg{color:#91d1ff;filter:drop-shadow(0 2px 4px #0f2448)}
+#profile.active>.gb-actions button:nth-child(3n+2) svg{color:#c2a7ff}
+#profile.active>.gb-actions button:nth-child(3n) svg{color:#81e4c9}
+#profile #gb-sapphire-tier[hidden]{display:none!important}
+#profile #gb-sapphire-tier:not([hidden]){display:grid;gap:5px;width:100%;margin:4px 0 8px;padding:7px 10px;
+ border:1px solid color-mix(in srgb,var(--tier-color) 42%,#294058);border-radius:12px;
+ background:linear-gradient(140deg,#1b2c41df,#142438eb);color:#eaf4ff;text-align:left}
+#profile .gb-sapphire-tier-copy{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:11px}
+#profile .gb-sapphire-tier-copy strong{color:var(--tier-color);font-weight:700}
+#profile .gb-sapphire-tier-copy small{font-size:10px;color:#c4d6ea}
+#gb-sapphire-tier-progress{display:block;width:100%;height:5px;appearance:none;border:0;border-radius:10px;overflow:hidden;background:#0a192b}
+#gb-sapphire-tier-progress::-webkit-progress-bar{background:#0a192b}
+#gb-sapphire-tier-progress::-webkit-progress-value{background:linear-gradient(90deg,#63abf5,var(--tier-color));border-radius:10px}
+#gb-sapphire-tier-progress::-moz-progress-bar{background:var(--tier-color);border-radius:10px}
+#tier-dialog .tier-card,#tier-dialog #tier-levels>div{border-color:#99c8f42e}
+#deposit-modal #ton-sheet .gem-banner{border:1px solid #caeaff45;box-shadow:0 8px 24px #061c5650}
+#deposit-modal #ton-sheet .gem-caption #wallet-total{font-weight:760;letter-spacing:-.65px;font-variant-numeric:tabular-nums}
+#ton-sheet .gb-history-card{box-shadow:var(--gb-sapphire-shadow)}
+#ton-sheet .gb-history-card .gb-history-amount{font-size:15px}
+:is(#market,#storage) :is(.market-empty,.storage-empty){background:radial-gradient(ellipse at 50% 0%,#244d796b,transparent 68%),var(--gb-sapphire-surface);border:1px solid var(--gb-sapphire-border);border-radius:22px;box-shadow:var(--gb-sapphire-shadow);margin-top:7px}
+#market .market-empty{padding:20px 15px;display:grid;justify-items:center;gap:7px}
+#market .market-empty span{margin:0 0 6px}
+#market .market-empty button{min-height:40px;padding:8px 18px;border:1px solid #8fc9ff5c;border-radius:24px;background:var(--gb-sapphire-cta);color:#fff}
+.gb-sapphire-empty-art{width:82px;height:82px;object-fit:contain;border-radius:50%;box-shadow:0 0 22px #4498ff46;margin-bottom:2px}
+#storage .storage-empty{padding:21px 12px}
+#storage .storage-empty .pepe-glow-group{max-width:100%}
+:is(main>.page,dialog.gem-sheet,#ton-sheet) [data-gb-message=empty]{background:radial-gradient(ellipse at 0% 50%,#775bd222,transparent 66%),var(--gb-sapphire-surface);border-color:#a58de53a}
+:is(main>.page,dialog.gem-sheet,#ton-sheet) [data-gb-message=loading]{border-color:#78bbff44}
+.tb-loading-card{background:var(--gb-sapphire-surface);border-color:var(--gb-sapphire-border);border-radius:19px;padding:8px}
+.tb-loading-card :is(span,b,i){background:linear-gradient(105deg,#24384e 22%,#3d5774 48%,#24384e 72%);background-size:220% 100%}
+.tb-loading-card span{border-radius:14px}
+.tb-loading-card i{width:100%;height:34px;border-radius:13px}
+#tonbay-success{background:linear-gradient(135deg,#183b43,#172b3b);border-color:#76e4c275}
+#tonbay-success .tb-success-mark{color:#9af2d5;background:#2ac99b29;box-shadow:0 0 15px #45e6af45}
+@media(prefers-reduced-motion:no-preference){
+ main>.page.active{animation:gbSapphirePageIn .24s cubic-bezier(.2,.75,.25,1)}
+ .gb-sapphire-empty-art{animation:gbSapphireFloat 3.4s ease-in-out infinite}
+ .gb-sapphire-rarity{animation:gbSapphireBadgeIn .3s ease-out both}
+ #profile.active .profile-avatar-aura .profile-avatar{animation:tierNeonBreath 5s ease-in-out infinite}
+ body .bottom-tabs .tab.active svg{animation:gbSapphireNavIn .25s ease-out}
+ @keyframes gbSapphirePageIn{from{opacity:.86}to{opacity:1}}
+ @keyframes gbSapphireFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+ @keyframes gbSapphireBadgeIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+ @keyframes gbSapphireNavIn{from{opacity:.75;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+}
+@media(max-width:360px){:is(#market,#sell,#storage) .market-grid .gift-card{padding:6px;border-radius:16px}#market .gift-card .gift-bottom{gap:4px}#market .gift-card .buy-button{padding-inline:6px}.gb-sapphire-rarity{font-size:9px;padding:3px 5px}}
+@media(prefers-reduced-motion:reduce){
+ .gb-sapphire-empty-art,.gb-sapphire-rarity,main>.page.active,body .bottom-tabs .tab.active svg,#profile.active .profile-avatar-aura .profile-avatar{animation:none!important}
+}
+
+#market .gb-sapphire-floor{display:table;margin-top:5px;padding:3px 7px;background:#1a635744;color:#a1ead4;border:1px solid #6ed4b141;border-radius:8px;font-size:10px;font-weight:650}

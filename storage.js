@@ -458,6 +458,7 @@ function storageCard(grid,g) {
   const art=adminNode(card,'div','');
   art.className='gift-art';
   giftArtwork(g,art);
+  if(typeof sapphireRarityBadge==='function')sapphireRarityBadge(g,card,art);
   art.onclick=e=>{if(!e.target.closest('button')) open()};
   const title=adminNode(card,'div','');
   title.className='gift-name';

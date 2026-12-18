@@ -226,9 +226,39 @@ function giftArtwork(g,art){
  img.onerror=()=>{index++;if(index<sources.length)img.src=sources[index];else{img.remove();art.prepend('🎁');}};
  art.replaceChildren(img);img.src=sources[0];
 }
+function sapphireModelRarity(value){
+ if(value==null||typeof value==='boolean'||(typeof value!=='number'&&typeof value!=='string')||String(value).trim()==='')return null;
+ const n=Number(value);
+ return Number.isFinite(n)&&n>0&&n<=1000?n/10:null;
+}
+function sapphireRarityBadge(g,card,art){
+ const percent=sapphireModelRarity(g.traits?.rarity);
+ if(percent===null||percent>2)return;
+ const badge=document.createElement('span');
+ badge.className='gb-sapphire-rarity';
+ badge.textContent=percent+'% model';
+ badge.title='Model rarity: '+percent+'%';
+ badge.setAttribute('aria-label',badge.title);
+ card.dataset.gbRarity=percent<=0.5?'exceptional':'rare';
+ art.append(badge);
+}
+function sapphireLowestVisible(g,list,key){
+ const nano=value=>{
+   if(typeof value==='number'&&(!Number.isSafeInteger(value)||value<=0))return null;
+   if((typeof value!=='string'&&typeof value!=='number')||!/^\d+$/.test(String(value)))return null;
+   const n=BigInt(value);return n>0n?n:null;
+ };
+ const current=nano(g.price),group=key(g);
+ if(current===null||!group||!g.offer)return false;
+ const peers=list.filter(x=>x.offer&&key(x)===group);
+ if(!peers.some(x=>x.id===g.id)||new Set(peers.map(x=>x.id)).size<2)return false;
+ const prices=peers.map(x=>nano(x.price));
+ return prices.every(p=>p!==null&&p>=current);
+}
 function decorateGift(g,card){
  const art=card.querySelector('.gift-art'),t=g.traits||{};
  giftArtwork(g,art);
+ sapphireRarityBadge(g,card,art);
  const open=()=>giftDetails(g,false);
  art.onclick=e=>{if(!e.target.closest('button'))open()};
  const title=card.querySelector('.gift-name');
@@ -262,6 +292,7 @@ function decorateGift(g,card){
  note.className='traits';
  note.textContent=details.join(' · ');
  if(prices.length)adminNode(note,'strong','Floor '+formatTon(Math.min(...prices)));
+ if(sapphireLowestVisible(g,offers,collectionKey))adminNode(note,'span','Lowest visible price').className='gb-sapphire-floor';
  card.querySelector('.gift-name').after(note);
 }
 function dispatchAlerts(){giftRequest({action:'flush'}).catch(()=>{})}
