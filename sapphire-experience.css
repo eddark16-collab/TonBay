@@ -208,3 +208,50 @@ body .bottom-tabs .tab.active svg{filter:drop-shadow(0 0 5px #73c6ff6b)}
 :is(#storage,#market,#sell) .gift-card .traits{font-size:11px;line-height:1.3}
 :is(.gem-sheet,#ton-sheet) :is(.gb-note,.source-note,.gem-gift-note p){line-height:1.4}
 @media(prefers-reduced-motion:reduce){#storage .gb-storage-collection>summary>svg{transition:none}}
+
+/* Storage Simple: one value row, primary action, search, and collectible grid. */
+#storage #gb-storage-summary{margin:3px 0 7px;padding:9px 11px;border-radius:13px;background:#192b40;border-color:#91baf124;box-shadow:none}
+#storage #gb-storage-value{font-size:20px}
+#storage .gb-storage-value-row>div{gap:2px}
+#storage .gb-storage-estimate-more>summary{min-height:22px;font-size:11px}
+#storage .gb-storage-estimate-more>p{margin:7px 0 4px;font-size:11px}
+#storage .gb-storage-counts{margin:5px 0 6px}
+#storage .gb-storage-simple-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin:0 0 8px;align-items:start}
+#storage .gb-storage-simple-actions #add-gift{display:flex;gap:7px;align-items:center;justify-content:center;background:linear-gradient(110deg,#277fd0,#344bdc);color:#fff;border:1px solid #9bcfff50;border-radius:13px;min-height:40px;font-weight:650;font-size:14px}
+#storage .gb-storage-simple-actions #add-gift svg{width:18px;height:18px}
+#storage .gb-storage-actions-menu{min-width:0}
+#storage .gb-storage-actions-menu>summary{display:flex;gap:7px;align-items:center;justify-content:center;list-style:none;cursor:pointer;min-height:40px;padding:0 7px;border-radius:13px;border:1px solid #91baf133;background:#1d3047;font-size:13px;color:#dcecff}
+#storage .gb-storage-actions-menu>summary::-webkit-details-marker{display:none}
+#storage .gb-storage-actions-menu>summary svg{width:16px;height:16px;flex:none;color:#a9d6ff}
+#storage .gb-storage-actions-menu[open]>summary svg:last-child{transform:rotate(180deg)}
+#storage .gb-storage-simple-actions:has(.gb-storage-actions-menu[open]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#storage .gb-storage-actions-menu[open]{grid-column:1/-1}
+#storage .gb-storage-actions-menu[open]>summary{justify-content:space-between}
+#storage .gb-storage-actions-menu .storage-actions{grid-template-columns:repeat(4,minmax(0,1fr));margin:5px 0 0;padding:3px;box-shadow:none}
+#storage .gb-storage-actions-menu .storage-actions button{min-width:0;min-height:44px;padding:5px 0;font-size:11px;gap:4px}
+#storage #storage-tools .storage-search-row{gap:7px;margin:0}
+#storage #storage-tools #storage-filter{display:grid;place-items:center;flex:0 0 40px;width:40px;height:38px;padding:0;border-radius:12px}
+#storage #storage-tools #storage-filter[aria-expanded=true],#storage #storage-tools #storage-filter.filtered{border-color:#83caff;background:#294d73;color:#c8e9ff}
+#storage #storage-more-filters:not([hidden]){display:grid;gap:9px;margin:7px 0;padding:10px;border:1px solid #91baf12b;border-radius:13px;background:#17283d}
+#storage #storage-more-filters[hidden]{display:none!important}
+#storage .gb-storage-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#storage .gb-storage-filter-grid label{display:grid;gap:4px;color:#abc3df;font-size:11px;min-width:0}
+#storage #storage-tools .gb-storage-filter-grid select{width:100%;min-width:0;height:36px;border-radius:10px;font-size:12px}
+#storage .gb-storage-view-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#storage #storage-tools .gb-storage-view-options :is(button,.storage-sort){display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;min-height:36px;height:36px;padding:2px;border-radius:10px;font-size:11px}
+#storage #storage-tools .gb-storage-view-options svg{width:14px;height:14px;flex:none}
+#storage #storage-tools .gb-storage-view-options #storage-layout{border-radius:10px}
+#storage #storage-tools .gb-storage-view-options #storage-group-toggle{flex:auto}
+#storage #stored-grid:not(.gb-storage-grouped):not(.storage-list){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#storage #stored-grid .gift-card{background:#1b2b40;border:1px solid #91baf12b;border-radius:14px;padding:7px;box-shadow:none}
+#storage #stored-grid .gift-card>.gift-art{border-radius:10px}
+#storage #stored-grid .gift-name{margin:5px 2px}
+#storage #stored-grid .gift-name button{font-size:13px}
+#storage #stored-grid .serial{font-size:11px;margin-top:1px}
+#storage #stored-grid .gift-bottom{gap:5px}
+#storage #stored-grid .gift-bottom button{min-height:34px;padding-block:5px;font-size:12px}
+#storage #stored-grid .gift-bottom .storage-more{width:33px;min-width:33px;padding:0;font-size:18px;border-radius:10px;background:#253b52}
+#storage #stored-grid .gift-bottom .buy-button{border-radius:10px}
+#storage #stored-grid .gb-sapphire-rarity{font-size:9px;bottom:4px;left:4px}
+#storage #stored-grid.storage-list .gift-card>.gift-art{width:58px;height:58px;aspect-ratio:1}
+@media(max-width:360px){#storage .gb-storage-view-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

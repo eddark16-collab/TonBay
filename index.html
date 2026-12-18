@@ -826,40 +826,44 @@ window.gemBayRevealed = new Promise(resolve => {
           <button id="storage-unlisted" aria-pressed="true" onclick="storageListing(false)">Unlisted <span id="storage-count">0</span></button>
           <button id="storage-listed" aria-pressed="false" onclick="storageListing(true)">Listed <span id="storage-listed-count">0</span></button>
         </div>
-        <div class="storage-actions gb-actions" role="group" aria-label="Gift actions">
-          <button id="add-gift" aria-controls="gift-help" aria-haspopup="dialog" aria-expanded="false" onclick="toggleGiftHelp(true)"><i data-lucide="circle-plus"></i>Add</button>
-          <button onclick="pickStoredGift('withdraw')" aria-haspopup="dialog"><i data-lucide="arrow-up-from-line"></i>Withdraw</button>
+        <section id="gb-storage-summary" class="gb-storage-summary" hidden aria-label="Collection estimate"><div class="gb-storage-value-row"><div><small>Estimated value</small><strong id="gb-storage-value">—</strong></div><small id="gb-storage-priced"></small></div><details class="gb-compact-more gb-storage-estimate-more"><summary>Details</summary><div class="gb-storage-counts"><span><b id="gb-storage-total">0</b> Gifts</span><span><b id="gb-storage-listed">0</b> Listed</span><span><b id="gb-storage-available">0</b> Available</span></div><p>Based on the lowest currently loaded GemBay listing for each collection, including your listings. Unpriced gifts are excluded. Not a guaranteed sale price or wallet balance.</p></details></section>
+        <div class="gb-storage-simple-actions">
+          <button id="add-gift" aria-controls="gift-help" aria-haspopup="dialog" aria-expanded="false" onclick="toggleGiftHelp(true)"><i data-lucide="circle-plus"></i>Add gift</button>
+          <details id="storage-actions-menu" class="gb-storage-actions-menu"><summary><i data-lucide="ellipsis"></i> More <i data-lucide="chevron-down"></i></summary>
+            <div class="storage-actions gb-actions" role="group" aria-label="Gift actions"><button onclick="pickStoredGift('withdraw')" aria-haspopup="dialog"><i data-lucide="arrow-up-from-line"></i>Withdraw</button>
           <button onclick="pickStoredGift('share')" aria-haspopup="dialog"><i data-lucide="send"></i>Share</button>
           <button onclick="pickStoredGift('sell')" aria-haspopup="dialog"><i data-lucide="tag"></i>Sell</button>
-          <button onclick="openClub('deals')" aria-haspopup="dialog"><i data-lucide="arrow-left-right"></i>Swap</button>
+          <button onclick="byId('storage-actions-menu').open=false;openClub('deals')" aria-haspopup="dialog"><i data-lucide="arrow-left-right"></i>Swap</button>
         </div>
-        <section id="gb-storage-summary" class="gb-storage-summary" hidden aria-label="Collection estimate"><div class="gb-storage-value-row"><div><small>Estimated value</small><strong id="gb-storage-value">—</strong></div><small id="gb-storage-priced"></small></div><div class="gb-storage-counts"><span><b id="gb-storage-total">0</b> Gifts</span><span><b id="gb-storage-listed">0</b> Listed</span><span><b id="gb-storage-available">0</b> Available</span></div><details class="gb-compact-more"><summary>About this estimate</summary><p>Based on the lowest currently loaded GemBay listing for each collection, including your listings. Unpriced gifts are excluded. Not a guaranteed sale price or wallet balance.</p></details></section>
+          </details>
+        </div>
         <div id="storage-tools">
           <div class="storage-search-row">
-            <label><i data-lucide="search"></i><input type="search" id="storage-search" aria-label="Search gifts by name, number or model" placeholder="Quick find" oninput="scheduleStorageSearch()"></label>
-            <button type="button" id="storage-group-toggle" aria-label="Group gifts by collection" aria-pressed="true" onclick="toggleStorageGrouping()" title="Group by collection"><i data-lucide="layers"></i></button>
-            <button id="storage-layout" aria-label="List view" aria-pressed="false" onclick="toggleStorageLayout()"><i data-lucide="list"></i><i data-lucide="layout-grid"></i></button>
+            <label><i data-lucide="search"></i><input type="search" id="storage-search" aria-label="Search gifts by name, number or model" placeholder="Search gifts" oninput="scheduleStorageSearch()"></label>
+            <button type="button" id="storage-filter" aria-controls="storage-more-filters" aria-expanded="false" aria-label="Filters and display options" onclick="toggleStorageFilters()"><i data-lucide="sliders-horizontal"></i></button>
           </div>
-          <div class="storage-filters">
-            <button id="storage-filter" aria-controls="storage-more-filters" aria-expanded="false" aria-label="More filters" onclick="toggleStorageFilters()"><i data-lucide="funnel"></i></button>
-            <label class="storage-sort" title="Sort gifts">
-              <i data-lucide="arrow-up-down"></i>
+          <div id="storage-more-filters" hidden>
+            <div class="gb-storage-filter-grid">
+              <label>Collection<select id="storage-collection" aria-label="Collection" onchange="storageTraits();renderStorage()"><option value="">Collection</option></select></label>
+              <label>Model<select id="storage-model" aria-label="Model" onchange="renderStorage()"><option value="">Model</option></select></label>
+              <label>Status<select id="storage-state" aria-label="Gift status" onchange="renderStorage()">
+              <option value="">Status</option><option value="stored">Available</option><option value="locked">Locked</option>
+              <option value="pending">Withdrawing</option><option value="deal">Reserved</option>
+            </select></label>
+              <label>Backdrop<select id="storage-backdrop" aria-label="Backdrop" onchange="renderStorage()"><option value="">Backdrop</option></select></label>
+            </div>
+            <div class="gb-storage-view-options">
+              <label class="storage-sort" title="Sort gifts">
+              <i data-lucide="arrow-up-down"></i> Sort
               <select id="storage-sort" aria-label="Sort stored gifts" onchange="renderStorage()">
                 <option value="">Default order</option><option value="name">Name · A–Z</option>
                 <option value="number">Number · Low first</option><option value="price">Price · High first</option>
               </select>
             </label>
-            <span class="storage-divider" aria-hidden="true"></span>
-            <select id="storage-collection" aria-label="Collection" onchange="storageTraits();renderStorage()"><option value="">Collection</option></select>
-            <select id="storage-model" aria-label="Model" onchange="renderStorage()"><option value="">Model</option></select>
-          </div>
-          <div id="storage-more-filters" hidden>
-            <select id="storage-state" aria-label="Gift status" onchange="renderStorage()">
-              <option value="">Status</option><option value="stored">Available</option><option value="locked">Locked</option>
-              <option value="pending">Withdrawing</option><option value="deal">Reserved</option>
-            </select>
-            <select id="storage-backdrop" aria-label="Backdrop" onchange="renderStorage()"><option value="">Backdrop</option></select>
-            <button onclick="clearStorageFilters()">Reset</button>
+              <button type="button" id="storage-group-toggle" aria-label="Group gifts by collection" aria-pressed="false" onclick="toggleStorageGrouping()" title="Group by collection"><i data-lucide="layers"></i> Group</button>
+              <button id="storage-layout" aria-label="List view" aria-pressed="false" onclick="toggleStorageLayout()"><i data-lucide="list"></i><i data-lucide="layout-grid"></i> View</button>
+              <button type="button" onclick="clearStorageFilters()">Reset</button>
+            </div>
           </div>
         </div>
         <div class="market-grid" id="stored-grid"></div>
@@ -1121,7 +1125,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <script src="/admin.js?v=10v4init"></script><script src="/support-inbox.js?v=5count"></script>
   <script src="/insights.js?v=26compact"></script>
   <script src="/exchange.js?v=20sapphire"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=9compact"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=10simple"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
 const gifts = [];
@@ -2565,5 +2569,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script><link rel="stylesheet" href="/sapphire-experience.css?v=3compact"><script src="/sapphire-experience.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script><link rel="stylesheet" href="/sapphire-experience.css?v=4simple"><script src="/sapphire-experience.js?v=1"></script></body>
 </html>
