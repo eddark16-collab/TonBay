@@ -290,10 +290,72 @@ function storageEmpty(parent,heading,copy,label,action){
   return button;
 }
 
+function storageCollectionGroups(items,key){
+ const groups=new Map();
+ for(const gift of items){const name=key(gift)||'Other gifts';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(gift);}
+ return [...groups];
+}
+function storageVisibleEstimate(holdings,market,key,state){
+ const floors=new Map();
+ for(const gift of [...holdings,...market]){
+  if(!gift.offer||gift.delivery!=='stored')continue;
+  const raw=gift.price;
+  if((typeof raw!=='string'&&typeof raw!=='number')||typeof raw==='number'&&!Number.isSafeInteger(raw)||!/^\d+$/.test(String(raw)))continue;
+  const n=BigInt(raw),name=key(gift);if(n<=0n||!name)continue;
+  if(!floors.has(name)||floors.get(name)>n)floors.set(name,n);
+ }
+ let total=0n,priced=0,listed=0,available=0;
+ for(const gift of holdings){
+  const value=floors.get(key(gift));
+  if(value!==undefined){total+=value;priced++;}
+  const status=state(gift);if(status==='listed')listed++;if(status==='stored')available++;
+ }
+ return {total,priced,listed,available,count:holdings.length};
+}
+let storageGrouped=true;
+const storageOpenCollections=new Map();
+function renderStorageSummary(){
+ const panel=byId('gb-storage-summary');
+ if(!panel)return;
+ panel.hidden=!marketReady||!storedGifts.length;
+ if(panel.hidden)return;
+ const result=storageVisibleEstimate(storedGifts,offers,g=>trait(g,'collection'),giftState);
+ byId('gb-storage-value').textContent=result.priced?formatTon(result.total.toString()):'—';
+ byId('gb-storage-priced').textContent=result.priced+' / '+result.count+' valued';
+ byId('gb-storage-total').textContent=String(result.count);
+ byId('gb-storage-listed').textContent=String(result.listed);
+ byId('gb-storage-available').textContent=String(result.available);
+}
+function drawStorageCollections(grid,items,searching){
+ const groups=storageCollectionGroups(items,g=>trait(g,'collection'));
+ groups.forEach(([name,gifts],index)=>{
+   const key=(listedOnly?'listed:':'unlisted:')+name;
+   const section=adminNode(grid,'details','');section.className='gb-storage-collection';
+   section.dataset.collectionKey=key;
+   section.open=searching|| (storageOpenCollections.get(key)??(index===0));
+   const summary=adminNode(section,'summary','');
+   const glyph=adminNode(summary,'span','');glyph.className='gb-storage-collection-icon';
+   adminNode(glyph,'i','').setAttribute('data-lucide','layers');
+   adminNode(summary,'strong',name);adminNode(summary,'small',String(gifts.length),'');
+   adminNode(summary,'i','').setAttribute('data-lucide','chevron-down');
+   const cards=adminNode(section,'div','');cards.className='gb-storage-collection-grid';
+   for(const gift of gifts)storageCard(cards,gift);
+ });
+ window.lucide?.createIcons?.();
+}
+function toggleStorageGrouping(){
+ storageGrouped=!storageGrouped;
+ renderStorage();
+}
 function renderStorage() {
   clearTimeout(storageTimer);
   if(typeof storageSearchTimer!=='undefined')clearTimeout(storageSearchTimer);
   const grid=byId('stored-grid');
+  for(const section of grid.querySelectorAll('details[data-collection-key]'))storageOpenCollections.set(section.dataset.collectionKey,section.open);
+  renderStorageSummary();
+  const groupControl=byId('storage-group-toggle');
+  if(groupControl){groupControl.setAttribute('aria-pressed',String(storageGrouped));groupControl.hidden=!storedGifts.length;}
+  grid.classList.toggle('gb-storage-grouped',storageGrouped);
   const normalize=s=>s.toLowerCase().replace(/[\s#-]/g,'');
   const query=normalize(byId('storage-search').value);
   const status=byId('storage-state').value, sort=byId('storage-sort').value;
@@ -386,7 +448,8 @@ function renderStorage() {
     else storageEmpty(grid,'All gifts are listed','Manage your listings or add another gift.','View listed',()=>storageListing(true));
     return;
   }
-  for(const g of items) storageCard(grid,g);
+  if(storageGrouped)drawStorageCollections(grid,items,!!query||!!status||filters.some(([,value])=>!!value));
+  else for(const g of items) storageCard(grid,g);
   const locked=items.filter(g=>giftState(g)==='locked');
   if(locked.length){
     const tick=()=>{

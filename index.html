@@ -833,9 +833,11 @@ window.gemBayRevealed = new Promise(resolve => {
           <button onclick="pickStoredGift('sell')" aria-haspopup="dialog"><i data-lucide="tag"></i>Sell</button>
           <button onclick="openClub('deals')" aria-haspopup="dialog"><i data-lucide="arrow-left-right"></i>Swap</button>
         </div>
+        <section id="gb-storage-summary" class="gb-storage-summary" hidden aria-label="Collection estimate"><div class="gb-storage-value-row"><div><small>Estimated value</small><strong id="gb-storage-value">—</strong></div><small id="gb-storage-priced"></small></div><div class="gb-storage-counts"><span><b id="gb-storage-total">0</b> Gifts</span><span><b id="gb-storage-listed">0</b> Listed</span><span><b id="gb-storage-available">0</b> Available</span></div><details class="gb-compact-more"><summary>About this estimate</summary><p>Based on the lowest currently loaded GemBay listing for each collection, including your listings. Unpriced gifts are excluded. Not a guaranteed sale price or wallet balance.</p></details></section>
         <div id="storage-tools">
           <div class="storage-search-row">
             <label><i data-lucide="search"></i><input type="search" id="storage-search" aria-label="Search gifts by name, number or model" placeholder="Quick find" oninput="scheduleStorageSearch()"></label>
+            <button type="button" id="storage-group-toggle" aria-label="Group gifts by collection" aria-pressed="true" onclick="toggleStorageGrouping()" title="Group by collection"><i data-lucide="layers"></i></button>
             <button id="storage-layout" aria-label="List view" aria-pressed="false" onclick="toggleStorageLayout()"><i data-lucide="list"></i><i data-lucide="layout-grid"></i></button>
           </div>
           <div class="storage-filters">
@@ -892,16 +894,16 @@ window.gemBayRevealed = new Promise(resolve => {
           <button aria-pressed="false" aria-controls="source-blockchain" onclick="giftSource('blockchain')"><i data-lucide="link"></i>Blockchain</button>
         </div>
         <div id="source-telegram" class="deposit-steps">
-          <div><i data-lucide="send"></i><div><strong>Check the recipient</strong><p>Open <b>@Gembaybot</b> on Telegram.</p></div></div>
-          <div><i data-lucide="gift"></i><div><strong>Transfer a unique gift</strong><p>Tap Transfer on your gift. Choose @Gembaybot and keep your name visible.</p></div></div>
-          <div><i data-lucide="circle-check"></i><div><strong>Find it in Unlisted</strong><p>Return to Storage. Your gift appears once GemBay verifies the transfer.</p></div></div>
+          <div><i data-lucide="send"></i><div><strong>Check recipient</strong><p>Open <b>@Gembaybot</b> on Telegram.</p></div></div>
+          <div><i data-lucide="gift"></i><div><strong>Transfer gift</strong><p>Tap Transfer on your gift. Choose @Gembaybot and keep your name visible.</p></div></div>
+          <div><i data-lucide="circle-check"></i><div><strong>Check Unlisted</strong><p>Return to Storage after verification.</p></div></div>
           <div class="risk"><i data-lucide="shield-alert"></i><div><strong>Beware of impersonators</strong><p>Ignore private messages asking for gifts. Always verify the exact username.</p></div></div>
           <div class="caution"><i data-lucide="triangle-alert"></i><div><strong>Use your personal account</strong><p>Channel and anonymous transfers cannot be credited to you. Never resend a previously withdrawn gift.</p></div></div>
           <p class="source-note">Telegram may charge Stars or lock transfers temporarily. Gift withdrawals are manual.</p>
           <button id="check-gift" onclick="checkStorageNow()"><i data-lucide="refresh-cw"></i> Refresh Storage</button>
         </div>
         <div id="source-blockchain" class="deposit-steps" hidden>
-          <div><i data-lucide="wallet"></i><div><strong>Connect your TON wallet</strong><p id="storage-wallet-state">Use the wallet that holds your NFT.</p></div></div>
+          <div><i data-lucide="wallet"></i><div><strong>Connect TON wallet</strong><p id="storage-wallet-state">Use the wallet holding your NFT.</p></div></div>
           <div><i data-lucide="layers"></i><div><strong>View your wallet NFTs</strong><p>Only gifts already exported to TON appear here. Other gifts use the Telegram tab.</p></div></div>
           <div><i data-lucide="clipboard-check"></i><div><strong>Request a listing</strong><p>Choose an NFT and enter a price. Requests are pending review. Your NFT stays in your wallet.</p></div></div>
           <div class="caution"><i data-lucide="triangle-alert"></i><div><strong>Do not send NFTs to an address</strong><p>GemBay does not accept direct blockchain deposits. Wallet NFTs stay separate from Unlisted gifts.</p></div></div>
@@ -1004,7 +1006,7 @@ window.gemBayRevealed = new Promise(resolve => {
 <details id="invite-info" class="panel">
   <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Referral rewards</strong><small>Track your invite earnings</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
-  <p class="status">Invite new users. Earn 10% of the seller's applicable trading fee. One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p>
+  <p class="gb-compact-lead">Earn 10% of the seller's applicable trading fee.</p><details class="gb-compact-more"><summary>Reward rules</summary><p>One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p></details>
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
@@ -1117,9 +1119,9 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=10v4init"></script><script src="/support-inbox.js?v=5count"></script>
-  <script src="/insights.js?v=25giftdetails"></script>
+  <script src="/insights.js?v=26compact"></script>
   <script src="/exchange.js?v=20sapphire"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=8sapphire"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=9compact"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
 const gifts = [];
@@ -2563,5 +2565,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script><link rel="stylesheet" href="/sapphire-experience.css?v=2giftdetails"><script src="/sapphire-experience.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=1"></script><link rel="stylesheet" href="/sapphire-experience.css?v=3compact"><script src="/sapphire-experience.js?v=1"></script></body>
 </html>
