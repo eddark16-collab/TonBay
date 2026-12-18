@@ -470,7 +470,6 @@ function shareStoredGift(gift){
 }
 
 function pickStoredGift(action){
-  const menu=byId('storage-actions-menu');if(menu)menu.open=false;
   const dialog=byId('storage-picker');
   if(dialog.open||trading||!marketReady||byId('gift-storage').hidden)return;
   const [title,hint]={
