@@ -312,7 +312,7 @@ function storageVisibleEstimate(holdings,market,key,state){
  }
  return {total,priced,listed,available,count:holdings.length};
 }
-let storageGrouped=true;
+let storageGrouped=false;
 const storageOpenCollections=new Map();
 function renderStorageSummary(){
  const panel=byId('gb-storage-summary');
@@ -363,7 +363,7 @@ function renderStorage() {
   for(const select of byId('storage-tools').querySelectorAll('select')) {
     (select.closest('label')||select).classList.toggle('filtered',!!select.value);
   }
-  byId('storage-filter').classList.toggle('filtered',!!status||!!byId('storage-backdrop').value);
+  byId('storage-filter').classList.toggle('filtered',!!status||!!sort||filters.some(([,value])=>!!value));
   const group=storedGifts.filter(g=>(giftState(g)==='listed')===listedOnly);
   const items=group.filter(g=>
     (!status||giftState(g)===status) &&
@@ -470,6 +470,7 @@ function shareStoredGift(gift){
 }
 
 function pickStoredGift(action){
+  const menu=byId('storage-actions-menu');if(menu)menu.open=false;
   const dialog=byId('storage-picker');
   if(dialog.open||trading||!marketReady||byId('gift-storage').hidden)return;
   const [title,hint]={

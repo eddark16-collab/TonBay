@@ -1,0 +1,6 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+test('Storage starts with a plain grid and preserves optional grouping and list layout',()=>{const js=read('storage.js');assert.ok(js.includes('let storageGrouped=false;'));assert.ok(js.includes('if(storageGrouped)drawStorageCollections'));assert.ok(js.includes("classList.toggle('storage-list')"));});
+test('All original filters and gift actions remain reachable',()=>{const html=read('index.html');for(const id of ['storage-sort','storage-collection','storage-model','storage-state','storage-backdrop','storage-layout','storage-group-toggle','storage-filter','add-gift'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);for(const action of ['withdraw','share','sell'])assert.ok(html.includes("pickStoredGift('"+action+"')"));assert.ok(html.includes('id="storage-more-filters" hidden'));assert.ok(html.includes('Not a guaranteed sale price or wallet balance.'));});
+test('simple filter indicator includes every filter and sort',()=>{assert.ok(read('storage.js').includes('!!status||!!sort||filters.some(([,value])=>!!value)'));});
