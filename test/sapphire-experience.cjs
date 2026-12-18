@@ -29,7 +29,7 @@ test('Sapphire integration keeps progress real, existing empty actions and cache
  assert.ok(html.includes("document.getElementById('gb-sapphire-tier-progress').value=document.getElementById('tier-progress').value"));
  assert.ok(html.includes("sapphireTier.hidden=!valid"));
  assert.ok(html.includes("adminNode(empty,'button','Open Storage'"));
- assert.ok(html.includes('/sapphire-experience.css?v=1'));
+ assert.match(html,/\/sapphire-experience\.css\?v=[a-zA-Z0-9]+["']/);
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
  assert.ok(css.includes('#stored-grid.storage-list .gb-sapphire-rarity{display:none}'));
 });

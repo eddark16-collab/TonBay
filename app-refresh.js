@@ -1,7 +1,8 @@
 (()=> {
 'use strict';
 const $=id=>document.getElementById(id);
-let running=false,lastWalletRead=0,interaction=0;
+let running=false,lastWalletRead=-Infinity,lastPageRead=-Infinity,interaction=0;
+const MANUAL_REFRESH_GAP=5000;
 const safe=()=>!document.hidden&&!document.documentElement.classList.contains('gem-splash-active')&&
  !document.body.classList.contains('wallet-confirming')&&!sending&&!checking&&!paying&&!trading&&
  !document.querySelector('dialog[open]')&&(!document.getElementById('nft-details-modal')||document.getElementById('nft-details-modal').style.display!=='flex')&&
@@ -17,7 +18,7 @@ let noticeTimer;
 function flash(message){notice(message);clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{$('gb-refresh-status').hidden=true},3500);}
 async function walletRefresh(manual=false){
  if(running||!tg?.initData||!walletSafe()||(!manual&&historyOffset!==0))return;
- const now=Date.now();if(!manual&&now-lastWalletRead<30000)return;
+ const now=Date.now();if(now-lastWalletRead<(manual?MANUAL_REFRESH_GAP:30000)){if(manual)flash('Please wait before refreshing again.');return;}
  lastWalletRead=now;running=true;
  const token=interaction,offset=historyOffset,button=$('gb-wallet-refresh');
  const canApply=()=>walletSafe()&&interaction===token&&historyOffset===offset;
@@ -34,6 +35,8 @@ async function walletRefresh(manual=false){
 }
 async function refreshPage(){
  if(running||!tg?.initData||!pageSafe()){flash('Finish the current action before refreshing.');return;}
+ const now=Date.now();if(now-lastPageRead<MANUAL_REFRESH_GAP){flash('Please wait before refreshing again.');return;}
+ lastPageRead=now;
  running=true;const button=$('gb-app-refresh');button.disabled=true;button.setAttribute('aria-busy','true');
  try{
   const page=activity();

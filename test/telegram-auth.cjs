@@ -1,0 +1,7 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {createHmac}=require('node:crypto');
+const verify=require('../lib/telegram');
+function signed(fields){const p=new URLSearchParams(fields);const data=[...p].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>k+'='+v).join('\n');const secret=createHmac('sha256','WebAppData').update('local-fixture-only').digest();p.set('hash',createHmac('sha256',secret).update(data).digest('hex'));return p;}
+test('Telegram auth accepts a valid signed session and rejects tampering, expired sessions and duplicate keys',()=>{const old=process.env.TELEGRAM_BOT_TOKEN;process.env.TELEGRAM_BOT_TOKEN='local-fixture-only';try{const now=Math.floor(Date.now()/1000),fields={auth_date:String(now),user:JSON.stringify({id:123}),start_param:'ref_fixture'};assert.equal(verify(signed(fields).toString()).id,123);const tampered=signed(fields);tampered.set('user',JSON.stringify({id:456}));assert.equal(verify(tampered.toString()),null);assert.equal(verify(signed({...fields,auth_date:String(now-3601)}).toString()),null);assert.equal(verify(signed({...fields,auth_date:String(now+61)}).toString()),null);const dup=signed(fields);dup.append('user',fields.user);assert.equal(verify(dup.toString()),null);const referral=signed(fields);referral.set('start_param','ref_other');assert.equal(verify(referral.toString()),null);}finally{if(old===undefined)delete process.env.TELEGRAM_BOT_TOKEN;else process.env.TELEGRAM_BOT_TOKEN=old;}});
