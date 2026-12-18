@@ -255,3 +255,17 @@ body .bottom-tabs .tab.active svg{filter:drop-shadow(0 0 5px #73c6ff6b)}
 #storage #stored-grid .gb-sapphire-rarity{font-size:9px;bottom:4px;left:4px}
 #storage #stored-grid.storage-list .gift-card>.gift-art{width:58px;height:58px;aspect-ratio:1}
 @media(max-width:360px){#storage .gb-storage-view-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Direct storage actions above the compact valuation; no extra menu row. */
+#storage.active #storage-gifts>.gb-storage-direct-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:5px 0 7px;padding:4px;background:#1b2d42;border:1px solid #91baf133;border-radius:15px;box-shadow:none}
+#storage.active #storage-gifts>.gb-storage-direct-actions button{min-width:0;min-height:45px;padding:4px 1px;gap:4px;font-size:clamp(10px,3vw,12px);line-height:1.2;white-space:nowrap}
+#storage.active #storage-gifts>.gb-storage-direct-actions button svg{width:20px;height:20px}
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift{background:#315b852e;border-radius:11px;color:#b9e1ff}
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift svg{width:21px;height:21px;fill:none;stroke:currentColor}
+#storage #gb-storage-summary{margin:0 0 7px;padding:8px 11px}
+#storage #gb-storage-summary .gb-storage-value-row{align-items:center}
+#storage #gb-storage-summary .gb-storage-value-row>div{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+#storage #gb-storage-value{font-size:17px}
+#storage #gb-storage-summary .gb-storage-estimate-more{margin:0}
+#storage #gb-storage-summary .gb-storage-estimate-more>summary{min-height:22px}
+@media(max-width:340px){#storage.active #storage-gifts>.gb-storage-direct-actions button{font-size:10px}#storage #gb-storage-summary .gb-storage-value-row>div{gap:3px}}
