@@ -19,12 +19,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Probe patched Zod resolution (temporary, no credentials)
-        run: |
-          cp package-lock.json /tmp/gembay-lock-before.json
-          npm pkg set 'overrides.@ton/ton.zod=4.6.7'
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          node -e 'const a=require("/tmp/gembay-lock-before.json"),b=require("./package-lock.json");const changed=Object.fromEntries(Object.entries(b.packages).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(a.packages[k])));const removed=Object.keys(a.packages).filter(k=>!(k in b.packages));console.log("GEMBAY_LOCK_DELTA "+JSON.stringify({changed,removed}));'
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Run isolated tests
