@@ -36,7 +36,7 @@ if age --decrypt -i "$root/wrongkey" "$root/ledger.dump.age" >/dev/null 2>&1; th
 # The source and target are isolated fixture DBs; no production URL is accepted here.
 age --decrypt -i "$root/key" "$root/ledger.dump.age" > "$root/fixture.dump"
 export PGUSER="$(id -un)" PGDATABASE=gembay_restore_fixture
-pg_restore --exit-on-error --no-owner --dbname=gembay_restore_fixture "$root/fixture.dump"
+pg_restore --exit-on-error --clean --if-exists --no-owner --dbname=gembay_restore_fixture "$root/fixture.dump"
 psql -X -v ON_ERROR_STOP=1 -q <<'SQL'
 do $check$ begin
  if (select nano from public.ledger where id=1) is distinct from 123456789::bigint then raise exception 'Restore balance mismatch'; end if;
