@@ -52,7 +52,7 @@ async function fetchInsights(){
   adminNode(top,'span','Estimated value · GemBay floors');
   adminNode(top,'button',stats.count+' gifts ›',()=>{body.closest('dialog')?.close();byId('storage-tab').click()});
   const sum=adminNode(body,'strong',stats.count?tonValue(stats.estimate):'0 TON');sum.className='portfolio-sum';
-  adminNode(body,'small',stats.priced+' of '+stats.count+' gifts priced · Includes your listings');
+  adminNode(body,'small',stats.priced+' / '+stats.count+' valued · Includes your listings');
   const grid=adminNode(body,'div','');
   grid.className='metrics';
   metric(grid,'Net sales',tonValue(stats.proceeds));
@@ -69,7 +69,7 @@ async function fetchInsights(){
   window.lucide?.createIcons();
   const historyList=adminNode(history,'div','Open to load your trades.');
   history.addEventListener('toggle',()=>{if(history.open)loadPersonalTrades(historyList)});
-  adminNode(body,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known GemBay purchase prices only.');
+  const rules=adminNode(body,'details','');rules.className='gb-compact-more';adminNode(rules,'summary','Calculation details');adminNode(rules,'small','After seller fees. '+(stats.unknown?stats.unknown+' sales excluded from profit. ':'')+'Profit uses known GemBay purchase prices only.');
   GemSheets.detail(expand,'Portfolio',GemSheets.metric('Wallet','Estimated value',sum).panel);
  }catch{
   if(seq!==overviewRequest)return;
@@ -169,16 +169,13 @@ async function giftDetails(g,own){
  byId('inspector-title').textContent=g.slug;
  const hero=adminNode(body,'div','');
  hero.className='gift-detail-hero';
- const rarity=adminNode(hero,'div','');
- rarity.className='gift-detail-rarity';
+ const attributes=adminNode(body,'details','');attributes.className='gb-compact-more gb-compact-attributes';
+ adminNode(attributes,'summary','Attributes & rarity');
+ const rarity=adminNode(attributes,'div','');rarity.className='gift-detail-rarity';
  const art=adminNode(hero,'div','');
  art.className='gift-art deposit-hero';
  giftArtwork(g,art);
  hero.prepend(art);
- const artCaption=adminNode(hero,'div','');artCaption.className='gb-detail-art-caption';
- adminNode(artCaption,'strong',trait(g,'collection')||g.slug);
- adminNode(artCaption,'small',own?'Your collectible':'GemBay collectible');
- art.after(artCaption);
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
@@ -216,7 +213,8 @@ async function giftDetails(g,own){
  }
  // Older gifts may lack trait rarities. Read the existing public catalog;
  // do not invent percentages or overwrite known Telegram metadata.
- if(!rarity.children.length)hero.classList.add('gift-detail-no-traits');
+ attributes.hidden=!rarity.children.length;
+ metrics.after(attributes);
  if(missingRarity.length){
    const key=collectionKey(g);
    if(/^[a-z0-9]+$/.test(key)){
@@ -237,9 +235,11 @@ async function giftDetails(g,own){
      }).catch(()=>{});
    }
  }
- const smart=adminNode(body,'button','Smart Trading · Profit & statistics',()=>openStudio('smart',{id:g.id}));
+ const smart=adminNode(body,'button','Smart Trading',()=>openStudio('smart',{id:g.id}));
  smart.className='category gb-wide gb-detail-smart';giftDetailIcon(smart,'chart-no-axes-combined');
- const chart=adminNode(body,'div','Loading sales…');
+ const history=adminNode(body,'details','');history.className='gb-compact-more gb-compact-history';
+ adminNode(history,'summary','Price history');
+ const chart=adminNode(history,'div','Loading sales…');
  chart.className='sale-chart gb-detail-chart';chart.setAttribute('aria-live','polite');
  const actions=byId('inspector-actions');
  actions.replaceChildren();
@@ -270,7 +270,7 @@ async function giftDetails(g,own){
   floor.textContent=tonValue(data.floor);
   chart.replaceChildren();
   const header=adminNode(chart,'div','');header.className='gb-chart-heading';
-  const title=adminNode(header,'strong','Price history');giftDetailIcon(title,'chart-no-axes-combined');
+  const title=adminNode(header,'strong','Sales');giftDetailIcon(title,'chart-no-axes-combined');
   const range=adminNode(header,'select','');range.setAttribute('aria-label','Price history period');
   for(const [value,label] of [['all','Latest sales'],['7d','Last 7 days'],['30d','Last 30 days']]){
     const option=adminNode(range,'option',label);option.value=value;
