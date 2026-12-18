@@ -25,3 +25,33 @@ body:has(#activity.active) footer{display:none}
 #activity .gb-activity-top-tabs button{appearance:none;-webkit-appearance:none;background:none!important;border:0!important;box-shadow:none!important;padding:7px 0 10px;color:#91a5c0;white-space:nowrap;font-size:clamp(17px,5.2vw,23px);font-weight:700;line-height:1.2;letter-spacing:-.025em;position:relative}
 #activity .gb-activity-top-tabs button[aria-pressed=true]{color:#fff}
 #activity .gb-activity-refresh{flex:0 0 36px;width:36px;min-width:36px;height:36px;margin:0;padding:0}
+
+/* Calendar groups preserve exact event rows; only the presentation is collapsed. */
+#activity .gb-activity-period-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+#activity .gb-activity-period-control{display:flex;align-items:center;gap:7px;min-width:0;position:relative;padding:0 11px;min-height:36px;border:1px solid #86baff40;border-radius:20px;background:linear-gradient(140deg,#243d59,#192b43);color:#b9e3ff}
+#activity .gb-activity-period-control>svg{width:15px;height:15px;flex:none;pointer-events:none}
+#activity #activity-period{appearance:none;-webkit-appearance:none;border:0;background:none;color:#eaf5ff;min-width:0;max-width:100%;font:600 12px system-ui;padding:9px 0;cursor:pointer;outline:none}
+#activity #activity-period option,#activity #activity-period optgroup{background:#1b2b40;color:#eaf5ff}
+#activity .gb-activity-period-control:focus-within{outline:2px solid #8ad5ff;outline-offset:2px}
+#activity #activity-period-count{font-size:11px;color:#a6bdd5;text-align:right}
+#activity .gb-activity-day{border:1px solid #91baf12b;border-radius:17px;background:linear-gradient(145deg,#20334a,#18273a);overflow:hidden}
+#activity .gb-activity-day>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px;color:#eff6ff}
+#activity .gb-activity-day>summary::-webkit-details-marker{display:none}
+#activity .gb-activity-day>summary:focus-visible{outline:2px solid #8ad5ff;outline-offset:-3px;border-radius:16px}
+#activity .gb-day-calendar{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;background:#3e8bce33;color:#b4ddff;border:1px solid #8bc4ff26}
+#activity .gb-day-calendar svg,#activity .gb-day-chevron svg{width:16px;height:16px;pointer-events:none}
+#activity .gb-day-copy{display:grid;gap:2px;flex:1;min-width:0}
+#activity .gb-day-copy strong{font-size:13px;font-weight:700}
+#activity .gb-day-copy small{font-size:10px;color:#a9c0d7}
+#activity .gb-day-count{min-width:25px;padding:4px 8px;border-radius:12px;text-align:center;font:650 12px system-ui;background:#84b9f51c;color:#d1eaff}
+#activity .gb-day-chevron{display:grid;place-items:center;color:#a6c8e7;flex:none;transition:transform .2s ease}
+#activity .gb-activity-day[open]>.gb-day-chevron,#activity .gb-activity-day[open]>summary .gb-day-chevron{transform:rotate(180deg)}
+#activity .gb-activity-day[open]>summary{border-bottom:1px solid #91baf121}
+#activity .gb-day-events{display:grid;gap:6px;padding:7px}
+#activity .gb-day-events .gb-event{padding:9px 10px;gap:9px;border-radius:12px;background:#142438a6;border-color:#91baf120}
+#activity .gb-day-events .gb-event.fresh{border-color:#5db9f65a}
+#activity .gb-day-events .gb-event-icon{width:32px;height:32px;border-radius:10px}
+#activity .gb-event-icon.positive{background:#22a48324;color:#77e4bf}
+#activity .gb-event-icon.cancelled{background:#d8648024;color:#ffa5b3}
+#activity .gb-event-icon.outgoing{background:#428de52c;color:#a7d2ff}
+@media(prefers-reduced-motion:reduce){#activity .gb-day-chevron{transition:none}}
