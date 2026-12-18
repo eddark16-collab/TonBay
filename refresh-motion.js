@@ -1,5 +1,5 @@
 (()=>{
- const iconSelector='.lucide-refresh-cw,.lucide-refresh-ccw,.gb-refresh-icon,[data-lucide="refresh-cw"],[data-lucide="refresh-ccw"]';
+ const iconSelector='[data-gb-icon="refresh"],.lucide-refresh-cw,.lucide-refresh-ccw,.gb-refresh-icon,[data-lucide="refresh-cw"],[data-lucide="refresh-ccw"]';
  const timers=new WeakMap();
  function isRefresh(button){return !!button.querySelector(iconSelector)||/^(refresh|reload)\b/i.test((button.textContent||'').trim())||/^(refresh|reload)\b/i.test(button.getAttribute('aria-label')||'')}
  function addIcon(button){
