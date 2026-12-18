@@ -1,6 +1,8 @@
 (()=>{
 'use strict';
-const scope='dialog.storage-sheet,dialog.gem-sheet,#ton-sheet';
+const scope='main > .page,body > .topbar,body > nav.bottom-tabs,dialog.storage-sheet,dialog.gem-sheet,#ton-sheet';
+const foreign='#ton-connect,[data-tc-root],[data-tc-modal],[data-tc-wallets-modal-container],tc-root';
+const statusSelector='p.status,p.admin-empty,p.gb-note,p[role="status"],#deposit-message,#club-message,#my-listings-status,#wallet-history,#pending-caption';
 const paths={
  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8H7.5A2.5 2.5 0 1 1 10 5.5L12 8Zm0 0h4.5A2.5 2.5 0 1 0 14 5.5L12 8Z"/>',
  wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5M16 12h.01"/>',
@@ -28,10 +30,28 @@ const paths={
  edit:'<path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15z"/>',
  swap:'<path d="M3 7h17m-5-5 5 5-5 5M21 17H4m5-5-5 5 5 5"/>',
  message:'<path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/>',
+ store:'<path d="M3 10l2-7h14l2 7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 13v8h14v-8M10 21v-5h4v5"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
+ sparkle:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
+ heart:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1Z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+ warning:'<path d="M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01"/>',
  back:'<path d="M20 12H4m6-6-6 6 6 6"/>'
 };
 function kind(label){
  const rules=[
+ [/^market(?:place)?\b/i,'store'],[/^top\s*100\b/i,'trophy'],
+ [/^invite\b|^users?\b|^members?\b/i,'users'],[/^quick sell\b/i,'tag'],
+ [/^my activity\b|^activity log\b|^smart trading\b|^trades?\b/i,'chart'],
+ [/^my tickets\b|^report\b|^help\b|^inbox\b/i,'message'],
+ [/^favorite\b|^favourites?\b/i,'heart'],[/^pending\b|^awaiting\b/i,'clock'],
+ [/^available\b|^all$|^copied$|^done$|^on$|^yes$/i,'check'],
+ [/^unread\b|^floor alerts\b/i,'bell'],[/^welcome\b|^discover\b|^giveaway\b|^news\b/i,'sparkle'],
+ [/^older\b/i,'arrow'],[/^newer\b/i,'back'],
+ [/^off$|^no$/i,'pause'],[/^gift transfers?\b/i,'swap'],
+ [/^ton withdrawals?\b/i,'send'],[/^ton (?:transaction )?history\b/i,'history'],
+ [/^view transaction\b/i,'link'],[/^manage\b/i,'settings'],
  [/^telegram\b/i,'send'],[/^blockchain\b|^copy link\b/i,'link'],
  [/^deposit\b|^connect wallet|^open wallet|^balance\b/i,'wallet'],
  [/^withdraw\b|^send\b|^share\b/i,'send'],
@@ -56,9 +76,10 @@ function kind(label){
  return rules.find(([re])=>re.test(label))?.[1]||null;
 }
 function decorate(button){
- if(!button.closest(scope)||button.matches('.sheet-close,[aria-label="Close"]')||button.matches('.gem-owned-name,#filter-picker-list button,.gift-art button,.promo-controls button,[role="option"]'))return;
+ if(!button.closest(scope)||button.closest(foreign)||button.matches('.sheet-close,[aria-label="Close"]')||button.matches('.gem-owned-name,#filter-picker-list button,.gift-art button,.promo-controls button,.promo-slide,.tab,.profile-stat,.balance,.storage-layout,[role="option"]'))return;
  const existing=button.querySelector(':scope > .gb-sheet-action-icon');
  const name=kind(button.textContent.trim());
+ // Only decorate recognized actions. Existing icon-only controls, artwork and custom layouts are untouched.
  if(existing){
    if(!name){existing.remove();return;}
    if(existing.getAttribute('data-gb-icon')!==name){existing.setAttribute('data-gb-icon',name);existing.innerHTML=paths[name];}
@@ -72,7 +93,38 @@ function decorate(button){
  // All icon paths are fixed constants, never user input.
  svg.innerHTML=paths[name];button.prepend(svg);
 }
-function scan(root){if(root.nodeType!==1)return;if(root.matches('button'))decorate(root);root.querySelectorAll('button').forEach(decorate);}
+function statusKind(label){
+ if(/^(loading|checking|refreshing|fetching|connecting|verifying|preparing)\b/i.test(label))return 'loading';
+ if(/^(no\b|nothing\b|not yet\b|you (?:have|haven't) no\b|your .* is empty\b)/i.test(label))return 'empty';
+ if(/^(error\b|failed\b|unavailable\b|unable\b|could not\b|cannot\b|not available\b|connection .*failed)/i.test(label))return 'error';
+ if(/^(pending\b|awaiting\b|wait\b|warning\b|caution\b|never\b|do not\b)/i.test(label))return 'pending';
+ if(/^(confirmed\b|completed\b|success(?:ful)?\b|copied\b|saved\b|covered\b|deposit confirmed\b|payout verified\b)/i.test(label))return 'success';
+ return 'info';
+}
+function decorateStatus(node){
+ if(!node.closest(scope)||node.closest(foreign))return;
+ // Only leaf messages. Never decorate a live list, insert text or change ARIA.
+ const label=node.textContent.trim();
+ const tone=label&&!node.children.length?statusKind(label):null;
+ if(tone){if(node.getAttribute('data-gb-message')!==tone)node.setAttribute('data-gb-message',tone);}
+ else if(node.hasAttribute('data-gb-message'))node.removeAttribute('data-gb-message');
+}
+function scan(root){
+ if(root.nodeType!==1)return;
+ if(root.matches('button'))decorate(root);
+ if(root.matches(statusSelector))decorateStatus(root);
+ root.querySelectorAll('button').forEach(decorate);
+ root.querySelectorAll(statusSelector).forEach(decorateStatus);
+}
 scan(document.body);
-new MutationObserver(records=>{for(const record of records){for(const node of record.addedNodes)scan(node);const target=record.target.nodeType===3?record.target.parentElement:record.target;const button=target?.closest?.('button');if(button)decorate(button)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+new MutationObserver(records=>{
+ const buttons=new Set(),messages=new Set();
+ for(const record of records){
+   for(const node of record.addedNodes)scan(node);
+   const target=record.target.nodeType===3?record.target.parentElement:record.target;
+   const button=target?.closest?.('button');if(button)buttons.add(button);
+   const message=target?.closest?.(statusSelector);if(message)messages.add(message);
+ }
+ buttons.forEach(decorate);messages.forEach(decorateStatus);
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
