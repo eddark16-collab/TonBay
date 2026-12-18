@@ -9,6 +9,6 @@ test('wallet NFT reads require signed Telegram identity and respect distributed 
  t.mock.method(global,'fetch',async(url,o)=>{calls.push(String(url));if(String(url).includes('gb_protection_take')){assert.deepEqual(JSON.parse(o.body),{person:123,bucket:'gift-read'});return Response.json(allowed)}if(String(url).includes('gb_record_ton_read'))return Response.json(true);assert.match(String(url),/tonapi\.io\/v2\/accounts\/.*\/nfts/);return Response.json({nft_items:[]})});
  const req={method:'GET',query:{address:'0:'+'1'.repeat(64)},headers:{}};
  assert.equal((await api(req,response())).code,401);assert.equal(calls.length,0);
- req.headers['x-telegram-init-data']=signed();assert.equal((await api(req,response())).code,429);assert.equal(calls.length,1);
+ req.headers['x-telegram-init-data']=signed();const blocked=response();await api(req,blocked);assert.equal(blocked.code,429);assert.equal(calls.length,1);
  allowed=true;assert.equal((await api(req,response())).code,200);assert.equal(calls.filter(x=>x.includes('tonapi.io')).length,1);assert.equal(calls.filter(x=>x.includes('gb_record_ton_read')).length,1);
 });
