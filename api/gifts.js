@@ -68,6 +68,10 @@ module.exports=async(req,res)=>{
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    if(action==='opsReview'){
+      if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
+      return res.json(await db('rpc/gb_ops_report','POST',{person:uid}));
+    }
     if(action==='protectionReview'){
       if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
       const {from,to}=req.body;
