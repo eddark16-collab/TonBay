@@ -1767,7 +1767,7 @@ async function loadInventory(wallet) {
   inventory.textContent = 'Loading your NFTs…';
 
   try {
-    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address));
+    const response = await fetch('/api/nfts?address=' + encodeURIComponent(wallet.account.address),{headers:{'X-Telegram-Init-Data':tg?.initData||''}});
     const data = await response.json();
     if(version!==walletRead)return;
     if (!response.ok) throw new Error(data.error || 'NFT loading failed.');
