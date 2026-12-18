@@ -12,3 +12,6 @@ A successful synthetic regression test is not evidence of a production backup.
 
 ## Automated synthetic recovery drill
 Run `node --test db/test-recovery.cjs`. It uses the existing synthetic TON ledger, disables auto-payouts, exports a local PGlite archive and loads it into a separate in-memory database. It checks balances, pending payout state, uniqueness and anonymous permissions. It does not produce, access or restore a real Supabase backup and does not contact providers. PGlite archive format is not a Supabase restore format.
+
+## Free-plan route (owner confirmed 2026-12-18)
+The production dashboard shows Free, no scheduled backups. No paid upgrade made. Use the private-repository kit in scripts/backup/README.md; never send actual backup data or credentials to this public repository. Activation requires a private destination, owner-controlled age key and dedicated read-only database credential. Real production backup/restore remains unverified until the owner setup and isolated restore pass. GitHub main ruleset is now active and requires PR, regression tests and both Vercel checks.

@@ -1,0 +1,52 @@
+# Copy into .github/workflows/backup.yml ONLY in a separate PRIVATE repository.
+name: GemBay encrypted application backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: production-encrypted-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install encryption utility
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc | grep -q 'B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8'
+          echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/gembay-pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age postgresql-client-17
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Create encrypted archive
+        env:
+          GEMBAY_PRIVATE_REPOSITORY: ${{ github.event.repository.private }}
+          PGHOST: ${{ vars.GEMBAY_BACKUP_POOLER_HOST }}
+          PGPORT: '5432'
+          PGDATABASE: postgres
+          PGUSER: gembay_backup.mjdalmcebyupiygesibv
+          PGPASSWORD: ${{ secrets.GEMBAY_BACKUP_PASSWORD }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.GEMBAY_BACKUP_AGE_RECIPIENT }}
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/gembay-archive"
+          bash scripts/backup/encrypted-dump.sh "$RUNNER_TEMP/gembay-archive/gembay.dump.age"
+      - name: Retain encrypted archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gembay-backup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gembay-archive/gembay.dump.age
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Remove temporary archive
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/gembay-archive"
