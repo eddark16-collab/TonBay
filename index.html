@@ -822,8 +822,8 @@ window.gemBayRevealed = new Promise(resolve => {
     <div id="gift-storage" hidden>
       <section id="storage-gifts">
         <div class="storage-switch gb-switch" role="group" aria-label="Listing status">
-          <button id="storage-unlisted" aria-pressed="true" onclick="storageListing(false)">Unlisted <span id="storage-count">0</span></button>
           <button id="storage-listed" aria-pressed="false" onclick="storageListing(true)">Listed <span id="storage-listed-count">0</span></button>
+          <button id="storage-unlisted" aria-pressed="true" onclick="storageListing(false)">Unlisted <span id="storage-count">0</span></button>
         </div>
         <div class="storage-actions gb-actions gb-storage-direct-actions" role="group" aria-label="Gift actions">
           <button id="add-gift" aria-controls="gift-help" aria-haspopup="dialog" aria-expanded="false" onclick="toggleGiftHelp(true)"><i data-lucide="circle-plus"></i>Add</button>
