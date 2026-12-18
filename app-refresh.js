@@ -10,7 +10,7 @@ const walletOpen=()=>$('deposit-modal').style.display==='flex';
 const walletSafe=()=>safe()&&walletOpen()&&$('ton-sheet').dataset.view==='history'&&
  !$('ton-pending').open&&!$('wallet-history').querySelector('details[open],button:disabled')&&
  !$('pending-list').querySelector('button:disabled');
-const pageSafe=()=>safe()&&!walletOpen()&&!bulkBuyMode&&!$('storage-refresh').disabled;
+const pageSafe=()=>safe()&&!walletOpen()&&!bulkBuyMode&&!giftRefreshBusy;
 const activity=()=>document.querySelector('.page.active')?.id;
 function notice(message){const status=$('gb-refresh-status');status.textContent=message;status.hidden=false;}
 let noticeTimer;
