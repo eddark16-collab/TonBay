@@ -1,0 +1,10 @@
+const {PGlite}=require('@electric-sql/pglite');const fs=require('node:fs');const assert=require('node:assert/strict');(async()=>{const db=new PGlite();try{
+await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create table tb_members(uid bigint primary key,inviter bigint,joined timestamptz not null);grant select on tb_members to service_role;create table tb_reserve_check(singleton boolean,checked timestamptz);create table gb_auto_payout_config(singleton boolean,enabled boolean);create table gb_auto_monitor(singleton boolean,checked timestamptz);create table fixture_alerts(recipient bigint,body text);create function tb_alert(person bigint,msg text) returns void language sql as 'insert into public.fixture_alerts values(person,msg)'");
+await db.exec(fs.readFileSync('db/launch-protection.sql','utf8'));await db.exec(fs.readFileSync('db/operations-monitor.sql','utf8'));
+const one=async(q)=>(await db.query(q)).rows[0].r;
+await db.exec("insert into tb_reserve_check values(true,now());insert into gb_auto_payout_config values(true,false);set role service_role");
+for(let i=0;i<10;i++)assert.equal(await one("select public.gb_record_ton_read('tonapi','rate_limited') r"),true);
+let report=await one("select public.gb_ops_report(8176178257) r");assert.equal(report.usage[0].attempts,'10');await assert.rejects(one("select public.gb_ops_report(123) r"),/Forbidden/);await assert.rejects(one("select public.gb_ops_scan() r"),/permission denied/);await db.exec("reset role");
+assert.equal(await one("select public.gb_ops_scan() r"),1);assert.equal(await one("select public.gb_ops_scan() r"),0);assert.equal(await one("select count(*)::int r from fixture_alerts"),1);
+await db.exec("update tb_reserve_check set checked=now()-interval '20 minutes'");assert.equal(await one("select public.gb_ops_scan() r"),1);assert.equal(await one("select public.gb_ops_scan() r"),0);await db.exec("set role anon");await assert.rejects(one("select public.gb_record_ton_read('tonapi','ok') r"),/permission denied/);
+console.log('Operations counters, threshold transitions and grants passed');}finally{await db.close()}})();

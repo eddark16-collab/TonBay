@@ -1042,7 +1042,7 @@ window.gemBayRevealed = new Promise(resolve => {
           <i data-lucide="history"></i> Activity log <span></span><i data-lucide="chevron-right"></i>
         </button>
       </nav>
-<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="row"><label>From <input type="date" id="protection-from"></label><label>Until <input type="date" id="protection-to"></label></div><button class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
+<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="row"><label>From <input type="date" id="protection-from"></label><label>Until <input type="date" id="protection-to"></label></div><button class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div><div class="panel"><strong>TON provider reads</strong><p class="status">Measured attempts today (UTC), including retries. Not billed credits.</p><button class="category" onclick="loadOpsReview()">Refresh monitoring</button><div id="ops-review" role="status"></div></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
 <h2 class="admin-section-label">Management</h2>
 <nav class="admin-list admin-menu" aria-label="Management">
 <button id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i> Channel posts <span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
@@ -2319,6 +2319,17 @@ window.renderMemberTier=function(volume){
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
 </style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style><script>
+async function loadOpsReview(){
+ const el=byId('ops-review');el.textContent='Checking monitoring…';
+ try{
+  const data=await giftRequest({action:'opsReview'});el.replaceChildren();
+  if(!data.usage.length)adminNode(el,'p','No recorded TON reads today.');
+  for(const u of data.usage)adminNode(el,'p',u.provider+' · '+u.outcome+' · '+u.attempts);
+  adminNode(el,'h3','Automatic checks');
+  if(!data.signals.length)adminNode(el,'p','Monitor has not checked yet.');
+  for(const s of data.signals)adminNode(el,'p',s.signal.replaceAll('_',' ')+' · '+(s.active?'Review required':'Clear')+' · '+new Date(s.checked_at).toLocaleString());
+ }catch{el.textContent='Monitoring unavailable.';}
+}
 async function loadProtectionReview(){
  const el=byId('protection-review'),from=byId('protection-from'),to=byId('protection-to');
  if(!from.value)from.value=new Date(Date.now()-6*86400000).toISOString().slice(0,10);
