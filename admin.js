@@ -1,5 +1,5 @@
 let adminPage=0, payoutPage=0, adminSearch='', adminLoad=0, paying=false;
-const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log',support:'Support Inbox',userprofile:'User profile'};
+const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log',support:'Support Inbox',userprofile:'User profile',pro:'Admin Pro'};
 let adminProfileId=null,adminProfileSeq=0;
 
 function adminView(view){
@@ -37,7 +37,7 @@ function adminBack(){
 function clearAdmin(){
   window.clearSupportInbox?.();
   ++adminLoad;++adminProfileSeq;adminProfileId=null;
-  clearAdminAvatars();
+  clearAdminAvatars();window.clearAdminPro?.();
   byId('admin-userprofile-body').replaceChildren();
   adminPage=payoutPage=0;
   adminSearch='';
@@ -283,6 +283,7 @@ async function loadAdmin(){
   if(byId('admin-panel').hidden || !byId('admin').classList.contains('active')) return;
   if(byId('admin').dataset.view==='support')return window.loadSupportInbox?.();
   if(byId('admin').dataset.view==='userprofile')return loadAdminUserProfile();
+  if(byId('admin').dataset.view==='pro')return window.loadAdminPro?.();
   window.refreshAdminTicketCount?.(true);
   const version=++adminLoad;
   const status=byId('admin-status');
@@ -413,6 +414,7 @@ async function loadAdminUserProfile(){
     else{const link=document.createElement('a');link.href='tg://user?id='+id;link.click();}
   }).className='buy-button';
   renderAdminUserInsights(box,p.insights);
+  window.renderAdminProUser?.(box,p);
   const gifts=adminNode(box,'section','');gifts.className='gb-admin-profile-card';
   adminNode(gifts,'h3','Storage');
   if(!p.gifts.length)adminNode(gifts,'small','No gifts in Storage.');
