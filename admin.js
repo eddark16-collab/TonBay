@@ -412,6 +412,7 @@ async function loadAdminUserProfile(){
     if(username){const url='https://t.me/'+username;if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');}
     else{const link=document.createElement('a');link.href='tg://user?id='+id;link.click();}
   }).className='buy-button';
+  renderAdminUserInsights(box,p.insights);
   const gifts=adminNode(box,'section','');gifts.className='gb-admin-profile-card';
   adminNode(gifts,'h3','Storage');
   if(!p.gifts.length)adminNode(gifts,'small','No gifts in Storage.');
@@ -419,12 +420,19 @@ async function loadAdminUserProfile(){
   if(p.moreGifts)adminNode(gifts,'small','Showing first 20 gifts.');
   const history=adminNode(box,'section','');history.className='gb-admin-profile-card';
   adminNode(history,'h3','Recent activity');
-  if(!p.history.length)adminNode(history,'small','No recorded transactions.');
-  for(const h of p.history){
-    const amount=h.nano===null?'—':(h.nano.startsWith('-')?'−':'')+formatTon(h.nano.replace(/^-/,''));
-    adminRow(history,h.kind,new Date(h.at).toLocaleString()+' · '+h.status,amount);
+  const filters=adminNode(history,'div','');filters.className='gb-admin-history-filters';
+  const select=adminNode(filters,'select','');select.setAttribute('aria-label','Filter recent transactions');
+  for(const kind of ['All','Deposit','Withdrawal','Purchase','Sale','Referral']){const opt=adminNode(select,'option',kind);opt.value=kind;}
+  const rows=adminNode(history,'div','');rows.setAttribute('aria-live','polite');
+  function draw(){rows.replaceChildren();const shown=p.history.filter(h=>select.value==='All'||h.kind===select.value);
+    if(!shown.length)adminNode(rows,'small','No matching recent transactions.');
+    for(const h of shown){
+      const amount=h.nano===null?'—':(h.nano.startsWith('-')?'−':'')+formatTon(h.nano.replace(/^-/,''));
+      adminRow(rows,h.kind,new Date(h.at).toLocaleString()+' · '+h.status,amount);
+    }
   }
-  if(p.history.length===20)adminNode(history,'small','Latest 20 transactions.');
+  select.onchange=draw;draw();
+  adminNode(history,'small','Filter applies to the latest '+p.history.length+' recorded transactions (maximum 20).');
   queueAdminAvatars();
  }catch{if(current()){box.textContent='User profile unavailable.';adminNode(box,'button','Retry',loadAdminUserProfile).className='category';}}
 }
@@ -468,4 +476,27 @@ function queueAdminAvatars(){
    adminAvatarCache.set(id,{photo,until:Date.now()+(photo?300000:60000)});
   }).finally(()=>{adminAvatarPending.delete(id);queueAdminAvatars();});
  }
+}
+
+function renderAdminUserInsights(box,s){
+ const card=adminNode(box,'section','');card.className='gb-admin-profile-card';
+ adminNode(card,'h3','Account insights');
+ if(!s){adminNode(card,'small','All-time statistics unavailable. Refresh profile to retry.');return;}
+ const metrics=adminNode(card,'div','');metrics.className='gb-admin-insight-grid';
+ for(const [label,value] of [['Confirmed deposits',formatTon(s.deposited)],['Paid withdrawals',formatTon(s.withdrawn)],['Purchases',String(s.purchases)],['Sales',String(s.sales)]]){
+  const tile=adminNode(metrics,'div','');adminNode(tile,'small',label);adminNode(tile,'strong',value);
+ }
+ adminPair(card,'Pending withdrawals',formatTon(s.pendingWithdrawal));
+ adminPair(card,'Total spent on purchases',formatTon(s.spent));
+ adminPair(card,'Sale proceeds after fees',formatTon(s.saleProceeds));
+ adminPair(card,'Seller fees',formatTon(s.fees));
+ adminPair(card,'Last recorded transaction',s.lastTransaction?new Date(s.lastTransaction).toLocaleString():'None recorded');
+ const referrals=adminNode(box,'section','');referrals.className='gb-admin-profile-card';
+ adminNode(referrals,'h3','Referrals & membership');
+ adminPair(referrals,'Registered referrals',String(s.referrals));
+ adminPair(referrals,'Credited referral rewards',formatTon(s.referralEarned));
+ adminPair(referrals,'Invited by',s.invitedBy||'Not recorded');
+ adminPair(referrals,'Club membership',s.memberRegistered?'Registered':'Not recorded');
+ adminPair(referrals,'Beta access',s.betaAdmitted?'Admitted':'Not admitted');
+ adminNode(referrals,'small','Referral registrations are recorded accounts, not a verified giveaway ranking.');
 }

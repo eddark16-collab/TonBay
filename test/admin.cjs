@@ -14,6 +14,7 @@ ton.db=async(path,method,payload)=>{
  if(path.startsWith('tonbay_users?select=created_at'))return [{created_at:'2026-12-01T00:00:00Z'}];
  if(path.startsWith('tb_members?select=joined'))return [];
  if(path.startsWith('tonbay_gifts?select=slug,delivery,offer'))return [{slug:'Fixture-1',delivery:'stored',offer:null,receipt:'private fixture'}];
+ if(path==='rpc/gb_admin_user_insights'){assert.equal(payload.actor,8176178257);assert.equal(payload.target,123);return {deposited:'100000000',withdrawn:'0',referrals:0};}
  if(path==='rpc/tonbay_history'){assert.equal(payload.uid,123);return [{at_time:'2026-12-01T00:00:00Z',kind:'Withdrawal',status:'paid',delta:-100000000,detail:'private address',hash:'private hash'}];}
  if(path==='rpc/tonbay_dashboard')return {payouts:[{id,status:'signing'},{id:crypto.randomUUID(),status:'queued'}]};
  if(path.startsWith('gb_auto_payout_attempts?select=payout_id')){
@@ -44,6 +45,7 @@ function call(uid,action,extra={}){
  assert.equal(profile.code,200);assert.equal(profile.body.nano,'100000000');assert.equal(profile.body.id,'123');
  assert.deepEqual(profile.body.gifts,[{slug:'Fixture-1',status:'stored'}]);
  assert.deepEqual(profile.body.history,[{at:'2026-12-01T00:00:00Z',kind:'Withdrawal',status:'paid',nano:'-100000000'}]);
+ assert.deepEqual(profile.body.insights,{deposited:'100000000',withdrawn:'0',referrals:0});
  assert.equal(profileReads,1);
  assert.equal((await call(8176178257,'adminUserAvatar',{target:'123&select=*'})).code,400);
  assert.equal((await call(8176178257,'adminUserAvatar',{target:'456'})).code,404);

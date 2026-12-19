@@ -111,3 +111,9 @@
 #admin .gb-admin-user-avatar{position:relative;overflow:hidden;isolation:isolate}
 #admin .gb-admin-user-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;border-radius:inherit;pointer-events:none}
 #admin .gb-admin-user-avatar.has-photo img{opacity:1}
+
+#admin .gb-admin-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#admin .gb-admin-insight-grid>div{min-width:0;background:var(--ga-field);border:1px solid #9dc6f326;border-radius:14px;padding:11px}
+#admin .gb-admin-insight-grid strong{display:block;font-size:clamp(14px,4.2vw,19px);overflow-wrap:anywhere;margin-top:5px;color:var(--ga-text)}
+#admin .gb-admin-history-filters{margin:10px 0}
+#admin .gb-admin-history-filters select{width:100%}
