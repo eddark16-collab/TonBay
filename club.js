@@ -72,6 +72,7 @@ function displayChange(chip){
      finally{busy=false;btn.disabled=false}
    });
    if(primary)btn.className='primary';
+   if(['admin','campaign'].includes(view)&&/^(Draw once|Deliver to winner|Start 7-day giveaway)/.test(label))btn.classList.add('gb-admin-danger');
    return btn;
  }
  const share=(text,beta=true)=>{
@@ -291,6 +292,7 @@ function displayChange(chip){
  window.openClub=async function openClub(next='home',data=null,success=''){
    const request=++seq;
    view=next;
+   box.dataset.mode=next;
    byId('club-title').textContent=title[next];
    const art={
      home:['Sapphire','GemBay','Crown','Club'],deals:['Present','Gift','Gavel','Auction'],
