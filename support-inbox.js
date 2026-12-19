@@ -178,7 +178,7 @@
          answer.placeholder=staff?'Write a reply…':'Add a follow-up…';answer.setAttribute('aria-label',answer.placeholder);
          answer.oninput=()=>{requestId=crypto.randomUUID()};
          button(actions,staff?'Send reply':'Send follow-up',()=>send(staff?'reply':'followup'),'buy-button');
-         if(staff)button(actions,'Close ticket',()=>{if(confirm('Close this ticket?'))send('close')});
+         if(staff)button(actions,'Close ticket',()=>{if(confirm('Close this ticket?'))send('close')},'category gb-admin-danger');
        }else if(staff)button(actions,'Reopen ticket',()=>send('reopen'));
      }catch(e){if(alive(v))card.textContent=e.message}
    }

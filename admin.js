@@ -133,7 +133,7 @@ function adminAutomation(queue,a){
       }catch(e){alert(e.message)}
       finally{button.disabled=false}
     });
-    button.className='category';
+    button.className=operation==='pause'?'category gb-admin-danger':operation==='activate'||operation==='enable'?'buy-button':'category';
     return button;
   }
   let activation;
@@ -169,7 +169,7 @@ function adminPayouts(data){
     actions.className='admin-buttons';
     const action=queued?'claimPayout':'checkPayout';
     adminNode(actions,'button',queued?'Review & sign':'Verify on TON',()=>payoutAction(action,p,data)).className='buy-button';
-    if(queued) adminNode(actions,'button','Decline',()=>payoutAction('declinePayout',p,data)).className='category';
+    if(queued) adminNode(actions,'button','Decline',()=>payoutAction('declinePayout',p,data)).className='category gb-admin-danger';
     if(!queued&&p.automated&&data.automation?.enabled===false){
       const recovery=adminNode(actions,'button','Recover unsent withdrawal',async()=>{
         if(!confirm('Cancel only if fresh blockchain checks prove no outgoing transfer and no dispatch was recorded? The reserved amount will return to available balance. Auto withdrawals stay paused.'))return;
@@ -178,7 +178,7 @@ function adminPayouts(data){
         catch(e){alert(e.message)}
         finally{recovery.disabled=false}
       });
-      recovery.className='category';
+      recovery.className='category gb-admin-danger';
     }
   }
   adminPager(queue,payoutPage,10,data.pending,n=>payoutPage=n);
@@ -347,3 +347,23 @@ function bindTurnkeyCosts(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindTurnkeyCosts,{once:true});
 else bindTurnkeyCosts();
+
+/* One explicit refresh covers the current admin view and visible read-only reports.
+   Never call signing, budget-save or trading-state mutation from refresh. */
+let adminRefreshBusy=false;
+async function refreshAdminPanel(){
+ const root=byId('admin'),button=byId('admin-refresh');
+ if(adminRefreshBusy||!root.classList.contains('active')||byId('admin-panel').hidden||paying||sending)return;
+ adminRefreshBusy=true;button.disabled=true;button.setAttribute('aria-busy','true');
+ try{
+  const view=root.dataset.view;
+  await loadAdmin();
+  if(!root.classList.contains('active')||root.dataset.view!==view||byId('admin-panel').hidden||view!=='overview')return;
+  const checks=[];
+  if(byId('security-center').open){
+   checks.push(loadSecurityReview(),loadProtectionReview(),loadOpsReview(),loadTradingControl());
+  }
+  if(byId('turnkey-cost-panel').open)checks.push(loadTurnkeyCosts());
+  await Promise.allSettled(checks);
+ }finally{adminRefreshBusy=false;button.disabled=false;button.removeAttribute('aria-busy');}
+}
