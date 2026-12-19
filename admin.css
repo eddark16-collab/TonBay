@@ -159,3 +159,95 @@ main:has(#admin.active) {
 #admin .gb-cost-controls button{min-height:44px}
 #admin #turnkey-refresh{justify-self:start}
 #admin .gb-cost-note{font-size:12px;line-height:1.5;margin:4px 0 0}
+
+/* Unified admin controls. Scoped to Admin, including dynamically generated actions.
+   Navigation and action families share geometry; destructive actions keep warning color. */
+#admin{
+ --gb-admin-surface:#1b2b3d;--gb-admin-field:#102237;--gb-admin-border:#38536e;
+ --gb-admin-text:#edf5ff;--gb-admin-muted:#a9bfd6;--gb-admin-accent:#91d2ff;
+ --gb-admin-radius:14px;--gb-admin-target:48px;--gb-admin-row:58px;
+}
+#admin .admin-header{display:grid;grid-template-columns:var(--gb-admin-target) minmax(0,1fr) var(--gb-admin-target);gap:12px;align-items:center;margin:0 0 18px}
+#admin .admin-header h1{font-size:22px;line-height:1.25}
+#admin .admin-header button{display:grid;place-items:center;width:var(--gb-admin-target);height:var(--gb-admin-target);padding:0;border:1px solid var(--gb-admin-border);border-radius:var(--gb-admin-radius);background:var(--gb-admin-surface);box-shadow:none;color:var(--gb-admin-accent)}
+#admin .admin-header button svg{width:20px;height:20px}
+#admin .admin-section-label,#admin #admin-support-card h2{margin:18px 2px 8px;font-size:13px;font-weight:650;letter-spacing:0;color:var(--gb-admin-muted)}
+#admin .admin-list,#admin-summary>div,#admin #security-center,#admin #turnkey-cost-panel,#admin #admin-support-card .support-card-button{
+ background:var(--gb-admin-surface);border:1px solid #9dc6f326;border-radius:16px;box-shadow:none;
+}
+#admin .admin-menu{padding:0 10px;margin:0 0 12px}
+#admin .admin-menu>button,#admin #admin-support-card .support-card-button,#admin details:is(#security-center,#turnkey-cost-panel,#admin-reserves)>summary{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:var(--gb-admin-row);width:100%;box-sizing:border-box;padding:9px 3px;
+ font-size:14px;font-weight:650;line-height:1.35;text-align:left;box-shadow:none;
+}
+#admin .admin-menu>button{border:0;border-radius:0;background:none;color:var(--gb-admin-text)}
+#admin .admin-menu>button+button{border-top:1px solid #9dc6f326}
+#admin .admin-menu>button>.gb-admin-nav-label{flex:1;min-width:0;margin:0;color:var(--gb-admin-text);font-size:14px;text-align:left;overflow-wrap:anywhere}
+#admin .admin-menu>button>span:not(.gb-admin-nav-label){margin-left:0;flex:0 1 auto;max-width:34%;font-size:12px;text-align:right;overflow-wrap:anywhere}
+#admin .admin-menu>button>span:empty{display:none}
+#admin .admin-menu>button>svg:first-child,#admin details:is(#security-center,#turnkey-cost-panel,#admin-reserves)>summary>svg:first-child{color:var(--gb-admin-accent);filter:none;width:20px;height:20px}
+#admin .admin-menu>button>svg:last-child,#admin #admin-support-card .support-card-button>svg:last-child{margin-left:auto;width:16px;height:16px;color:var(--gb-admin-muted)}
+#admin #admin-support-card{margin:0 0 12px}
+#admin #admin-support-card .support-card-button{padding:9px 13px}
+#admin #admin-support-card .support-card-icon{width:20px;height:20px;border:0;border-radius:0;background:transparent;color:var(--gb-admin-accent)}
+#admin #admin-support-card .support-card-copy strong{font-size:14px}
+#admin #admin-support-card .support-card-copy{margin:0}
+#admin #security-center,#admin #turnkey-cost-panel{padding:0 12px;margin:0 0 12px}
+#admin #security-center .panel,#admin #admin-reserves .panel{margin:10px 0;padding:12px;background:var(--gb-admin-field);border:1px solid #9dc6f326;border-radius:var(--gb-admin-radius);box-shadow:none}
+#admin #security-center .panel>strong,#admin #admin-reserves .panel>strong{display:block;margin-bottom:7px;font-size:14px;color:var(--gb-admin-text)}
+#admin #security-center :is(h3),#admin #ops-review h3{font-size:14px;margin:12px 0 6px}
+#admin #security-center :is(p,small),#admin #admin-reserves p{line-height:1.5}
+#admin details:is(#security-center,#turnkey-cost-panel)>summary::after{margin-left:auto}
+#admin #admin-reserves{margin:12px 0}
+#admin #admin-reserves>summary{gap:8px}
+#admin #admin-coverage{margin-left:auto;max-width:38%;text-align:right}
+#admin #admin-summary{gap:8px}
+#admin #admin-summary>div{padding:13px;min-width:0}
+#admin .admin-pair{gap:12px;padding:7px 0;align-items:flex-start;border-bottom:1px solid #9dc6f316}
+#admin .admin-pair:last-child{border-bottom:0}
+#admin .admin-pair>strong{min-width:0;overflow-wrap:anywhere}
+#admin :is(input,select,textarea){box-sizing:border-box;min-width:0;max-width:100%;min-height:var(--gb-admin-target);border:1px solid var(--gb-admin-border);border-radius:var(--gb-admin-radius);background:var(--gb-admin-field);color:var(--gb-admin-text);padding:10px 12px;font-size:16px;color-scheme:dark}
+#admin :is(input,textarea)::placeholder{color:var(--gb-admin-muted)}
+#admin :is(button,summary,input,select,textarea):focus-visible{outline:2px solid var(--gb-admin-accent);outline-offset:2px}
+#admin .gb-admin-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#admin .gb-admin-date-grid label{display:grid;gap:5px;min-width:0;color:var(--gb-admin-muted);font-size:12px}
+#admin .gb-admin-date-grid input{width:100%;padding:10px 7px}
+#admin :is(.admin-buttons,.gb-admin-action-grid,.support-pager){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#admin .admin-buttons>button:only-child{grid-column:1/-1}
+#admin .admin-buttons>button:last-child:nth-child(odd){grid-column:1/-1}
+#admin .admin-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+#admin #admin-search{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,auto);gap:8px}
+#admin #admin-search input{width:100%}
+#admin #turnkey-budget{min-height:var(--gb-admin-target);border-radius:var(--gb-admin-radius)}
+#admin .gb-cost-controls{gap:8px}
+#admin .gb-cost-controls .gb-admin-action-grid{margin:0}
+#admin #turnkey-refresh{justify-self:stretch}
+#admin #admin-support .gb-support-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}
+#admin #admin-support .gb-support-form :is(input,select){width:100%}
+#admin #admin-support .gb-ticket-actions{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);border:0;padding:0;margin:0;min-width:0}
+#admin #admin-support .gb-ticket-actions :is(select,textarea){width:100%}
+#admin #admin-support .gb-ticket-actions textarea{min-height:100px}
+#admin #admin-support .support-inbox-filters{gap:5px;margin:0 0 12px;padding:5px}
+#admin #admin-support .support-ticket{border:1px solid #9dc6f326;border-radius:16px;background:var(--gb-admin-surface);box-shadow:none;min-height:var(--gb-admin-row)}
+#admin #admin-support .support-ticket:active{background:#243e57}
+#admin button:not(.support-ticket):not(.support-card-button):not(.admin-menu>button):not(.admin-header>button){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-width:0;min-height:var(--gb-admin-target);height:auto;
+ padding:10px 12px;border:1px solid var(--gb-admin-border);border-radius:var(--gb-admin-radius);background:#20384e;color:var(--gb-admin-text);
+ box-shadow:none;font-size:13px;font-weight:650;line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+#admin :is(.admin-buttons,.gb-admin-action-grid,.admin-pager,.support-pager,.gb-ticket-actions,.gb-support-form,.support-inbox-filters)>button{width:100%;align-self:stretch}
+#admin #security-center>button,#admin #security-center .panel>button,#admin #admin-payouts details>div>button,#admin #admin-support>button{width:100%;margin:6px 0}
+#admin #admin-support .support-inbox-filters button{min-height:var(--gb-admin-target);padding:8px 4px;border:1px solid transparent;border-radius:var(--gb-admin-radius);background:transparent;color:var(--gb-admin-muted);font-size:12px}
+#admin #admin-support .support-inbox-filters button[aria-pressed=true]{background:#294f72;border-color:#4c7ba0;color:#fff}
+#admin button.buy-button:not(:disabled):not([hidden]){background:linear-gradient(115deg,#235b94,#3155a8);border-color:#557fc7;color:#fff}
+#admin button.gb-admin-danger:not(:disabled):not([hidden]){background:#402b3a;border-color:#86536a;color:#ffd0d7}
+#admin button:not(:disabled):not([aria-disabled=true]):active{filter:brightness(1.1)}
+#admin button:disabled,#admin fieldset:disabled button{opacity:.48;cursor:default;filter:none}
+#admin [hidden]{display:none!important}
+@media(max-width:360px){
+ #admin .admin-buttons{grid-template-columns:minmax(0,1fr)}
+ #admin .gb-admin-date-grid{grid-template-columns:minmax(0,1fr)}
+ #admin .admin-menu>button{gap:7px}
+ #admin .admin-menu>button>.gb-admin-nav-label{font-size:13px}
+ #admin .admin-header h1{font-size:20px}
+}
