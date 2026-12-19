@@ -27,7 +27,7 @@ begin
   first_day:=today-days+1;
   return jsonb_build_object('checked',now(),'days',days,
    'registered',(select count(*) from public.tb_members),
-   'recentActors',(select count(distinct actor) from public.gb_api_limits where minute_at>=now()-interval '5 minutes'),
+   'recentActors',(select count(distinct l.actor) from public.gb_api_limits l where l.minute_at>=now()-interval '5 minutes'),
    'activeListings',(select count(*) from public.tonbay_gifts where delivery='stored' and offer is not null),
    'storedGifts',(select count(*) from public.tonbay_gifts where delivery<>'delivered'),
    'pendingPayouts',(select count(*) from public.tonbay_payouts where status in ('queued','signing')),

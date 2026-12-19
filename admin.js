@@ -5,6 +5,7 @@ let adminProfileId=null,adminProfileSeq=0;
 function adminView(view){
   window.clearSupportInbox?.();
   const overview=view==='overview';
+  if(view!=='pro')window.clearAdminPro?.();
   if(view!=='userprofile'){++adminProfileSeq;adminProfileId=null;byId('admin-userprofile-body').replaceChildren();}
   byId('admin').dataset.view=view;
   const illustration={

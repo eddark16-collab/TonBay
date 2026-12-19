@@ -16,12 +16,13 @@ const report=(section,params={})=>depositApi({action:'adminProReport',section,pa
 const action=(operation,params)=>depositApi({action:'adminProAction',operation,params});
 function choice(p,items,value,run){const select=el(p,'select','');for(const [key,label] of items)el(select,'option',label).value=String(key);select.value=String(value);select.onchange=()=>run(select.value);return select}
 function tiles(p,items){const grid=el(p,'div','','gb-admin-insight-grid');for(const [label,value] of items){const tile=el(grid,'div','');el(tile,'small',label);el(tile,'strong',String(value));}}
-function selectView(next){if(busy)return;view=next;gift=null;page=0;load();}
-window.openAdminPro=()=>{view='dashboard';gift=null;page=0;adminView('pro');return load()};
+function selectView(next){if(busy)return;draft=null;view=next;gift=null;page=0;load();}
+window.openAdminPro=()=>{draft=null;view='dashboard';gift=null;page=0;adminView('pro');return load()};
 window.clearAdminPro=()=>{token++;draft=null;gift=null;$('admin-pro-body')?.replaceChildren()};
 window.loadAdminPro=()=>load();
 async function load(){
  if(!active()||busy)return;
+ draft=null;
  const version=++token,root=$('admin-pro-body');root.replaceChildren();
  const tabs=el(root,'div','','gb-admin-pro-tabs');
  for(const [key,label] of views){const b=btn(tabs,label,()=>selectView(key));b.setAttribute('aria-pressed',String(key===view));}
@@ -54,7 +55,7 @@ function dashboard(c,d,body,alive){
 }
 function exportDaily(rows){
  const keys=['day','registrations','sales','volume','fees','rewards','net','deposits','paid'];
- const csv=keys.map(k=>['volume','fees','rewards','net','deposits','paid'].includes(k)?k+'_nanoTON':k==='paid'?'paid_nanoTON_by_request_date':k).join(',')+'\n'+rows.map(x=>keys.map(k=>String(x[k])).join(',')).join('\n');
+ const csv=keys.map(k=>k==='paid'?'paid_nanoTON_by_request_date':['volume','fees','rewards','net','deposits'].includes(k)?k+'_nanoTON':k).join(',')+'\n'+rows.map(x=>keys.map(k=>String(x[k])).join(',')).join('\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='gembay-daily-utc.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function giftRows(body,d){
