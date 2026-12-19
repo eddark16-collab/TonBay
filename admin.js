@@ -294,3 +294,56 @@ async function loadAdmin(){
     status.classList.add('admin-warning');
   }
 }
+
+/* Turnkey cost report: isolated from inline application scripts. */
+let turnkeyCostBusy=false,turnkeyCostLoaded=false;
+function parseTurnkeyBudget(raw){
+ const value=String(raw).trim().replace(',','.');
+ if(!/^\d{1,4}(\.\d{1,2})?$/.test(value))return null;
+ const [whole,fraction='']=value.split('.');
+ const cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+ return cents>=100&&cents<=100000?cents:null;
+}
+async function loadTurnkeyCosts(budgetCents){
+ if(turnkeyCostBusy)return;
+ const el=byId('turnkey-cost-report'),input=byId('turnkey-budget'),save=byId('turnkey-save'),refresh=byId('turnkey-refresh');
+ if(!el||!input||!save||!refresh||byId('admin-panel').hidden)return;
+ turnkeyCostBusy=true;save.disabled=refresh.disabled=true;input.disabled=true;
+ el.textContent=budgetCents===undefined?'Checking signing costs…':'Saving budget…';
+ try{
+  const data=await giftRequest({action:'turnkeyCost',...(budgetCents===undefined?{}:{budgetCents})});
+  el.replaceChildren();
+  const usd=cents=>'$'+(Number(cents)/100).toFixed(2);
+  const cost=Number(data.estimateCents),budget=Number(data.budgetCents);
+  if(!Number.isFinite(cost)||cost<0||!Number.isFinite(budget)||budget<100)throw Error('Invalid report');
+  const hero=adminNode(el,'div','');hero.className='gb-cost-metrics';
+  for(const [label,value] of [['Estimated cost',usd(cost)],['Monthly budget',usd(budget)]]){
+    const cell=adminNode(hero,'div','');adminNode(cell,'small',label);adminNode(cell,'strong',value);
+  }
+  const progress=adminNode(el,'progress','');progress.max=budget;progress.value=Math.min(cost,budget);progress.setAttribute('aria-label','Estimated monthly budget used');
+  adminNode(el,'small',Math.round(cost/budget*100)+'% of budget · '+String(data.month).slice(0,7)+' UTC');
+  adminPair(el,'Provider baseline',String(data.baseline));
+  adminPair(el,'Tracked requests',String(data.attempts));
+  adminPair(el,'Completed / uncertain',data.completed+' / '+data.uncertain);
+  adminNode(el,'p',data.level===100?'Budget reached — review Turnkey Billing.':data.level===80?'Approaching budget — review signing usage.':budgetCents===undefined?'Below warning threshold.':'Budget saved.').className=data.level?'admin-warning':'status';
+  if(data.baselineObservedAt)adminNode(el,'small','Baseline checked '+new Date(data.baselineObservedAt).toLocaleString());
+  input.value=(budget/100).toFixed(2);turnkeyCostLoaded=true;
+ }catch{el.textContent='Signing cost monitor unavailable. Use Refresh costs to retry.';turnkeyCostLoaded=false;}
+ finally{turnkeyCostBusy=false;save.disabled=refresh.disabled=false;input.disabled=false;}
+}
+async function saveTurnkeyBudget(){
+ const cents=parseTurnkeyBudget(byId('turnkey-budget').value);
+ if(cents===null){alert('Enter a USD budget from 1 to 1000, e.g. 5 or 5,50.');return}
+ await loadTurnkeyCosts(cents);
+}
+function bindTurnkeyCosts(){
+ const panel=byId('turnkey-cost-panel');
+ if(!panel||panel.dataset.costBound)return;
+ panel.dataset.costBound='true';
+ panel.addEventListener('toggle',()=>{if(panel.open)loadTurnkeyCosts()});
+ byId('turnkey-save').addEventListener('click',saveTurnkeyBudget);
+ byId('turnkey-refresh').addEventListener('click',()=>loadTurnkeyCosts());
+ if(panel.open)loadTurnkeyCosts();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindTurnkeyCosts,{once:true});
+else bindTurnkeyCosts();
