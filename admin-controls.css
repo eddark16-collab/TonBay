@@ -88,3 +88,21 @@
  border-top:1px solid #9dc6f326!important;
 }
 #admin .admin-menu>button:focus-visible{outline:2px solid var(--ga-blue)!important;outline-offset:-2px}
+
+/* Clickable user rows and private read-only profile, in the unified Admin style. */
+#admin #admin-members .admin-list{padding:0 10px}
+#admin #admin-members button.gb-admin-user-row:not([hidden]){display:grid!important;grid-template-columns:38px minmax(0,1fr) minmax(0,auto) 12px;gap:9px;min-height:64px!important;text-align:left!important;align-items:center;justify-content:stretch;padding:10px 3px!important;border:0!important;border-radius:0!important;background:transparent!important}
+#admin #admin-members button.gb-admin-user-row+button.gb-admin-user-row{border-top:1px solid #9dc6f326!important}
+#admin .gb-admin-user-avatar{display:grid;place-items:center;background:#254766;color:#a8dcff;border:1px solid #426a8d;border-radius:13px;width:38px;height:38px;flex:none;font-size:17px;font-weight:750}
+#admin .gb-admin-user-label{min-width:0;display:grid;gap:3px;text-align:left;overflow-wrap:anywhere}
+#admin .gb-admin-user-label strong{font-size:14px}
+#admin .gb-admin-user-balance{font-size:12px;text-align:right;overflow-wrap:anywhere}
+#admin .gb-admin-user-chevron{font-size:22px;color:var(--ga-muted);text-align:right}
+#admin #admin-userprofile-body{display:grid;gap:12px}
+#admin .gb-admin-profile-card{padding:14px;border:1px solid #9dc6f326;border-radius:16px;background:var(--ga-bg)}
+#admin .gb-admin-profile-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#admin .gb-admin-profile-heading .gb-admin-user-avatar{width:54px;height:54px;font-size:24px}
+#admin .gb-admin-profile-heading h2,#admin .gb-admin-profile-card h3{font-size:16px;margin:0 0 5px;overflow-wrap:anywhere}
+#admin .gb-admin-profile-card .admin-row{border-bottom:1px solid #9dc6f326}
+#admin .gb-admin-profile-card .admin-row:last-child{border-bottom:0}
+@media(max-width:360px){#admin #admin-members button.gb-admin-user-row:not([hidden]){grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 10px;gap:6px}#admin #admin-members .gb-admin-user-avatar{width:32px;height:32px}}

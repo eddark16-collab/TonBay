@@ -4,11 +4,17 @@ process.env.TELEGRAM_BOT_TOKEN='mock';
 const ton=require('../lib/ton');
 const id=crypto.randomUUID();
 const source=ton.Address.parse('UQA_4SHKe8pIALeQZU7K8LF5LdlU2c8Wc8Q0wYpZfA4vxGhc').toRawString();
-let claims=0,attemptReads=0;
+let claims=0,attemptReads=0,profileReads=0;
 delete process.env.GB_AUTO_PAYOUTS_ENABLED;
 ton.db=async(path,method,payload)=>{
  if(path.startsWith('gb_auto_payout_config?'))return [{enabled:false}];
  if(path.startsWith('gb_auto_monitor?'))return [{checked:null,state:null}];
+ if(path==='rpc/tonbay_dashboard'&&payload.search_id==='123'){profileReads++;return {members:[{id:'123',username:'fixtureuser',nano:'100000000',gifts:1}]};}
+ if(path==='rpc/tonbay_dashboard'&&payload.search_id==='456')return {members:[]};
+ if(path.startsWith('tonbay_users?select=created_at'))return [{created_at:'2026-12-01T00:00:00Z'}];
+ if(path.startsWith('tb_members?select=joined'))return [];
+ if(path.startsWith('tonbay_gifts?select=slug,delivery,offer'))return [{slug:'Fixture-1',delivery:'stored',offer:null,receipt:'private fixture'}];
+ if(path==='rpc/tonbay_history'){assert.equal(payload.uid,123);return [{at_time:'2026-12-01T00:00:00Z',kind:'Withdrawal',status:'paid',delta:-100000000,detail:'private address',hash:'private hash'}];}
  if(path==='rpc/tonbay_dashboard')return {payouts:[{id,status:'signing'},{id:crypto.randomUUID(),status:'queued'}]};
  if(path.startsWith('gb_auto_payout_attempts?select=payout_id')){
    attemptReads++;
@@ -29,9 +35,16 @@ function call(uid,action,extra={}){
  return api({method:'POST',body:{initData:params.toString(),uid:8176178257,id,source,action,...extra}},res);
 }
 (async()=>{
- for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves','autoPayoutControl'])
+ for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves','autoPayoutControl','adminUserProfile'])
   assert.equal((await call(123,op)).code,403);
- assert.equal(claims,0);
+ assert.equal(claims,0);assert.equal(profileReads,0);
+ assert.equal((await call(8176178257,'adminUserProfile',{target:'123&select=*'})).code,400);
+ assert.equal((await call(8176178257,'adminUserProfile',{target:'456'})).code,404);
+ const profile=await call(8176178257,'adminUserProfile',{target:'123'});
+ assert.equal(profile.code,200);assert.equal(profile.body.nano,'100000000');assert.equal(profile.body.id,'123');
+ assert.deepEqual(profile.body.gifts,[{slug:'Fixture-1',status:'stored'}]);
+ assert.deepEqual(profile.body.history,[{at:'2026-12-01T00:00:00Z',kind:'Withdrawal',status:'paid',nano:'-100000000'}]);
+ assert.equal(profileReads,1);
  for(const opts of [{},{betaAccessRevoked:true},{betaAccessRevoked:true,acceptNetworkFee:true,wallet:source}])
   assert.equal((await call(8176178257,'autoPayoutControl',{operation:'activate',...opts})).code,400);
  const first=await call(8176178257,'claimPayout');
