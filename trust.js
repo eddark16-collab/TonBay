@@ -16,6 +16,7 @@
      finally{b.disabled=false}
    });
    if(primary)b.className='tb-primary';
+   if(mode==='review'&&/^(Revoke|Decline)$/.test(label))b.classList.add('gb-admin-danger');
    return b;
  };
  const closeAnd=fn=>{dialog.close();fn()};

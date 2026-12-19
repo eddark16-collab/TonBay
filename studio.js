@@ -46,6 +46,7 @@
  function open(view,params={}){
    const root=make(document.createDocumentFragment(),'div',null,'gb-panel');
    body.replaceChildren(root);
+   modal.dataset.mode=view;
    byId('gb-studio-title').textContent=names[view];
    if(!modal.open)modal.showModal();
    body.scrollTop=0;
@@ -237,6 +238,7 @@
      try{await request('channel',{enabled:!d.enabled});if(root.isConnected)open('channel')}
      catch(e){note(root,e.message);b.disabled=false}
    });
+   b.classList.add(d.enabled?'gb-admin-danger':'gb-admin-primary');
    const latest=card(root,'Recent posts','History');
    for(const item of d.recent)row(latest,(item.slug||item.kind)+' · '+date(item.created),item.state,item.state==='failed'?'gb-negative':'');
    if(!d.recent.length)note(latest,'No channel posts yet.');

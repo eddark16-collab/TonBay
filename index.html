@@ -1975,6 +1975,8 @@ async function giftRequest(data) {
 function deliveryButton(parent,gift,action,label) {
   const b=document.createElement('button');
   b.className='deposit-action';
+  b.type='button';
+  if(action==='decline')b.classList.add('gb-admin-danger');
   b.textContent=label;
   b.onclick=async()=>{
     if(trading) return;
@@ -2003,15 +2005,17 @@ function renderDelivery(data){
   for(const g of data.queue){
     const box=document.createElement('div');
     box.className='panel';
-    box.textContent=g.slug+' · '+g.delivery+' · Telegram ID '+g.owner_id+' · '+new Date(g.requested_at).toLocaleString();
+    adminNode(box,'strong',g.slug);
+    adminNode(box,'small',g.delivery+' · Telegram ID '+g.owner_id+' · '+new Date(g.requested_at).toLocaleString());
     if(g.delivery==='requested'){
-      deliveryButton(box,g,'approve','Approve');
-      deliveryButton(box,g,'decline','Decline');
+      const actions=adminNode(box,'div','');actions.className='gb-admin-action-grid';
+      deliveryButton(actions,g,'approve','Approve');
+      deliveryButton(actions,g,'decline','Decline');
     }else{
       const a=document.createElement('a');
       a.href='tg://user?id='+g.owner_id;
       a.textContent='Open recipient · verify ID before transfer';
-      a.style.cssText='display:block;color:#65ceff;padding:12px 0';
+      a.className='gb-admin-recipient-link';
       box.append(a);
       deliveryButton(box,g,'finish','Confirm manual delivery');
     }
@@ -2379,9 +2383,9 @@ async function loadTradingControl(next){
 <header><div><small>GEMBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
 <div id="club-tabs" class="gb-switch"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
 </dialog>
-<script src="/club.js?v=7"></script>
+<script src="/club.js?v=8admin"></script>
 <dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
-<script src="/trust.js?v=7"></script><script src="/activity-center.js?v=2days"></script><script>
+<script src="/trust.js?v=8admin"></script><script src="/activity-center.js?v=2days"></script><script>
 function syncLiquidNav(){
  const nav=document.querySelector('.bottom-tabs');if(!nav)return;
  const tab=nav.querySelector('button.tab.active');if(!tab)return;
@@ -2590,7 +2594,7 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 };for(const el of document.querySelectorAll('.elite-tier-icon')){const name=el.dataset.tierIcon;const icon=window.lucide?.icons?.[name]||window.lucide?.icons?.[name.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join('')];if(Array.isArray(icon)){for(const [tag,attrs] of icon){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);el.append(node)}}else el.innerHTML=paths[name]||''}})();
 </script>
 <link rel="stylesheet" href="/studio.css?v=2">
-<script src="/trade-math.js?v=1"></script><script src="/studio.js?v=2"></script>
+<script src="/trade-math.js?v=1"></script><script src="/studio.js?v=3admin"></script>
 <link rel="stylesheet" href="/tier-panel.css?v=1">
 <link rel="stylesheet" href="/panels.css?v=16premiumrefine"><link rel="stylesheet" href="/sheet-controls.css?v=4appwide">
 <script>GemSheets.init()</script><script src="/sheet-controls.js?v=4appwide"></script>
@@ -2601,5 +2605,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=1"></body>
 </html>

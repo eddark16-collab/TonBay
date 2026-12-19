@@ -1,0 +1,78 @@
+/* Last-loaded, admin-only control layer. Public modes of shared dialogs are excluded.
+   All ordinary actions share a 48px touch target; navigation rows share 58px.
+   Long labels may wrap and grow. Native disabled/hidden state is preserved. */
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])){
+ --ga-bg:#1b2b3d;--ga-field:#102237;--ga-edge:#38536e;--ga-text:#edf5ff;--ga-muted:#a9bfd6;--ga-blue:#91d2ff;--ga-radius:14px;--ga-height:48px;--ga-row:58px;
+ color-scheme:dark;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:not([hidden]){
+ box-sizing:border-box;min-height:var(--ga-height)!important;max-width:100%;min-width:0;line-height:1.3!important;font-size:14px!important;
+ font-weight:650;white-space:normal!important;overflow-wrap:anywhere;border-radius:var(--ga-radius)!important;
+ padding:10px 12px!important;box-shadow:none!important;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:not([hidden]):not(.support-ticket):not(.support-card-button):not(.admin-menu>button):not(header>button):not(.gb-switch>button){
+ display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:auto!important;
+ border:1px solid var(--ga-edge)!important;background:#20384e!important;color:var(--ga-text)!important;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:is(.buy-button,.deposit-action,.primary,.tb-primary,.gb-admin-primary):not(:disabled):not([hidden]){
+ background:linear-gradient(115deg,#235b94,#3155a8)!important;border-color:#557fc7!important;color:#fff!important;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:is(.gb-admin-danger,.gb-danger):not(:disabled):not([hidden]){
+ background:#402b3a!important;border-color:#86536a!important;color:#ffd0d7!important;
+}
+#admin .admin-menu>button:not([hidden]),#admin #admin-support-card .support-card-button:not([hidden]){
+ display:flex!important;align-items:center;justify-content:flex-start;gap:10px;min-height:var(--ga-row)!important;padding:10px 4px!important;background:transparent!important;border-radius:0!important;color:var(--ga-text)!important;
+}
+#admin #admin-support-card .support-card-button:not([hidden]){padding-inline:13px!important;border-radius:16px!important;background:var(--ga-bg)!important}
+#admin .admin-menu>button>.gb-admin-nav-label{flex:1;min-width:0;text-align:left;font-size:14px;color:var(--ga-text)}
+#admin .admin-menu>button>span:not(.gb-admin-nav-label){max-width:34%;font-size:12px;text-align:right}
+#admin .admin-menu>button>span:empty{display:none}
+#admin .admin-header>button:not([hidden]),:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) header>button:not([hidden]){
+ display:grid!important;place-items:center;flex:none;width:var(--ga-height)!important;min-width:var(--ga-height)!important;height:var(--ga-height)!important;padding:0!important;
+ border:1px solid var(--ga-edge)!important;background:var(--ga-bg)!important;color:var(--ga-blue)!important;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(button,summary,a.gb-admin-recipient-link):focus-visible{outline:2px solid var(--ga-blue)!important;outline-offset:2px}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(button:disabled,fieldset:disabled button){opacity:.45!important;cursor:default;filter:none!important}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button>svg{flex:none;width:18px;height:18px;pointer-events:none}
+#admin .admin-menu>button>svg:first-child{width:20px;height:20px;color:var(--ga-blue)}
+#admin .admin-menu>button>svg:last-child{width:16px;height:16px;margin-left:auto}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+ box-sizing:border-box;min-height:var(--ga-height)!important;min-width:0;max-width:100%;border:1px solid var(--ga-edge)!important;
+ border-radius:var(--ga-radius)!important;background:var(--ga-field)!important;color:var(--ga-text)!important;font-size:16px!important;padding:10px 12px!important;color-scheme:dark;
+}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) textarea{min-height:100px!important;resize:vertical}
+:is(#admin,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) [hidden]{display:none!important}
+#admin :is(.gb-admin-action-grid,.admin-buttons,.support-pager){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#admin .admin-buttons>button:only-child,#admin .admin-buttons>button:last-child:nth-child(odd){grid-column:1/-1}
+#admin #admin-support .support-inbox-filters.gb-switch,#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;padding:5px!important;border-radius:16px!important;
+ background:var(--ga-field)!important;border:1px solid var(--ga-edge)!important;
+}
+#admin #admin-support .support-inbox-filters.gb-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+#admin #admin-support .support-inbox-filters.gb-switch::before,#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs::before{display:none!important}
+#admin #admin-support .support-inbox-filters.gb-switch>button,#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs>button{
+ display:flex!important;justify-content:center;align-items:center;min-height:var(--ga-height)!important;padding:8px 4px!important;background:transparent!important;color:var(--ga-muted)!important;border:1px solid transparent!important;font-size:13px!important;
+}
+#admin #admin-support .support-inbox-filters.gb-switch>button[aria-pressed=true],#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs>button[aria-current=true]{background:#294f72!important;border-color:#4c7ba0!important;color:#fff!important}
+#admin #admin-support .support-ticket{display:grid!important;text-align:left!important;gap:7px;background:var(--ga-bg)!important;border:1px solid var(--ga-edge)!important;padding:14px!important;min-height:var(--ga-row)!important}
+#admin #admin-support .support-ticket strong{font-size:14px}
+#admin #admin-search{grid-template-columns:minmax(0,1fr) minmax(86px,auto)}
+#admin #turnkey-budget{width:0;flex:1}
+#admin #security-center details summary,#admin #turnkey-cost-panel>summary,#admin #admin-reserves>summary,#gift-admin>summary{min-height:var(--ga-row)!important}
+#gift-admin #delivery-queue{display:grid;gap:10px}
+#gift-admin #delivery-queue .panel{display:grid;gap:9px;margin:0;padding:12px;background:var(--ga-bg);border:1px solid var(--ga-edge);border-radius:16px}
+#gift-admin #delivery-queue .panel small{display:block;color:var(--ga-muted);line-height:1.5;overflow-wrap:anywhere}
+#gift-admin .gb-admin-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#gift-admin .gb-admin-recipient-link{display:flex;align-items:center;justify-content:center;text-align:center;min-height:var(--ga-height);box-sizing:border-box;padding:10px;border:1px solid var(--ga-edge);border-radius:var(--ga-radius);color:var(--ga-blue);background:#20384e;line-height:1.35}
+:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(.gb-card,.tb-card,article:not(.gem-banner),details){
+ border:1px solid #9dc6f326!important;border-radius:16px!important;background:var(--ga-bg)!important;box-shadow:none!important;padding:13px;
+}
+:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(.gb-line,.tb-line,.club-line){
+ flex-wrap:wrap;gap:8px;min-width:0;
+}
+:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(.gb-line,.tb-line,.club-line)>button:not([hidden]){flex:1 0 100%;margin:0}
+#tb-panel[data-mode="review"] .tb-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#tb-panel[data-mode="review"] .tb-links>button:only-child{grid-column:1/-1}
+#club:is([data-mode="admin"],[data-mode="campaign"]) label{display:grid;gap:6px}
+#club:is([data-mode="admin"],[data-mode="campaign"]) :is(input,textarea,select){width:100%}
+@media(max-width:360px){#admin .admin-buttons,#tb-panel[data-mode="review"] .tb-links{grid-template-columns:minmax(0,1fr)}}
