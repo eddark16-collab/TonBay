@@ -36,12 +36,12 @@ begin
     select d.day,coalesce(t.sales,0) sales,coalesce(t.volume,0)::text volume,coalesce(t.fees,0)::text fees,
      coalesce(r.rewards,0)::text rewards,(coalesce(t.fees,0)-coalesce(r.rewards,0))::text net,
      coalesce(m.registrations,0) registrations,coalesce(i.deposits,0)::text deposits,coalesce(o.paid,0)::text paid
-    from (select generate_series(first_day::timestamp,today::timestamp,interval '1 day')::date day)d
-    left join (select (sold_at at time zone 'UTC')::date day,count(*) sales,sum(price) volume,sum(fee) fees from public.tonbay_trades where sold_at>=first_day::timestamp at time zone 'UTC' group by 1)t using(day)
-    left join (select (earned at time zone 'UTC')::date day,sum(amount) rewards from public.tb_rewards where earned>=first_day::timestamp at time zone 'UTC' group by 1)r using(day)
-    left join (select (joined at time zone 'UTC')::date day,count(*) registrations from public.tb_members where joined>=first_day::timestamp at time zone 'UTC' group by 1)m using(day)
-    left join (select (confirmed_at at time zone 'UTC')::date day,sum(amount_nano) deposits from public.tonbay_topups where tx_hash is not null and confirmed_at>=first_day::timestamp at time zone 'UTC' group by 1)i using(day)
-    left join (select (created_at at time zone 'UTC')::date day,sum(amount) paid from public.tonbay_payouts where status='paid' and created_at>=first_day::timestamp at time zone 'UTC' group by 1)o using(day)
+    from (select generate_series(first_day::timestamp,today::timestamp,interval '1 day')::date as day)d
+    left join (select (sold_at at time zone 'UTC')::date as day,count(*) sales,sum(price) volume,sum(fee) fees from public.tonbay_trades where sold_at>=first_day::timestamp at time zone 'UTC' group by 1)t using(day)
+    left join (select (earned at time zone 'UTC')::date as day,sum(amount) rewards from public.tb_rewards where earned>=first_day::timestamp at time zone 'UTC' group by 1)r using(day)
+    left join (select (joined at time zone 'UTC')::date as day,count(*) registrations from public.tb_members where joined>=first_day::timestamp at time zone 'UTC' group by 1)m using(day)
+    left join (select (confirmed_at at time zone 'UTC')::date as day,sum(amount_nano) deposits from public.tonbay_topups where tx_hash is not null and confirmed_at>=first_day::timestamp at time zone 'UTC' group by 1)i using(day)
+    left join (select (created_at at time zone 'UTC')::date as day,sum(amount) paid from public.tonbay_payouts where status='paid' and created_at>=first_day::timestamp at time zone 'UTC' group by 1)o using(day)
    )x));
  elsif section='gifts' then
   page_no:=coalesce((params->>'page')::integer,0);search_term:=coalesce(params->>'search','');state_filter:=coalesce(params->>'state','all');
@@ -56,7 +56,7 @@ begin
  elsif section='gift' then
   item_id:=(params->>'id')::uuid;
   return (select jsonb_build_object('id',g.id,'slug',g.slug,'owner',g.owner_id::text,'state',case when g.delivery='stored' and g.offer is not null then 'listed' else g.delivery end,'price',g.price::text,
-   'sales',coalesce((select jsonb_agg(to_jsonb(x) order by x.at desc,x.offer) from (select offer,sold_at at,buyer::text buyer,seller::text seller,price::text price,fee::text fee from public.tonbay_trades where gift_id=g.id order by sold_at desc,offer limit 20)x),'[]'::jsonb))
+   'sales',coalesce((select jsonb_agg(to_jsonb(x) order by x.at desc,x.offer) from (select offer,sold_at as at,buyer::text buyer,seller::text seller,price::text price,fee::text fee from public.tonbay_trades where gift_id=g.id order by sold_at desc,offer limit 20)x),'[]'::jsonb))
    from public.tonbay_gifts g where g.id=item_id);
  elsif section='referrals' then
   first_day:=coalesce((params->>'from')::date,today-6);last_day:=coalesce((params->>'to')::date,today+1);
