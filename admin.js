@@ -1,9 +1,11 @@
 let adminPage=0, payoutPage=0, adminSearch='', adminLoad=0, paying=false;
-const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log',support:'Support Inbox'};
+const adminTitles={overview:'Admin panel',payouts:'TON withdrawals',users:'Users',activity:'Activity log',support:'Support Inbox',userprofile:'User profile'};
+let adminProfileId=null,adminProfileSeq=0;
 
 function adminView(view){
   window.clearSupportInbox?.();
   const overview=view==='overview';
+  if(view!=='userprofile'){++adminProfileSeq;adminProfileId=null;byId('admin-userprofile-body').replaceChildren();}
   byId('admin').dataset.view=view;
   const illustration={
     overview:['Sapphire','GemBay','ShieldCheck','Admin'],payouts:['Wallet','TON','ArrowUpRight','Withdraw'],
@@ -15,7 +17,7 @@ function adminView(view){
   // Compact admin navigation: no decorative banner.
   window.refreshAdminTicketCount?.(true);
   byId('admin-title').textContent=adminTitles[view];
-  byId('admin-back').setAttribute('aria-label',overview?'Back to profile':'Back to admin panel');
+  byId('admin-back').setAttribute('aria-label',overview?'Back to profile':view==='userprofile'?'Back to users':'Back to admin panel');
   for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;
   byId('admin-reserves').hidden=!overview && view!=='payouts';
   byId('admin-stats').hidden=!overview;
@@ -27,12 +29,14 @@ function adminView(view){
 
 function adminBack(){
   if(byId('admin').dataset.view==='overview') byId('profile-tab').click();
+  else if(byId('admin').dataset.view==='userprofile')adminView('users');
   else adminView('overview');
 }
 
 function clearAdmin(){
   window.clearSupportInbox?.();
-  ++adminLoad;
+  ++adminLoad;++adminProfileSeq;adminProfileId=null;
+  byId('admin-userprofile-body').replaceChildren();
   adminPage=payoutPage=0;
   adminSearch='';
   byId('admin-search').reset();
@@ -196,7 +200,14 @@ function adminUsers(data){
     list.className='admin-list';
     for(const m of data.members){
       const gifts=m.gifts+(m.gifts===1?' gift':' gifts');
-      adminRow(list,m.username?'@'+m.username:'ID '+m.id,(m.username?'ID '+m.id+' · ':'')+gifts,formatTon(m.nano));
+      const button=adminNode(list,'button','',()=>openAdminUser(String(m.id)));
+      button.type='button';button.className='gb-admin-user-row';
+      const avatar=adminNode(button,'span',(m.username||String(m.id)).slice(0,1).toUpperCase());avatar.className='gb-admin-user-avatar';avatar.setAttribute('aria-hidden','true');
+      const labels=adminNode(button,'span','');labels.className='gb-admin-user-label';
+      adminNode(labels,'strong',m.username?'@'+m.username:'ID '+m.id);
+      adminNode(labels,'small',(m.username?'ID '+m.id+' · ':'')+gifts);
+      adminNode(button,'strong',formatTon(m.nano)).className='gb-admin-user-balance';
+      adminNode(button,'span','›').className='gb-admin-user-chevron';
     }
   }
   adminPager(box,adminPage,20,data.matches,n=>adminPage=n);
@@ -268,6 +279,7 @@ async function adminReserves(version){
 async function loadAdmin(){
   if(byId('admin-panel').hidden || !byId('admin').classList.contains('active')) return;
   if(byId('admin').dataset.view==='support')return window.loadSupportInbox?.();
+  if(byId('admin').dataset.view==='userprofile')return loadAdminUserProfile();
   window.refreshAdminTicketCount?.(true);
   const version=++adminLoad;
   const status=byId('admin-status');
@@ -366,4 +378,49 @@ async function refreshAdminPanel(){
   if(byId('turnkey-cost-panel').open)checks.push(loadTurnkeyCosts());
   await Promise.allSettled(checks);
  }finally{adminRefreshBusy=false;button.disabled=false;button.removeAttribute('aria-busy');}
+}
+
+/* Read-only profile; use a sequence token to discard responses after leaving a profile. */
+function openAdminUser(id){
+ if(byId('admin-panel').hidden||!byId('admin').classList.contains('active')||!/^[1-9]\d{0,15}$/.test(id))return;
+ adminProfileId=id;adminView('userprofile');return loadAdminUserProfile();
+}
+async function loadAdminUserProfile(){
+ const id=adminProfileId,seq=++adminProfileSeq,box=byId('admin-userprofile-body');
+ if(!id||byId('admin-panel').hidden||byId('admin').dataset.view!=='userprofile')return;
+ const current=()=>seq===adminProfileSeq&&adminProfileId===id&&byId('admin').classList.contains('active')&&byId('admin').dataset.view==='userprofile'&&!byId('admin-panel').hidden;
+ box.textContent='Loading user profile…';
+ try{
+  const p=await depositApi({action:'adminUserProfile',target:id});
+  if(!current())return;
+  if(p.id!==id)throw Error('Profile mismatch');
+  box.replaceChildren();
+  const head=adminNode(box,'section','');head.className='gb-admin-profile-card';
+  const title=adminNode(head,'div','');title.className='gb-admin-profile-heading';
+  adminNode(title,'span',(p.username||id).slice(0,1).toUpperCase()).className='gb-admin-user-avatar';
+  const labels=adminNode(title,'div','');adminNode(labels,'h2',p.username?'@'+p.username:'Telegram user');adminNode(labels,'small','ID '+id);
+  adminPair(head,'Available balance',formatTon(p.nano));
+  adminPair(head,'Gifts in Storage',String(p.giftCount));
+  adminPair(head,'Registered',p.joined?new Date(p.joined).toLocaleDateString():'Not recorded');
+  const actions=adminNode(head,'div','');actions.className='gb-admin-action-grid';
+  adminNode(actions,'button','Copy Telegram ID',async()=>{try{await navigator.clipboard.writeText(id);alert('Telegram ID copied.')}catch{prompt('Copy Telegram ID',id)}}).className='category';
+  adminNode(actions,'button','Open Telegram profile',()=>{
+    const username=typeof p.username==='string'&&/^[a-zA-Z0-9_]{5,32}$/.test(p.username)?p.username:null;
+    if(username){const url='https://t.me/'+username;if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank','noopener');}
+    else{const link=document.createElement('a');link.href='tg://user?id='+id;link.click();}
+  }).className='buy-button';
+  const gifts=adminNode(box,'section','');gifts.className='gb-admin-profile-card';
+  adminNode(gifts,'h3','Storage');
+  if(!p.gifts.length)adminNode(gifts,'small','No gifts in Storage.');
+  for(const g of p.gifts)adminPair(gifts,g.slug,String(g.status).replaceAll('_',' '));
+  if(p.moreGifts)adminNode(gifts,'small','Showing first 20 gifts.');
+  const history=adminNode(box,'section','');history.className='gb-admin-profile-card';
+  adminNode(history,'h3','Recent activity');
+  if(!p.history.length)adminNode(history,'small','No recorded transactions.');
+  for(const h of p.history){
+    const amount=h.nano===null?'—':(h.nano.startsWith('-')?'−':'')+formatTon(h.nano.replace(/^-/,''));
+    adminRow(history,h.kind,new Date(h.at).toLocaleString()+' · '+h.status,amount);
+  }
+  if(p.history.length===20)adminNode(history,'small','Latest 20 transactions.');
+ }catch{if(current()){box.textContent='User profile unavailable.';adminNode(box,'button','Retry',loadAdminUserProfile).className='category';}}
 }

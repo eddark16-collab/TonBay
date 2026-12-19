@@ -65,6 +65,28 @@ const handle = endpoint(async (body,uid,res) => {
         payload:comment('TBOUT-'+p.id).toBoc().toString('base64')}});
     }
   }
+  if (body.action==='adminUserProfile') {
+    if(!admin)return res.status(403).json({error:'Admin access required.'});
+    const target=body.target;
+    if(typeof target!=='string'||!/^[1-9]\d{0,15}$/.test(target)||!Number.isSafeInteger(Number(target)))return fail('Invalid Telegram ID.');
+    try{
+      const stats=await db('rpc/tonbay_dashboard','POST',{actor:uid,page_no:0,payout_page:0,search_id:target});
+      const m=stats?.members?.find(row=>String(row.id)===target);
+      if(!m)return res.status(404).json({error:'User not found.'});
+      const [accounts,members,gifts,historyRows]=await Promise.all([
+        db('tonbay_users?select=created_at&telegram_id=eq.'+target+'&limit=1'),
+        db('tb_members?select=joined&uid=eq.'+target+'&limit=1'),
+        db('tonbay_gifts?select=slug,delivery,offer&owner_id=eq.'+target+'&delivery=neq.delivered&order=slug.asc,id.asc&limit=21'),
+        db('rpc/tonbay_history','POST',{uid:Number(target),skip_rows:0})
+      ]);
+      return res.json({id:target,username:typeof m.username==='string'?m.username:null,nano:String(m.nano),giftCount:m.gifts,
+        joined:members[0]?.joined||accounts[0]?.created_at||null,
+        gifts:gifts.slice(0,20).map(g=>({slug:g.slug,status:g.delivery==='stored'?(g.offer?'listed':'stored'):g.delivery})),
+        moreGifts:gifts.length>20,
+        history:historyRows.slice(0,20).map(h=>({at:h.at_time,kind:h.kind,status:h.status,nano:(typeof h.delta==='string'&&/^-?\d+$/.test(h.delta))||Number.isSafeInteger(h.delta)?String(h.delta):null}))
+      });
+    }catch{return res.status(503).json({error:'User profile unavailable. Try again.'});}
+  }
   if (body.action==='history') {
     const skip_rows=body.offset??0;
     if (!Number.isSafeInteger(skip_rows)||skip_rows<0) return fail('Invalid page.');
