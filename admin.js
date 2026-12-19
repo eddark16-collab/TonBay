@@ -8,13 +8,6 @@ function adminView(view){
   if(view!=='pro')window.clearAdminPro?.();
   if(view!=='userprofile'){++adminProfileSeq;adminProfileId=null;byId('admin-userprofile-body').replaceChildren();}
   byId('admin').dataset.view=view;
-  const illustration={
-    overview:['Sapphire','GemBay','ShieldCheck','Admin'],payouts:['Wallet','TON','ArrowUpRight','Withdraw'],
-    users:['Users','Members','Search','Lookup'],activity:['Clock3','History','ListChecks','Events'],
-    support:['Users','Users','Headset','Support']
-  }[view];
-  const header=byId('admin').querySelector('.admin-header');
-  header.parentElement.querySelector(':scope > .gem-banner')?.remove();
   // Compact admin navigation: no decorative banner.
   window.refreshAdminTicketCount?.(true);
   byId('admin-title').textContent=adminTitles[view];
@@ -22,7 +15,6 @@ function adminView(view){
   for(const name of Object.keys(adminTitles)) byId('admin-'+name).hidden=view!==name;
   byId('admin-reserves').hidden=!overview && view!=='payouts';
   byId('admin-stats').hidden=!overview;
-  byId('admin-support-card').hidden=!overview;
   window.scrollTo(0,0);
   byId('admin-title').focus({preventScroll:true});
   if(view==='support')window.loadSupportInbox?.();
@@ -43,7 +35,7 @@ function clearAdmin(){
   adminPage=payoutPage=0;
   adminSearch='';
   byId('admin-search').reset();
-  byId('admin-reserves').open=false;
+  for(const id of ['admin-reserves','admin-tools','security-center','turnkey-cost-panel','admin-sales-panel'])byId(id).open=false;
   for(const id of ['payouts','members','summary','backing','activity']) byId('admin-'+id).replaceChildren();
 }
 
@@ -375,7 +367,7 @@ async function refreshAdminPanel(){
  try{
   const view=root.dataset.view;
   await loadAdmin();
-  if(!root.classList.contains('active')||root.dataset.view!==view||byId('admin-panel').hidden||view!=='overview')return;
+  if(!root.classList.contains('active')||root.dataset.view!==view||byId('admin-panel').hidden||view!=='overview'||!byId('admin-tools').open)return;
   const checks=[];
   if(byId('security-center').open){
    checks.push(loadSecurityReview(),loadProtectionReview(),loadOpsReview(),loadTradingControl());

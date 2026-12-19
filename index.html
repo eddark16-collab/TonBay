@@ -374,7 +374,7 @@ body:has(#profile.active) .topbar .settings-button svg {
 #ton-sheet .transaction-support code{display:block;user-select:all;overflow-wrap:anywhere;margin:6px 0}
 #ton-sheet .transaction-support button{display:inline-flex;width:auto;margin:0 10px 4px 0;background:#192f48}
 </style>
-<link rel="stylesheet" href="/admin.css?v=9unified">
+<link rel="stylesheet" href="/admin.css?v=10simple">
 <link rel="stylesheet" href="/insights.css?v=2">
 
 <style>
@@ -1023,13 +1023,11 @@ window.gemBayRevealed = new Promise(resolve => {
       <button class="category" id="admin-refresh" type="button" aria-label="Refresh admin panel" onclick="refreshAdminPanel()"><i data-lucide="refresh-cw"></i></button>
     </header>
 
-    <section id="admin-support-card" aria-label="Customer support">
-      <h2>Customer Support</h2>
-      <button class="support-card-button" type="button" onclick="adminView('support')"><span class="support-card-icon"><i data-lucide="headset"></i></span><span class="support-card-copy"><strong>Support Inbox</strong></span><span id="admin-support-count" class="admin-ticket-badge" hidden></span><i data-lucide="chevron-right"></i></button>
-    </section>
-<div id="admin-overview">
-<button type="button" class="buy-button gb-admin-pro-entry" onclick="openAdminPro()"><i data-lucide="chart-no-axes-combined"></i> Admin Pro · Control center <i data-lucide="chevron-right"></i></button>
-<h2 class="admin-section-label">Operations</h2><nav class="admin-list admin-menu" aria-label="Admin sections">
+    <div id="admin-overview">
+      <nav class="admin-list admin-menu" aria-label="Daily operations">
+        <button type="button" onclick="adminView('support')">
+          <i data-lucide="headset"></i><span class="gb-admin-nav-label">Support inbox</span><span id="admin-support-count" class="admin-ticket-badge" hidden></span><i data-lucide="chevron-right"></i>
+        </button>
         <button type="button" onclick="adminView('payouts')">
           <i data-lucide="wallet"></i><span class="gb-admin-nav-label">TON withdrawals</span><span id="admin-pending"></span><i data-lucide="chevron-right"></i>
         </button>
@@ -1039,34 +1037,39 @@ window.gemBayRevealed = new Promise(resolve => {
         <button type="button" onclick="adminView('users')">
           <i data-lucide="users"></i><span class="gb-admin-nav-label">Users</span><span id="admin-count"></span><i data-lucide="chevron-right"></i>
         </button>
-        <button type="button" onclick="adminView('activity')">
-          <i data-lucide="history"></i><span class="gb-admin-nav-label">Activity log</span><span></span><i data-lucide="chevron-right"></i>
-        </button>
       </nav>
-<h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button type="button" class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="gb-admin-date-grid"><label for="protection-from">From<input type="date" id="protection-from"></label><label for="protection-to">Until<input type="date" id="protection-to"></label></div><button type="button" class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div><div class="panel"><strong>TON provider reads</strong><p class="status">Measured attempts today (UTC), including retries. Not billed credits.</p><button type="button" class="category" onclick="loadOpsReview()">Refresh monitoring</button><div id="ops-review" role="status"></div></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><div class="gb-admin-action-grid"><button type="button" class="category" onclick="loadTradingControl()">Check status</button><button type="button" class="category gb-admin-danger" id="pause-toggle" disabled>Pause / Resume</button></div></div></details>
-<h2 class="admin-section-label">Operating costs</h2>
-<details class="panel" id="turnkey-cost-panel"><summary><i data-lucide="receipt"></i> Turnkey signing costs</summary>
-<div id="turnkey-cost-report" role="status" aria-live="polite">Open to check usage.</div>
-<div class="gb-cost-controls"><label for="turnkey-budget">Monthly budget (USD)</label><div class="gb-cost-input-row"><span aria-hidden="true">$</span><input id="turnkey-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="10.00" maxlength="7"></div><div class="gb-admin-action-grid"><button id="turnkey-save" type="button" class="buy-button">Save budget</button><button id="turnkey-refresh" type="button" class="category">Refresh costs</button></div></div>
-<p class="status gb-cost-note">25 free signatures/month, then $0.10 each. Estimated cost includes uncertain requests; actual billing may differ. Warnings only, not a spending cap.</p></details>
-<h2 class="admin-section-label">Management</h2>
-<nav class="admin-list admin-menu" aria-label="Management">
-<button type="button" id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i><span class="gb-admin-nav-label">Channel posts</span><span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
-<button type="button" id="tb-seller-admin" onclick="trustPanel('review')"><i data-lucide="badge-check"></i><span class="gb-admin-nav-label">Sellers &amp; launch</span><span>Review</span><i data-lucide="chevron-right"></i></button>
-<button type="button" onclick="openClub('admin')"><i data-lucide="message-square"></i><span class="gb-admin-nav-label">Beta &amp; feedback</span><span></span><i data-lucide="chevron-right"></i></button>
-<button type="button" onclick="openClub('campaign')"><i data-lucide="gift"></i><span class="gb-admin-nav-label">News &amp; giveaway</span><span></span><i data-lucide="chevron-right"></i></button>
-</nav></div>
-<details id="admin-reserves" class="admin-list">
+    </div>
+    <details id="admin-reserves" class="admin-list">
       <summary><i data-lucide="shield-check"></i> TON reserves <span id="admin-coverage" role="status"></span><i data-lucide="chevron-down"></i></summary>
       <div id="admin-backing"></div><p id="tb-monitor" role="status"></p>
       <div class="panel" style="margin-top:12px"><strong>Platform Revenue</strong><div id="admin-revenue" aria-live="polite">Checking revenue…</div></div>
     </details>
 
     <div id="admin-stats">
-      <h2>All time <span id="admin-sales"></span></h2>
-      <div id="admin-summary"></div>
+      <details class="admin-list" id="admin-tools">
+        <summary><i data-lucide="sliders-horizontal"></i><span class="admin-tools-label">More tools</span></summary>
+        <div class="admin-tools-body">
+          <details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button type="button" class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="gb-admin-date-grid"><label for="protection-from">From<input type="date" id="protection-from"></label><label for="protection-to">Until<input type="date" id="protection-to"></label></div><button type="button" class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div><div class="panel"><strong>TON provider reads</strong><p class="status">Measured attempts today (UTC), including retries. Not billed credits.</p><button type="button" class="category" onclick="loadOpsReview()">Refresh monitoring</button><div id="ops-review" role="status"></div></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><div class="gb-admin-action-grid"><button type="button" class="category" onclick="loadTradingControl()">Check status</button><button type="button" class="category gb-admin-danger" id="pause-toggle" disabled>Pause / Resume</button></div></div></details>
+          <details class="panel" id="turnkey-cost-panel"><summary><i data-lucide="receipt"></i> Turnkey signing costs</summary>
+          <div id="turnkey-cost-report" role="status" aria-live="polite">Open to check usage.</div>
+          <div class="gb-cost-controls"><label for="turnkey-budget">Monthly budget (USD)</label><div class="gb-cost-input-row"><span aria-hidden="true">$</span><input id="turnkey-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="10.00" maxlength="7"></div><div class="gb-admin-action-grid"><button id="turnkey-save" type="button" class="buy-button">Save budget</button><button id="turnkey-refresh" type="button" class="category">Refresh costs</button></div></div>
+          <p class="status gb-cost-note">25 free signatures/month, then $0.10 each. Estimated cost includes uncertain requests; actual billing may differ. Warnings only, not a spending cap.</p></details>
+          <details class="panel" id="admin-sales-panel">
+            <summary><i data-lucide="chart-no-axes-combined"></i><span class="admin-tools-label">Lifetime totals</span> <span id="admin-sales"></span></summary>
+            <div id="admin-summary"></div>
+          </details>
+          <nav class="admin-list admin-menu" aria-label="Management and reports">
+            <button type="button" onclick="openAdminPro()"><i data-lucide="layout-dashboard"></i><span class="gb-admin-nav-label">Admin Pro</span><i data-lucide="chevron-right"></i></button>
+            <button type="button" onclick="adminView('activity')"><i data-lucide="history"></i><span class="gb-admin-nav-label">Activity log</span><i data-lucide="chevron-right"></i></button>
+            <button type="button" id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i><span class="gb-admin-nav-label">Channel posts</span><span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
+            <button type="button" id="tb-seller-admin" onclick="trustPanel('review')"><i data-lucide="badge-check"></i><span class="gb-admin-nav-label">Sellers &amp; launch</span><span>Review</span><i data-lucide="chevron-right"></i></button>
+            <button type="button" onclick="openClub('admin')"><i data-lucide="message-square"></i><span class="gb-admin-nav-label">Beta &amp; feedback</span><span></span><i data-lucide="chevron-right"></i></button>
+            <button type="button" onclick="openClub('campaign')"><i data-lucide="gift"></i><span class="gb-admin-nav-label">News &amp; giveaway</span><span></span><i data-lucide="chevron-right"></i></button>
+          </nav>
+        </div>
+      </details>
     </div>
-    
+
     <div id="admin-payouts" hidden></div>
     <div id="admin-users" hidden>
       <form id="admin-search" onsubmit="searchAdmin(event)">
@@ -1126,7 +1129,7 @@ window.gemBayRevealed = new Promise(resolve => {
     <div id="gb-studio-body"></div>
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
-  <script src="/admin.js?v=16adminpro"></script><script src="/support-inbox.js?v=6admin"></script>
+  <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
   <script src="/insights.js?v=26compact"></script>
   <script src="/exchange.js?v=20sapphire"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
@@ -2608,5 +2611,5 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=6adminpro"><script src="/admin-pro.js?v=1"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=7simple"><script src="/admin-pro.js?v=2simple"></script></body>
 </html>
