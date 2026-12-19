@@ -106,3 +106,8 @@
 #admin .gb-admin-profile-card .admin-row{border-bottom:1px solid #9dc6f326}
 #admin .gb-admin-profile-card .admin-row:last-child{border-bottom:0}
 @media(max-width:360px){#admin #admin-members button.gb-admin-user-row:not([hidden]){grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 10px;gap:6px}#admin #admin-members .gb-admin-user-avatar{width:32px;height:32px}}
+
+/* Real Telegram avatars with initials as the unavailable/error fallback. */
+#admin .gb-admin-user-avatar{position:relative;overflow:hidden;isolation:isolate}
+#admin .gb-admin-user-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;border-radius:inherit;pointer-events:none}
+#admin .gb-admin-user-avatar.has-photo img{opacity:1}
