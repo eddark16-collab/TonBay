@@ -65,6 +65,15 @@ const handle = endpoint(async (body,uid,res) => {
         payload:comment('TBOUT-'+p.id).toBoc().toString('base64')}});
     }
   }
+  if (body.action==='adminUserAvatar') {
+    if(!admin)return res.status(403).json({error:'Admin access required.'});
+    const photos=require('../lib/admin-avatar');
+    const target=body.target;
+    if(!photos.validId(target))return fail('Invalid Telegram ID.');
+    const stats=await db('rpc/tonbay_dashboard','POST',{actor:uid,page_no:0,payout_page:0,search_id:target});
+    if(!stats?.members?.some(m=>String(m.id)===target))return res.status(404).json({error:'User not found.'});
+    return res.json({id:target,photo:await photos.avatar(target)});
+  }
   if (body.action==='adminUserProfile') {
     if(!admin)return res.status(403).json({error:'Admin access required.'});
     const target=body.target;

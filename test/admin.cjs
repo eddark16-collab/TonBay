@@ -35,7 +35,7 @@ function call(uid,action,extra={}){
  return api({method:'POST',body:{initData:params.toString(),uid:8176178257,id,source,action,...extra}},res);
 }
 (async()=>{
- for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves','autoPayoutControl','adminUserProfile'])
+ for(const op of ['claimPayout','checkPayout','declinePayout','dashboard','reserves','autoPayoutControl','adminUserProfile','adminUserAvatar'])
   assert.equal((await call(123,op)).code,403);
  assert.equal(claims,0);assert.equal(profileReads,0);
  assert.equal((await call(8176178257,'adminUserProfile',{target:'123&select=*'})).code,400);
@@ -45,6 +45,10 @@ function call(uid,action,extra={}){
  assert.deepEqual(profile.body.gifts,[{slug:'Fixture-1',status:'stored'}]);
  assert.deepEqual(profile.body.history,[{at:'2026-12-01T00:00:00Z',kind:'Withdrawal',status:'paid',nano:'-100000000'}]);
  assert.equal(profileReads,1);
+ assert.equal((await call(8176178257,'adminUserAvatar',{target:'123&select=*'})).code,400);
+ assert.equal((await call(8176178257,'adminUserAvatar',{target:'456'})).code,404);
+ require('../lib/admin-avatar').avatar=async target=>{assert.equal(target,'123');return 'fixture'};
+ assert.deepEqual((await call(8176178257,'adminUserAvatar',{target:'123'})).body,{id:'123',photo:'fixture'});
  for(const opts of [{},{betaAccessRevoked:true},{betaAccessRevoked:true,acceptNetworkFee:true,wallet:source}])
   assert.equal((await call(8176178257,'autoPayoutControl',{operation:'activate',...opts})).code,400);
  const first=await call(8176178257,'claimPayout');
