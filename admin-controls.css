@@ -76,3 +76,15 @@
 #club:is([data-mode="admin"],[data-mode="campaign"]) label{display:grid;gap:6px}
 #club:is([data-mode="admin"],[data-mode="campaign"]) :is(input,textarea,select){width:100%}
 @media(max-width:360px){#admin .admin-buttons,#tb-panel[data-mode="review"] .tb-links{grid-template-columns:minmax(0,1fr)}}
+
+/* Menu rows share a single outer card, never individual outlines.
+   Retain the keyboard focus ring and the separators between rows. */
+#admin .admin-menu>button:not([hidden]),
+#admin .admin-menu>#tb-seller-admin:not([hidden]){
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#admin .admin-menu>button+button:not([hidden]),
+#admin .admin-menu>button+#tb-seller-admin:not([hidden]){
+ border-top:1px solid #9dc6f326!important;
+}
+#admin .admin-menu>button:focus-visible{outline:2px solid var(--ga-blue)!important;outline-offset:-2px}

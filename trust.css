@@ -1,6 +1,6 @@
 .tb-market-heading,.tb-shortcuts,#tb-stats,#tb-seller-admin,#tb-panel header,.tb-line,.tb-links{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #market .tb-market-heading h1{margin:0}
-.tb-bell,#tb-seller-admin,.tb-shortcuts button,#tb-panel button,.tb-badge-details{background:linear-gradient(156deg,#153756,#0d2036);border:1px solid #295379;border-radius:14px;padding:11px 13px;color:#e5f4ff;font:600 13px/1.35 system-ui,sans-serif;cursor:pointer}
+.tb-bell,.tb-shortcuts button,#tb-panel button,.tb-badge-details{background:linear-gradient(156deg,#153756,#0d2036);border:1px solid #295379;border-radius:14px;padding:11px 13px;color:#e5f4ff;font:600 13px/1.35 system-ui,sans-serif;cursor:pointer}
 .tb-bell{display:grid;place-items:center;position:relative;padding:9px}
 #tb-unread{position:absolute;right:-5px;top:-6px;min-width:13px;background:#24c6ff;color:#04182b;border:2px solid #061627;border-radius:14px;font-size:11px;padding:1px 3px}
 #tb-stats{color:#92afcb;font-size:13px;min-height:32px;background:transparent;border:0;padding:0;width:100%;margin:1px 0 2px;text-align:left}

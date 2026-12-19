@@ -474,7 +474,7 @@ body #profile :is(.profile-shortcut,.profile-stat-icon,.profile-mini-icon) svg {
   box-shadow: var(--control-shadow);
 }
 #settings .panel,#admin #admin-overview .panel,#admin .support-card-button,#admin-overview .club-row button,
-#admin #tb-seller-admin,#market #market-menu {
+#market #market-menu {
   --light: var(--action-tray);
   background: var(--action-tray);
   border: var(--action-border);
