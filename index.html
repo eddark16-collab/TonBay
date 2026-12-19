@@ -1043,6 +1043,7 @@ window.gemBayRevealed = new Promise(resolve => {
         </button>
       </nav>
 <h2 class="admin-section-label">Security</h2><details class="panel" id="security-center" ontoggle="if(this.open)loadSecurityReview()"><summary><i data-lucide="shield-check"></i> Security Center</summary><p class="status">Review signals, not proof of abuse.</p><button class="category" onclick="loadSecurityReview()">Refresh review</button><div id="security-review" role="status"></div><div class="panel"><strong>API protection &amp; referrals</strong><p class="status">Request counters, not provider bills. UTC dates; end date excluded.</p><div class="row"><label>From <input type="date" id="protection-from"></label><label>Until <input type="date" id="protection-to"></label></div><button class="category" onclick="loadProtectionReview()">View usage &amp; rankings</button><div id="protection-review" role="status"></div><div class="panel"><strong>TON provider reads</strong><p class="status">Measured attempts today (UTC), including retries. Not billed credits.</p><button class="category" onclick="loadOpsReview()">Refresh monitoring</button><div id="ops-review" role="status"></div></div></div><div class="panel"><strong>Emergency trading control</strong><p id="pause-state" role="status">Not checked</p><button class="category" onclick="loadTradingControl()">Check status</button> <button class="category" id="pause-toggle" disabled>Pause / Resume</button></div></details>
+<h2 class="admin-section-label">Operating costs</h2><details class="panel" id="turnkey-cost-panel" ontoggle="if(this.open)loadTurnkeyCosts()"><summary><i data-lucide="receipt"></i> Turnkey signing costs</summary><div id="turnkey-cost-report" role="status">Open to check usage.</div><div class="row"><label>Monthly budget (USD) <input id="turnkey-budget" type="number" min="1" max="1000" step="0.01" inputmode="decimal"></label><button class="category" onclick="saveTurnkeyBudget()">Save budget</button></div><button class="category" onclick="loadTurnkeyCosts()">Refresh costs</button><p class="status">Estimate only: 25 free signatures/month, then $0.10 each. Includes uncertain requests as a precaution. UTC month; dashboard baseline + observed app requests. External or missed signing requests may be absent. Check Turnkey Billing for actual charges. Warnings only, not a spending cap.</p></details>
 <h2 class="admin-section-label">Management</h2>
 <nav class="admin-list admin-menu" aria-label="Management">
 <button id="gb-channel-link" onclick="openStudio('channel')"><i data-lucide="megaphone"></i> Channel posts <span>@tonbaynews</span><i data-lucide="chevron-right"></i></button>
@@ -2319,6 +2320,310 @@ window.renderMemberTier=function(volume){
 @media(prefers-reduced-motion:no-preference){.page.active{animation:tbPageAppear .18s ease-out}@keyframes tbPageAppear{from{opacity:.82}to{opacity:1}}}
 .gift-card .gift-art{contain:layout paint}
 </style><style>.tb-loading-grid[hidden]{display:none!important}.tb-loading-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.tb-loading-card{display:grid;gap:10px;padding:12px;background:#0b2038;border:1px solid #254968;border-radius:18px}.tb-loading-card span,.tb-loading-card b,.tb-loading-card i{display:block;border-radius:9px;background:linear-gradient(100deg,#15324e 25%,#254e70 50%,#15324e 75%);background-size:200% 100%;animation:tbLoadSweep 1.5s linear infinite}.tb-loading-card span{aspect-ratio:1}.tb-loading-card b{height:13px;width:75%}.tb-loading-card i{height:25px;width:55%}@keyframes tbLoadSweep{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.tb-loading-card>*{animation:none}}</style><script>
+async function loadTurnkeyCosts(budgetCents){
+ const el=byId('turnkey-cost-report'),input=byId('turnkey-budget');
+ el.textContent='Checking signing costs…';
+ try{
+  const data=await giftRequest({action:'turnkeyCost',...(budgetCents===undefined?{}:{budgetCents})});
+  el.replaceChildren();
+  const usd=cents=>'
+ const el=byId('ops-review');el.textContent='Checking monitoring…';
+ try{
+  const data=await giftRequest({action:'opsReview'});el.replaceChildren();
+  if(!data.usage.length)adminNode(el,'p','No recorded TON reads today.');
+  for(const u of data.usage)adminNode(el,'p',u.provider+' · '+u.outcome+' · '+u.attempts);
+  adminNode(el,'h3','Automatic checks');
+  if(!data.signals.length)adminNode(el,'p','Monitor has not checked yet.');
+  for(const s of data.signals)adminNode(el,'p',s.signal.replaceAll('_',' ')+' · '+(s.active?'Review required':'Clear')+' · '+new Date(s.checked_at).toLocaleString());
+ }catch{el.textContent='Monitoring unavailable.';}
+}
+async function loadProtectionReview(){
+ const el=byId('protection-review'),from=byId('protection-from'),to=byId('protection-to');
+ if(!from.value)from.value=new Date(Date.now()-6*86400000).toISOString().slice(0,10);
+ if(!to.value)to.value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ el.textContent='Loading protection data…';
+ try{
+  const data=await giftRequest({action:'protectionReview',from:from.value,to:to.value});
+  el.replaceChildren();adminNode(el,'h3','API usage · '+data.day+' UTC');
+  if(!data.usage.length)adminNode(el,'p','No monitored requests yet.');
+  for(const u of data.usage)adminNode(el,'p',u.scope+': '+u.admitted+' admitted · '+u.blocked+' blocked');
+  adminNode(el,'h3','Referral rankings · '+data.registrations+' registrations');
+  if(!data.leaders.length)adminNode(el,'p','No registrations in this period.');
+  for(const r of data.leaders)adminNode(el,'p','#'+r.rank+' · Account '+r.inviter+' · '+r.registrations);
+  adminNode(el,'h3','Review signals');
+  if(!data.bursts.length)adminNode(el,'p','No hourly referral bursts (5 or more).');
+  for(const r of data.bursts)adminNode(el,'p','Account '+r.inviter+' · '+r.registrations+' in '+r.hour_utc+' UTC');
+  adminNode(el,'small','Telegram IDs are not proof of unique people. Review ties and suspicious activity manually. No automatic award.');
+ }catch{el.textContent='Protection report unavailable. Check the date range and retry.';}
+}
+async function loadSecurityReview(){
+ const el=byId('security-review');el.textContent='Checking recent trades…';
+ try{const data=await giftRequest({action:'securityReview'});el.replaceChildren();
+ adminNode(el,'p','Database reachable · '+data.checked+' trades checked (last 30 days, maximum 500).');
+ if(data.limited)adminNode(el,'p','Partial review: more trades may exist.');
+ if(!data.flags.length)adminNode(el,'p','No reciprocal trade signals in this sample.');
+ for(const f of data.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reciprocal trade within 24h');adminNode(row,'p','Gift '+f.gift);adminNode(row,'small','Accounts '+f.buyer+' / '+f.seller+' · '+new Date(f.date).toLocaleString());}
+ adminNode(el,'h3','Referral integrity');
+ if(!data.referral)adminNode(el,'p','Referral review unavailable.');
+ else{const r=data.referral;adminNode(el,'p',r.checked+' rewards matched to recent trades; '+r.unmatched+' unmatched.');if(r.limited||r.unmatched)adminNode(el,'p','Partial review only.');if(!r.flags.length)adminNode(el,'p','No participant reward signals in matched sample.');for(const f of r.flags){const row=adminNode(el,'div','');row.className='panel';adminNode(row,'strong','Reward recipient is a trade participant');adminNode(row,'p','Sale '+f.sale);adminNode(row,'small','Account '+f.recipient+' · '+new Date(f.date).toLocaleString());}}
+ }catch{el.textContent='Security review unavailable. Retry.';}
+}
+</script><script>
+async function loadTradingControl(next){
+ const label=byId('pause-state'),button=byId('pause-toggle');button.disabled=true;label.textContent='Checking server…';
+ try{const data=await giftRequest({action:'tradingControl',...(typeof next==='boolean'?{paused:next}:{})});if(typeof data.paused!=='boolean')throw Error();
+ label.textContent=data.paused?'Trading paused':'Trading enabled';button.textContent=data.paused?'Resume trading':'Pause trading';button.disabled=false;
+ button.onclick=()=>{if(confirm(data.paused?'Resume marketplace trading?':'Pause marketplace trading?'))loadTradingControl(!data.paused);};
+ }catch{label.textContent='Trading control unavailable. State not verified.';}
+}
+</script><dialog id="club" aria-labelledby="club-title">
+<header><div><small>GEMBAY</small><h2 id="club-title">Club</h2></div><button aria-label="Close" onclick="byId('club').close()">×</button></header>
+<div id="club-tabs" class="gb-switch"></div><aside id="club-message" role="status"></aside><div id="club-body"></div>
+</dialog>
+<script src="/club.js?v=7"></script>
+<dialog id="tb-panel" aria-labelledby="tb-title"><header><h2 id="tb-title"></h2><button onclick="this.closest('dialog').close()" aria-label="Close">×</button></header><div id="tb-content"></div></dialog>
+<script src="/trust.js?v=7"></script><script src="/activity-center.js?v=2days"></script><script>
+function syncLiquidNav(){
+ const nav=document.querySelector('.bottom-tabs');if(!nav)return;
+ const tab=nav.querySelector('button.tab.active');if(!tab)return;
+ let lens=nav.querySelector('.liquid-nav-lens');
+ if(!lens){lens=document.createElement('span');lens.className='liquid-nav-lens';lens.setAttribute('aria-hidden','true');nav.prepend(lens);}
+ const x=tab.offsetLeft+'px',y=tab.offsetTop+'px',w=tab.offsetWidth+'px',h=tab.offsetHeight+'px';
+ for(const [key,value] of [['--lens-x',x],['--lens-y',y],['--lens-w',w],['--lens-h',h]])if(lens.style.getPropertyValue(key)!==value)lens.style.setProperty(key,value);
+ if(!nav.classList.contains('liquid-ready')){lens.getBoundingClientRect();nav.classList.add('liquid-ready');}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.bottom-tabs');if(!nav)return;
+ syncLiquidNav();
+ let frame=0;
+ const resize=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(syncLiquidNav);};
+ window.addEventListener('resize',resize,{passive:true});
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(nav);
+});
+</script>
+<style id="market-options-style">
+#market #market-menu-wrap{position:relative;flex:0 0 auto}
+#market #market-menu-toggle{padding:0}
+#market #market-menu-toggle>svg{width:19px;height:19px}
+#market #market-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(310px,calc(100vw - 36px));max-height:min(65vh,420px);overflow:auto;overscroll-behavior:contain;z-index:80;padding:6px;box-sizing:border-box;border:1px solid #55798099;border-radius:17px;background:#142135;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 12px 35px #0008;text-align:left;animation:marketMenuIn .2s ease-out both}
+#market #market-menu[hidden],#market .market-select-row:has(#cart-select[hidden]){display:none!important}
+#market #market-menu .market-option,#market #market-menu #live-activity summary{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px;box-sizing:border-box;border:0;border-radius:10px;background:transparent;color:#e5f4ff;font:600 13px/1.3 system-ui,sans-serif;text-align:left;cursor:pointer}
+#market #market-menu .market-option span{flex:1;min-width:0}
+#market #market-menu .market-option svg,#market #market-menu summary svg{width:17px;height:17px;flex:0 0 17px;color:#a8d8df}
+#market #market-menu .market-option svg:last-child,#market #market-menu summary svg:last-child{margin-left:auto;width:14px;opacity:.75}
+#market #market-menu .market-option em{font-size:9px;color:#90e5e1;font-style:normal}
+#market #market-menu .market-option:active{background:#ffffff12}
+#market #market-menu #live-activity{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#market #market-menu #live-activity[open]{padding-bottom:6px}
+#market #market-menu #activity-list{margin:0 8px 6px;max-height:180px}
+#market #market-menu #live-activity>button{margin-left:8px}
+@keyframes marketMenuIn{from{opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#market #market-menu{animation:none}}
+</style><script>
+function setMarketMenu(open){
+ const menu=document.getElementById('market-menu'),toggle=document.getElementById('market-menu-toggle');
+ if(!menu||!toggle)return;
+ menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
+ if(!open)document.getElementById('live-activity').open=false;
+}
+document.addEventListener('click',event=>{const wrap=document.getElementById('market-menu-wrap');if(wrap&&!wrap.contains(event.target))setMarketMenu(false);});
+document.addEventListener('keydown',event=>{const menu=document.getElementById('market-menu');if(event.key==='Escape'&&menu&&!menu.hidden){event.preventDefault();setMarketMenu(false);document.getElementById('market-menu-toggle').focus();}});
+</script>
+<style id="hide-main-tab-headings">
+.tb-page-label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important}
+#market .tb-market-heading{justify-content:flex-end}
+</style>
+<style id="market-filter-glass">
+#market .filter-picker-trigger{color:#d5edf9;border:1px solid rgba(135,211,229,.25);box-shadow:inset 0 1px 1px #d5f4ff20,0 2px 5px #0002;line-height:1.2;gap:7px;font-weight:600}
+#market .filter-picker-trigger .filter-glass-chevron{display:block;flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.8}
+#market .filter-picker-trigger[data-selected=true]{color:#fff;border-color:#74dff5;box-shadow:inset 0 1px 2px #d3f6ff45,0 0 8px #54c7e32a}
+#market .market-filter-rail>select:not([hidden]),#market #gift-sort:not([hidden]){color-scheme:dark;color:#d5edf9;background:#123542;border:1px solid #446570}
+#filter-picker{background:linear-gradient(155deg,#1c2e46,#111e31);border-color:#405572;box-shadow:0 -10px 40px #0006}
+@media(prefers-reduced-motion:no-preference){#filter-picker[open]{animation:tbFilterSheetIn .24s cubic-bezier(.22,.75,.25,1) both}}
+@keyframes tbFilterSheetIn{from{transform:translateY(18px);opacity:.5}to{transform:translateY(0);opacity:1}}
+</style>
+<style id="market-menu-sales">
+#market #market-menu button#tb-stats{min-height:48px;margin:0 0 4px;padding:9px 10px;gap:9px;color:#e5f4ff;border-bottom:1px solid #55798044!important;border-radius:10px;text-align:left}
+#market #market-menu #tb-stats .market-sales-copy{flex:1;min-width:0;display:grid;gap:4px}
+#market #market-menu #tb-stats strong{font-size:13px;font-weight:600}
+#market #market-menu #tb-volume,#market #market-menu #tb-count{font-size:11px;color:#9bc6d7;font-weight:500}
+#market #market-menu #tb-count{white-space:nowrap;flex-shrink:0}
+</style>
+<style id="market-promotion-carousel">
+#market .tb-market-heading{justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+#market-promos{flex:1;min-width:0;position:relative}
+#market-promos .promo-viewport{overflow:hidden;border-radius:13px;touch-action:pan-y}
+#market-promos .promo-track{display:flex;transition:transform .48s cubic-bezier(.22,.75,.25,1);will-change:transform}
+#market-promos .promo-slide{position:relative;display:flex;align-items:center;gap:8px;text-align:left;flex:0 0 100%;width:100%;min-width:0;height:64px;padding:7px 10px;border-radius:15px;border:1px solid #5a9ca65c;color:#eaf8ff;overflow:hidden;isolation:isolate}
+body #market-promos .promo-club{background:linear-gradient(115deg,#17334c,#184c57)!important}
+body #market-promos .promo-deals{background:linear-gradient(115deg,#252c4b,#4b365e)!important}
+body #market-promos .promo-alerts{background:linear-gradient(115deg,#143a3d,#195347)!important}
+#market-promos .promo-symbol{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#d1f9ff16;color:#bdefff;box-shadow:inset 0 1px 2px #fff3}
+#market-promos .promo-symbol svg{width:24px;height:24px}
+#market-promos .promo-copy{display:grid;gap:2px;flex:1;min-width:0}
+#market-promos .promo-copy strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market-promos .promo-copy small{font-size:11px;color:#b6d1df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#market-promos .promo-slide>svg:not(.giveaway-art):not(.elite-art):not(.referral-art){width:14px;flex:0 0 14px;color:#c4e9f0}
+#market-promos .promo-slide::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(110deg,transparent 20%,#d6faff18 48%,transparent 75%);transform:translateX(-110%)}
+#market-promos .promo-slide.promo-current::after{animation:promoShimmer 4s ease-in-out infinite}
+@keyframes promoShimmer{0%,20%{transform:translateX(-110%)}70%,100%{transform:translateX(110%)}}
+#market-promos .promo-controls{display:flex;justify-content:center;align-items:center;gap:5px;height:12px}
+body #market-promos .promo-controls button{height:5px;width:12px;padding:0;border:0;border-radius:9px;background:#66818d!important;box-shadow:none}
+body #market-promos .promo-controls button[aria-pressed=true]{background:#8ee2e8!important;width:17px}
+body #market-promos .promo-controls .promo-pause{height:12px;width:20px;font-size:10px;line-height:12px;color:#a9d0db;background:transparent!important}
+@media(prefers-reduced-motion:reduce){#market-promos .promo-track{transition:none}#market-promos .promo-slide::after{animation:none!important}}
+</style><script>
+(()=>{
+const root=document.getElementById('market-promos'),track=root.querySelector('.promo-track'),slides=[...track.children],controls=[...root.querySelectorAll('.promo-controls button')],pause=controls.pop(),viewport=root.querySelector('.promo-viewport');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let index=0,paused=reduced.matches,start=null,swiped=false,timer;
+function show(n){index=(n+slides.length)%slides.length;track.style.transform='translateX(-'+index*100+'%)';slides.forEach((slide,i)=>{slide.classList.toggle('promo-current',i===index);slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index));slide.tabIndex=i===index?0:-1;controls[i].setAttribute('aria-pressed',String(i===index))})}
+function schedule(){clearInterval(timer);if(!paused)timer=setInterval(()=>{if(document.hidden||!document.getElementById('market').classList.contains('active')||!document.getElementById('market-menu').hidden||root.matches(':focus-within')||document.querySelector('dialog[open]'))return;show(index+1)},5000)}
+function setPause(value){paused=value;pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Play promotions':'Pause promotions');schedule()}
+controls.forEach((b,i)=>b.addEventListener('click',()=>{show(i);schedule()}));pause.addEventListener('click',()=>setPause(!paused));reduced.addEventListener?.('change',e=>setPause(e.matches));
+viewport.addEventListener('touchstart',e=>{start=e.touches[0].clientX;swiped=false},{passive:true});
+viewport.addEventListener('touchend',e=>{if(start===null)return;const dx=e.changedTouches[0].clientX-start;start=null;if(Math.abs(dx)>30){swiped=true;show(index+(dx<0?1:-1));schedule();setTimeout(()=>swiped=false,350)}},{passive:true});
+viewport.addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopImmediatePropagation()}},true);
+show(0);setPause(paused);
+})();
+</script>
+<style id="giveaway-banner">
+body #market-promos .promo-giveaway{background:linear-gradient(110deg,#13253b 5%,#292a32 60%,#59401f)!important;border-color:#c99b526b!important;box-shadow:inset 0 1px 1px #ffde8e30}
+#market-promos .promo-giveaway .promo-copy{padding-left:4px}
+#market-promos .promo-giveaway strong{color:#ffe0a0;font-size:14px;letter-spacing:.25px}
+#market-promos .promo-giveaway small{color:#e4cfa7;font-size:11px;white-space:normal;line-height:1.25}
+#market-promos .promo-giveaway>svg.giveaway-art{display:block;width:106px;height:68px;flex:0 0 106px;max-width:42%;overflow:visible;filter:drop-shadow(0 2px 6px #ffbe5544);margin-right:-3px}
+#market-promos .giveaway-prize{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+#market-promos .promo-current .giveaway-float{animation:tbGiftFloat 3s ease-in-out infinite}
+#market-promos .promo-current .giveaway-lid{animation:tbGiftOpen 4.5s ease-in-out infinite}
+#market-promos .promo-current .giveaway-prize{animation:tbGiftReveal 4.5s ease-in-out infinite}
+#market-promos .promo-current .giveaway-sparks{animation:tbGiftSpark 1.6s ease-in-out infinite}
+}
+@keyframes tbGiftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes tbGiftOpen{0%,15%,90%,100%{transform:translateY(0)}35%,70%{transform:translateY(-13px)}}
+@keyframes tbGiftReveal{0%,20%,85%,100%{opacity:0;transform:translateY(8px)}40%,65%{opacity:1;transform:translateY(-3px)}}
+@keyframes tbGiftSpark{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:350px){#market-promos .promo-giveaway>svg.giveaway-art{flex-basis:82px;width:82px}#market-promos .promo-giveaway strong{font-size:12px}}
+</style>
+<style id="elite-banner">
+body #market-promos .promo-elite{background:linear-gradient(115deg,#102238,#17304d 65%,#234c77)!important;border-color:#79bbf878!important;box-shadow:inset 0 1px 1px #b6e8ff33}
+#market-promos .promo-elite .promo-copy{gap:2px;padding-left:4px}
+#market-promos .promo-elite .elite-kicker{font-size:9px;letter-spacing:1.6px;color:#a0c9f6}
+#market-promos .promo-elite strong{font-size:19px;font-weight:800;letter-spacing:.4px;color:#f0f8ff}
+#market-promos .promo-elite small{font-size:10px;color:#c5e3fb}
+#market-promos .promo-elite>svg.elite-art{display:block;width:106px;height:68px;flex:0 0 106px;max-width:42%;overflow:visible;filter:drop-shadow(0 2px 7px #75bbff55);margin-right:-3px}
+#market-promos .elite-rank{opacity:0}
+#market-promos .elite-rank-5{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+#market-promos .promo-current .elite-rank{animation:eliteRank 4.8s linear infinite both}
+#market-promos .promo-current .elite-rank-0{animation-delay:0s}
+#market-promos .promo-current .elite-rank-1{animation-delay:0.8s}
+#market-promos .promo-current .elite-rank-2{animation-delay:1.6s}
+#market-promos .promo-current .elite-rank-3{animation-delay:2.4000000000000004s}
+#market-promos .promo-current .elite-rank-4{animation-delay:3.2s}
+#market-promos .promo-current .elite-rank-5{animation-delay:4s}
+#market-promos .promo-current .elite-rank-5{opacity:0}
+#market-promos .promo-current .elite-float{animation:tbGiftFloat 2.4s ease-in-out infinite}
+#market-promos .promo-current .elite-sparks{animation:tbGiftSpark 1.4s ease-in-out infinite}
+}
+@keyframes eliteRank{0%,2%{opacity:0}4%,13%{opacity:1}16.6%,100%{opacity:0}}
+@media(max-width:350px){#market-promos .promo-elite>svg.elite-art{flex-basis:82px;width:82px}#market-promos .promo-elite strong{font-size:16px}}
+</style>
+<style id="referral-banner">
+body #market-promos .promo-referral{background:linear-gradient(115deg,#10282d,#174438 65%,#1b6247)!important;border-color:#72dcb778!important;box-shadow:inset 0 1px 1px #b6ffe133}
+#market-promos .promo-referral .promo-copy{gap:2px;padding-left:4px}
+#market-promos .promo-referral .ref-kicker{font-size:9px;letter-spacing:1.3px;color:#9ee9c8}
+#market-promos .promo-referral strong{font-size:17px;font-weight:800;color:#effff6;letter-spacing:.2px}
+#market-promos .promo-referral small{font-size:10px;color:#b8e7d2}
+#market-promos .promo-referral>svg.referral-art{display:block;width:106px;height:68px;flex:0 0 106px;max-width:42%;overflow:visible;filter:drop-shadow(0 2px 6px #50ffc044);margin-right:-3px}
+@media(prefers-reduced-motion:no-preference){
+#market-promos .promo-current .ref-coin{animation:tbReferralFloat 2.2s ease-in-out infinite}
+#market-promos .promo-current .ref-coin-1{animation-delay:-.65s}
+#market-promos .promo-current .ref-coin-2{animation-delay:-1.3s}
+#market-promos .promo-current .ref-sparks{animation:tbGiftSpark 1.7s ease-in-out infinite}
+}
+@keyframes tbReferralFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:350px){#market-promos .promo-referral>svg.referral-art{flex-basis:82px;width:82px}#market-promos .promo-referral strong{font-size:14px}}
+</style><script>
+function openReferralPromo(){
+ const tab=document.getElementById('profile-tab'),panel=document.getElementById('invite-info');
+ showPage('profile',tab);panel.open=true;
+ requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+}
+</script>
+<style id="full-width-promo-layout">
+#market .tb-market-heading{display:block;margin-bottom:7px}
+#market #market-promos{width:100%}
+#market .market-nav-row{display:flex;align-items:center;gap:8px;margin:0 0 9px;min-width:0}
+#market .market-nav-row>.market-nav{flex:1;min-width:0;margin:0}
+#market .market-nav-row>#market-menu-wrap{flex:0 0 36px}
+#market .market-nav-row #market-menu-toggle{width:36px;height:36px}
+#market .market-nav-row #market-menu{z-index:100}
+</style>
+<style id="profile-glass-controls">
+#profile .profile-stats{gap:8px}
+#profile .profile-stat{min-height:58px;border-radius:16px;padding:9px 10px;gap:9px;justify-content:flex-start;box-shadow:inset 0 1px 2px #b7efff1f,0 3px 9px #0002}
+#profile .profile-stat-icon{flex:0 0 32px;width:32px;height:32px;border-radius:11px;background:linear-gradient(145deg,#38748866,#0b3547);border:1px solid #7ed5ee40;box-shadow:none}
+#profile .profile-stat-icon svg{width:19px;height:19px;filter:none;color:#b5ecff}
+#profile .profile-stat strong{font-size:clamp(13px,4cqw,18px);line-height:1.15;overflow-wrap:anywhere}
+#profile .profile-stat small{font-size:11px;color:#a9c6d8;margin-top:3px}
+#profile .profile-club-row{margin:9px 0}
+#profile .profile-club-row button,#profile button.profile-invite,#profile #admin-panel:not([hidden]){display:flex;align-items:center;gap:10px;width:100%;min-height:54px;border-radius:15px;padding:9px 11px;text-align:left;box-shadow:inset 0 1px 2px #b7efff24,0 3px 9px #0002}
+#profile .profile-club-copy,#profile button.profile-invite>div{flex:1;min-width:0;display:grid;gap:3px}
+#profile .profile-club-copy strong,#profile button.profile-invite strong{font-size:14px;font-weight:650}
+#profile .profile-club-copy small,#profile button.profile-invite p{font-size:11px;line-height:1.3;color:#a9c6d8;margin:0}
+#profile .profile-mini-icon{flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#38748866,#0b3547);border:1px solid #7ed5ee40}
+#profile .profile-mini-icon svg{width:19px;height:19px;filter:none;color:#a8e6f7}
+#profile button.profile-invite>svg:first-child{flex:0 0 34px;width:34px;height:34px;padding:7px;border-radius:11px;background:linear-gradient(145deg,#38748866,#0b3547);border:1px solid #7ed5ee40;filter:none;color:#a8e6f7}
+#profile :is(.profile-club-row button,button.profile-invite,#admin-panel)>svg:last-child{width:15px;height:15px;flex:0 0 15px;filter:none;color:#a9c6d8;margin-left:auto}
+#profile #invite-info button{min-height:36px;border-radius:11px;padding:7px 12px;font-size:12px}
+#profile #invite-info button:disabled{opacity:.5}
+#profile :is(.profile-shortcut,.profile-stat,.profile-invite,.profile-club-row button):focus-visible{outline:2px solid #a4e7f7;outline-offset:2px}
+</style>
+<script>
+(()=>{const paths={
+shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>',
+'shield-check':'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/>',
+award:'<circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 22l5-3 5 3-1.21-8.12"/>',
+gem:'<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M2 9h20M12 22 8 9l2-6m4 0 2 6-4 13"/>',
+diamond:'<path d="M2.7 10.3a2.4 2.4 0 0 0 0 3.4l7.6 7.6a2.4 2.4 0 0 0 3.4 0l7.6-7.6a2.4 2.4 0 0 0 0-3.4l-7.6-7.6a2.4 2.4 0 0 0-3.4 0Z"/>',
+crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
+};for(const el of document.querySelectorAll('.elite-tier-icon')){const name=el.dataset.tierIcon;const icon=window.lucide?.icons?.[name]||window.lucide?.icons?.[name.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join('')];if(Array.isArray(icon)){for(const [tag,attrs] of icon){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);el.append(node)}}else el.innerHTML=paths[name]||''}})();
+</script>
+<link rel="stylesheet" href="/studio.css?v=2">
+<script src="/trade-math.js?v=1"></script><script src="/studio.js?v=2"></script>
+<link rel="stylesheet" href="/tier-panel.css?v=1">
+<link rel="stylesheet" href="/panels.css?v=16premiumrefine"><link rel="stylesheet" href="/sheet-controls.css?v=4appwide">
+<script>GemSheets.init()</script><script src="/sheet-controls.js?v=4appwide"></script>
+<script src="/bot-routes.js?v=1"></script><style>
+#header-admin[hidden]{display:none!important}
+#header-admin:not([hidden]){display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid #4683b4;border-radius:13px;background:linear-gradient(155deg,#173b5b,#10253c);color:#a2dcff;box-shadow:inset 0 1px 5px #75cbff22}
+#header-admin svg{width:20px;height:20px;pointer-events:none}
+#header-admin:active{transform:scale(.94)}
+#header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
+@media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script></body>
+</html>
++(Number(cents)/100).toFixed(2);
+  adminPair(el,'Period (UTC)',String(data.month).slice(0,7));
+  adminPair(el,'Provider baseline',String(data.baseline));
+  if(data.baselineObservedAt)adminNode(el,'small','Dashboard baseline · '+new Date(data.baselineObservedAt).toLocaleString());
+  adminPair(el,'Tracked signing requests',String(data.attempts));
+  adminPair(el,'Completed / uncertain',data.completed+' / '+data.uncertain);
+  adminPair(el,'Estimated PAYG cost',usd(data.estimateCents));
+  adminPair(el,'Monthly budget',usd(data.budgetCents));
+  const progress=adminNode(el,'progress','');progress.max=Number(data.budgetCents);progress.value=Math.min(Number(data.estimateCents),progress.max);progress.setAttribute('aria-label','Estimated monthly budget used');
+  adminNode(el,'p',data.level===100?'Budget reached — review Turnkey Billing.':data.level===80?'Approaching budget — review signing usage.':'Below warning threshold.').className=data.level?'admin-warning':'status';
+  input.value=(Number(data.budgetCents)/100).toFixed(2);
+ }catch{el.textContent='Signing cost monitor unavailable. Check Turnkey Billing.';}
+}
+async function saveTurnkeyBudget(){
+ const input=byId('turnkey-budget'),raw=input.value.trim();
+ if(!/^\d{1,4}(\.\d{1,2})?$/.test(raw)){alert('Enter a USD budget from 1 to 1000.');return}
+ const cents=Math.round(Number(raw)*100);
+ if(cents<100||cents>100000){alert('Enter a USD budget from 1 to 1000.');return}
+ await loadTurnkeyCosts(cents);
+}
 async function loadOpsReview(){
  const el=byId('ops-review');el.textContent='Checking monitoring…';
  try{

@@ -68,6 +68,12 @@ module.exports=async(req,res)=>{
   const uid=verify(initData)?.id;
   if (!Number.isSafeInteger(uid) || uid<=0) return res.status(401).json({error:'Reopen in Telegram.'});
   try {
+    if(action==='turnkeyCost'){
+      if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
+      const budget=req.body.budgetCents;
+      if(budget!==undefined&&(!Number.isInteger(budget)||budget<100||budget>100000))return res.status(400).json({error:'Budget must be $1–$1000.'});
+      return res.json(await db('rpc/gb_turnkey_report','POST',{person:uid,new_budget:budget??null}));
+    }
     if(action==='opsReview'){
       if(String(uid)!==account)return res.status(403).json({error:'Custodian only.'});
       return res.json(await db('rpc/gb_ops_report','POST',{person:uid}));
