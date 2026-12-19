@@ -3,7 +3,7 @@ test('Admin Pro reports, exact accounting, consent-scoped queue and audited shie
  const db=new PGlite();
  try{
  await db.exec(`
- create role anon;create role authenticated;create role service_role;
+ create role anon;create role authenticated;create role service_role bypassrls;
  create table public.tonbay_users(telegram_id bigint primary key,username text);
  create table public.tb_members(uid bigint primary key,inviter bigint,joined timestamptz default now(),alerts boolean default false);
  create table public.tonbay_gifts(id uuid primary key,slug text,owner_id bigint,offer uuid,price bigint,delivery text);
