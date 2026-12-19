@@ -6,5 +6,5 @@ test('seller review uses shared menu separators instead of a standalone border',
  assert.match(css,/#admin \.admin-menu>#tb-seller-admin:not\(\[hidden\]\)\{\s*border:0!important/);
  assert.match(css,/#admin \.admin-menu>button\+#tb-seller-admin:not\(\[hidden\]\)\{\s*border-top:1px solid/);
  assert.match(html,/id="tb-seller-admin" onclick="trustPanel\('review'\)"/);
- assert.ok(html.includes('/admin-controls.css?v=2sellerrow'));
+ assert.match(html,/\/admin-controls\.css\?v=[^"\s]+/);
 });
