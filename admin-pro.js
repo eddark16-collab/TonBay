@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=byId,views=[['dashboard','Overview'],['gifts','Gifts'],['referrals','Referrals'],['health','System health'],['notifications','Notifications'],['giveaway','Giveaway'],['audit','Audit']];
-let view='dashboard',page=0,days=7,term='',state='all',gift=null,token=0,draft=null,busy=false;
+let view='dashboard',page=0,days=7,term='',state='all',gift=null,token=0,busy=false;
 const utc=days=>new Date(Date.now()+days*86400000).toISOString().slice(0,10);
 let from=utc(-6),to=utc(1);
 const active=()=>!$('admin-panel').hidden&&$('admin').classList.contains('active')&&$('admin').dataset.view==='pro';
@@ -16,13 +16,12 @@ const report=(section,params={})=>depositApi({action:'adminProReport',section,pa
 const action=(operation,params)=>depositApi({action:'adminProAction',operation,params});
 function choice(p,items,value,run){const select=el(p,'select','');for(const [key,label] of items)el(select,'option',label).value=String(key);select.value=String(value);select.onchange=()=>run(select.value);return select}
 function tiles(p,items){const grid=el(p,'div','','gb-admin-insight-grid');for(const [label,value] of items){const tile=el(grid,'div','');el(tile,'small',label);el(tile,'strong',String(value));}}
-function selectView(next){if(busy)return;draft=null;view=next;gift=null;page=0;load();}
-window.openAdminPro=()=>{draft=null;view='dashboard';gift=null;page=0;adminView('pro');return load()};
-window.clearAdminPro=()=>{token++;draft=null;gift=null;$('admin-pro-body')?.replaceChildren()};
+function selectView(next){if(busy)return;view=next;gift=null;page=0;load();}
+window.openAdminPro=()=>{view='dashboard';gift=null;page=0;adminView('pro');return load()};
+window.clearAdminPro=()=>{token++;gift=null;$('admin-pro-body')?.replaceChildren()};
 window.loadAdminPro=()=>load();
 async function load(){
  if(!active()||busy)return;
- draft=null;
  const version=++token,root=$('admin-pro-body');root.replaceChildren();
  const tabs=el(root,'div','','gb-admin-pro-tabs');
  for(const [key,label] of views){const b=btn(tabs,label,()=>selectView(key));b.setAttribute('aria-pressed',String(key===view));}
@@ -84,6 +83,7 @@ async function health(body,d,alive){
  const emergency=card(body,'Emergency & risk controls');btn(emergency,'Open Security Center',security,'buy-button');btn(emergency,'Review automatic payouts',()=>{adminView('payouts');loadAdmin()});btn(emergency,'Review manual transfers',openTransfers);
 }
 function notifications(body,d){
+ let draft=null;
  const c=card(body,'Notification center');adminPair(c,'Opted-in news subscribers',String(d.subscribers));for(const x of d.queue||[])adminPair(c,'Broadcast · '+x.state,String(x.count));
  note(c,'News only goes to opted-in subscribers; consent is checked again before sending. Preview expires in 15 minutes. Use Support Inbox for account-specific replies.');
  const target=el(c,'input','');target.placeholder='Telegram ID (blank = all subscribers)';target.inputMode='numeric';target.maxLength=16;target.setAttribute('aria-label','Optional recipient ID');
@@ -91,7 +91,7 @@ function notifications(body,d){
  const status=el(c,'p','','status');const actions=el(c,'div','','gb-admin-action-grid');
  const preview=btn(actions,'Preview',async()=>{
   if(busy||!msg.value.trim())return;busy=true;preview.disabled=true;status.textContent='Preparing preview…';
-  try{draft=await action('draft',{id:crypto.randomUUID(),target:target.value.trim(),text:msg.value});if(!active())return;status.textContent='Preview · '+draft.count+' recipient(s) · expires '+date(draft.expires)+'\n\n'+draft.text;send.disabled=Number(draft.count)<=0;cancel.disabled=false;target.disabled=msg.disabled=true;}
+  try{draft=await action('draft',{id:crypto.randomUUID(),target:target.value.trim(),text:msg.value});if(!active()||!c.isConnected)return;status.textContent='Preview · '+draft.count+' recipient(s) · expires '+date(draft.expires)+'\n\n'+draft.text;send.disabled=Number(draft.count)<=0;cancel.disabled=false;target.disabled=msg.disabled=true;}
   catch(e){status.textContent=e.message}finally{busy=false;preview.disabled=!!draft;}
  },'buy-button');
  const send=btn(actions,'Confirm send',async()=>{
@@ -115,12 +115,12 @@ window.renderAdminProUser=(box,p)=>{
  if(!p.extra)return;
  const c=card(box,'Membership & security');
  adminPair(c,'Seller fee',(p.extra.feeBps/100).toFixed(2)+'%');adminPair(c,'Listed gift asking value',nano(p.extra.listedAsk));adminPair(c,'Listed gifts',String(p.extra.listedCount));adminPair(c,'Last protected API activity',date(p.extra.lastApiActivity));adminPair(c,'News subscription',p.extra.news?'Opted in':'Not subscribed');adminPair(c,'Security lock',p.extra.shieldUntil?'Until '+date(p.extra.shieldUntil):'Not active');
- note(c,'Asking value is not the market value of the full collection. A lock uses the existing 24-hour shield; new trades and withdrawal requests are restricted, not a balance adjustment.');
+ note(c,'Asking value is not the market value of the full collection. A lock uses the existing 24-hour shield; trading, new withdrawals and approval of queued withdrawals or gift transfers may be restricted; no balance adjustment.');
  if(p.id==='8176178257'||p.extra.shieldUntil)return;
  const lock=btn(c,'Apply 24-hour security lock',async()=>{
   const reason=prompt('Document the specific security reason (10–300 characters).');
   if(!reason||reason.trim().length<10||reason.trim().length>300)return;
-  if(prompt('This restricts new trades and withdrawal requests for 24 hours. Type the exact Telegram ID '+p.id+' to confirm.')!==p.id)return;
+  if(prompt('This may block trades, new withdrawals and approval of queued withdrawals or gift transfers for 24 hours. Type the exact Telegram ID '+p.id+' to confirm.')!==p.id)return;
   lock.disabled=true;
   try{const r=await action('lock',{target:p.id,confirmation:p.id,reason:reason.trim()});alert(r.alreadyActive?'A lock is already active.':'Security lock recorded.');await loadAdminUserProfile();}
   catch(e){alert(e.message);lock.disabled=false;}

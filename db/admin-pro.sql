@@ -140,7 +140,7 @@ begin
    on conflict(uid) do update set started=excluded.started,until_at=excluded.until_at where public.gb_shields.until_at<=stamp;
   if not found then return jsonb_build_object('alreadyActive',true);end if;
   insert into public.tb_log(actor,event,recipient) values(actor,'security.lock',target_id);
-  perform public.tb_alert(target_id,'GemBay administrator activated a temporary security lock for 24 hours. New trades and withdrawal requests are blocked. Contact support for review.');
+  perform public.tb_alert(target_id,'GemBay administrator activated a temporary security lock for 24 hours. Trading, new withdrawal requests and approval of queued withdrawals or gift transfers may be blocked. Contact support for review.');
   insert into public.gb_admin_pro_audit(actor,event,target,reason) values(actor,'security.lock',target_id::text,rationale);
   return jsonb_build_object('until',stamp+interval '24 hours');
  end if;
