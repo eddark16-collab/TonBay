@@ -251,3 +251,17 @@ main:has(#admin.active) {
  #admin .admin-menu>button>.gb-admin-nav-label{font-size:13px}
  #admin .admin-header h1{font-size:20px}
 }
+
+/* Match the action geometry even against older support-specific declarations. */
+#admin #admin-support button:not(.support-ticket):not(.support-inbox-filters>button){
+ min-height:var(--gb-admin-target);border-radius:var(--gb-admin-radius);background:#20384e;color:var(--gb-admin-text);border:1px solid var(--gb-admin-border);font-size:13px;padding:10px 12px;box-shadow:none;
+}
+#admin button:not(.support-ticket):not(.support-card-button):not(.admin-menu>button):not(.admin-header>button).buy-button:not(:disabled):not([hidden]),
+#admin #admin-support button.buy-button:not(:disabled):not([hidden]){
+ background:linear-gradient(115deg,#235b94,#3155a8);border-color:#557fc7;color:#fff;
+}
+#admin button:not(.support-ticket):not(.support-card-button):not(.admin-menu>button):not(.admin-header>button).gb-admin-danger:not(:disabled):not([hidden]),
+#admin #admin-support button.gb-admin-danger:not(:disabled):not([hidden]){
+ background:#402b3a;border-color:#86536a;color:#ffd0d7;
+}
+#admin #admin-support .support-inbox-filters button[aria-pressed=true]{background:#294f72;border-color:#4c7ba0;color:#fff}
