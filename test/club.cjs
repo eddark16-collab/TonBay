@@ -25,6 +25,7 @@ async function request(op,body={}){
  assert.equal((await request('read',{initData:''}))[0],401);
  for(const op of ['admit','start','publish','draw'])assert.equal((await request(op,{person:8176178257}))[0],403);
  assert.equal((await request('raise',{id,nano:'1.1'}))[0],400);
+ assert.equal((await request('cancelBook',{round:'bad'}))[0],400);
  assert.equal((await request('acceptSwap',{id,wanted:item}))[0],409);
  assert.match((await request('acceptSwap',{id,wanted}))[1].error,/cooldown/);
  assert.deepEqual(recorded,[]);
@@ -32,5 +33,8 @@ async function request(op,body={}){
  assert.equal((await request('acceptSwap',{id,wanted,person:11}))[1].result,'ok');
  assert.equal(recorded[0].person,12);
  assert.equal(recorded[0].p.wanted,wanted);
- console.log('Club authentication and live inventory checks OK');
+ const round=randomUUID();
+ assert.equal((await request('cancelBook',{round,person:11}))[1].result,'ok');
+ assert.deepEqual(recorded.at(-1),{person:12,expected:round});
+ console.log('Club authentication, cancellation and live inventory checks OK');
 })();
