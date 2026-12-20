@@ -1127,7 +1127,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=27rarity"></script>
+  <script src="/insights.js?v=28traits"></script>
   <script src="/exchange.js?v=20sapphire"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -2653,5 +2653,15 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 @keyframes gb-rarity-slide{from{transform:translateX(-36%) scale(.96)}to{transform:translateX(0) scale(1)}}
 @keyframes gb-rarity-emerge{from{opacity:0;transform:translateX(45px);filter:blur(5px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
 }
+</style><style>
+#gift-inspector .gift-detail-hero.gb-rarity-ready{grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:8px}
+#gift-inspector .gb-rarity-reveal{padding:3px 0;gap:5px}
+#gift-inspector .gb-rarity-reveal .attr-line{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;padding:5px 7px!important;margin:0!important;background:#102a4266!important;border:0!important;border-radius:8px!important;min-width:0}
+#gift-inspector .gb-rarity-reveal .attr-line>span{grid-column:1;grid-row:1;font-size:10px;line-height:1.2;color:#9bb9d6;font-weight:500}
+#gift-inspector .gb-rarity-reveal .attr-line>strong{grid-column:1/-1;grid-row:2;font-size:12px;line-height:1.25;color:#eaf5ff;text-shadow:none;overflow-wrap:anywhere}
+#gift-inspector .gb-rarity-reveal .gift-rarity-rate{grid-column:2;grid-row:1;font-size:11px;line-height:1.2;letter-spacing:0;color:#a6d9ff;font-weight:750;white-space:nowrap;padding:0;background:none;border:0}
+#gift-inspector .gb-rarity-reveal .gift-rarity-rate[hidden]{display:none!important}
+#gift-inspector .gb-rarity-reveal .gift-rarity-rate[data-rarity-tone=exceptional]{color:#f4d99a;text-shadow:0 0 12px #e9b85b66}
+#gift-inspector .gb-rarity-reveal .gift-rarity-rate[data-rarity-tone=rare]{color:#c9baff;text-shadow:0 0 12px #a28aff66}
 </style></body>
 </html>
