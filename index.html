@@ -1127,7 +1127,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=26compact"></script>
+  <script src="/insights.js?v=27rarity"></script>
   <script src="/exchange.js?v=20sapphire"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -2636,5 +2636,22 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #profile.active .gb-profile-more .gb-hub{display:block!important;margin:0;padding:0;background:transparent;border:0}
 #profile.active .gb-profile-more :is(.profile-club-row,#portfolio,#invite-info){margin:8px}
 #profile.active .gb-profile-wallet-actions{margin-bottom:16px}
+</style><style>
+#gift-inspector .gift-detail-hero{position:relative;overflow:hidden}
+#gift-inspector .gift-detail-hero.gb-rarity-ready{display:grid!important;grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:center;gap:8px}
+#gift-inspector .gift-detail-hero.gb-rarity-ready>.gift-art{grid-column:2;grid-row:1;width:100%!important;min-width:0;margin:0!important}
+#gift-inspector .gb-rarity-reveal[hidden]{display:none!important}
+#gift-inspector .gb-rarity-reveal{grid-column:1;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px 8px;text-align:left;overflow-wrap:anywhere;color:#eaf5ff}
+#gift-inspector .gb-rarity-reveal small{font-size:10px;letter-spacing:.12em;color:#9bb9d6;font-weight:700}
+#gift-inspector .gb-rarity-reveal span{font-size:13px;font-weight:600}
+#gift-inspector .gb-rarity-reveal strong{font-size:clamp(25px,8vw,38px);line-height:1.1;color:#a6d9ff;text-shadow:0 0 18px #69bfff55;font-variant-numeric:tabular-nums}
+#gift-inspector .gb-rarity-reveal[data-tone=exceptional] strong{color:#f4d99a;text-shadow:0 0 18px #e9b85b66}
+#gift-inspector .gb-rarity-reveal[data-tone=rare] strong{color:#c9baff;text-shadow:0 0 18px #a28aff66}
+@media(prefers-reduced-motion:no-preference){
+#gift-inspector .gb-rarity-ready>.gift-art{animation:gb-rarity-slide .65s cubic-bezier(.2,.8,.2,1) both}
+#gift-inspector .gb-rarity-reveal{animation:gb-rarity-emerge .55s .16s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gb-rarity-slide{from{transform:translateX(-36%) scale(.96)}to{transform:translateX(0) scale(1)}}
+@keyframes gb-rarity-emerge{from{opacity:0;transform:translateX(45px);filter:blur(5px)}to{opacity:1;transform:translateX(0);filter:blur(0)}}
+}
 </style></body>
 </html>
