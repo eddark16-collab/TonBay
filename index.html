@@ -1127,7 +1127,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=29traitfix"></script>
+  <script src="/insights.js?v=30cleanhero"></script>
   <script src="/exchange.js?v=20sapphire"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -2664,13 +2664,14 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #gift-inspector .gb-rarity-reveal .gift-rarity-rate[data-rarity-tone=exceptional]{color:#f4d99a;text-shadow:0 0 12px #e9b85b66}
 #gift-inspector .gb-rarity-reveal .gift-rarity-rate[data-rarity-tone=rare]{color:#c9baff;text-shadow:0 0 12px #a28aff66}
 </style><style id="gb-trait-layout-fix">
-#gift-inspector .gift-detail-hero.gb-rarity-ready{grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:10px;align-items:center}
-#gift-inspector .gift-detail-hero>.gb-rarity-reveal:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center;gap:0!important;width:100%;min-width:0;padding:0!important;background:none!important}
-#gift-inspector .gb-trait-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 4px;padding:8px 0;min-width:0;background:none;border:0}
-#gift-inspector .gb-trait-row+.gb-trait-row{border-top:1px solid #a3bfdb25}
-#gift-inspector .gb-trait-row>span{grid-column:1;grid-row:1;font-size:11px!important;line-height:1.2;color:#a3bfdb;font-weight:500}
-#gift-inspector .gb-trait-row>strong{grid-column:1/-1;grid-row:2;font-size:clamp(12px,3.5vw,15px)!important;line-height:1.25;color:#eaf5ff;text-shadow:none;word-break:normal;overflow-wrap:break-word;white-space:normal}
-#gift-inspector .gb-trait-row>.gift-rarity-rate{grid-column:2;grid-row:1;position:static!important;transform:none!important;font-size:11px!important;white-space:nowrap}
+#gift-inspector .gift-detail-hero.gb-rarity-ready{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)!important;column-gap:16px!important;align-items:center;padding:8px 2px!important;border:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box}
+#gift-inspector .gift-detail-hero.gb-rarity-ready>.gift-art{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box;justify-self:stretch}
+#gift-inspector .gift-detail-hero>.gb-rarity-reveal:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center;gap:12px!important;width:auto!important;max-width:100%!important;min-width:0;padding:0 4px 0 2px!important;box-sizing:border-box;background:none!important}
+#gift-inspector .gb-trait-row{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px;padding:0!important;margin:0!important;min-width:0;background:none!important;border:0!important;box-shadow:none!important}
+#gift-inspector .gb-trait-row>span{order:0;font-size:10px!important;line-height:1.2;color:#a3bfdb;font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+#gift-inspector .gb-trait-row>strong{order:1;font-size:clamp(12px,3.5vw,15px)!important;line-height:1.25;color:#eaf5ff;text-shadow:none;word-break:normal;overflow-wrap:break-word;white-space:normal;max-width:100%}
+#gift-inspector .gb-trait-row>.gift-rarity-rate{order:2;position:static!important;transform:none!important;font-size:11px!important;white-space:normal;line-height:1.2;letter-spacing:0}
 #gift-inspector .gb-trait-row::before,#gift-inspector .gb-trait-row::after{content:none!important}
+@media(max-width:350px){#gift-inspector .gift-detail-hero.gb-rarity-ready{column-gap:10px!important}#gift-inspector .gift-detail-hero>.gb-rarity-reveal:not([hidden]){gap:8px!important}}
 </style></body>
 </html>
