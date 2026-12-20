@@ -174,7 +174,7 @@ async function giftDetails(g,own){
  giftArtwork(g,art);
  hero.prepend(art);
  const rarity=adminNode(hero,'div','');
- rarity.className='gift-detail-rarity gb-rarity-reveal';
+ rarity.className='gb-rarity-reveal';
  rarity.hidden=true;
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
@@ -199,7 +199,7 @@ async function giftDetails(g,own){
    const name=trait(g,key);
    if(!name)continue;
    const line=adminNode(rarity,'div','');
-   line.className='attr-line';
+   line.className='gb-trait-row';
    line.dataset.giftTrait=key;
    adminNode(line,'span',label);
    const n=rarityKeys[key]?g.traits?.[rarityKeys[key]]:null;
