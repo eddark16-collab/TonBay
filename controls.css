@@ -27,7 +27,9 @@
     #ton-connect button:not([data-tc-connect-button]),#market-promos *,.gb-switch button,.gb-actions button,
     .gift-name *,.gift-art *,.admin-menu *,.settings-links *,.market-option,
     #tb-stats,.tier-level-button,#profile-tier-badge,
-    .storage-heading nav button
+    .storage-heading nav button,
+    #profile.gb-compact-profile :is(.gb-profile-banner,.gb-inventory-tile,.gb-profile-balance-row,.gb-wallet-tile,.profile-club-row>button,#gb-sapphire-tier,.gb-unified-action),
+    body:has(#profile.active.gb-compact-profile) .topbar :is(.settings-button,#gb-app-refresh,#ton-balance)
   )) {
   background-color: var(--fill,var(--control-fill)) !important;
   background-image:
