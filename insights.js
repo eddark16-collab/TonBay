@@ -176,6 +176,20 @@ async function giftDetails(g,own){
  art.className='gift-art deposit-hero';
  giftArtwork(g,art);
  hero.prepend(art);
+ const reveal=adminNode(hero,'div','');
+ reveal.className='gb-rarity-reveal';
+ reveal.hidden=true;
+ adminNode(reveal,'small','SKIN RARITY');
+ const revealName=adminNode(reveal,'span',trait(g,'model')||'');
+ const revealRate=adminNode(reveal,'strong','');
+ const revealModel=n=>{
+   if(!Number.isInteger(n)||n<0||n>1000||!revealName.textContent)return;
+   revealRate.textContent=n/10+'%';
+   reveal.dataset.tone=n<=5?'exceptional':n<=20?'rare':'standard';
+   reveal.hidden=false;
+   hero.classList.add('gb-rarity-ready');
+ };
+ revealModel(g.traits?.rarity);
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
@@ -231,6 +245,7 @@ async function giftDetails(g,own){
          if(!values||!Object.hasOwn(values,item.name))continue;
          const n=values[item.name]?.rarity;
          if(validRarity(n))setRarity(item.badge,n);
+         if(item.key==='model')revealModel(n);
        }
      }).catch(()=>{});
    }
