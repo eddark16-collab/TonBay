@@ -951,8 +951,8 @@ window.gemBayRevealed = new Promise(resolve => {
   <div class="gb-profile-mosaic">
     <div class="gb-profile-club-card"><div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div><button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button></div>
     <div class="gb-profile-wallet-actions">
-      <button type="button" class="gb-wallet-tile" onclick="openDeposit()"><span>Deposit</span><small>TON wallet</small><i data-lucide="arrow-down-to-line"></i></button>
-      <button type="button" class="gb-wallet-tile" onclick="openDeposit();walletView('withdraw')"><span>Withdraw</span><small>TON wallet</small><i data-lucide="arrow-up-from-line"></i></button>
+      <button type="button" class="gb-wallet-tile gb-gift-deposit" onclick="openDeposit()"><span>Deposit</span><small>TON wallet</small><i data-lucide="arrow-down-to-line"></i></button>
+      <button type="button" class="gb-wallet-tile gb-gift-withdraw" onclick="openDeposit();walletView('withdraw')"><span>Withdraw</span><small>TON wallet</small><i data-lucide="arrow-up-from-line"></i></button>
     </div>
   </div>
   <div class="gb-profile-referral-label">INVITE FRIENDS AND EARN TON</div>
@@ -2735,5 +2735,20 @@ body:has(#profile.active.gb-compact-profile) .topbar.topbar :is(.settings-button
 body:has(#profile.active.gb-compact-profile) .bottom-tabs{background:#242a31!important;border:0!important;box-shadow:none!important;border-radius:28px!important}
 body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background:#303b4b!important;border:0!important;box-shadow:none!important}
 @media(max-height:700px){#profile.active.gb-compact-profile .gb-profile-banner{min-height:60px}#profile.active.gb-compact-profile .gb-profile-club-card{min-height:128px}#profile.active.gb-compact-profile .gb-wallet-tile{min-height:60px}}
+
+/* Collectible gift illustrations are decorative, never separate touch targets.
+   Use the same collection thumbnail source as the marketplace, with local
+   artwork in the club and unobtrusive existing icons behind remote images. */
+#profile.active.gb-compact-profile .gb-profile-club-card:before{background:url('/plush-pepe.png') center right/contain no-repeat;inset:19% -5px 5px 30%;opacity:.68;mask-image:linear-gradient(100deg,transparent 0%,#000 39%,#000 100%);-webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 39%,#000 100%)}
+#profile.active.gb-compact-profile .gb-wallet-tile{isolation:isolate}
+#profile.active.gb-compact-profile .gb-wallet-tile:after{content:'';position:absolute;right:0;bottom:0;width:67%;height:100%;background-image:var(--gb-card-gift);background-repeat:no-repeat;background-position:right center;background-size:auto 110%;opacity:.58;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 100%);z-index:0}
+#profile.active.gb-compact-profile .gb-gift-deposit{--gb-card-gift:url('https://nft.fragment.com/gift/lootbag-1.webp')}
+#profile.active.gb-compact-profile .gb-gift-withdraw{--gb-card-gift:url('https://nft.fragment.com/gift/gemsignet-1.webp')}
+#profile.active.gb-compact-profile .gb-wallet-tile svg{z-index:0;opacity:.22}
+#profile.active.gb-compact-profile .gb-wallet-tile span,#profile.active.gb-compact-profile .gb-wallet-tile small{z-index:1;max-width:100%;text-shadow:0 1px 5px #000b}
+#profile.active.gb-compact-profile .gb-inventory-tile{position:relative;isolation:isolate;overflow:hidden}
+#profile.active.gb-compact-profile .gb-inventory-tile:before{content:'';position:absolute;inset:0 0 0 35%;background:url('https://nft.fragment.com/gift/heartlocket-1.webp') right center/auto 100% no-repeat;opacity:.26;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 80%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 80%)}
+#profile.active.gb-compact-profile #invite-info>summary{position:relative;isolation:isolate;overflow:hidden}
+#profile.active.gb-compact-profile #invite-info>summary:after{content:'';position:absolute;right:10px;top:0;bottom:0;width:70px;background:url('/plush-pepe.png') right center/contain no-repeat;opacity:.4;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
 </style></body>
 </html>
