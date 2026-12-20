@@ -192,10 +192,10 @@ async function giftDetails(g,own){
  const validRarity=n=>Number.isInteger(n)&&n>=0&&n<=1000;
  const setRarity=(badge,n)=>{
    badge.hidden=!validRarity(n);
-   badge.textContent=validRarity(n)?n/10+'%':'';
+   badge.textContent=validRarity(n)?n/10+'% rarity':'';
    if(validRarity(n)){badge.setAttribute('aria-label',n/10+' percent rarity');badge.dataset.rarityTone=n<=5?'exceptional':n<=20?'rare':'standard';}
  };
- for(const [key,label] of [['collection','Collection'],['model','Skin'],['backdrop','Backdrop'],['symbol','Symbol']]){
+ for(const [key,label] of [['model','Skin'],['backdrop','Backdrop'],['symbol','Symbol']]){
    const name=trait(g,key);
    if(!name)continue;
    const line=adminNode(rarity,'div','');
