@@ -948,7 +948,7 @@ window.gemBayRevealed = new Promise(resolve => {
     </div>
 
 
-    <button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button>
+    
     <div class="profile-stats">
       <button class="profile-stat" onclick="openDeposit()">
         <span class="profile-stat-icon ton-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21 3 5Q2 3 5 3H19Q22 3 21 5L12 21V3"/></svg></span>
@@ -967,15 +967,25 @@ window.gemBayRevealed = new Promise(resolve => {
       </button>
     </div>
 
-    <div class="gb-profile-wallet-actions"><button type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div>
+    
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
+  <div class="gb-profile-club-card"><div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div><button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button></div>
+  <div class="gb-profile-inventory"><button type="button" onclick="document.getElementById('storage-tab').click()">Inventory <i data-lucide="chevron-right"></i></button><button type="button" onclick="document.getElementById('storage-tab').click()">View gifts</button></div>
+  <div class="gb-profile-wallet-card"><span>YOUR WALLET</span><div class="gb-profile-wallet-actions"><button type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div></div>
+  <details id="invite-info" class="panel">
+  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
+  <p id="invite-stats">Open in Telegram to load rewards.</p>
+  <p class="gb-compact-lead">Earn 10% of the seller's applicable trading fee.</p><details class="gb-compact-more"><summary>Reward rules</summary><p>One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p></details>
+  <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
+  <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
+</details>
   <span id="admin-panel" hidden aria-hidden="true" style="display:none!important"></span>
   
   
   <div class="profile-shortcuts gb-actions">
-    <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
+    
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
     <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
@@ -989,19 +999,13 @@ window.gemBayRevealed = new Promise(resolve => {
     <button onclick="openStudio('tickets')"><i data-lucide="messages-square"></i>My tickets</button>
     <button onclick="GemSheets.leaders()"><i data-lucide="trophy"></i>Leaderboard</button>
   </div>
-  <div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div>
+  
   
 
   <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div>
   
   
-<details id="invite-info" class="panel">
-  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
-  <p id="invite-stats">Open in Telegram to load rewards.</p>
-  <p class="gb-compact-lead">Earn 10% of the seller's applicable trading fee.</p><details class="gb-compact-more"><summary>Reward rules</summary><p>One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p></details>
-  <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
-  <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
-</details>
+
 </details>
   <dialog id="profile-listings" aria-labelledby="profile-listings-title">
     <header><h2 id="profile-listings-title">My listings</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></header>
@@ -2673,5 +2677,27 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #gift-inspector .gb-trait-row>.gift-rarity-rate{order:2;position:static!important;transform:none!important;font-size:11px!important;white-space:normal;line-height:1.2;letter-spacing:0}
 #gift-inspector .gb-trait-row::before,#gift-inspector .gb-trait-row::after{content:none!important}
 @media(max-width:350px){#gift-inspector .gift-detail-hero.gb-rarity-ready{column-gap:10px!important}#gift-inspector .gift-detail-hero>.gb-rarity-reveal:not([hidden]){gap:8px!important}}
+</style><style id="gb-profile-premium">
+#profile.active .profile-hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 16px 16px!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 0%,#286ca0 0%,#17385e 38%,#101d32 80%)!important;border:1px solid #477ca44d!important;box-shadow:none!important;margin:0 0 14px!important}
+#profile.active .profile-hero:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 25%,#80d9ff70 0 1px,transparent 2px),radial-gradient(circle at 80% 18%,#80d9ff70 0 2px,transparent 3px);background-size:57px 63px,83px 91px}
+#profile.active .profile-avatar-aura{margin:0 auto 12px!important}
+#profile.active .profile-name-row{justify-content:center!important}
+#profile.active .profile-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0!important}
+#profile.active .profile-stats>.profile-stat,#profile.active .profile-stats>.profile-stat:first-child,#profile.active .profile-stats>.gb-profile-gift-stat{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;width:100%!important;min-width:0;padding:12px 4px!important;background:#09182c70!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+#profile.active .profile-stat-icon{display:none!important}
+#profile.active .profile-stats>.profile-stat strong{font-size:19px!important;overflow-wrap:anywhere}
+#profile.active .gb-profile-club-card,#profile.active .gb-profile-wallet-card,#profile.active .gb-profile-inventory{position:relative;box-sizing:border-box;border-radius:22px;background:#142338;border:1px solid #45678a35;margin:0 0 12px;padding:16px;overflow:hidden}
+#profile.active .gb-profile-club-card{background:radial-gradient(ellipse at 100% 0%,#285f8e,#142338 65%);min-height:130px}
+#profile.active .gb-profile-club-card .profile-club-row{margin:0!important;background:none!important;border:0!important}
+#profile.active .gb-profile-club-card .profile-club-row>button{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;width:100%}
+#profile.active .gb-profile-club-card #gb-sapphire-tier:not([hidden]){display:flex!important;flex-direction:column;width:100%;margin:14px 0 0!important;background:#09182c55!important;border:0!important;padding:10px!important;border-radius:12px}
+#profile.active .gb-profile-inventory{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#profile.active .gb-profile-inventory button{display:flex;align-items:center;gap:6px;background:none;border:0;color:#edf6ff;font-weight:650;padding:8px 0}
+#profile.active .gb-profile-inventory button:last-child{background:#176fb3;border-radius:999px;padding:10px 15px;font-size:12px}
+#profile.active .gb-profile-wallet-card>span{font-size:11px;letter-spacing:.08em;color:#a3bfdb}
+#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions{margin:10px 0 0!important}
+#profile.active #invite-info{background:radial-gradient(ellipse at 100% 0%,#286ba0,#17365b 70%)!important;border:1px solid #4b8cbd55!important;border-radius:22px!important;padding:16px!important;margin:0 0 12px!important}
+#profile.active .profile-shortcuts.gb-actions{margin:0 0 12px!important;border-radius:20px!important}
+#profile.active .gb-profile-more{border-radius:20px!important;margin:0 0 12px!important}
 </style></body>
 </html>
