@@ -935,45 +935,27 @@ window.gemBayRevealed = new Promise(resolve => {
     <button id="bulk-open" class="buy-button sell-deposit" onclick="openBulkSell()" hidden>Bulk Sell</button><div id="tb-loading-sell" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div class="market-grid" id="sell-grid"></div>
   </section>
 
-<section class="page" id="profile">
+<section class="page gb-compact-profile" id="profile">
+  <button type="button" class="gb-profile-banner" onclick="openStudio('rewards')"><span><small>GEMBAY REWARDS</small><strong>Discover your rewards</strong></span><i data-lucide="sparkles"></i></button>
   <div class="profile-hero">
-
-
-    <div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
-      src="/gembay-sapphire.webp" alt="Profile"></div>
-
-    <div class="profile-name-row">
+    <div class="gb-profile-identity"><div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
+      src="/gembay-sapphire.webp" alt="Profile"></div><div class="profile-name-row">
       <h1 id="telegram-username" class="profile-name">Telegram user</h1><button type="button" id="profile-tier-badge" hidden aria-label="Membership tier" onclick="document.getElementById('tier-dialog').showModal()"><i data-lucide="shield"></i></button>
       
     </div>
-
-
-    
-    <div class="profile-stats">
-      <button class="profile-stat" onclick="openDeposit()">
-        <span class="profile-stat-icon ton-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21 3 5Q2 3 5 3H19Q22 3 21 5L12 21V3"/></svg></span>
-        <div>
-          <strong id="profile-ton-balance">— TON</strong>
-          <small>Balance</small>
-        </div>
-      </button>
-
-      <button type="button" class="profile-stat gb-profile-gift-stat" onclick="GemSheets.gifts()" aria-haspopup="dialog">
-        <span class="profile-stat-icon"><i data-lucide="gift"></i></span>
-        <div>
-          <strong id="profile-gift-count">0</strong>
-          <small>Gifts</small>
-        </div>
-      </button>
+      <button type="button" class="gb-inventory-tile" onclick="document.getElementById('storage-tab').click()"><small>Inventory</small><span><strong id="profile-gift-count">0</strong><i data-lucide="gift"></i><i data-lucide="chevron-right"></i></span></button>
     </div>
-
-    
+    <button type="button" class="gb-profile-balance-row" onclick="openDeposit()"><small>TON balance</small><strong id="profile-ton-balance">— TON</strong><i data-lucide="chevron-right"></i></button>
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
-
-  <div class="gb-profile-club-card"><div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div><button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button></div>
-  <div class="gb-profile-inventory"><button class="gb-unified-action" type="button" onclick="document.getElementById('storage-tab').click()"><i data-lucide="gift"></i>Inventory</button></div>
-  <div class="gb-profile-wallet-card"><span>YOUR WALLET</span><div class="gb-profile-wallet-actions"><button class="gb-unified-action" type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button class="gb-unified-action" type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div></div>
+  <div class="gb-profile-mosaic">
+    <div class="gb-profile-club-card"><div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div><button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button></div>
+    <div class="gb-profile-wallet-actions">
+      <button type="button" class="gb-wallet-tile" onclick="openDeposit()"><span>Deposit</span><small>TON wallet</small><i data-lucide="arrow-down-to-line"></i></button>
+      <button type="button" class="gb-wallet-tile" onclick="openDeposit();walletView('withdraw')"><span>Withdraw</span><small>TON wallet</small><i data-lucide="arrow-up-from-line"></i></button>
+    </div>
+  </div>
+  <div class="gb-profile-referral-label">INVITE FRIENDS AND EARN TON</div>
   <details id="invite-info" class="panel">
   <summary class="gb-unified-action"><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
@@ -982,19 +964,15 @@ window.gemBayRevealed = new Promise(resolve => {
   <button id="invite-copy" class="gb-unified-action" disabled onclick="copyInvite()">Copy link</button>
 </details>
   <span id="admin-panel" hidden aria-hidden="true" style="display:none!important"></span>
-  
-  
+  <details class="gb-profile-more"><summary class="gb-unified-action gb-secondary-action"><i data-lucide="ellipsis"></i><span>More</span><i data-lucide="chevron-down"></i></summary>
   <div class="profile-shortcuts gb-actions">
     
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut gb-unified-action gb-secondary-action"><i data-lucide="tag"></i><strong>Listings</strong></button>
     <button class="profile-shortcut gb-unified-action gb-secondary-action" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
-  </div>
-
-  <details class="gb-profile-more"><summary class="gb-unified-action gb-secondary-action"><i data-lucide="ellipsis"></i><span>More</span><i data-lucide="chevron-down"></i></summary>
-  <div class="gb-actions gb-hub" role="group" aria-label="Trading and account tools">
+  </div><div class="gb-actions gb-hub" role="group" aria-label="Trading and account tools">
     <button class="gb-unified-action gb-secondary-action" onclick="openStudio('smart')"><i data-lucide="chart-no-axes-combined"></i>Smart Trading</button>
     <button class="gb-unified-action gb-secondary-action" onclick="openStudio('pnl')"><i data-lucide="chart-pie"></i>Profit &amp; loss</button>
-    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('rewards')"><i class="gb-bonus" data-lucide="zap"></i>Rewards</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="GemSheets.gifts()"><i data-lucide="gift"></i>My gifts</button>
     <button class="gb-unified-action gb-secondary-action" onclick="openStudio('security')"><i data-lucide="shield-check"></i>Security</button>
     <button class="gb-unified-action gb-secondary-action" onclick="openStudio('tickets')"><i data-lucide="messages-square"></i>My tickets</button>
     <button class="gb-unified-action gb-secondary-action" onclick="GemSheets.leaders()"><i data-lucide="trophy"></i>Leaderboard</button>
@@ -2613,34 +2591,6 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
 </style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=7simple"><script src="/admin-pro.js?v=2simple"></script><style>
-#profile.active .gb-profile-section-title{font-size:12px;font-weight:600;letter-spacing:.02em;color:#a3bfdb;text-align:left;margin:15px 3px 5px}
-#profile.active .gb-profile-wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
-#profile.active .gb-profile-wallet-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #416887;border-radius:12px;background:#18364f;color:#eaf5ff;font-size:13px;font-weight:600}
-#profile.active .gb-profile-wallet-actions button:first-child{background:#28577b}
-#profile.active .gb-profile-wallet-actions svg{width:17px;height:17px}
-#profile.active>.gb-actions{border-radius:14px;box-shadow:none;padding:5px;margin:0 0 8px}
-#profile.active>.gb-actions button{min-height:48px;font-size:11px;line-height:1.25}
-#profile.active .profile-stat,#profile.active .profile-club-row>button,#profile.active #portfolio,#profile.active #invite-info{border-radius:14px;box-shadow:none}
-#profile.active .profile-hero{margin-bottom:8px}
-</style><style>
-#profile.active .profile-stats{display:block}
-#profile.active .profile-stats>.profile-stat:first-child{width:100%;justify-content:center;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px}
-#profile.active .profile-stats>.profile-stat:first-child strong{font-size:25px}
-#profile.active .gb-profile-gift-stat{display:none!important}
-#profile.active .profile-shortcuts.gb-actions,#profile.active .gb-profile-more{display:block!important;background:#142a40;border:1px solid #35516b;border-radius:15px;padding:0!important;margin:12px 0;overflow:hidden;box-shadow:none}
-#profile.active .profile-shortcuts.gb-actions button,#profile.active .gb-profile-more .gb-hub button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:12px 15px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#eaf5ff;font-size:14px!important;text-align:left}
-#profile.active .profile-shortcuts.gb-actions button+button,#profile.active .gb-profile-more .gb-hub button+button{border-top:1px solid #35516b!important}
-#profile.active .profile-shortcuts.gb-actions button:after,#profile.active .gb-profile-more .gb-hub button:after{content:'›';margin-left:auto;color:#a3bfdb;font-size:20px}
-#profile.active .gb-profile-more>summary{display:flex;align-items:center;gap:12px;padding:14px 15px;min-height:48px;box-sizing:border-box;list-style:none;cursor:pointer;font-size:14px;color:#eaf5ff}
-#profile.active .gb-profile-more>summary::-webkit-details-marker{display:none}
-#profile.active .gb-profile-more>summary span{flex:1}
-#profile.active .gb-profile-more[open]>summary{border-bottom:1px solid #35516b}
-#profile.active .gb-profile-more[open]>summary svg:last-child{transform:rotate(180deg)}
-#profile.active .gb-profile-more svg,#profile.active .profile-shortcuts svg{width:19px;height:19px;flex-shrink:0;color:#a3c8e8!important;filter:none!important}
-#profile.active .gb-profile-more .gb-hub{display:block!important;margin:0;padding:0;background:transparent;border:0}
-#profile.active .gb-profile-more :is(.profile-club-row,#portfolio,#invite-info){margin:8px}
-#profile.active .gb-profile-wallet-actions{margin-bottom:16px}
-</style><style>
 #gift-inspector .gift-detail-hero{position:relative;overflow:hidden}
 #gift-inspector .gift-detail-hero.gb-rarity-ready{display:grid!important;grid-template-columns:minmax(0,42fr) minmax(0,58fr);align-items:center;gap:8px}
 #gift-inspector .gift-detail-hero.gb-rarity-ready>.gift-art{grid-column:2;grid-row:1;width:100%!important;min-width:0;margin:0!important}
@@ -2677,49 +2627,67 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #gift-inspector .gb-trait-row>.gift-rarity-rate{order:2;position:static!important;transform:none!important;font-size:11px!important;white-space:normal;line-height:1.2;letter-spacing:0}
 #gift-inspector .gb-trait-row::before,#gift-inspector .gb-trait-row::after{content:none!important}
 @media(max-width:350px){#gift-inspector .gift-detail-hero.gb-rarity-ready{column-gap:10px!important}#gift-inspector .gift-detail-hero>.gb-rarity-reveal:not([hidden]){gap:8px!important}}
-</style><style id="gb-profile-premium">
-#profile.active .profile-hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 16px 16px!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 0%,#286ca0 0%,#17385e 38%,#101d32 80%)!important;border:1px solid #477ca44d!important;box-shadow:none!important;margin:0 0 14px!important}
-#profile.active .profile-hero:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 25%,#80d9ff70 0 1px,transparent 2px),radial-gradient(circle at 80% 18%,#80d9ff70 0 2px,transparent 3px);background-size:57px 63px,83px 91px}
-#profile.active .profile-avatar-aura{margin:0 auto 12px!important}
-#profile.active .profile-name-row{justify-content:center!important}
-#profile.active .profile-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 0!important}
-#profile.active .profile-stats>.profile-stat,#profile.active .profile-stats>.profile-stat:first-child,#profile.active .profile-stats>.gb-profile-gift-stat{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;width:100%!important;min-width:0;padding:12px 4px!important;background:#09182c70!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
-#profile.active .profile-stat-icon{display:none!important}
-#profile.active .profile-stats>.profile-stat strong{font-size:19px!important;overflow-wrap:anywhere}
-#profile.active .gb-profile-club-card,#profile.active .gb-profile-wallet-card,#profile.active .gb-profile-inventory{position:relative;box-sizing:border-box;border-radius:22px;background:#142338;border:1px solid #45678a35;margin:0 0 12px;padding:16px;overflow:hidden}
-#profile.active .gb-profile-club-card{background:radial-gradient(ellipse at 100% 0%,#285f8e,#142338 65%);min-height:130px}
-#profile.active .gb-profile-club-card .profile-club-row{margin:0!important;background:none!important;border:0!important}
-#profile.active .gb-profile-club-card .profile-club-row>button{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;width:100%}
-#profile.active .gb-profile-club-card #gb-sapphire-tier:not([hidden]){display:flex!important;flex-direction:column;width:100%;margin:14px 0 0!important;background:#09182c55!important;border:0!important;padding:10px!important;border-radius:12px}
-#profile.active .gb-profile-inventory{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#profile.active .gb-profile-inventory button{display:flex;align-items:center;gap:6px;background:none;border:0;color:#edf6ff;font-weight:650;padding:8px 0}
-#profile.active .gb-profile-inventory button:last-child{background:#176fb3;border-radius:999px;padding:10px 15px;font-size:12px}
-#profile.active .gb-profile-wallet-card>span{font-size:11px;letter-spacing:.08em;color:#a3bfdb}
-#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions{margin:10px 0 0!important}
-#profile.active #invite-info{background:radial-gradient(ellipse at 100% 0%,#286ba0,#17365b 70%)!important;border:1px solid #4b8cbd55!important;border-radius:22px!important;padding:16px!important;margin:0 0 12px!important}
-#profile.active .profile-shortcuts.gb-actions{margin:0 0 12px!important;border-radius:20px!important}
-#profile.active .gb-profile-more{border-radius:20px!important;margin:0 0 12px!important}
-</style><style id="gb-profile-pill-controls">
-/* One component for profile action buttons, independent of legacy card styles. */
-#profile.active .gb-profile-wallet-card,#profile.active .gb-profile-inventory,#profile.active .gb-profile-club-card{border:0!important;box-shadow:none!important;border-radius:22px!important}
-#profile.active .gb-profile-inventory,#profile.active .gb-profile-wallet-card,#profile.active .profile-shortcuts.gb-actions,#profile.active .gb-profile-more,#profile.active #invite-info{box-sizing:border-box!important;width:100%!important;margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
-#profile.active .gb-profile-wallet-card>span{display:block;margin:0 0 8px 4px}
-#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions,#profile.active .profile-shortcuts.gb-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important}
-#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions{margin:0!important}
-#profile.active .gb-profile-more .gb-hub{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 0!important;padding:0!important}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action, #profile.active #invite-info .gb-unified-action.gb-unified-action.gb-unified-action{appearance:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:48px!important;min-height:48px!important;max-height:48px!important;flex:0 1 auto!important;gap:7px!important;margin:0!important;padding:0 9px!important;border:0!important;border-radius:999px!important;background:#168cf0!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.15!important;text-align:center!important;letter-spacing:0!important;list-style:none!important;cursor:pointer;overflow:hidden}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action.gb-secondary-action{background:#24364a!important}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:before,#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:after{content:none!important;display:none!important}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action>svg,#profile.active .gb-unified-action.gb-unified-action.gb-unified-action>i{width:18px!important;height:18px!important;flex:0 0 18px!important;color:#fff!important;filter:none!important}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action strong{font:inherit!important;color:inherit!important}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:focus-visible{outline:2px solid #a4e7f7!important;outline-offset:2px}
-#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:disabled{opacity:.45!important;cursor:default}
-#profile.active #invite-info>summary::-webkit-details-marker,#profile.active .gb-profile-more>summary::-webkit-details-marker{display:none}
-#profile.active #invite-info>summary .profile-mini-copy,#profile.active .gb-profile-more>summary span{flex:0 1 auto!important;text-align:center!important}
-#profile.active #invite-info>summary small,#profile.active #invite-info>summary .profile-mini-icon,#profile.active #invite-info>summary .referral-chevron{display:none!important}
-#profile.active #invite-info[open]>summary{margin-bottom:12px!important}
-#profile.active #invite-info #invite-share,#profile.active #invite-info #invite-copy{margin-top:10px!important}
-#profile.active .gb-profile-more[open]>summary{border:0!important}
-@media(max-width:340px){#profile.active .gb-unified-action.gb-unified-action.gb-unified-action,#profile.active #invite-info .gb-unified-action.gb-unified-action.gb-unified-action{font-size:13px!important;gap:5px!important;padding-inline:6px!important}}
+</style><style id="gb-compact-profile-v2">
+body:has(#profile.active.gb-compact-profile) main{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+body:has(#profile.active.gb-compact-profile) #profile.active.gb-compact-profile{--gb-gap:10px;--gb-card:#192635;--gb-label:#a2b2c4;--profile-avatar-size:46px;box-sizing:border-box;padding-inline:14px!important;padding-bottom:12px!important;background:#101923!important;text-align:left}
+#profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-profile-club-card,.gb-wallet-tile){box-sizing:border-box;border:0!important;box-shadow:none!important;border-radius:20px!important}
+#profile.active.gb-compact-profile .gb-profile-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:60px;padding:10px 15px!important;margin:0 0 var(--gb-gap)!important;background:linear-gradient(135deg,#356aa6,#4e4cba 55%,#272860)!important;color:#fff;text-align:left}
+#profile.active.gb-compact-profile .gb-profile-banner span{display:grid;gap:3px}
+#profile.active.gb-compact-profile .gb-profile-banner small{font-size:10px;letter-spacing:.07em;color:#d5e7ff}
+#profile.active.gb-compact-profile .gb-profile-banner strong{font-size:17px;line-height:1.15}
+#profile.active.gb-compact-profile .gb-profile-banner svg{width:32px;height:32px;color:#d5e7ff;filter:none}
+#profile.active.gb-compact-profile .profile-hero{display:block!important;background:var(--gb-card)!important;padding:12px!important;margin:0 0 var(--gb-gap)!important}
+#profile.active.gb-compact-profile .gb-profile-identity{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
+#profile.active.gb-compact-profile .profile-avatar-aura{margin:0!important;flex:none;padding:2px!important;border-radius:14px!important}
+#profile.active.gb-compact-profile .profile-avatar-aura .profile-avatar{width:var(--profile-avatar-size)!important;height:var(--profile-avatar-size)!important;border-radius:12px!important;box-shadow:none!important}
+#profile.active.gb-compact-profile .profile-name-row{justify-content:flex-start!important;min-width:0;margin:0!important;gap:3px}
+#profile.active.gb-compact-profile .profile-name-row .profile-name{font-size:clamp(13px,4.3vw,19px)!important;line-height:1.2;text-align:left;overflow-wrap:anywhere;text-shadow:none!important}
+#profile.active.gb-compact-profile .gb-inventory-tile,#profile.active.gb-compact-profile .gb-profile-balance-row{appearance:none;border:0!important;box-shadow:none!important;color:#f4f8ff;background:#101b28!important;border-radius:12px!important;min-width:0;cursor:pointer;text-align:left}
+#profile.active.gb-compact-profile .gb-inventory-tile{display:grid;gap:3px;min-height:48px;padding:7px 10px!important}
+#profile.active.gb-compact-profile .gb-inventory-tile span{display:flex;align-items:center;gap:5px}
+#profile.active.gb-compact-profile .gb-inventory-tile strong{font-size:17px}
+#profile.active.gb-compact-profile :is(.gb-inventory-tile,.gb-profile-balance-row) small{font-size:11px;color:var(--gb-label)}
+#profile.active.gb-compact-profile :is(.gb-inventory-tile,.gb-profile-balance-row) svg{width:15px;height:15px;filter:none}
+#profile.active.gb-compact-profile .gb-profile-balance-row{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;background:transparent!important;border-top:1px solid #ffffff0b!important;border-radius:0!important;margin:9px 0 0;padding:8px 0 0!important}
+#profile.active.gb-compact-profile .gb-profile-balance-row strong{margin-left:auto;font-size:15px;overflow-wrap:anywhere;min-width:0}
+#profile.active.gb-compact-profile .gb-profile-mosaic{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin:0 0 var(--gb-gap);align-items:stretch}
+#profile.active.gb-compact-profile .gb-profile-club-card{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:140px;padding:12px;background:radial-gradient(ellipse at 100% 0%,#335f86,#192635 70%)!important}
+#profile.active.gb-compact-profile .gb-profile-club-card:before{content:'';position:absolute;z-index:-1;inset:30% 0 0 35%;background:url('/gembay-sapphire.webp') center right/contain no-repeat;opacity:.22;pointer-events:none}
+#profile.active.gb-compact-profile .profile-club-row{margin:0!important;min-width:0;border:0!important;background:none!important}
+#profile.active.gb-compact-profile .profile-club-row>button{display:flex!important;align-items:flex-start!important;gap:5px!important;width:100%;min-height:44px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:left}
+#profile.active.gb-compact-profile .profile-club-row .profile-mini-icon{width:23px!important;height:23px!important;flex:0 0 23px!important;background:none!important;border:0!important}
+#profile.active.gb-compact-profile .profile-club-row .profile-mini-icon svg{width:19px;height:19px;filter:none}
+#profile.active.gb-compact-profile .profile-club-copy{min-width:0;flex:1}
+#profile.active.gb-compact-profile .profile-club-copy strong{font-size:13px!important}
+#profile.active.gb-compact-profile .profile-club-copy small{font-size:10px!important;line-height:1.2}
+#profile.active.gb-compact-profile #club-badge{font-size:9px!important;padding:2px 4px!important}
+#profile.active.gb-compact-profile .profile-club-row>button>svg:last-child{display:none}
+#profile.active.gb-compact-profile #gb-sapphire-tier:not([hidden]){display:grid!important;gap:5px;width:100%;min-width:0;margin:7px 0 0!important;padding:7px!important;border:0!important;border-radius:10px;background:#0d1725a8!important;text-align:left}
+#profile.active.gb-compact-profile .gb-sapphire-tier-copy{flex-wrap:wrap;gap:3px}
+#profile.active.gb-compact-profile .gb-profile-wallet-actions{display:grid!important;grid-template-rows:1fr 1fr;gap:8px;margin:0!important;min-width:0}
+#profile.active.gb-compact-profile .gb-wallet-tile{position:relative;overflow:hidden;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;width:100%;min-height:66px;margin:0!important;padding:10px 12px!important;color:#fff;background:linear-gradient(135deg,#18453e,#182c2e)!important;text-align:left}
+#profile.active.gb-compact-profile .gb-wallet-tile:last-child{background:linear-gradient(135deg,#214665,#182a3b)!important}
+#profile.active.gb-compact-profile .gb-wallet-tile span{font-size:15px;font-weight:650;position:relative;z-index:1}
+#profile.active.gb-compact-profile .gb-wallet-tile small{font-size:11px;color:#a7bdcd;position:relative;z-index:1}
+#profile.active.gb-compact-profile .gb-wallet-tile svg{position:absolute;right:6px;bottom:4px;width:37px;height:37px;opacity:.32;filter:none}
+#profile.active.gb-compact-profile .gb-profile-referral-label{font-size:11px;letter-spacing:.035em;color:var(--gb-label);font-weight:650;margin:0 0 7px 2px}
+#profile.active.gb-compact-profile #invite-info,#profile.active.gb-compact-profile .gb-profile-more{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 var(--gb-gap)!important;overflow:visible}
+#profile.active.gb-compact-profile .gb-unified-action{box-sizing:border-box;appearance:none;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%;min-width:0;min-height:44px!important;height:auto!important;padding:9px 12px!important;margin:0!important;border:0!important;border-radius:999px!important;background:#168cf0!important;color:#fff!important;font-size:14px!important;font-weight:650!important;line-height:1.2;box-shadow:none!important;text-align:center;list-style:none;cursor:pointer}
+#profile.active.gb-compact-profile .gb-unified-action strong{font:inherit;color:inherit}
+#profile.active.gb-compact-profile .gb-unified-action.gb-secondary-action{background:#233244!important}
+#profile.active.gb-compact-profile #invite-info>summary{min-height:48px!important}
+#profile.active.gb-compact-profile #invite-info>summary .profile-mini-copy{flex:0 1 auto}
+#profile.active.gb-compact-profile #invite-info>summary :is(.profile-mini-icon,small,.referral-chevron){display:none!important}
+#profile.active.gb-compact-profile .gb-unified-action svg{width:17px;height:17px;flex:none;filter:none}
+#profile.active.gb-compact-profile .gb-unified-action::-webkit-details-marker{display:none}
+#profile.active.gb-compact-profile #invite-info[open]>summary{margin-bottom:10px!important}
+#profile.active.gb-compact-profile #invite-share,#profile.active.gb-compact-profile #invite-copy{margin-top:8px!important}
+#profile.active.gb-compact-profile .gb-unified-action:disabled{opacity:.5}
+#profile.active.gb-compact-profile .gb-profile-more>summary{min-height:44px!important}
+#profile.active.gb-compact-profile .gb-profile-more[open]>summary{margin-bottom:8px!important}
+#profile.active.gb-compact-profile .gb-profile-more :is(.gb-hub,.profile-shortcuts){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0!important;margin:0 0 8px!important;background:none!important;border:0!important;box-shadow:none!important}
+#profile.active.gb-compact-profile .gb-profile-more .profile-shortcut{flex-direction:row!important}
+#profile.active.gb-compact-profile :is(button,summary):focus-visible{outline:2px solid #a4e7f7!important;outline-offset:2px}
+@media(max-height:700px){body:has(#profile.active.gb-compact-profile) #profile.active.gb-compact-profile{--gb-gap:7px;--profile-avatar-size:40px;padding-inline:12px!important}#profile.active.gb-compact-profile .gb-profile-banner{min-height:48px;padding-block:7px!important}#profile.active.gb-compact-profile .profile-hero{padding:9px!important}#profile.active.gb-compact-profile .gb-profile-club-card{min-height:122px;padding:9px}#profile.active.gb-compact-profile .gb-wallet-tile{min-height:57px;padding:7px 10px!important}}
 </style></body>
 </html>
