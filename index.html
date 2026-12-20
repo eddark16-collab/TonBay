@@ -1064,8 +1064,9 @@ window.gemBayRevealed = new Promise(resolve => {
   </section>
 
   <section class="page" id="activity" aria-label="Activity">
-  <header class="gb-activity-header storage-heading" id="activity-title"><nav class="gb-activity-top-tabs" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')">All</button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')">Trades</button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')">Unread</button></nav></header>
-  <div class="gb-activity-summary"><div class="gb-activity-summary-icon"><i data-lucide="bell-ring"></i></div><div><small>YOUR INBOX</small><strong id="activity-summary-count">Notifications</strong><span id="activity-summary-caption">Purchases, sales and account updates</span></div></div>
+  <div class="gb-activity-copper-banner"><span class="gb-activity-stars" aria-hidden="true"></span><small>GEMBAY</small><h1><i data-lucide="activity" aria-hidden="true"></i>Activity</h1></div>
+  <div class="gb-activity-summary"><div class="gb-activity-summary-icon"><i data-lucide="activity"></i></div><div><small>YOUR INBOX</small><strong id="activity-summary-count">Notifications</strong><span id="activity-summary-caption">Purchases, sales and account updates</span></div></div>
+  <header class="gb-activity-header storage-heading" id="activity-title"><nav class="gb-activity-top-tabs" aria-label="Activity filters"><button data-activity-filter="all" aria-pressed="true" onclick="setActivityFilter('all')"><i data-lucide="clock-3"></i><span>All</span></button><button data-activity-filter="trades" aria-pressed="false" onclick="setActivityFilter('trades')"><i data-lucide="arrow-left-right"></i><span>Trades</span></button><button data-activity-filter="unread" aria-pressed="false" onclick="setActivityFilter('unread')"><i data-lucide="bell"></i><span>Unread</span></button></nav></header>
   <div class="gb-activity-shortcuts gb-actions">
     <button type="button" onclick="showPage('storage',byId('storage-tab'));storageView('offers')"><i data-lucide="hand-coins"></i><span>Offers</span><i data-lucide="chevron-right"></i></button>
     <button type="button" onclick="openDeposit();walletView('history')"><i data-lucide="wallet"></i><span>TON history</span><i data-lucide="chevron-right"></i></button>
@@ -2961,5 +2962,53 @@ body:not(:has(#admin.active)) .bottom-tabs :is(#profile-tab .nav-profile-icon,#a
 body:not(:has(#admin.active)) .bottom-tabs #profile-tab .nav-profile-icon img{width:24px!important;height:24px!important;border:1px solid #c4d8ec55!important;box-shadow:none!important}
 body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon img{border-color:#d4e6f4!important}
 @media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:5px!important}#market .market-filter-bar .market-filter-rail{gap:5px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}}
+</style><style id="gb-activity-copper-glass">
+/* Activity-only visual treatment based on the selected copper Galaxy concept. */
+#activity.active{
+ --act-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
+ --act-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
+ --act-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --act-peach:#ffc094;
+ padding-inline:2px!important;
+}
+#activity.active .gb-activity-copper-banner{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;min-height:84px;border-radius:21px;display:grid;align-content:center;justify-items:center;gap:6px;margin:0 0 12px;padding:14px 12px;color:#f7f5fb;background:radial-gradient(ellipse at 0% 115%,#ba704f80,transparent 65%),radial-gradient(ellipse at 100% 110%,#a450458c,transparent 60%),linear-gradient(135deg,#352b40,#231c30 58%,#30202c);box-shadow:inset 0 1px #f5dfed26,inset 0 -1px #f7a17c25,0 4px 12px #0a0c131c}
+#activity.active .gb-activity-copper-banner>small,#activity.active .gb-activity-copper-banner>h1{position:relative;z-index:2;margin:0}
+#activity.active .gb-activity-copper-banner>small{font:600 10px/1.3 system-ui,sans-serif;letter-spacing:1.5px}
+#activity.active .gb-activity-copper-banner h1{display:flex;align-items:center;gap:9px;font:650 25px/1.15 system-ui,sans-serif}
+#activity.active .gb-activity-copper-banner h1 svg{width:28px;height:28px;color:#ffae84;filter:drop-shadow(0 0 6px #e18d6866)}
+#activity.active .gb-activity-stars{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;background-image:radial-gradient(circle at 17% 22%,#eed9f7aa 0 1px,transparent 1.8px),radial-gradient(circle at 65% 70%,#e7c8ed99 0 .8px,transparent 1.5px),radial-gradient(circle at 83% 15%,#ffd7b5aa 0 1px,transparent 1.8px),radial-gradient(circle at 40% 60%,#f8e3ee66 0 .7px,transparent 1.4px);background-size:113px 73px,137px 91px,157px 83px,91px 53px;animation:gbActivityStars 24s linear infinite}
+@keyframes gbActivityStars{from{background-position:0 0,0 0,0 0,0 0}to{background-position:113px 0,-137px 0,157px 0,-91px 0}}
+#activity.active .gb-activity-summary,#activity.active .gb-activity-day,#activity.active .gb-event,#activity.active .gb-event-empty{background:var(--act-glass)!important;border-color:transparent!important;box-shadow:var(--act-rim)!important;border-radius:18px!important}
+#activity.active .gb-activity-summary{padding:13px!important;gap:12px!important;margin-bottom:12px}
+#activity.active .gb-activity-summary-icon{width:46px!important;height:46px!important;border-radius:14px!important;border:0!important;background:var(--act-copper)!important;color:var(--act-peach)!important;box-shadow:inset 0 1px #ffc6a31f!important}
+#activity.active .gb-activity-summary small{color:#b8afb9}
+#activity.active .gb-activity-summary strong{font-size:18px!important}
+#activity.active .gb-activity-summary span{font-size:12px;color:#b6b8c6}
+#activity.active .gb-activity-header.storage-heading{margin:0 0 10px!important}
+#activity.active .gb-activity-top-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important}
+#activity.active .gb-activity-top-tabs>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;box-sizing:border-box;padding:7px 3px!important;background:var(--act-glass)!important;border:0!important;box-shadow:var(--act-rim)!important;border-radius:16px!important;color:#b9bfce!important;font:600 12px/1.2 system-ui,sans-serif!important;letter-spacing:0!important}
+#activity.active .gb-activity-top-tabs>button:before,#activity.active .gb-activity-top-tabs>button:after{content:none!important}
+#activity.active .gb-activity-top-tabs>button svg{width:21px;height:21px;flex:none;color:inherit}
+#activity.active .gb-activity-top-tabs>button[aria-pressed=true]{background:var(--act-copper)!important;color:#ffcca4!important;box-shadow:inset 0 1px #ffd1b542,inset 0 -1px #f3a06e14!important}
+#activity.active .gb-activity-shortcuts{gap:8px!important;margin:0 0 15px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#activity.active .gb-activity-shortcuts>button{background:var(--act-glass)!important;box-shadow:var(--act-rim)!important;border:0!important;border-radius:13px!important;min-height:44px!important;color:#d3d4dd!important;font-size:11px!important}
+#activity.active .gb-activity-shortcuts>button svg{color:#aab6ca!important}
+#activity.active .gb-activity-list-heading{font-size:17px;margin:15px 1px 9px}
+#activity.active .gb-activity-list-heading button{color:var(--act-peach)}
+#activity.active .gb-activity-period-control{background:var(--act-glass)!important;box-shadow:var(--act-rim)!important;border:0!important;color:#c5bdc9!important;border-radius:13px!important}
+#activity.active .gb-activity-day>summary{padding:9px 12px;min-height:44px}
+#activity.active .gb-day-calendar,#activity.active .gb-day-count{background:#b5b3d313;border-color:transparent;color:#c2c5d5}
+#activity.active .gb-day-events{gap:7px;padding:7px}
+#activity.active .gb-day-events .gb-event{border-radius:14px!important;padding:10px!important}
+#activity.active .gb-event.fresh{background:linear-gradient(145deg,#a66a4538,#a66a4510)!important;box-shadow:inset 0 1px #ffbc8c25!important}
+#activity.active .gb-event-icon{background:#d0926a20;color:#ffb989;border:0}
+#activity.active .gb-event-icon.positive{background:#46b58b20;color:#8fe1b5}
+#activity.active .gb-event-icon.outgoing{background:#7a9fe62a;color:#b2d3ff}
+#activity.active .gb-event-icon.cancelled{background:#d8648024;color:#ffa5b3}
+#activity.active .gb-event-copy strong{color:#f0edf3}
+#activity.active .gb-event-copy small,#activity.active #activity-period-count{color:#b6b8c6}
+#activity.active .gb-event-dot{background:#ffaf79}
+#activity.active :is(button,summary):focus-visible{outline:2px solid #ffbc92!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#activity.active .gb-activity-stars{animation:none}}
 </style></body>
 </html>
