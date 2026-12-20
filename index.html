@@ -2749,5 +2749,16 @@ body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background
 #profile.active.gb-compact-profile .gb-inventory-tile{background:#1d2229!important}
 #profile.active.gb-compact-profile #invite-info>summary{background:#168cf0!important}
 @media(max-width:360px){#profile.active.gb-compact-profile .gb-wallet-tile span{font-size:14px}#profile.active.gb-compact-profile .gb-wallet-tile small{font-size:10px}#profile.active.gb-compact-profile .gb-wallet-tile{padding-right:40px!important}#profile.active.gb-compact-profile .gb-profile-club-card:before{width:58px;height:58px}}
+
+/* Integrate art into the tile surface instead of displaying an inset image. */
+#profile.active.gb-compact-profile .gb-wallet-tile{padding-right:10px!important;isolation:isolate}
+#profile.active.gb-compact-profile .gb-wallet-tile:after{right:-12px;bottom:-17px;width:96px;height:96px;background-size:contain;opacity:.48;filter:saturate(.72);transform:rotate(-9deg);mask-image:radial-gradient(ellipse at 54% 51%,#000 0%,#000 34%,#000b 53%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at 54% 51%,#000 0%,#000 34%,#000b 53%,transparent 76%);mix-blend-mode:luminosity}
+#profile.active.gb-compact-profile .gb-gift-deposit:after{transform:rotate(-12deg)}
+#profile.active.gb-compact-profile .gb-gift-withdraw:after{transform:rotate(11deg)}
+#profile.active.gb-compact-profile .gb-wallet-tile svg{right:8px;bottom:6px;width:30px;height:30px;opacity:.13}
+#profile.active.gb-compact-profile .gb-wallet-tile span,#profile.active.gb-compact-profile .gb-wallet-tile small{text-shadow:none;position:relative;z-index:2}
+#profile.active.gb-compact-profile .gb-profile-club-card:before{right:-12px;bottom:0;width:110px;height:110px;opacity:.35;filter:saturate(.7);mask-image:radial-gradient(ellipse at 62% 48%,#000 0%,#000 40%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 62% 48%,#000 0%,#000 40%,transparent 78%);mix-blend-mode:luminosity}
+#profile.active.gb-compact-profile #gb-sapphire-tier:not([hidden]){background:transparent!important;position:relative;z-index:2}
+@media(max-width:360px){#profile.active.gb-compact-profile .gb-wallet-tile:after{width:78px;height:78px;right:-10px;bottom:-12px}#profile.active.gb-compact-profile .gb-profile-club-card:before{width:88px;height:88px}}
 </style></body>
 </html>
