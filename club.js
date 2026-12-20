@@ -146,13 +146,23 @@ function displayChange(chip){
      if(data.book.unlock)say(promo,'Telegram transfer check · '+localTime(data.book.unlock*1000)+'. Entry closes at least one day later.');
      link(promo,'View TimelessBook-66007','nft/TimelessBook-66007');
      button(promo,'Start giveaway',async()=>{
-       if(!confirm('Reserve TimelessBook-66007 and give it to the random winner? You cannot sell or withdraw it while reserved. This commitment is final.'))return;
+       if(!confirm('Reserve TimelessBook-66007 and give it to the random winner? You cannot sell or withdraw it while reserved. Cancellation is only available before anyone enters.'))return;
        await ask('startBook');await openClub('home',null,'Giveaway is open. Your gift is reserved.');refreshGifts();
      },true);
    }
    if(data.prize){
      const draw=card('Giveaway · '+data.prize,'Free entry for approved testers. One entry per account. Closes '+localTime(data.closing)+'. The custodian selects one random entrant and delivers manually.');
-     if(data.book?.sponsor)say(draw,data.book.delivered?'Prize delivered.':data.open||data.entries?'Your gift is reserved for the winner.':'No entries. Reservation ended.');
+     if(data.book?.sponsor){
+       say(draw,data.book.delivered?'Prize delivered.':data.open||data.entries?'Your gift is reserved for the winner.':'No entries. Reservation ended.');
+       if(data.book.committed&&!data.book.delivered&&!data.drawn&&data.entries===0&&data.round){
+         button(draw,'Cancel Giveaway',async()=>{
+           if(!confirm('Cancel this giveaway and release TimelessBook-66007 back to Storage? This is only possible before anyone enters.'))return;
+           await ask('cancelBook',{round:data.round});
+           await openClub('home',null,'Giveaway cancelled. Your gift is available in Storage.');
+           await refreshGifts();
+         });
+       }
+     }
      else if(data.book?.delivered&&data.won)say(draw,'You won! Your gift is in Storage.');
      else if(data.drawn)say(draw,data.won?'You won! Contact @GemBaySbot through Help.':'Draw complete.');
      else if(!data.open)say(draw,'Entries closed.');
