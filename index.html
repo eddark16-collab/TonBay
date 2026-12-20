@@ -936,7 +936,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </section>
 
 <section class="page gb-compact-profile" id="profile">
-  <button type="button" class="gb-profile-banner" onclick="openStudio('rewards')"><span><small>GEMBAY REWARDS</small><strong>Discover your rewards</strong></span><i data-lucide="sparkles"></i><span class="gb-rewards-stars" aria-hidden="true"></span></button>
+  <button type="button" class="gb-profile-banner" onclick="openStudio('rewards')"><span><small>GEMBAY REWARDS</small><strong>Discover your rewards</strong></span><i data-lucide="sparkles"></i><canvas class="gb-rewards-space" aria-hidden="true"></canvas></button>
   <div class="profile-hero">
     <div class="gb-profile-identity"><div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
       src="/gembay-sapphire.webp" alt="Profile"></div><div class="profile-name-row">
@@ -2809,16 +2809,75 @@ body:has(#profile.active.gb-compact-profile),body:has(#profile.active.gb-compact
 body:has(#profile.active.gb-compact-profile) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;box-shadow:inset 0 1px 0 #d4e5f924,0 5px 18px #080c1440!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background:linear-gradient(145deg,#91b9ec38,#91b9ec12)!important;box-shadow:inset 0 1px 0 #c5e2ff24!important}
 </style><style id="gb-rewards-galaxy">
-/* Full-bleed galaxy behind the unchanged rewards action. */
-#profile.active.gb-compact-profile .gb-profile-banner{position:relative;isolation:isolate;overflow:hidden;justify-content:center;text-align:center;background:radial-gradient(ellipse at 10% 100%,#2851a15c,transparent 58%),radial-gradient(ellipse at 85% -20%,#7448ab90,transparent 68%),linear-gradient(120deg,#10172e,#211a40 56%,#151d38)!important;box-shadow:inset 0 1px 0 #d4d7ff32,inset 0 -1px 0 #a6c9ff16,0 5px 16px #070b1926!important}
-#profile.active.gb-compact-profile .gb-profile-banner:before{content:'';position:absolute;inset:-65% -28%;z-index:-1;border-radius:0;pointer-events:none;opacity:.85;background:radial-gradient(ellipse at 28% 40%,#6358b466,transparent 42%),radial-gradient(ellipse at 72% 60%,#3684cb57,transparent 38%),radial-gradient(ellipse at 53% 47%,#9065ba38,transparent 53%);background-size:100% 100%;background-position:center;transform:rotate(-12deg)}
-#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{display:block!important;position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.75;background-image:radial-gradient(circle,#e8e5ffb3 0 .65px,transparent 1.25px),radial-gradient(circle,#b5d4ff91 0 .55px,transparent 1.1px),radial-gradient(circle,#f0dcff7a 0 .85px,transparent 1.6px);background-size:47px 37px,67px 53px,103px 79px;background-position:3px 8px,22px 5px,45px 31px;mask-image:linear-gradient(90deg,#000,#0008 40%,#0008 60%,#000);-webkit-mask-image:linear-gradient(90deg,#000,#0008 40%,#0008 60%,#000)}
-#profile.active.gb-compact-profile .gb-profile-banner:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,#10152d70,transparent 75%);border-radius:inherit}
-#profile.active.gb-compact-profile .gb-profile-banner>span:not(.gb-rewards-stars){position:relative;z-index:2;min-width:0;text-shadow:0 1px 8px #080b20b0}
-#profile.active.gb-compact-profile .gb-profile-banner small{color:#d9dcf6}
-@keyframes gbRewardsNebula{0%,100%{transform:translate3d(-3%,0,0) rotate(-12deg) scale(1)}50%{transform:translate3d(4%,-3%,0) rotate(-7deg) scale(1.08)}}
-@keyframes gbRewardsStars{0%,100%{transform:translate3d(0,0,0);opacity:.65}50%{transform:translate3d(-3px,2px,0);opacity:.88}}
-@media(prefers-reduced-motion:no-preference){#profile.active.gb-compact-profile .gb-profile-banner:before{animation:gbRewardsNebula 18s ease-in-out infinite}#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{animation:gbRewardsStars 10s ease-in-out infinite}}
-@media(prefers-reduced-motion:reduce){#profile.active.gb-compact-profile .gb-profile-banner:before,#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{animation:none!important}}
-</style></body>
+/* Full-width live starfield. Static nebula remains available without canvas. */
+#profile.active.gb-compact-profile .gb-profile-banner{position:relative;isolation:isolate;overflow:hidden;justify-content:center;text-align:center;background:radial-gradient(ellipse at 8% 90%,#254f9b66,transparent 64%),radial-gradient(ellipse at 89% 0%,#7b49b28a,transparent 66%),linear-gradient(120deg,#10172e,#251b46 56%,#121e39)!important;box-shadow:inset 0 1px 0 #d4d7ff32,inset 0 -1px 0 #a6c9ff16,0 5px 16px #070b1926!important}
+#profile.active.gb-compact-profile .gb-profile-banner:before{content:'';position:absolute;inset:-45% -20%;z-index:-1;border-radius:0;pointer-events:none;opacity:.9;background:radial-gradient(ellipse at 22% 32%,#7161cf80,transparent 44%),radial-gradient(ellipse at 75% 60%,#328cc573,transparent 45%),radial-gradient(ellipse at 53% 53%,#ac64ce50,transparent 53%);background-size:100% 100%;background-position:center;transform:rotate(-12deg)}
+#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-space{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;border-radius:inherit;opacity:.9}
+#profile.active.gb-compact-profile .gb-profile-banner:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,#10152d80,transparent 76%);border-radius:inherit}
+#profile.active.gb-compact-profile .gb-profile-banner>span{position:relative;z-index:2;min-width:0;text-shadow:0 1px 8px #080b20d9}
+#profile.active.gb-compact-profile .gb-profile-banner small{color:#e2e4fa}
+@keyframes gbRewardsNebulaLive{0%,100%{transform:translate3d(-6%,1%,0) rotate(-15deg) scale(1)}50%{transform:translate3d(7%,-4%,0) rotate(-5deg) scale(1.12)}}
+@media(prefers-reduced-motion:no-preference){#profile.active.gb-compact-profile .gb-profile-banner:before{animation:gbRewardsNebulaLive 8s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){#profile.active.gb-compact-profile .gb-profile-banner:before{animation:none!important}}
+</style><script id="gb-rewards-live-space">
+(()=>{
+ const profile=document.getElementById('profile'),canvas=profile?.querySelector('.gb-rewards-space');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let w=0,h=0,ratio=1,stars=[],meteors=[],frame=0,last=0,elapsed=0,nextMeteor=1.0;
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ const makeStar=()=>({x:rand(0,w),y:rand(0,h),depth:Math.random(),phase:rand(0,6.283),tone:Math.random()});
+ function resize(){
+   const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return false;
+   const nw=Math.round(b.width),nh=Math.round(b.height),nr=Math.min(window.devicePixelRatio||1,2);
+   if(nw===w&&nh===h&&nr===ratio)return true;
+   w=nw;h=nh;ratio=nr;canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
+   stars=Array.from({length:Math.max(50,Math.min(100,Math.round(w*h/410)))},makeStar);meteors=[];return true;
+ }
+ function draw(dt){
+   ctx.clearRect(0,0,w,h);
+   for(const s of stars){
+     const speed=7+35*s.depth*s.depth;
+     s.x-=speed*dt;s.y+=speed*.22*dt;
+     if(s.x<-8){s.x=w+8;s.y=rand(0,h)}
+     if(s.y>h+8){s.y=-8;s.x=rand(0,w)}
+     const a=(.27+.62*s.depth)*(.83+.17*Math.sin(elapsed*(1+s.depth)+s.phase));
+     const r=.45+s.depth*.95;
+     const color=s.tone<.35?'177,205,255':s.tone<.66?'215,187,255':'243,247,255';
+     if(s.depth>.72){
+       ctx.strokeStyle='rgba('+color+','+(a*.24)+')';ctx.lineWidth=.8;
+       ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+3+12*s.depth,s.y-2);ctx.stroke();
+     }
+     ctx.fillStyle='rgba('+color+','+a+')';ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();
+     if(s.depth>.92){ctx.fillStyle='rgba('+color+','+(a*.11)+')';ctx.beginPath();ctx.arc(s.x,s.y,r*2.4,0,Math.PI*2);ctx.fill()}
+   }
+   if(dt>0&&elapsed>=nextMeteor){
+     meteors.push({x:rand(w*.45,w*1.1),y:rand(-12,h*.65),life:0,max:rand(.7,1.05),speed:rand(105,165),length:rand(30,58)});
+     nextMeteor=elapsed+rand(1.65,2.9);
+   }
+   for(let i=meteors.length-1;i>=0;i--){
+     const m=meteors[i];m.life+=dt;m.x-=m.speed*dt;m.y+=m.speed*.43*dt;
+     if(m.life>=m.max){meteors.splice(i,1);continue}
+     const a=.85*Math.sin(Math.PI*m.life/m.max),tx=m.x+m.length,ty=m.y-m.length*.43;
+     const g=ctx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,'rgba(225,239,255,'+a+')');g.addColorStop(.22,'rgba(158,191,255,'+(a*.6)+')');g.addColorStop(1,'rgba(158,191,255,0)');
+     ctx.strokeStyle=g;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();
+     ctx.fillStyle='rgba(248,250,255,'+a+')';ctx.beginPath();ctx.arc(m.x,m.y,1.4,0,Math.PI*2);ctx.fill();
+   }
+ }
+ const active=()=>profile.classList.contains('active')&&!document.hidden;
+ function tick(now){frame=0;if(!active()||motion.matches)return;const dt=last?Math.min((now-last)/1000,.05):0;last=now;elapsed+=dt;draw(dt);frame=requestAnimationFrame(tick)}
+ function sync(){
+   if(frame){cancelAnimationFrame(frame);frame=0}last=0;
+   if(!active()||!resize())return;
+   draw(0);if(!motion.matches)frame=requestAnimationFrame(tick);
+ }
+ new MutationObserver(sync).observe(profile,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',sync);
+ motion.addEventListener?.('change',sync);
+ if(window.ResizeObserver)new ResizeObserver(sync).observe(canvas);
+ else window.addEventListener('resize',sync,{passive:true});
+ sync();
+})();
+</script></body>
 </html>
