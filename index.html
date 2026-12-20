@@ -972,32 +972,32 @@ window.gemBayRevealed = new Promise(resolve => {
   </div>
 
   <div class="gb-profile-club-card"><div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div><button type="button" id="gb-sapphire-tier" hidden aria-label="View membership progress" onclick="document.getElementById('tier-dialog').showModal()"><span class="gb-sapphire-tier-copy"><strong id="gb-sapphire-tier-name"></strong><small id="gb-sapphire-tier-percent"></small></span><progress id="gb-sapphire-tier-progress" max="100" value="0" aria-label="Progress to next membership tier"></progress></button></div>
-  <div class="gb-profile-inventory"><button type="button" onclick="document.getElementById('storage-tab').click()">Inventory <i data-lucide="chevron-right"></i></button><button type="button" onclick="document.getElementById('storage-tab').click()">View gifts</button></div>
-  <div class="gb-profile-wallet-card"><span>YOUR WALLET</span><div class="gb-profile-wallet-actions"><button type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div></div>
+  <div class="gb-profile-inventory"><button class="gb-unified-action" type="button" onclick="document.getElementById('storage-tab').click()"><i data-lucide="gift"></i>Inventory</button></div>
+  <div class="gb-profile-wallet-card"><span>YOUR WALLET</span><div class="gb-profile-wallet-actions"><button class="gb-unified-action" type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button class="gb-unified-action" type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div></div>
   <details id="invite-info" class="panel">
-  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
+  <summary class="gb-unified-action"><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
   <p class="gb-compact-lead">Earn 10% of the seller's applicable trading fee.</p><details class="gb-compact-more"><summary>Reward rules</summary><p>One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p></details>
-  <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
-  <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
+  <button id="invite-share" class="gb-unified-action" disabled onclick="shareInvite()">Share invite</button>
+  <button id="invite-copy" class="gb-unified-action" disabled onclick="copyInvite()">Copy link</button>
 </details>
   <span id="admin-panel" hidden aria-hidden="true" style="display:none!important"></span>
   
   
   <div class="profile-shortcuts gb-actions">
     
-    <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
-    <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
+    <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut gb-unified-action gb-secondary-action"><i data-lucide="tag"></i><strong>Listings</strong></button>
+    <button class="profile-shortcut gb-unified-action gb-secondary-action" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
 
-  <details class="gb-profile-more"><summary><i data-lucide="ellipsis"></i><span>More</span><i data-lucide="chevron-down"></i></summary>
+  <details class="gb-profile-more"><summary class="gb-unified-action gb-secondary-action"><i data-lucide="ellipsis"></i><span>More</span><i data-lucide="chevron-down"></i></summary>
   <div class="gb-actions gb-hub" role="group" aria-label="Trading and account tools">
-    <button onclick="openStudio('smart')"><i data-lucide="chart-no-axes-combined"></i>Smart Trading</button>
-    <button onclick="openStudio('pnl')"><i data-lucide="chart-pie"></i>Profit &amp; loss</button>
-    <button onclick="openStudio('rewards')"><i class="gb-bonus" data-lucide="zap"></i>Rewards</button>
-    <button onclick="openStudio('security')"><i data-lucide="shield-check"></i>Security</button>
-    <button onclick="openStudio('tickets')"><i data-lucide="messages-square"></i>My tickets</button>
-    <button onclick="GemSheets.leaders()"><i data-lucide="trophy"></i>Leaderboard</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('smart')"><i data-lucide="chart-no-axes-combined"></i>Smart Trading</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('pnl')"><i data-lucide="chart-pie"></i>Profit &amp; loss</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('rewards')"><i class="gb-bonus" data-lucide="zap"></i>Rewards</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('security')"><i data-lucide="shield-check"></i>Security</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="openStudio('tickets')"><i data-lucide="messages-square"></i>My tickets</button>
+    <button class="gb-unified-action gb-secondary-action" onclick="GemSheets.leaders()"><i data-lucide="trophy"></i>Leaderboard</button>
   </div>
   
   
@@ -2700,19 +2700,26 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #profile.active .profile-shortcuts.gb-actions{margin:0 0 12px!important;border-radius:20px!important}
 #profile.active .gb-profile-more{border-radius:20px!important;margin:0 0 12px!important}
 </style><style id="gb-profile-pill-controls">
-#profile.active .gb-profile-wallet-card,#profile.active .gb-profile-inventory,#profile.active .gb-profile-club-card,#profile.active .profile-shortcuts.gb-actions,#profile.active .gb-profile-more{border:0!important;box-shadow:none!important;border-radius:22px!important}
-#profile.active .gb-profile-wallet-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-#profile.active .gb-profile-wallet-actions button,#profile.active .gb-profile-inventory button:last-child,#profile.active #invite-share,#profile.active #invite-copy{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:48px!important;border:0!important;border-radius:999px!important;background:#168cf0!important;color:#fff!important;font-size:15px!important;font-weight:650!important;box-shadow:none!important;padding:10px 16px!important;box-sizing:border-box!important}
-#profile.active .gb-profile-wallet-actions button:last-child,#profile.active #invite-copy{background:#24364a!important}
-#profile.active .gb-profile-inventory button:last-child{min-height:42px!important;font-size:13px!important}
-#profile.active #invite-info{border:0!important;background:transparent!important;padding:4px 0!important}
-#profile.active #invite-info>summary{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:50px!important;border-radius:999px!important;background:#168cf0!important;color:#fff!important;padding:12px 16px!important;box-sizing:border-box!important;list-style:none!important}
-#profile.active #invite-info>summary::-webkit-details-marker{display:none}
-#profile.active #invite-info>summary .profile-mini-copy{flex:0 1 auto!important;text-align:center!important}
-#profile.active #invite-info>summary strong{font-size:16px!important;color:#fff!important}
+/* One component for profile action buttons, independent of legacy card styles. */
+#profile.active .gb-profile-wallet-card,#profile.active .gb-profile-inventory,#profile.active .gb-profile-club-card{border:0!important;box-shadow:none!important;border-radius:22px!important}
+#profile.active .gb-profile-inventory,#profile.active .gb-profile-wallet-card,#profile.active .profile-shortcuts.gb-actions,#profile.active .gb-profile-more,#profile.active #invite-info{box-sizing:border-box!important;width:100%!important;margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#profile.active .gb-profile-wallet-card>span{display:block;margin:0 0 8px 4px}
+#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions,#profile.active .profile-shortcuts.gb-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important}
+#profile.active .gb-profile-wallet-card .gb-profile-wallet-actions{margin:0!important}
+#profile.active .gb-profile-more .gb-hub{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 0!important;padding:0!important}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action, #profile.active #invite-info .gb-unified-action.gb-unified-action.gb-unified-action{appearance:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:48px!important;min-height:48px!important;max-height:48px!important;flex:0 1 auto!important;gap:7px!important;margin:0!important;padding:0 9px!important;border:0!important;border-radius:999px!important;background:#168cf0!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important;font-family:inherit!important;font-size:14px!important;font-weight:650!important;line-height:1.15!important;text-align:center!important;letter-spacing:0!important;list-style:none!important;cursor:pointer;overflow:hidden}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action.gb-secondary-action{background:#24364a!important}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:before,#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:after{content:none!important;display:none!important}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action>svg,#profile.active .gb-unified-action.gb-unified-action.gb-unified-action>i{width:18px!important;height:18px!important;flex:0 0 18px!important;color:#fff!important;filter:none!important}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action strong{font:inherit!important;color:inherit!important}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:focus-visible{outline:2px solid #a4e7f7!important;outline-offset:2px}
+#profile.active .gb-unified-action.gb-unified-action.gb-unified-action:disabled{opacity:.45!important;cursor:default}
+#profile.active #invite-info>summary::-webkit-details-marker,#profile.active .gb-profile-more>summary::-webkit-details-marker{display:none}
+#profile.active #invite-info>summary .profile-mini-copy,#profile.active .gb-profile-more>summary span{flex:0 1 auto!important;text-align:center!important}
 #profile.active #invite-info>summary small,#profile.active #invite-info>summary .profile-mini-icon,#profile.active #invite-info>summary .referral-chevron{display:none!important}
-#profile.active #invite-share,#profile.active #invite-copy{width:100%!important;margin:8px 0!important}
-#profile.active #invite-info button:disabled{opacity:.45!important}
-#profile.active .profile-shortcuts.gb-actions button,#profile.active .gb-profile-more>summary{min-height:52px!important}
+#profile.active #invite-info[open]>summary{margin-bottom:12px!important}
+#profile.active #invite-info #invite-share,#profile.active #invite-info #invite-copy{margin-top:10px!important}
+#profile.active .gb-profile-more[open]>summary{border:0!important}
+@media(max-width:340px){#profile.active .gb-unified-action.gb-unified-action.gb-unified-action,#profile.active #invite-info .gb-unified-action.gb-unified-action.gb-unified-action{font-size:13px!important;gap:5px!important;padding-inline:6px!important}}
 </style></body>
 </html>
