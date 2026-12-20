@@ -994,6 +994,7 @@ window.gemBayRevealed = new Promise(resolve => {
 
   <section class="page" id="admin" aria-labelledby="admin-title">
     <header class="admin-header">
+      <span class="gb-admin-galaxy-stars" aria-hidden="true"></span>
       <button class="category" id="admin-back" aria-label="Back to profile" onclick="adminBack()"><i data-lucide="arrow-left"></i></button>
       <div>
         <h1 id="admin-title" tabindex="-1">Admin panel</h1>
@@ -3137,5 +3138,56 @@ body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon
 body:has(#market.active) footer{display:none}
 body:has(#market.active) main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 @media(max-width:360px){#market.active .market-nav-row>.market-nav>button{font-size:10px!important;gap:3px!important}#market.active .market-nav-row>.market-nav>button svg{width:14px!important;height:14px!important}}
+</style><style id="gb-admin-copper-glass">
+/* The admin area uses the customer copper Galaxy Fluid Glass palette.
+   Keep the existing layouts, permissions, handlers and semantic status colors. */
+html:has(#admin.active){background:#15191f!important}
+body:has(#admin.active),body:has(#admin.active) main{background:radial-gradient(ellipse at 5% 26%,#233c5838,transparent 46%),radial-gradient(ellipse at 94% 57%,#254b5938,transparent 47%),#15191f!important}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])){
+ --ga-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
+ --ga-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
+ --ga-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --ga-nebula:radial-gradient(ellipse at 0% 115%,#ba704f80,transparent 65%),radial-gradient(ellipse at 100% 110%,#a450458c,transparent 60%),linear-gradient(135deg,#352b40,#231c30 58%,#30202c);
+ --ga-bg:var(--ga-glass);--ga-field:#20232c;--ga-edge:#d8d9f018;--ga-text:#f4f3f7;--ga-muted:#b4b6c4;--ga-blue:#ffc094;--ga-radius:13px;--ga-height:44px;--ga-row:52px;
+ --gb-admin-surface:var(--ga-glass);--gb-admin-field:var(--ga-field);--gb-admin-border:var(--ga-edge);--gb-admin-text:var(--ga-text);--gb-admin-muted:var(--ga-muted);--gb-admin-accent:var(--ga-blue);--gb-admin-radius:13px;--gb-admin-target:44px;--gb-admin-row:52px;
+ color:var(--ga-text);color-scheme:dark;
+}
+#admin.active{background:transparent!important;padding-inline:2px!important}
+#admin.active .admin-header{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;min-height:76px;padding:12px 10px;gap:9px;margin:0 0 12px!important;border:0;border-radius:20px;background:var(--ga-nebula)!important;box-shadow:inset 0 1px #f5dfed26,inset 0 -1px #f7a17c25,0 4px 12px #0a0c131c}
+#admin.active .admin-header>div{position:relative;z-index:1;min-width:0;text-align:center}
+#admin.active .admin-header h1{font-size:clamp(17px,5vw,22px);line-height:1.2;margin:0;color:#fff}
+#admin.active .admin-header>div:before{content:"GEMBAY ADMIN";display:block;font-size:9px;letter-spacing:1.3px;font-weight:650;color:#ffd0b5;margin-bottom:4px}
+#admin.active .gb-admin-galaxy-stars{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;background-image:radial-gradient(circle at 17% 22%,#eed9f7aa 0 1px,transparent 1.8px),radial-gradient(circle at 65% 70%,#e7c8ed99 0 .8px,transparent 1.5px),radial-gradient(circle at 83% 15%,#ffd7b5aa 0 1px,transparent 1.8px),radial-gradient(circle at 40% 60%,#f8e3ee66 0 .7px,transparent 1.4px);background-size:113px 73px,137px 91px,157px 83px,91px 53px;animation:gbActivityStars 24s linear infinite}
+#admin.active .admin-header>button{position:relative;z-index:1;background:var(--ga-glass)!important;border-color:transparent!important;box-shadow:var(--ga-rim)!important;color:var(--ga-blue)!important}
+#admin.active #admin-status{color:#e3c7ba;font-size:11px;line-height:1.3}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(.panel,.admin-list,.gb-admin-profile-card,.gb-cost-metrics>div,.gb-admin-insight-grid>div,#admin-summary>div,.support-ticket,.support-detail,.support-empty,.support-card-button,.gb-card,.tb-card,article:not(.gem-banner)):not(:where(.gb-admin-danger,.gb-danger,.danger,.destructive,.support-close,.cancel-order,.delete-button,.remove-button,.warning,.risk,.caution,.error,[data-tone="cancelled"])):not([hidden]){
+ background:var(--ga-glass)!important;border-color:transparent!important;border-radius:17px!important;box-shadow:var(--ga-rim)!important;
+}
+#admin.active .admin-menu>button:not([hidden]),#admin.active #admin-members button.gb-admin-user-row:not([hidden]){background:transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--ga-text)!important}
+#admin.active .admin-menu>button+button,#admin.active #admin-members .gb-admin-user-row+.gb-admin-user-row,#admin.active .admin-pair,#admin.active .admin-row,#admin.active details[open]>summary{border-color:#d8d9f016!important}
+#admin.active .admin-menu>button>svg:first-child,#admin.active summary>svg:first-child,#admin.active .support-card-icon{color:var(--ga-blue)!important;filter:none!important}
+#admin.active :is(small,.status,.admin-pair,.admin-section-label,.admin-tools-label,.gb-cost-controls label){color:var(--ga-muted)}
+#admin.active .gb-admin-user-avatar{background:var(--ga-copper);border-color:#ffc09424;color:#ffc094}
+#admin.active .support-message,#admin.active code,#admin.active .gb-admin-chart-track{background:#1b1e26!important;border-color:transparent!important}
+#admin.active .gb-admin-chart-track span:not(.negative){background:#dca583}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:not([hidden]):not(.admin-menu>button):not(.gb-admin-user-row):not(.support-ticket):not(.support-card-button):not(:where(.gb-admin-danger,.gb-danger,.danger,.destructive,.support-close,.cancel-order,.delete-button,.remove-button,.warning,.risk,.caution,.error,[data-tone="cancelled"])){background:var(--ga-glass)!important;border-color:transparent!important;box-shadow:var(--ga-rim)!important;color:var(--ga-text)!important}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:is(.buy-button,.deposit-action,.primary,.tb-primary,.gb-admin-primary,[aria-pressed=true],[aria-current=true]):not(:where(.gb-admin-danger,.gb-danger,.danger,.destructive,.support-close,.cancel-order,.delete-button,.remove-button,.warning,.risk,.caution,.error,[data-tone="cancelled"])):not(:disabled):not([hidden]){
+ background:var(--ga-copper)!important;box-shadow:inset 0 1px #ffd1b542,inset 0 -1px #f3a06e14!important;color:#ffcca4!important;border-color:transparent!important;
+}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) button:is(.gb-admin-danger,.gb-danger,.danger,.destructive,.support-close,.delete-button,.remove-button):not([hidden]){background:#402b3a!important;border-color:#86536a!important;color:#ffd0d7!important;box-shadow:none!important}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background:var(--ga-field)!important;border-color:#d8d9f020!important;color:var(--ga-text)!important;box-shadow:var(--ga-rim)!important}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(button,summary,input,select,textarea):focus-visible{outline:2px solid var(--ga-blue)!important;outline-offset:2px}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) :is(button:disabled,fieldset:disabled button){opacity:.45!important;cursor:default;filter:none!important}
+:is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) [hidden]{display:none!important}
+#admin.active #admin-support .support-inbox-filters.gb-switch,#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs{background:transparent!important;border-color:transparent!important;padding:0!important;box-shadow:none!important}
+#admin.active #admin-support .support-inbox-filters.gb-switch>button,#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs>button{background:var(--ga-glass)!important;border-color:transparent!important;box-shadow:var(--ga-rim)!important;color:var(--ga-muted)!important}
+#admin.active #admin-support .support-inbox-filters.gb-switch>button[aria-pressed=true],#club:is([data-mode="admin"],[data-mode="campaign"]) #club-tabs>button[aria-current=true],#admin.active .gb-admin-pro-tabs button[aria-pressed=true]{background:var(--ga-copper)!important;border-color:transparent!important;color:#ffcca4!important}
+:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])){background:radial-gradient(ellipse at 10% 0%,#34425350,transparent 62%),#1a2028!important;border-color:#d5eaff16!important;box-shadow:0 15px 45px #0006,inset 0 1px #e9f5ff20!important}
+:is(#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])) .gem-banner{background:var(--ga-nebula)!important;border-color:transparent!important;box-shadow:var(--ga-rim)!important}
+#gift-admin:not([hidden]){background:var(--ga-glass)!important;border-color:transparent!important;box-shadow:var(--ga-rim)!important;border-radius:17px!important}
+#gift-admin .gb-admin-recipient-link{background:var(--ga-glass)!important;border-color:transparent!important;color:var(--ga-blue)!important}
+#admin.active :is(.pending,.verify,.covered,.shortfall,.admin-ticket-badge){box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){#admin.active .gb-admin-galaxy-stars{animation:none}}
+@media(max-width:360px){#admin.active .admin-header{gap:6px;padding:10px 7px}#admin.active .admin-header h1{font-size:17px}}
 </style></body>
 </html>
