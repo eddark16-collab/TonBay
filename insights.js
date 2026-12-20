@@ -169,27 +169,13 @@ async function giftDetails(g,own){
  byId('inspector-title').textContent=g.slug;
  const hero=adminNode(body,'div','');
  hero.className='gift-detail-hero';
- const attributes=adminNode(body,'details','');attributes.className='gb-compact-more gb-compact-attributes';
- adminNode(attributes,'summary','Attributes & rarity');
- const rarity=adminNode(attributes,'div','');rarity.className='gift-detail-rarity';
  const art=adminNode(hero,'div','');
  art.className='gift-art deposit-hero';
  giftArtwork(g,art);
  hero.prepend(art);
- const reveal=adminNode(hero,'div','');
- reveal.className='gb-rarity-reveal';
- reveal.hidden=true;
- adminNode(reveal,'small','SKIN RARITY');
- const revealName=adminNode(reveal,'span',trait(g,'model')||'');
- const revealRate=adminNode(reveal,'strong','');
- const revealModel=n=>{
-   if(!Number.isInteger(n)||n<0||n>1000||!revealName.textContent)return;
-   revealRate.textContent=n/10+'%';
-   reveal.dataset.tone=n<=5?'exceptional':n<=20?'rare':'standard';
-   reveal.hidden=false;
-   hero.classList.add('gb-rarity-ready');
- };
- revealModel(g.traits?.rarity);
+ const rarity=adminNode(hero,'div','');
+ rarity.className='gift-detail-rarity gb-rarity-reveal';
+ rarity.hidden=true;
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
@@ -209,7 +195,7 @@ async function giftDetails(g,own){
    badge.textContent=validRarity(n)?n/10+'%':'';
    if(validRarity(n)){badge.setAttribute('aria-label',n/10+' percent rarity');badge.dataset.rarityTone=n<=5?'exceptional':n<=20?'rare':'standard';}
  };
- for(const [key,label] of [['collection','Collection'],['model','Model'],['backdrop','Backdrop'],['symbol','Symbol']]){
+ for(const [key,label] of [['collection','Collection'],['model','Skin'],['backdrop','Backdrop'],['symbol','Symbol']]){
    const name=trait(g,key);
    if(!name)continue;
    const line=adminNode(rarity,'div','');
@@ -227,8 +213,8 @@ async function giftDetails(g,own){
  }
  // Older gifts may lack trait rarities. Read the existing public catalog;
  // do not invent percentages or overwrite known Telegram metadata.
- attributes.hidden=!rarity.children.length;
- metrics.after(attributes);
+ rarity.hidden=!rarity.children.length;
+ if(!rarity.hidden)hero.classList.add('gb-rarity-ready');
  if(missingRarity.length){
    const key=collectionKey(g);
    if(/^[a-z0-9]+$/.test(key)){
@@ -245,7 +231,6 @@ async function giftDetails(g,own){
          if(!values||!Object.hasOwn(values,item.name))continue;
          const n=values[item.name]?.rarity;
          if(validRarity(n))setRarity(item.badge,n);
-         if(item.key==='model')revealModel(n);
        }
      }).catch(()=>{});
    }
