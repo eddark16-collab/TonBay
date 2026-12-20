@@ -832,7 +832,7 @@ window.gemBayRevealed = new Promise(resolve => {
           <button onclick="pickStoredGift('sell')" aria-haspopup="dialog"><i data-lucide="tag"></i>Sell</button>
           <button onclick="openClub('deals')" aria-haspopup="dialog"><i data-lucide="arrow-left-right"></i>Swap</button>
         </div>
-        <section id="gb-storage-summary" class="gb-storage-summary" hidden aria-label="Collection estimate"><div class="gb-storage-value-row"><div><small>Estimated value</small><strong id="gb-storage-value">—</strong></div><small id="gb-storage-priced"></small></div><details class="gb-compact-more gb-storage-estimate-more"><summary>Details</summary><div class="gb-storage-counts"><span><b id="gb-storage-total">0</b> Gifts</span><span><b id="gb-storage-listed">0</b> Listed</span><span><b id="gb-storage-available">0</b> Available</span></div><p>Based on the lowest currently loaded GemBay listing for each collection, including your listings. Unpriced gifts are excluded. Not a guaranteed sale price or wallet balance.</p></details></section>
+        <section id="gb-storage-summary" style="display:none!important" class="gb-storage-summary" hidden aria-label="Collection estimate"><div class="gb-storage-value-row"><div><small>Estimated value</small><strong id="gb-storage-value">—</strong></div><small id="gb-storage-priced"></small></div><details class="gb-compact-more gb-storage-estimate-more"><summary>Details</summary><div class="gb-storage-counts"><span><b id="gb-storage-total">0</b> Gifts</span><span><b id="gb-storage-listed">0</b> Listed</span><span><b id="gb-storage-available">0</b> Available</span></div><p>Based on the lowest currently loaded GemBay listing for each collection, including your listings. Unpriced gifts are excluded. Not a guaranteed sale price or wallet balance.</p></details></section>
         <div id="storage-tools">
           <div class="storage-search-row">
             <label><i data-lucide="search"></i><input type="search" id="storage-search" aria-label="Search gifts by name, number or model" placeholder="Search gifts" oninput="scheduleStorageSearch()"></label>
@@ -872,7 +872,7 @@ window.gemBayRevealed = new Promise(resolve => {
         <button class="category" onclick="openDeposit();walletView('history')"><i data-lucide="history"></i> TON transaction history</button>
       </section>
     </div>
-    <details class="panel" id="wallet-nfts" hidden><summary>Wallet NFTs</summary><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></details>
+    <details class="panel" id="wallet-nfts" style="display:none!important" hidden><summary>Wallet NFTs</summary><div class="status" id="my-inventory">Connect your TON wallet to load your NFTs.</div></details>
     <dialog id="gift-help" class="storage-sheet" aria-labelledby="gift-help-title">
       <header class="sheet-head">
         <h2 id="gift-help-title">Add to Storage</h2>
