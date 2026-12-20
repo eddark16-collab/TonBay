@@ -2879,137 +2879,86 @@ body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background
  else window.addEventListener('resize',sync,{passive:true});
  sync();
 })();
-</script><style id="gb-app-fluid-glass">
-/* Shared customer-facing glass skin. Keep all geometry, states, artwork,
-   native wallet UI, and payment/administrative behavior independent. */
-:where(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet,.topbar,.bottom-tabs){
- --gb-app-glass:radial-gradient(ellipse at 16% 0%,#b9d6f22b,transparent 58%),radial-gradient(ellipse at 94% 100%,#8eaccb20,transparent 62%),linear-gradient(155deg,#a8c6e123,#91a9c00b 50%,#91a9c01c);
- --gb-app-rim:inset 0 1px 0 #e9f5ff49,inset 1px 0 0 #d9ebff1b,inset 0 -1px 0 #a3bbdc16,0 5px 16px #060a1140;
- --gb-app-blue:radial-gradient(ellipse at 20% 0%,#b5dfff44,transparent 66%),linear-gradient(125deg,#247cbd,#1765ad 60%,#238fcc);
- --gb-app-selected:radial-gradient(ellipse at 20% 0%,#c5e3ff38,transparent 68%),linear-gradient(145deg,#436d956e,#37557966);
- --control-fill:#263343;
- --control-light:var(--gb-app-glass);
- --control-edge:transparent;
- --control-shadow:var(--gb-app-rim);
- --action-tray:var(--gb-app-glass);
- --action-border:1px solid transparent;
- --accent-light:radial-gradient(ellipse at 20% 0%,#b5dfff44,transparent 66%);
- --control-accent:#216eb3;
- --accent-shadow:var(--gb-app-rim);
- --selection-fill:#30465f;
- --selection-light:var(--gb-app-selected);
- --selection-edge:#b2d5ff26;
- --gb-sapphire-surface:var(--gb-app-glass);
- --gb-sapphire-border:transparent;
- --gb-sapphire-shadow:var(--gb-app-rim);
- --gb-sapphire-cta:var(--gb-app-blue);
- --gb-premium-row:var(--gb-app-glass);
- --gb-premium-edge:transparent;
- --gb-premium-action:var(--gb-app-blue);
- --gb-action-gradient:var(--gb-app-blue);
+</script><style id="gb-unified-compact-glass">
+/* One calm, profile-inspired Fluid Glass theme across customer screens. */
+/* Match the existing profile's dark charcoal glass environment.
+   Exclude admin and third-party wallet surfaces. */
+html:has(main>.page.active:not(#admin)){background:#15191f!important}
+body:has(main>.page.active:not(#admin)),body:has(main>.page.active:not(#admin)) main{
+ background:radial-gradient(ellipse at 5% 26%,#233c5838,transparent 46%),radial-gradient(ellipse at 94% 57%,#254b5938,transparent 47%),#15191f!important;
 }
-/* Glass cards, not their artwork, charts, alerts or badges. */
-main>.page:not(#profile,#admin) :is(.gift-card,.panel,.action-card,.inventory-item,.gb-card,.tb-card,.gb-activity-summary,.gb-event,.gb-activity-day,.gb-event-empty,.gb-actions,.discovery-panel,.sell-summary,.settings-links,.market-option):not(:where(.risk,.caution,.error,.warning,.gb-danger,[data-tone=cancelled],[hidden])),
-dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]) :is(.gb-card,.tb-card,.tb-sale,.tb-totals,.tier-card,.gem-gift-note,.gem-gift-summary>div,.gem-owned-card,.sale-chart,.bulk-row,.gb-history-card,#club-body article,#club-body details,#my-listings>*):not(:where(.risk,.caution,.error,.warning,.gb-danger,[data-tone=cancelled],[hidden])),
-#ton-sheet :is(.gb-history-card,.gb-card,.tb-card):not(:where(.risk,.caution,.error,.warning,[data-tone=cancelled],[hidden])){
- background:var(--gb-app-glass)!important;border-color:transparent!important;box-shadow:var(--gb-app-rim)!important;
+body:has(main>.page.active:not(#profile,#admin))>.topbar{background:transparent!important}
+main>.page.active:not(#profile,#admin){background:transparent!important}
+:is(#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel:not([data-mode=welcome]),#club:not([data-mode=admin],[data-mode=campaign])){
+ background:radial-gradient(ellipse at 10% 0%,#34425350,transparent 62%),#1a2028!important;
+ border-color:#d5eaff16!important;box-shadow:0 15px 45px #0006,inset 0 1px #e9f5ff20!important;
 }
-main>.page:not(#profile,#admin) :is(.gift-card,.gb-activity-summary,.gb-activity-day,.discovery-panel,.sell-summary){border-radius:20px}
-main>.page:not(#profile,#admin) .gb-event.fresh{background:linear-gradient(145deg,#72b9ff26,#72b9ff0c)!important;border-color:#80baff29!important}
-/* Neutral controls share a glass surface; preserve specialized icon-only
-   controls, segmented switches, carousel indicators and stateful actions. */
-:is(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet)
- :is(button.category,button.gb-wide,button.filter-picker-trigger,button.sort-picker-trigger,button.market-option,button.profile-shortcut,.storage-actions>button,.gb-activity-shortcuts>button,.settings-links>button,.gb-history-link,.transaction-support>summary,.transaction-support>button):not(:where(.gb-danger,.danger,.risk,.caution,.buy-button,.deposit-action,.primary,.tb-primary,[disabled],[aria-disabled=true],[hidden],.gb-switch>*,.chart-tabs>*,.deposit-source>*)){background:var(--gb-app-glass)!important;border-color:transparent!important;box-shadow:var(--gb-app-rim)!important;border-radius:999px!important}
-/* Secondary options in menus and action trays. Existing compact spacing stays. */
-:is(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet)
- :is(.gb-actions>button,.settings-links>button,.market-option,.gb-history-link,.transaction-support>summary):not(:where(.gb-danger,.danger,.risk,.caution,.buy-button,.deposit-action,.primary,.tb-primary,[disabled],[aria-disabled=true],[hidden],.gb-switch>*)){background:var(--gb-app-glass)!important;border-color:transparent!important;box-shadow:var(--gb-app-rim)!important}
-:is(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet)
- :is(button.category,button.gb-wide,button.filter-picker-trigger,button.market-option,.gb-actions>button):is(.active,[aria-pressed=true],[aria-current=true],[aria-selected=true],[aria-expanded=true]):not(:where(.gb-danger,.danger,.risk,.caution,.gb-switch>*,.chart-tabs>*,[disabled],[aria-disabled=true],[hidden])){background:var(--gb-app-selected)!important;border-color:#a6ceff25!important;box-shadow:var(--gb-app-rim)!important;color:#f1f7ff}
-/* Primary actions keep a clear blue meaning and do not repaint destructive,
-   disabled or caution actions. No button size/visibility changes. */
-:is(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet)
- :is(button.buy-button,button.deposit-action,button.primary,button.tb-primary,a.primary):not(:where(.gb-danger,.danger,.risk,.caution,[disabled],[aria-disabled=true],[hidden])){background:var(--gb-app-blue)!important;border-color:transparent!important;box-shadow:var(--gb-app-rim)!important;color:#fff}
-:is(main>.page:not(#profile,#admin),dialog:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign]),#ton-sheet) .gb-switch{background:linear-gradient(145deg,#a6b7ce19,#a6b7ce08)!important;border-color:transparent!important;box-shadow:var(--gb-app-rim)!important}
-/* Frosted sheets and navigation; avoid blur on long lists of individual cards. */
-:is(dialog.storage-sheet,dialog.gem-sheet,#ton-sheet,#club:not([data-mode=admin],[data-mode=campaign]),#gb-studio,#tier-dialog){border-color:#d5eaff19!important;box-shadow:0 20px 70px #0007,inset 0 1px #e9f5ff25!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body:not(:has(#profile.active,#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;border:0!important;box-shadow:inset 0 1px 0 #d4e5f924,0 5px 18px #080c1440!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body:not(:has(#profile.active,#admin.active)) .bottom-tabs .liquid-nav-lens{background:var(--gb-app-selected)!important;border-color:#c5e2ff24!important;box-shadow:inset 0 1px 0 #c5e2ff24!important}
-body:not(:has(#profile.active,#admin.active)) .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-app-selected)!important}
-</style><style id="gb-app-glass-refinement">
-/* Explicit customer surface selectors take precedence over the legacy Sapphire paint.
-   Only visual properties: keep hit targets, layout, warning colors and gift artwork. */
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])){
- --gb-glass-neutral:radial-gradient(ellipse at 17% 0%,#d3e6ff36,transparent 63%),radial-gradient(ellipse at 100% 100%,#9ac9f21d,transparent 65%),linear-gradient(155deg,#405267b8,#26313fb5 54%,#34465ab8);
- --gb-glass-action:radial-gradient(ellipse at 17% 0%,#d0e9ff52,transparent 65%),linear-gradient(150deg,#397ec7,#235a96 55%,#286899);
- --gb-glass-edge:#c4dfff30;
- --gb-glass-depth:inset 0 1px 0 #e6f2ff54,inset 1px 0 0 #d5e8ff1e,inset 0 -1px 0 #a1b9dc16,0 4px 12px #080c1642;
- --gb-glass-on:radial-gradient(ellipse at 12% 0%,#bfe4ff52,transparent 64%),linear-gradient(140deg,#375b7f,#294360);
+
+:root{
+ --gb-compact-glass:radial-gradient(ellipse at 15% 0%,#aec5e01c,transparent 65%),linear-gradient(155deg,#aec5e015,#aec5e008 54%,#aec5e012);
+ --gb-compact-rim:inset 0 1px 0 #e9f5ff20,inset 0 -1px 0 #09131e30;
+ --gb-compact-accent:linear-gradient(135deg,#246a99,#20577f);
+ --gb-compact-selected:linear-gradient(145deg,#91b9ec38,#91b9ec12);
 }
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(.gift-card,.panel,.action-card,.inventory-item,.gb-card,.tb-card,.gb-activity-summary,.gb-event,.gb-activity-day,.gb-event-empty,.discovery-panel,.sell-summary,.tier-card,.gem-gift-note,.gem-gift-summary>div,.gem-owned-card,.gb-history-card,.deposit-steps>div,.bulk-row,.attr-line,.sale-chart,.sell-price-line,#club-body article,#club-body details):not(:where([hidden],.risk,.caution,.error,.warning,.gb-danger,[data-tone=cancelled])){
- background:var(--gb-app-glass)!important;border-color:var(--gb-glass-edge)!important;box-shadow:var(--gb-app-rim)!important;
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])){
+ --control-fill:transparent;--control-light:var(--gb-compact-glass);--control-edge:transparent;--control-shadow:var(--gb-compact-rim);
+ --action-tray:var(--gb-compact-glass);--action-border:1px solid transparent;
+ --control-accent:#215d88;--accent-light:var(--gb-compact-accent);--accent-shadow:var(--gb-compact-rim);
+ --selection-fill:#263b50;--selection-light:var(--gb-compact-selected);--selection-edge:transparent;
+ --gb-sapphire-surface:var(--gb-compact-glass);--gb-sapphire-border:transparent;--gb-sapphire-shadow:var(--gb-compact-rim);
+ --gb-premium-row:var(--gb-compact-glass);--gb-premium-edge:transparent;
+ --gb-premium-action:var(--gb-compact-accent);--gb-action-gradient:var(--gb-compact-accent);
 }
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(button.category,button.gb-wide,button.filter-picker-trigger,button.sort-picker-trigger,button.market-option,button.reset-filter,button.gb-refresh-control,.storage-actions>button,.gb-activity-shortcuts>button,.settings-links>button,.gb-actions>button,.listing-actions>button,.gift-bottom>button,#hot-list>button,#floor-strip>button,#market-menu-toggle,#fav-toggle,#filter-control,#storage-filter,#storage-group-toggle,#storage-layout,#cart-select,#storage-listed,#storage-unlisted,#check-gift,#alert-switch,.sheet-close,.gb-history-link,.transaction-support>summary,.transaction-support>button,.filter-grid select,.storage-sort,#club-body button,#club-body a,.sheet-foot>button):not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)):not(:where(.buy-button,.deposit-action,.primary,.tb-primary,.ton-in,.ton-out)){
- background:var(--gb-glass-neutral)!important;
- border-color:var(--gb-glass-edge)!important;
- box-shadow:var(--gb-glass-depth)!important;
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) :is(.gift-card,.market-empty,.panel,.action-card,.inventory-item,.gb-card,.tb-card,.gb-activity-summary,.gb-event,.gb-activity-day,.gb-event-empty,.discovery-panel,.sell-summary,.tier-card,.gem-gift-note,.gem-gift-summary>div,.gem-owned-card,.gb-history-card,.deposit-steps>div,.bulk-row,.attr-line,.sale-chart,.sell-price-line,#club-body article,#club-body details):not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){
+ background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;
 }
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(button.category,button.gb-wide,button.filter-picker-trigger,button.sort-picker-trigger,button.reset-filter,button.gb-refresh-control,.listing-actions>button,.gift-bottom>button,.sheet-foot>button,.gb-history-link,.transaction-support>summary,.transaction-support>button):not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){border-radius:999px!important}
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(.storage-actions>button,.gb-activity-shortcuts>button,.gb-actions>button,.settings-links>button,.market-option):not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){border-radius:16px!important}
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(button.buy-button,button.deposit-action,button.primary,button.tb-primary,a.primary):not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){
- background:var(--gb-glass-action)!important;border-color:#a6d3ff58!important;box-shadow:var(--gb-glass-depth)!important;color:#fff!important;border-radius:999px!important;
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) :is(button.category,button.gb-wide,button.filter-picker-trigger,button.sort-picker-trigger,button.reset-filter,button.gb-refresh-control,button.market-option,.storage-actions>button,.gb-activity-shortcuts>button,.settings-links>button,.gb-actions>button,.listing-actions>button,.gift-bottom>button,#hot-list>button,#floor-strip>button,#market-menu-toggle,#fav-toggle,#filter-control,#storage-filter,#storage-group-toggle,#storage-layout,#cart-select,#storage-listed,#storage-unlisted,#check-gift,#alert-switch,.sheet-close,.gb-history-link,.transaction-support>summary,.transaction-support>button,.storage-sort,#club-body button,#club-body a,.sheet-foot>button):not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){
+ background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important;
 }
-#ton-sheet #withdraw.deposit-action:not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){background:radial-gradient(ellipse at 14% 0%,#a6d9ff45,transparent 65%),linear-gradient(140deg,#365b7c,#24415d)!important;border-color:#a1d2ff48!important}
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) :is(button.category,button.filter-picker-trigger,button.sort-picker-trigger,#storage-listed,#storage-unlisted,#storage-group-toggle,#storage-layout,#filter-control,#market-menu-toggle,.gb-actions>button):is(.active,[aria-pressed=true],[aria-current=true],[aria-selected=true],[aria-expanded=true],[data-selected=true]):not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){
- background:var(--gb-glass-on)!important;border-color:#b7ddff59!important;box-shadow:var(--gb-glass-depth)!important;
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) :is(button.buy-button,button.deposit-action,button.primary,button.tb-primary,a.primary,.market-empty button):not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){
+ background:var(--gb-compact-accent)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important;
 }
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) .gb-switch{background:linear-gradient(145deg,#52677d69,#27354580)!important;border-color:#c4dfff25!important;box-shadow:var(--gb-app-rim)!important}
-:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign]),dialog.gem-sheet:not(#gift-admin,#admin-dialog,#club[data-mode=admin],#club[data-mode=campaign])) .gb-switch::before{background:linear-gradient(155deg,#d5e9fc,#9ebcda)!important;box-shadow:inset 0 1px #ffffffb0,0 3px 9px #050b1c55!important}
-#market #market-menu,#settings .settings-links{background:linear-gradient(150deg,#293949f5,#192432f7)!important;border-color:#c4dfff38!important;box-shadow:var(--gb-app-rim)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-#market .tools .search,#storage .filter-grid select,#filter-picker input{background:#182532a8!important;border-color:#c4dfff30!important;box-shadow:inset 0 1px #e9f5ff18!important}
-body:not(:has(#profile.active,#admin.active)) .topbar :is(.settings-button,#gb-app-refresh,#ton-balance):not([hidden]){background:linear-gradient(150deg,#45576dbb,#293542db)!important;border-color:#c4dfff30!important;box-shadow:inset 0 1px #e9f5ff42!important}
-body:not(:has(#profile.active,#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#465a70c9,#202a37e8)!important;box-shadow:inset 0 1px #d4e5f94d,0 5px 18px #080c1440!important}
-/* Slow localized glints on active, prominent actions only; no per-item
-   animation or backdrop blur on scrolling inventory grids. */
-@keyframes gbAppGlassGlint{0%,100%{background-position:0% 0,center}50%{background-position:100% 0,center}}
-@media(prefers-reduced-motion:no-preference){
- #storage.active #add-gift:not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)),#sell.active .sell-deposit:not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)),#ton-sheet .deposit-action:not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)),#gb-studio .sheet-foot>button.primary:not(:where([hidden],:disabled,[aria-disabled=true],.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.remove-button,.delete-button,[data-tone=cancelled],#market-promos *,.gift-art *,.gift-name *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,.storage-discovery-dots *,.gb-activity-top-tabs>*,#ton-connect *,.ton-connect *,.admin-menu *,.admin-buttons *)){
- background-image:linear-gradient(115deg,transparent 34%,#e9f6ff1b 48%,transparent 62%),var(--gb-glass-action)!important;background-size:240% 100%,100% 100%!important;background-repeat:no-repeat!important;animation:gbAppGlassGlint 12s ease-in-out infinite;
- }
-}
-@media(prefers-reduced-motion:reduce){
- #storage #add-gift,#sell .sell-deposit,#ton-sheet .deposit-action,#gb-studio .sheet-foot>button.primary{animation:none!important}
-}
-</style><style id="gb-compact-action-spacing">
-/* Separate compact glass actions instead of filling a zero-gap shared tray.
-   Keep existing responsive grids, safe tap areas and unchanged page theme. */
-#storage.active #storage-gifts>.gb-storage-direct-actions,
-#activity.active .gb-activity-shortcuts{
- gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
-}
-#storage.active #storage-gifts>.gb-storage-direct-actions{
- grid-template-columns:minmax(0,.92fr) minmax(0,1.32fr) repeat(3,minmax(0,1fr))!important;
-}
-#storage.active #storage-gifts>.gb-storage-direct-actions>button,
-#activity.active .gb-activity-shortcuts>button{
- box-sizing:border-box;min-width:0;min-height:44px!important;height:auto!important;margin:0!important;
- padding:5px 2px!important;gap:4px!important;border-radius:12px!important;
- box-shadow:inset 0 1px #e6f2ff38,0 2px 5px #080c1625!important;
-}
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) :is(button.category,button.filter-picker-trigger,button.sort-picker-trigger,#storage-listed,#storage-unlisted,#storage-group-toggle,#storage-layout,#filter-control,#market-menu-toggle,.gb-actions>button):is(.active,[aria-pressed=true],[aria-current=true],[aria-selected=true],[aria-expanded=true],[data-selected=true]):not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){background:var(--gb-compact-selected)!important}
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) .gb-switch{background:#252c34!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:14px!important;padding:4px!important}
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) .gb-switch::before{background:linear-gradient(145deg,#3a4c60,#303b4b)!important;box-shadow:var(--gb-compact-rim)!important;border-radius:10px!important}
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) .gb-switch>button{border-radius:10px!important;min-height:34px!important;font-size:12px!important}
+:is(#market,#storage,#sell,#activity,#settings,#ton-sheet,#gift-help,#storage-picker,#profile-listings,#bulk-offers-dialog,#bulk-buy-preview,#gift-inspector,#gb-studio,#quick-sell-dialog,#bulk-dialog,#sell-price-dialog,#filter-picker,#tier-dialog,#tb-panel,#club:not([data-mode=admin],[data-mode=campaign])) .gb-switch>button:is([aria-pressed=true],[aria-current=true]){color:#f0f6fc!important}
+#market .market-nav-row{gap:8px}
+#market .market-filter-bar .market-filter-rail{gap:7px!important}
+#market .market-filter-bar .market-filter-rail>.filter-picker-trigger{box-sizing:border-box;min-width:0!important;min-height:36px!important;height:36px!important;padding:5px 5px!important;font-size:clamp(10px,3vw,12px)!important}
+#market .tools{gap:7px!important}
+#market .tools :is(#fav-toggle,#filter-control,.sort-picker-trigger){border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important}
+#market .tools .search,#storage .storage-search-row>label{border-radius:12px!important;border-color:#a9c6e219!important;box-shadow:none!important}
+#market .market-empty{padding:20px 12px!important;border-radius:16px!important}
+#market .market-empty img{max-width:66px!important;height:auto!important}
+#market .market-empty button{min-height:44px!important;padding:8px 14px!important;font-size:13px!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions,#activity.active .gb-activity-shortcuts{gap:8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions{grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr) repeat(3,minmax(0,1fr))!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button,#activity.active .gb-activity-shortcuts>button{box-sizing:border-box;min-width:0;min-height:44px!important;height:auto!important;margin:0!important;padding:4px 1px!important;gap:4px!important;border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important;background:var(--gb-compact-glass)!important}
 #storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:clamp(10px,2.8vw,11px)!important;line-height:1.2;white-space:nowrap}
-#storage.active #storage-gifts>.gb-storage-direct-actions>button svg,
-#activity.active .gb-activity-shortcuts>button svg{width:18px!important;height:18px!important}
-#activity.active .gb-activity-shortcuts>button{min-height:48px!important;font-size:12px!important}
-#settings.active .settings-links{display:grid;gap:7px;padding:7px!important}
-#settings.active .settings-links>button{box-sizing:border-box;min-height:44px!important;padding:8px 10px!important;margin:0!important;border-radius:12px!important;border:1px solid #c4dfff25!important;box-shadow:inset 0 1px #e6f2ff30!important}
-#market #market-menu .market-option,#market #market-menu #live-activity>summary{box-sizing:border-box;min-height:44px!important;margin:0 0 6px!important;padding:8px 10px!important;border-radius:12px!important;box-shadow:inset 0 1px #e6f2ff30!important}
-#market #market-menu .market-option:last-child{margin-bottom:0!important}
-#market .market-filter-bar .market-filter-rail{gap:6px!important}
-#market .market-filter-bar .market-filter-rail>.filter-picker-trigger{box-sizing:border-box;min-width:0!important;min-height:36px!important;height:36px!important;padding:5px 4px!important;border-radius:12px!important;font-size:clamp(10px,3vw,12px)!important;box-shadow:inset 0 1px #e6f2ff38!important}
+#activity.active .gb-activity-shortcuts>button{min-height:44px!important;font-size:12px!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button svg,#activity.active .gb-activity-shortcuts>button svg{width:18px!important;height:18px!important}
+#activity .gb-activity-summary,#activity .gb-activity-day,:is(#market,#storage,#sell) .gift-card{border-radius:16px!important}
+#activity .gb-activity-summary{padding:12px!important;gap:10px!important}
+#activity .gb-activity-summary-icon{width:38px!important;height:38px!important}
+#activity .gb-activity-summary strong{font-size:17px!important}
+#activity .gb-activity-period-control{background:var(--gb-compact-glass)!important;border-color:transparent!important;border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important}
+#settings .settings-links{display:grid;gap:7px;padding:7px!important}
+#settings .settings-links>button,#market #market-menu .market-option{min-height:44px!important;margin:0!important;padding:8px 10px!important;border-radius:12px!important}
+#market #market-menu .market-option{margin-bottom:6px!important}
 :is(#market,#storage,#sell) .gift-card .listing-actions{gap:7px!important}
-:is(#market,#storage,#sell) .gift-card .gift-bottom{column-gap:6px!important}
-:is(#market,#storage,#sell) .gift-card :is(.listing-actions,.gift-bottom)>button:not(:where(.heart,.gb-danger,.danger,.risk,.caution,.cancel-listing,.remove-button,.delete-button)){border-radius:12px!important;padding-block:5px!important;box-shadow:inset 0 1px #e6f2ff38,0 2px 5px #080c1625!important}
-:is(dialog.gem-sheet,dialog.storage-sheet,#ton-sheet,#club:not([data-mode=admin],[data-mode=campaign]),#gb-studio,#gift-inspector) :is(.sheet-foot,.gem-actions,.gb-card .gb-actions){gap:8px!important}
-:is(dialog.gem-sheet,dialog.storage-sheet,#ton-sheet,#gb-studio) .sheet-foot>button:not(:where(.gb-danger,.danger,.risk,.caution)){min-height:44px!important;padding-block:9px!important;border-radius:16px!important}
-@media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:4px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}#market .market-filter-bar .market-filter-rail{gap:4px!important}}
+:is(#market,#storage,#sell) .gift-card .gift-bottom{column-gap:7px!important}
+:is(#market,#storage,#sell) .gift-card :is(.listing-actions,.gift-bottom)>button:not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important}
+:is(#ton-sheet,#gift-help,#gb-studio,#gift-inspector) .sheet-foot{gap:8px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar :is(#header-tier,#ton-balance,#gb-app-refresh):not([hidden]){background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar :is(#header-tier,#ton-balance){min-height:36px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar #header-tier .tier-badge{width:24px!important;height:24px!important;flex-basis:24px!important}
+body:not(:has(#profile.active,#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;border:0!important;box-shadow:var(--gb-compact-rim)!important;border-radius:28px!important;padding:5px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body:not(:has(#profile.active,#admin.active)) .bottom-tabs .tab{padding:5px 3px!important;min-height:44px!important;gap:3px!important;border-radius:14px!important;font-size:11px!important}
+body:not(:has(#profile.active,#admin.active)) .bottom-tabs .tab svg{width:20px!important;height:20px!important}
+body:not(:has(#profile.active,#admin.active)) .bottom-tabs.liquid-ready .tab.active{background:transparent!important;box-shadow:none!important}
+body:not(:has(#profile.active,#admin.active)) .bottom-tabs .liquid-nav-lens,body:not(:has(#profile.active,#admin.active)) .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-compact-selected)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:14px!important}
+@media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:5px!important}#market .market-filter-bar .market-filter-rail{gap:5px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}}
 </style></body>
 </html>
