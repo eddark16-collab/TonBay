@@ -936,7 +936,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </section>
 
 <section class="page gb-compact-profile" id="profile">
-  <button type="button" class="gb-profile-banner" onclick="openStudio('rewards')"><span><small>GEMBAY REWARDS</small><strong>Discover your rewards</strong></span><i data-lucide="sparkles"></i><video class="gb-rewards-film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-src="/rewards-banner.mp4"></video></button>
+  <button type="button" class="gb-profile-banner" onclick="openStudio('rewards')"><span><small>GEMBAY REWARDS</small><strong>Discover your rewards</strong></span><i data-lucide="sparkles"></i><span class="gb-rewards-stars" aria-hidden="true"></span></button>
   <div class="profile-hero">
     <div class="gb-profile-identity"><div id="profile-avatar-aura" class="profile-avatar-aura"><img id="profile-avatar" class="profile-avatar"
       src="/gembay-sapphire.webp" alt="Profile"></div><div class="profile-name-row">
@@ -2808,14 +2808,17 @@ body:has(#profile.active.gb-compact-profile),body:has(#profile.active.gb-compact
 }
 body:has(#profile.active.gb-compact-profile) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;box-shadow:inset 0 1px 0 #d4e5f924,0 5px 18px #080c1440!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background:linear-gradient(145deg,#91b9ec38,#91b9ec12)!important;box-shadow:inset 0 1px 0 #c5e2ff24!important}
-</style><style id="gb-rewards-video">
-#profile.active.gb-compact-profile .gb-profile-banner .gb-rewards-film{display:none;position:absolute;right:0;top:0;width:46%;height:100%;object-fit:contain;object-position:center;pointer-events:none;border:0;z-index:0;opacity:.92;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
-#profile.active.gb-compact-profile .gb-profile-banner.gb-video-ready{justify-content:flex-start;text-align:left;padding-right:46%!important;background:linear-gradient(120deg,#292f66,#152342)!important}
-#profile.active.gb-compact-profile .gb-profile-banner.gb-video-ready .gb-rewards-film{display:block}
-#profile.active.gb-compact-profile .gb-profile-banner span{position:relative;z-index:2;min-width:0}
-#profile.active.gb-compact-profile .gb-profile-banner.gb-video-ready strong{font-size:clamp(15px,4.5vw,20px);line-height:1.15}
-@media(prefers-reduced-motion:reduce){#profile.active.gb-compact-profile .gb-profile-banner .gb-rewards-film{display:none!important}#profile.active.gb-compact-profile .gb-profile-banner.gb-video-ready{justify-content:center;text-align:center;padding-right:15px!important}}
-</style><script>
-(()=>{const profile=document.getElementById('profile'),film=profile?.querySelector('.gb-rewards-film');if(!film)return;const banner=film.closest('button'),motion=matchMedia('(prefers-reduced-motion: reduce)');let failed=false;film.muted=true;film.addEventListener('playing',()=>{if(profile.classList.contains('active')&&!motion.matches)banner.classList.add('gb-video-ready')});film.addEventListener('error',()=>{failed=true;banner.classList.remove('gb-video-ready')});const sync=()=>{if(!profile.classList.contains('active')||motion.matches||document.hidden){film.pause();return}if(failed)return;if(!film.getAttribute('src'))film.src=film.dataset.src;film.play().catch(()=>banner.classList.remove('gb-video-ready'))};new MutationObserver(sync).observe(profile,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',sync);motion.addEventListener?.('change',sync);sync()})();
-</script></body>
+</style><style id="gb-rewards-galaxy">
+/* Full-bleed galaxy behind the unchanged rewards action. */
+#profile.active.gb-compact-profile .gb-profile-banner{position:relative;isolation:isolate;overflow:hidden;justify-content:center;text-align:center;background:radial-gradient(ellipse at 10% 100%,#2851a15c,transparent 58%),radial-gradient(ellipse at 85% -20%,#7448ab90,transparent 68%),linear-gradient(120deg,#10172e,#211a40 56%,#151d38)!important;box-shadow:inset 0 1px 0 #d4d7ff32,inset 0 -1px 0 #a6c9ff16,0 5px 16px #070b1926!important}
+#profile.active.gb-compact-profile .gb-profile-banner:before{content:'';position:absolute;inset:-65% -28%;z-index:-1;border-radius:0;pointer-events:none;opacity:.85;background:radial-gradient(ellipse at 28% 40%,#6358b466,transparent 42%),radial-gradient(ellipse at 72% 60%,#3684cb57,transparent 38%),radial-gradient(ellipse at 53% 47%,#9065ba38,transparent 53%);background-size:100% 100%;background-position:center;transform:rotate(-12deg)}
+#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{display:block!important;position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.75;background-image:radial-gradient(circle,#e8e5ffb3 0 .65px,transparent 1.25px),radial-gradient(circle,#b5d4ff91 0 .55px,transparent 1.1px),radial-gradient(circle,#f0dcff7a 0 .85px,transparent 1.6px);background-size:47px 37px,67px 53px,103px 79px;background-position:3px 8px,22px 5px,45px 31px;mask-image:linear-gradient(90deg,#000,#0008 40%,#0008 60%,#000);-webkit-mask-image:linear-gradient(90deg,#000,#0008 40%,#0008 60%,#000)}
+#profile.active.gb-compact-profile .gb-profile-banner:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,#10152d70,transparent 75%);border-radius:inherit}
+#profile.active.gb-compact-profile .gb-profile-banner>span:not(.gb-rewards-stars){position:relative;z-index:2;min-width:0;text-shadow:0 1px 8px #080b20b0}
+#profile.active.gb-compact-profile .gb-profile-banner small{color:#d9dcf6}
+@keyframes gbRewardsNebula{0%,100%{transform:translate3d(-3%,0,0) rotate(-12deg) scale(1)}50%{transform:translate3d(4%,-3%,0) rotate(-7deg) scale(1.08)}}
+@keyframes gbRewardsStars{0%,100%{transform:translate3d(0,0,0);opacity:.65}50%{transform:translate3d(-3px,2px,0);opacity:.88}}
+@media(prefers-reduced-motion:no-preference){#profile.active.gb-compact-profile .gb-profile-banner:before{animation:gbRewardsNebula 18s ease-in-out infinite}#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{animation:gbRewardsStars 10s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){#profile.active.gb-compact-profile .gb-profile-banner:before,#profile.active.gb-compact-profile .gb-profile-banner>.gb-rewards-stars{animation:none!important}}
+</style></body>
 </html>
