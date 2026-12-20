@@ -808,11 +808,12 @@ window.gemBayRevealed = new Promise(resolve => {
     <p class="notice" id="market-notice">Only genuine TON NFT listings will appear here. Purchases are not enabled yet.</p></div></section>
 
   <section class="page" id="storage" aria-label="Storage">
+    <div class="gb-storage-copper-banner"><span class="gb-storage-stars" aria-hidden="true"></span><small>GEMBAY</small><h1><i data-lucide="gift" aria-hidden="true"></i>Storage</h1></div>
     <header class="storage-heading">
       <nav aria-label="Storage views">
-        <button aria-controls="storage-gifts" aria-pressed="true" onclick="storageView('gifts')">Gifts</button>
-        <button aria-controls="storage-offers" aria-pressed="false" onclick="storageView('offers')">Offers</button>
-        <button aria-controls="storage-activity" aria-pressed="false" onclick="storageView('activity')">My activity</button>
+        <button aria-controls="storage-gifts" aria-pressed="true" onclick="storageView('gifts')"><i data-lucide="gift"></i><span>Gifts</span></button>
+        <button aria-controls="storage-offers" aria-pressed="false" onclick="storageView('offers')"><i data-lucide="hand-coins"></i><span>Offers</span></button>
+        <button aria-controls="storage-activity" aria-pressed="false" onclick="storageView('activity')"><i data-lucide="chart-no-axes-combined"></i><span>My activity</span></button>
       </nav>
     </header>
     <p id="storage-status" class="status" role="status">Open GemBay in Telegram to see your gifts.</p>
@@ -3010,5 +3011,48 @@ body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon
 #activity.active .gb-event-dot{background:#ffaf79}
 #activity.active :is(button,summary):focus-visible{outline:2px solid #ffbc92!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#activity.active .gb-activity-stars{animation:none}}
+</style><style id="gb-storage-copper-glass">
+/* Storage follows the selected Activity copper Galaxy theme. No asset or behavior changes. */
+#storage.active{
+ --st-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
+ --st-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
+ --st-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --st-peach:#ffc094;
+ padding-inline:2px!important;
+}
+#storage.active .gb-storage-copper-banner{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;min-height:84px;border-radius:21px;display:grid;align-content:center;justify-items:center;gap:6px;margin:0 0 12px;padding:14px 12px;color:#f7f5fb;background:radial-gradient(ellipse at 0% 115%,#ba704f80,transparent 65%),radial-gradient(ellipse at 100% 110%,#a450458c,transparent 60%),linear-gradient(135deg,#352b40,#231c30 58%,#30202c);box-shadow:inset 0 1px #f5dfed26,inset 0 -1px #f7a17c25,0 4px 12px #0a0c131c}
+#storage.active .gb-storage-copper-banner>small,#storage.active .gb-storage-copper-banner>h1{position:relative;z-index:2;margin:0}
+#storage.active .gb-storage-copper-banner>small{font:600 10px/1.3 system-ui,sans-serif;letter-spacing:1.5px}
+#storage.active .gb-storage-copper-banner h1{display:flex;align-items:center;gap:9px;font:650 25px/1.15 system-ui,sans-serif}
+#storage.active .gb-storage-copper-banner h1 svg{width:27px;height:27px;color:#ffae84;filter:drop-shadow(0 0 6px #e18d6866)}
+#storage.active .gb-storage-stars{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;background-image:radial-gradient(circle at 17% 22%,#eed9f7aa 0 1px,transparent 1.8px),radial-gradient(circle at 65% 70%,#e7c8ed99 0 .8px,transparent 1.5px),radial-gradient(circle at 83% 15%,#ffd7b5aa 0 1px,transparent 1.8px),radial-gradient(circle at 40% 60%,#f8e3ee66 0 .7px,transparent 1.4px);background-size:113px 73px,137px 91px,157px 83px,91px 53px;animation:gbActivityStars 24s linear infinite}
+#storage.active>.storage-heading{margin:0 0 11px!important}
+#storage.active>.storage-heading>nav{width:100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important}
+#storage.active>.storage-heading>nav>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:54px;box-sizing:border-box;padding:7px 3px!important;background:var(--st-glass)!important;border:0!important;box-shadow:var(--st-rim)!important;border-radius:16px!important;color:#b9bfce!important;font:600 12px/1.2 system-ui,sans-serif!important;letter-spacing:0!important}
+#storage.active>.storage-heading>nav>button::after,#storage.active>.storage-heading>nav>button::before{content:none!important}
+#storage.active>.storage-heading>nav>button svg{width:21px;height:21px;flex:none;color:inherit}
+#storage.active>.storage-heading>nav>button[aria-pressed=true]{background:var(--st-copper)!important;color:#ffcca4!important;box-shadow:inset 0 1px #ffd1b542,inset 0 -1px #f3a06e14!important}
+#storage.active #storage-gifts>.storage-switch{background:#24262f!important;box-shadow:var(--st-rim)!important;border:0!important;border-radius:15px!important;margin:0 0 10px!important;padding:4px!important}
+#storage.active #storage-gifts>.storage-switch::before{background:var(--st-copper)!important;border-radius:11px!important;box-shadow:inset 0 1px #ffd1b530!important}
+#storage.active #storage-gifts>.storage-switch>button{min-height:36px!important;font-size:12px!important;border-radius:11px!important;color:#b9bfce!important}
+#storage.active #storage-gifts>.storage-switch>button[aria-pressed=true]{color:#ffcca4!important}
+#storage.active #storage-gifts>.storage-switch>button[aria-pressed=true] span{color:#ffcca4!important;background:#ffb48b1e!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions{gap:7px!important;margin:0 0 10px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button{background:var(--st-glass)!important;box-shadow:var(--st-rim)!important;border:0!important;border-radius:13px!important;min-height:48px!important;color:#d3d4dd!important;font-size:clamp(10px,2.8vw,11px)!important;gap:4px!important;padding:5px 1px!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button svg{width:19px!important;height:19px!important;color:#b7c0d0!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift{background:var(--st-copper)!important;color:var(--st-peach)!important}
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift svg{color:var(--st-peach)!important;fill:none!important;stroke:currentColor!important}
+#storage.active #storage-search{background:var(--st-glass)!important;box-shadow:var(--st-rim)!important;border:0!important;border-radius:13px!important;color:#f3f0f5!important}
+#storage.active #storage-search::placeholder{color:#b6b8c6}
+#storage.active #storage-tools :is(#storage-filter,#storage-group-toggle,#storage-layout,.storage-sort){background:var(--st-glass)!important;box-shadow:var(--st-rim)!important;border:0!important;border-radius:13px!important}
+#storage.active #stored-grid{margin-top:12px;gap:10px}
+#storage.active #stored-grid .gift-card,#storage.active #storage-offers article,#storage.active #storage-trades,#storage.active .storage-empty{background:var(--st-glass)!important;border-color:transparent!important;box-shadow:var(--st-rim)!important;border-radius:18px!important}
+#storage.active #stored-grid .gift-card{padding:8px}
+#storage.active #stored-grid .gift-bottom>button:not(:where(.gb-danger,.danger,.risk,.caution,.cancel-listing,.delete-button,.remove-button)){background:var(--st-glass)!important;box-shadow:var(--st-rim)!important;border-color:transparent!important;border-radius:12px!important}
+#storage.active #stored-grid .gift-bottom .category:not(:where(.gb-danger,.danger,.risk,.caution,.cancel-listing,.delete-button,.remove-button)){color:#e4d5d0!important}
+#storage.active #stored-grid .serial{color:#b6b8c6}
+#storage.active :is(button,summary):focus-visible{outline:2px solid #ffbc92!important;outline-offset:2px}
+@media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:5px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){#storage.active .gb-storage-stars{animation:none}}
 </style></body>
 </html>
