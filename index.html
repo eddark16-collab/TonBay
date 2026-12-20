@@ -954,7 +954,7 @@ window.gemBayRevealed = new Promise(resolve => {
         <span class="profile-stat-icon ton-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21 3 5Q2 3 5 3H19Q22 3 21 5L12 21V3"/></svg></span>
         <div>
           <strong id="profile-ton-balance">— TON</strong>
-          <small>Balance +</small>
+          <small>Balance</small>
         </div>
       </button>
 
@@ -967,17 +967,20 @@ window.gemBayRevealed = new Promise(resolve => {
       </button>
     </div>
 
+    <div class="gb-profile-wallet-actions"><button type="button" onclick="openDeposit()"><i data-lucide="arrow-down-to-line"></i>Deposit</button><button type="button" onclick="openDeposit();walletView('withdraw')"><i data-lucide="arrow-up-from-line"></i>Withdraw</button></div>
     <p class="status" id="wallet-status" style="display:none"></p>
   </div>
 
   <span id="admin-panel" hidden aria-hidden="true" style="display:none!important"></span>
   
+  <h2 class="gb-profile-section-title">Activity</h2>
   <div class="profile-shortcuts gb-actions">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
     <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
 
+  <h2 class="gb-profile-section-title">Tools</h2>
   <div class="gb-actions gb-hub" role="group" aria-label="Trading and account tools">
     <button onclick="openStudio('smart')"><i data-lucide="chart-no-axes-combined"></i>Smart Trading</button>
     <button onclick="openStudio('pnl')"><i data-lucide="chart-pie"></i>Profit &amp; loss</button>
@@ -995,6 +998,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div>
   
+  <h2 class="gb-profile-section-title">Rewards</h2>
   <button type="button" class="profile-invite" onclick="byId('invite-info').open=true;byId('invite-info').scrollIntoView({block:'start'})">
     <i data-lucide="users"></i>
     <div>
@@ -2611,5 +2615,15 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #header-admin:active{transform:scale(.94)}
 #header-admin:focus-visible{outline:2px solid #9deaff;outline-offset:2px}
 @media(max-width:380px){#header-admin:not([hidden]){flex-basis:32px;width:32px;height:34px}.topbar:has(#header-admin:not([hidden])) .right-area{gap:5px}}
-</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=7simple"><script src="/admin-pro.js?v=2simple"></script></body>
+</style><script src="/refresh-motion.js?v=3appwide"></script><script src="/storage-fit.js?v=1"></script><link rel="stylesheet" href="/profile-fit.css?v=1"><script src="/profile-fit.js?v=1"></script><link rel="stylesheet" href="/app-refresh.css?v=1"><script src="/app-refresh.js?v=3launch"></script><link rel="stylesheet" href="/sapphire-experience.css?v=5actions"><script src="/sapphire-experience.js?v=1"></script><link rel="stylesheet" href="/admin-controls.css?v=7simple"><script src="/admin-pro.js?v=2simple"></script><style>
+#profile.active .gb-profile-section-title{font-size:12px;font-weight:600;letter-spacing:.02em;color:#a3bfdb;text-align:left;margin:15px 3px 5px}
+#profile.active .gb-profile-wallet-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+#profile.active .gb-profile-wallet-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #416887;border-radius:12px;background:#18364f;color:#eaf5ff;font-size:13px;font-weight:600}
+#profile.active .gb-profile-wallet-actions button:first-child{background:#28577b}
+#profile.active .gb-profile-wallet-actions svg{width:17px;height:17px}
+#profile.active>.gb-actions{border-radius:14px;box-shadow:none;padding:5px;margin:0 0 8px}
+#profile.active>.gb-actions button{min-height:48px;font-size:11px;line-height:1.25}
+#profile.active .profile-stat,#profile.active .profile-club-row>button,#profile.active #portfolio,#profile.active #invite-info{border-radius:14px;box-shadow:none}
+#profile.active .profile-hero{margin-bottom:8px}
+</style></body>
 </html>
