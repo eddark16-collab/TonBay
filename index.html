@@ -2736,19 +2736,18 @@ body:has(#profile.active.gb-compact-profile) .bottom-tabs{background:#242a31!imp
 body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background:#303b4b!important;border:0!important;box-shadow:none!important}
 @media(max-height:700px){#profile.active.gb-compact-profile .gb-profile-banner{min-height:60px}#profile.active.gb-compact-profile .gb-profile-club-card{min-height:128px}#profile.active.gb-compact-profile .gb-wallet-tile{min-height:60px}}
 
-/* Collectible gift illustrations are decorative, never separate touch targets.
-   Use the same collection thumbnail source as the marketplace, with local
-   artwork in the club and unobtrusive existing icons behind remote images. */
-#profile.active.gb-compact-profile .gb-profile-club-card:before{background:url('/plush-pepe.png') center right/contain no-repeat;inset:19% -5px 5px 30%;opacity:.68;mask-image:linear-gradient(100deg,transparent 0%,#000 39%,#000 100%);-webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 39%,#000 100%)}
-#profile.active.gb-compact-profile .gb-wallet-tile{isolation:isolate}
-#profile.active.gb-compact-profile .gb-wallet-tile:after{content:'';position:absolute;right:0;bottom:0;width:67%;height:100%;background-image:var(--gb-card-gift);background-repeat:no-repeat;background-position:right center;background-size:auto 110%;opacity:.58;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%,#000 100%);z-index:0}
-#profile.active.gb-compact-profile .gb-gift-deposit{--gb-card-gift:url('https://nft.fragment.com/gift/lootbag-1.webp')}
-#profile.active.gb-compact-profile .gb-gift-withdraw{--gb-card-gift:url('https://nft.fragment.com/gift/gemsignet-1.webp')}
-#profile.active.gb-compact-profile .gb-wallet-tile svg{z-index:0;opacity:.22}
-#profile.active.gb-compact-profile .gb-wallet-tile span,#profile.active.gb-compact-profile .gb-wallet-tile small{z-index:1;max-width:100%;text-shadow:0 1px 5px #000b}
-#profile.active.gb-compact-profile .gb-inventory-tile{position:relative;isolation:isolate;overflow:hidden}
-#profile.active.gb-compact-profile .gb-inventory-tile:before{content:'';position:absolute;inset:0 0 0 35%;background:url('https://nft.fragment.com/gift/heartlocket-1.webp') right center/auto 100% no-repeat;opacity:.26;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 80%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 80%)}
-#profile.active.gb-compact-profile #invite-info>summary{position:relative;isolation:isolate;overflow:hidden}
-#profile.active.gb-compact-profile #invite-info>summary:after{content:'';position:absolute;right:10px;top:0;bottom:0;width:70px;background:url('/plush-pepe.png') right center/contain no-repeat;opacity:.4;pointer-events:none;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
+/* Isolated model artwork, never full collectible-card thumbnails.
+   The arrows remain as a fallback if the model CDN is unavailable. */
+#profile.active.gb-compact-profile .gb-profile-club-card:before{background:url('/plush-pepe.png') center/contain no-repeat;inset:auto 8px 38px auto;width:clamp(54px,20vw,92px);height:clamp(54px,20vw,92px);opacity:.7;mask-image:none;-webkit-mask-image:none}
+#profile.active.gb-compact-profile #gb-sapphire-tier:not([hidden]){position:relative;z-index:1;background:linear-gradient(90deg,#23282fdb,#23282f10)!important}
+#profile.active.gb-compact-profile .gb-wallet-tile{isolation:isolate;padding-right:52px!important}
+#profile.active.gb-compact-profile .gb-wallet-tile:after{content:'';position:absolute;right:5px;bottom:3px;width:clamp(48px,17vw,76px);height:calc(100% - 6px);background:var(--gb-card-gift) center/contain no-repeat;opacity:.88;pointer-events:none;z-index:0}
+#profile.active.gb-compact-profile .gb-gift-deposit{--gb-card-gift:url('https://cdn.changes.tg/gifts/models/Heart%20Locket/png/Golden.png')}
+#profile.active.gb-compact-profile .gb-gift-withdraw{--gb-card-gift:url('https://cdn.changes.tg/gifts/models/Gem%20Signet/png/Sapphire.png')}
+#profile.active.gb-compact-profile .gb-wallet-tile svg{z-index:0;opacity:.13}
+#profile.active.gb-compact-profile .gb-wallet-tile span,#profile.active.gb-compact-profile .gb-wallet-tile small{z-index:1;white-space:nowrap;max-width:100%;text-shadow:0 1px 5px #0009}
+#profile.active.gb-compact-profile .gb-inventory-tile{background:#1d2229!important}
+#profile.active.gb-compact-profile #invite-info>summary{background:#168cf0!important}
+@media(max-width:360px){#profile.active.gb-compact-profile .gb-wallet-tile span{font-size:14px}#profile.active.gb-compact-profile .gb-wallet-tile small{font-size:10px}#profile.active.gb-compact-profile .gb-wallet-tile{padding-right:40px!important}#profile.active.gb-compact-profile .gb-profile-club-card:before{width:58px;height:58px}}
 </style></body>
 </html>
