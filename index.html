@@ -958,7 +958,7 @@ window.gemBayRevealed = new Promise(resolve => {
         </div>
       </button>
 
-      <button type="button" class="profile-stat" onclick="GemSheets.gifts()" aria-haspopup="dialog">
+      <button type="button" class="profile-stat gb-profile-gift-stat" onclick="GemSheets.gifts()" aria-haspopup="dialog">
         <span class="profile-stat-icon"><i data-lucide="gift"></i></span>
         <div>
           <strong id="profile-gift-count">0</strong>
@@ -973,14 +973,14 @@ window.gemBayRevealed = new Promise(resolve => {
 
   <span id="admin-panel" hidden aria-hidden="true" style="display:none!important"></span>
   
-  <h2 class="gb-profile-section-title">Activity</h2>
+  
   <div class="profile-shortcuts gb-actions">
     <button onclick="document.getElementById('storage-tab').click()" class="profile-shortcut"><i data-lucide="gift"></i><strong>My Gifts</strong></button>
     <button aria-controls="profile-listings" aria-expanded="false" onclick="toggleListings(this)" class="profile-shortcut"><i data-lucide="tag"></i><strong>Listings</strong></button>
     <button class="profile-shortcut" onclick="openDeposit();walletView('history')"><i data-lucide="arrow-right-left"></i><strong>Transactions</strong></button>
   </div>
 
-  <h2 class="gb-profile-section-title">Tools</h2>
+  <details class="gb-profile-more"><summary><i data-lucide="ellipsis"></i><span>More</span><i data-lucide="chevron-down"></i></summary>
   <div class="gb-actions gb-hub" role="group" aria-label="Trading and account tools">
     <button onclick="openStudio('smart')"><i data-lucide="chart-no-axes-combined"></i>Smart Trading</button>
     <button onclick="openStudio('pnl')"><i data-lucide="chart-pie"></i>Profit &amp; loss</button>
@@ -991,30 +991,23 @@ window.gemBayRevealed = new Promise(resolve => {
   </div>
   <div class="club-row profile-club-row"><button type="button" onclick="openClub('home')"><span class="profile-mini-icon"><i data-lucide="gem"></i></span><span class="profile-club-copy"><strong>GemBay Club</strong><small>Member benefits &amp; rewards</small></span><em id="club-badge">Beta</em><i data-lucide="chevron-right"></i></button></div>
   
-  <dialog id="profile-listings" aria-labelledby="profile-listings-title">
-    <header><h2 id="profile-listings-title">My listings</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></header>
-    <p id="my-listings-status" role="status"></p>
-    <div id="my-listings"></div>
-  </dialog>
+
   <div id="tb-loading-profile" class="tb-loading-grid" hidden aria-hidden="true"><div class="tb-loading-card"><span></span><b></b><i></i></div><div class="tb-loading-card"><span></span><b></b><i></i></div></div><div id="portfolio">Loading portfolio…</div>
   
-  <h2 class="gb-profile-section-title">Rewards</h2>
-  <button type="button" class="profile-invite" onclick="byId('invite-info').open=true;byId('invite-info').scrollIntoView({block:'start'})">
-    <i data-lucide="users"></i>
-    <div>
-      <strong>Invite Friends</strong>
-      <p>Earn 10% of the trading fee</p>
-    </div>
-    <i data-lucide="chevron-right"></i>
-  </button>
+  
 <details id="invite-info" class="panel">
-  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Referral rewards</strong><small>Track your invite earnings</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
+  <summary><span class="profile-mini-icon"><i data-lucide="gift"></i></span><span class="profile-mini-copy"><strong>Invite friends</strong><small>Referral rewards</small></span><i class="referral-chevron" data-lucide="chevron-down"></i></summary>
   <p id="invite-stats">Open in Telegram to load rewards.</p>
   <p class="gb-compact-lead">Earn 10% of the seller's applicable trading fee.</p><details class="gb-compact-more"><summary>Reward rules</summary><p>One reward per trade, buyer's inviter first. Participants cannot earn on their own trade. A return to a previous seller of the same gift within 24 hours earns no referral credit.</p></details>
   <button id="invite-share" disabled onclick="shareInvite()">Share invite</button>
   <button id="invite-copy" disabled onclick="copyInvite()">Copy link</button>
 </details>
-
+</details>
+  <dialog id="profile-listings" aria-labelledby="profile-listings-title">
+    <header><h2 id="profile-listings-title">My listings</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></header>
+    <p id="my-listings-status" role="status"></p>
+    <div id="my-listings"></div>
+  </dialog>
 </section>
 
   <section class="page" id="admin" aria-labelledby="admin-title">
@@ -2625,5 +2618,23 @@ crown:'<path d="m2 8 5 4 5-8 5 8 5-4-3 12H5Z"/><path d="M5 20h14"/>'
 #profile.active>.gb-actions button{min-height:48px;font-size:11px;line-height:1.25}
 #profile.active .profile-stat,#profile.active .profile-club-row>button,#profile.active #portfolio,#profile.active #invite-info{border-radius:14px;box-shadow:none}
 #profile.active .profile-hero{margin-bottom:8px}
+</style><style>
+#profile.active .profile-stats{display:block}
+#profile.active .profile-stats>.profile-stat:first-child{width:100%;justify-content:center;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px}
+#profile.active .profile-stats>.profile-stat:first-child strong{font-size:25px}
+#profile.active .gb-profile-gift-stat{display:none!important}
+#profile.active .profile-shortcuts.gb-actions,#profile.active .gb-profile-more{display:block!important;background:#142a40;border:1px solid #35516b;border-radius:15px;padding:0!important;margin:12px 0;overflow:hidden;box-shadow:none}
+#profile.active .profile-shortcuts.gb-actions button,#profile.active .gb-profile-more .gb-hub button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:12px 15px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#eaf5ff;font-size:14px!important;text-align:left}
+#profile.active .profile-shortcuts.gb-actions button+button,#profile.active .gb-profile-more .gb-hub button+button{border-top:1px solid #35516b!important}
+#profile.active .profile-shortcuts.gb-actions button:after,#profile.active .gb-profile-more .gb-hub button:after{content:'›';margin-left:auto;color:#a3bfdb;font-size:20px}
+#profile.active .gb-profile-more>summary{display:flex;align-items:center;gap:12px;padding:14px 15px;min-height:48px;box-sizing:border-box;list-style:none;cursor:pointer;font-size:14px;color:#eaf5ff}
+#profile.active .gb-profile-more>summary::-webkit-details-marker{display:none}
+#profile.active .gb-profile-more>summary span{flex:1}
+#profile.active .gb-profile-more[open]>summary{border-bottom:1px solid #35516b}
+#profile.active .gb-profile-more[open]>summary svg:last-child{transform:rotate(180deg)}
+#profile.active .gb-profile-more svg,#profile.active .profile-shortcuts svg{width:19px;height:19px;flex-shrink:0;color:#a3c8e8!important;filter:none!important}
+#profile.active .gb-profile-more .gb-hub{display:block!important;margin:0;padding:0;background:transparent;border:0}
+#profile.active .gb-profile-more :is(.profile-club-row,#portfolio,#invite-info){margin:8px}
+#profile.active .gb-profile-wallet-actions{margin-bottom:16px}
 </style></body>
 </html>
