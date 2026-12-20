@@ -2979,5 +2979,37 @@ body:not(:has(#profile.active,#admin.active)) .bottom-tabs{background:linear-gra
 @media(prefers-reduced-motion:reduce){
  #storage #add-gift,#sell .sell-deposit,#ton-sheet .deposit-action,#gb-studio .sheet-foot>button.primary{animation:none!important}
 }
+</style><style id="gb-compact-action-spacing">
+/* Separate compact glass actions instead of filling a zero-gap shared tray.
+   Keep existing responsive grids, safe tap areas and unchanged page theme. */
+#storage.active #storage-gifts>.gb-storage-direct-actions,
+#activity.active .gb-activity-shortcuts{
+ gap:6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+#storage.active #storage-gifts>.gb-storage-direct-actions{
+ grid-template-columns:minmax(0,.92fr) minmax(0,1.32fr) repeat(3,minmax(0,1fr))!important;
+}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button,
+#activity.active .gb-activity-shortcuts>button{
+ box-sizing:border-box;min-width:0;min-height:44px!important;height:auto!important;margin:0!important;
+ padding:5px 2px!important;gap:4px!important;border-radius:12px!important;
+ box-shadow:inset 0 1px #e6f2ff38,0 2px 5px #080c1625!important;
+}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:clamp(10px,2.8vw,11px)!important;line-height:1.2;white-space:nowrap}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button svg,
+#activity.active .gb-activity-shortcuts>button svg{width:18px!important;height:18px!important}
+#activity.active .gb-activity-shortcuts>button{min-height:48px!important;font-size:12px!important}
+#settings.active .settings-links{display:grid;gap:7px;padding:7px!important}
+#settings.active .settings-links>button{box-sizing:border-box;min-height:44px!important;padding:8px 10px!important;margin:0!important;border-radius:12px!important;border:1px solid #c4dfff25!important;box-shadow:inset 0 1px #e6f2ff30!important}
+#market #market-menu .market-option,#market #market-menu #live-activity>summary{box-sizing:border-box;min-height:44px!important;margin:0 0 6px!important;padding:8px 10px!important;border-radius:12px!important;box-shadow:inset 0 1px #e6f2ff30!important}
+#market #market-menu .market-option:last-child{margin-bottom:0!important}
+#market .market-filter-bar .market-filter-rail{gap:6px!important}
+#market .market-filter-bar .market-filter-rail>.filter-picker-trigger{box-sizing:border-box;min-width:0!important;min-height:36px!important;height:36px!important;padding:5px 4px!important;border-radius:12px!important;font-size:clamp(10px,3vw,12px)!important;box-shadow:inset 0 1px #e6f2ff38!important}
+:is(#market,#storage,#sell) .gift-card .listing-actions{gap:7px!important}
+:is(#market,#storage,#sell) .gift-card .gift-bottom{column-gap:6px!important}
+:is(#market,#storage,#sell) .gift-card :is(.listing-actions,.gift-bottom)>button:not(:where(.heart,.gb-danger,.danger,.risk,.caution,.cancel-listing,.remove-button,.delete-button)){border-radius:12px!important;padding-block:5px!important;box-shadow:inset 0 1px #e6f2ff38,0 2px 5px #080c1625!important}
+:is(dialog.gem-sheet,dialog.storage-sheet,#ton-sheet,#club:not([data-mode=admin],[data-mode=campaign]),#gb-studio,#gift-inspector) :is(.sheet-foot,.gem-actions,.gb-card .gb-actions){gap:8px!important}
+:is(dialog.gem-sheet,dialog.storage-sheet,#ton-sheet,#gb-studio) .sheet-foot>button:not(:where(.gb-danger,.danger,.risk,.caution)){min-height:44px!important;padding-block:9px!important;border-radius:16px!important}
+@media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:4px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}#market .market-filter-bar .market-filter-rail{gap:4px!important}}
 </style></body>
 </html>
