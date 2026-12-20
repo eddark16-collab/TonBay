@@ -2763,5 +2763,50 @@ body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background
 @media(prefers-reduced-motion:no-preference){#profile.active.gb-compact-profile .gb-wallet-tile:after,#profile.active.gb-compact-profile .gb-profile-club-card:before{animation:gbProfileGiftDrift 9s ease-in-out var(--gb-gift-delay,0s) infinite}}
 @media(prefers-reduced-motion:reduce){#profile.active.gb-compact-profile .gb-wallet-tile:after,#profile.active.gb-compact-profile .gb-profile-club-card:before{animation:none!important}}
 @media(max-width:360px){#profile.active.gb-compact-profile .gb-wallet-tile:after{width:78px;height:78px;right:-6px;bottom:-9px}#profile.active.gb-compact-profile .gb-profile-club-card:before{width:88px;height:88px}}
+</style><style id="gb-profile-fluid-glass">
+/* Profile glass surfaces share one restrained optical treatment. No layout changes. */
+body:has(#profile.active.gb-compact-profile),body:has(#profile.active.gb-compact-profile) main{
+ background:radial-gradient(ellipse at 5% 26%,#233c5838,transparent 46%),radial-gradient(ellipse at 94% 57%,#254b5938,transparent 47%),#15191f!important;
+}
+#profile.active.gb-compact-profile{
+ --gb-glass-tint:174,197,224;
+ --gb-glass-rim:inset 0 1px 0 #e9f5ff26,inset 1px 0 0 #d9ebff0d,inset 0 -1px 0 #0a101a55,0 4px 14px #060a111c;
+}
+#profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-profile-club-card,.gb-wallet-tile,.gb-inventory-tile,.gb-unified-action,#portfolio){
+ background:radial-gradient(ellipse at 14% 0%,rgba(var(--gb-glass-tint),.16),transparent 60%),radial-gradient(ellipse at 95% 100%,rgba(var(--gb-glass-tint),.10),transparent 64%),linear-gradient(155deg,rgba(var(--gb-glass-tint),.12),rgba(var(--gb-glass-tint),.035) 53%,rgba(var(--gb-glass-tint),.075))!important;
+ border:0!important;
+ box-shadow:var(--gb-glass-rim)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(118%);
+ backdrop-filter:blur(12px) saturate(118%);
+}
+#profile.active.gb-compact-profile .gb-profile-banner{--gb-glass-tint:165,148,246;background:radial-gradient(ellipse at 20% -18%,#c6b9ff65,transparent 68%),radial-gradient(ellipse at 92% 100%,#6a55cd66,transparent 70%),linear-gradient(140deg,#544881b8,#332a65c7 57%,#524c8c80)!important;position:relative;isolation:isolate;overflow:hidden}
+#profile.active.gb-compact-profile .profile-hero{--gb-glass-tint:175,194,219}
+#profile.active.gb-compact-profile .gb-inventory-tile{--gb-glass-tint:151,184,224}
+#profile.active.gb-compact-profile .gb-profile-club-card{--gb-glass-tint:113,183,238}
+#profile.active.gb-compact-profile .gb-wallet-tile.gb-gift-deposit{--gb-glass-tint:94,188,146}
+#profile.active.gb-compact-profile .gb-wallet-tile.gb-gift-withdraw{--gb-glass-tint:100,175,238}
+#profile.active.gb-compact-profile #invite-info>summary{--gb-glass-tint:119,198,255;background:radial-gradient(ellipse at 20% 0%,#b5dfff55,transparent 66%),linear-gradient(125deg,#247cbdcc,#1765adcc 60%,#238fccc9)!important;box-shadow:var(--gb-glass-rim)!important;position:relative;isolation:isolate;overflow:hidden}
+#profile.active.gb-compact-profile #invite-share{--gb-glass-tint:101,182,255}
+#profile.active.gb-compact-profile .gb-unified-action.gb-secondary-action,#profile.active.gb-compact-profile .gb-profile-more>summary{--gb-glass-tint:166,183,206;box-shadow:var(--gb-glass-rim)!important;background:linear-gradient(145deg,#a6b7ce1c,#a6b7ce08 64%,#a6b7ce14)!important}
+#profile.active.gb-compact-profile #invite-info[open]{padding:0 0 4px!important}
+#profile.active.gb-compact-profile .gb-profile-balance-row{background:transparent!important;box-shadow:none!important}
+#profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-wallet-tile,#invite-info>summary){position:relative;isolation:isolate;overflow:hidden}
+#profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-wallet-tile,#invite-info>summary):before,#profile.active.gb-compact-profile .gb-profile-club-card:after{
+ content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(118deg,transparent 25%,#e4f2ff0c 41%,#f0f8ff13 49%,transparent 62%);
+ background-size:230% 100%;background-position:100% 0;
+ opacity:.7;
+}
+@keyframes gbProfileGlassLight{0%,100%{background-position:100% 0}50%{background-position:0% 0}}
+@media(prefers-reduced-motion:no-preference){
+ #profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-wallet-tile,#invite-info>summary):before,#profile.active.gb-compact-profile .gb-profile-club-card:after{animation:gbProfileGlassLight 13s ease-in-out infinite}
+ #profile.active.gb-compact-profile .gb-wallet-tile.gb-gift-withdraw:before{animation-delay:-4s}
+ #profile.active.gb-compact-profile .gb-profile-club-card:after{animation-delay:-7s}
+}
+@media(prefers-reduced-motion:reduce){
+ #profile.active.gb-compact-profile :is(.gb-profile-banner,.profile-hero,.gb-wallet-tile,#invite-info>summary):before,#profile.active.gb-compact-profile .gb-profile-club-card:after{animation:none!important}
+}
+body:has(#profile.active.gb-compact-profile) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;box-shadow:inset 0 1px 0 #d4e5f924,0 5px 18px #080c1440!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body:has(#profile.active.gb-compact-profile) .bottom-tabs .tab.active{background:linear-gradient(145deg,#91b9ec38,#91b9ec12)!important;box-shadow:inset 0 1px 0 #c5e2ff24!important}
 </style></body>
 </html>
