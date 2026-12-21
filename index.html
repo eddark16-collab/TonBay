@@ -2955,11 +2955,11 @@ main>.page.active:not(#profile,#admin){background:transparent!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier:not([hidden]){background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier{min-height:36px!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier .tier-badge{width:24px!important;height:24px!important;flex-basis:24px!important}
-body:not(:has(#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;border:0!important;box-shadow:var(--gb-compact-rim)!important;border-radius:28px!important;padding:6px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body:not(:has(#admin.active)) .bottom-tabs{background:var(--gb-reference-neutral)!important;border:0!important;box-shadow:var(--gb-compact-rim)!important;border-radius:28px!important;padding:6px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:not(:has(#admin.active)) .bottom-tabs .tab{padding:6px 3px!important;min-height:54px!important;gap:4px!important;border-radius:17px!important;font-size:12px!important}
 body:not(:has(#admin.active)) .bottom-tabs .tab svg{width:24px!important;height:24px!important}
 body:not(:has(#admin.active)) .bottom-tabs.liquid-ready .tab.active{background:transparent!important;box-shadow:none!important}
-body:not(:has(#admin.active)) .bottom-tabs .liquid-nav-lens,body:not(:has(#admin.active)) .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-compact-selected)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:17px!important}
+body:not(:has(#admin.active)) .bottom-tabs .liquid-nav-lens,body:not(:has(#admin.active)) .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-reference-copper)!important;border-color:transparent!important;box-shadow:var(--gb-reference-copper-rim)!important;border-radius:17px!important}
 body:not(:has(#admin.active)) .bottom-tabs>.tab{box-sizing:border-box;flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:54px!important;justify-content:center!important;align-items:center!important;line-height:1.15!important}
 body:not(:has(#admin.active)) .bottom-tabs :is(#profile-tab .nav-profile-icon,#activity-tab .activity-nav-icon){width:24px!important;height:24px!important;flex:0 0 24px!important}
 body:not(:has(#admin.active)) .bottom-tabs #profile-tab .nav-profile-icon img{width:24px!important;height:24px!important;border:1px solid #c4d8ec55!important;box-shadow:none!important}
@@ -3238,5 +3238,50 @@ body .topbar.topbar #ton-balance-value{color:inherit!important;font-size:inherit
 #storage.active #storage-gifts>.gb-storage-direct-actions #add-gift svg{
   color:var(--gb-reference-copper-ink)!important;stroke:currentColor!important;filter:none!important;
 }
+/* Copper navigation and Storage chrome: preserve scrolling, selection and artwork. */
+body .bottom-tabs{
+  background:var(--gb-reference-neutral)!important;
+  border:1px solid #e0c5b315!important;
+  box-shadow:var(--gb-compact-rim),0 8px 24px #09090d50!important;
+}
+body .bottom-tabs .tab{color:#b9bfce!important;border-color:transparent!important}
+body .bottom-tabs .tab :is(svg,.tab-icon){color:inherit!important;filter:none!important}
+body .bottom-tabs .tab.active{color:var(--gb-reference-copper-ink)!important;filter:none!important}
+body .bottom-tabs.liquid-ready .tab.active{background:transparent!important;box-shadow:none!important}
+body .bottom-tabs .liquid-nav-lens,body .bottom-tabs:not(.liquid-ready) .tab.active{
+  background:var(--gb-reference-copper)!important;
+  border:1px solid #ffcca414!important;
+  box-shadow:var(--gb-reference-copper-rim)!important;
+}
+body .bottom-tabs #profile-tab .nav-profile-icon img{border-color:#c5c1c54d!important;box-shadow:none!important}
+body .bottom-tabs #profile-tab.active .nav-profile-icon img{border-color:var(--gb-reference-copper-ink)!important}
+body .bottom-tabs .tab:focus-visible{outline:2px solid var(--gb-reference-copper-ink)!important;outline-offset:-2px}
+body:has(#storage.active),body:has(#storage.active) main{
+  background:radial-gradient(ellipse at 5% 26%,#45362d26,transparent 46%),#15191f!important;
+}
+#storage.active,#storage.active>#gift-storage{
+  border:0!important;box-shadow:none!important;outline:none;
+}
+#storage.active>#gift-storage:not([hidden]),#storage.active .sheet-scroll{
+  scrollbar-color:#76574a transparent;
+}
+#storage.active>#gift-storage::-webkit-scrollbar,#storage.active .sheet-scroll::-webkit-scrollbar{width:4px;height:4px}
+#storage.active>#gift-storage::-webkit-scrollbar-track,#storage.active .sheet-scroll::-webkit-scrollbar-track{background:transparent}
+#storage.active>#gift-storage::-webkit-scrollbar-thumb,#storage.active .sheet-scroll::-webkit-scrollbar-thumb{background:#76574a;border-radius:8px}
+#storage.active .storage-search-row>label{border-color:transparent!important}
+#storage.active #storage-more-filters:not([hidden]),#storage.active #stored-grid .gb-storage-collection{
+  background:var(--gb-reference-neutral)!important;border:1px solid #e0c5b315!important;box-shadow:var(--gb-compact-rim)!important;
+}
+#storage.active #storage-tools .gb-storage-filter-grid select{
+  --control-fill:#232730;--control-light:var(--gb-reference-neutral);--control-edge:#e0c5b315;
+  border-color:#e0c5b315!important;color:#e3d8d4!important;
+}
+#storage.active #storage-tools :is(#storage-filter,#storage-group-toggle,#storage-layout):is([aria-pressed=true],[aria-expanded=true],.filtered){
+  background:var(--gb-reference-copper)!important;color:var(--gb-reference-copper-ink)!important;
+  border-color:#ffcca414!important;box-shadow:var(--gb-reference-copper-rim)!important;
+}
+#storage.active #storage-tools :is(button,.storage-sort) svg{color:inherit!important;filter:none!important}
+#storage.active .storage-divider{background:#e0c5b326}
+#storage.active :is(input,select,button,summary):focus-visible,#storage.active .storage-sort:focus-within{outline:2px solid var(--gb-reference-copper-ink)!important;outline-offset:2px}
 </style></body>
 </html>
