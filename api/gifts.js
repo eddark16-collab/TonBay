@@ -136,7 +136,7 @@ module.exports=async(req,res)=>{
       const prices=await db('rpc/tb_prices','POST',{person:uid,item:id});
       return prices?res.json(prices):res.status(404).json({error:'Gift unavailable. Refresh the market.'});
     }
-    if(['hub','board','alerts','favorite'].includes(action)) return await community(req.body,uid,res);
+    if(['hub','board','alerts','favorite','favoriteFast'].includes(action)) return await community(req.body,uid,res);
     if(action==='flush'){await flush();return res.json({ok:true})}
     if(action==='trust')return await require('../lib/trust').trust(req.body,uid,res);
     if(action==='club')return await require('../lib/club')(req.body,uid,res,transferError);
@@ -147,7 +147,7 @@ module.exports=async(req,res)=>{
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const storage=req.body.storage===true;
-      const [live,rows,market,queue,verification,deals,verified,prizes]=await Promise.all([
+      const [live,rows,market,queue,verification,deals,verified,prizes,ownOpen]=await Promise.all([
         custody(),
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
         db('gb_open_listings?owner_id=neq.'+uid+'&'+fields),
@@ -155,13 +155,16 @@ module.exports=async(req,res)=>{
         admin?db('tonbay_gifts?delivery=eq.stored&select=id,slug,manual_transfer_verified_at&order=slug&limit=100'):[],
         db('tb_live_deals?seller=eq.'+uid+'&select=item,kind'),
         db('rpc/tb_verified_offers','POST',{}).catch(()=>({})),
-        db('tb_held_prizes?sponsor=eq.'+uid+'&select=item')
+        db('tb_held_prizes?sponsor=eq.'+uid+'&select=item'),
+        db('gb_open_listings?owner_id=eq.'+uid+'&select=id,offer')
       ]);
       if(storage) await storageDates(live.id,rows);
       else await inventory(live.id);
       for(const g of market)if(verified?.[g.offer])g.sellerBadge=verified[g.offer];
       const mine=rows.map(({receipt,...gift})=>({...gift,deal:prizes.some(h=>h.item===gift.id)?'giveaway':deals.find(d=>d.item===gift.id)?.kind}));
-      return res.json({enabled:true,mine,market,admin,queue,verification});
+      const ownOffers=new Set(ownOpen.map(g=>g.id+':'+g.offer));
+      const ownMarket=mine.filter(g=>g.offer&&ownOffers.has(g.id+':'+g.offer));
+      return res.json({enabled:true,mine,market,ownMarket,admin,queue,verification});
     }
     const uuid=require('../lib/community').uuid;
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;

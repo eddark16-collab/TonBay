@@ -1,5 +1,36 @@
 let member={stars:[],bids:[]},onlyFavorites=false,hubSeq=0,rankSeq=0;
 const filterKeys=['collection','model','backdrop','symbol'];
+const favoriteChanges=new Map();
+function marketCardItems(){return [...offers,...ownMarket];}
+function favoriteOn(id){return favoriteChanges.get(id)?.desired??member.stars.includes(id);}
+function paintFavorite(id){
+ for(const heart of document.querySelectorAll('#gift-grid .heart[data-favorite-id]')){
+  if(heart.dataset.favoriteId!==id)continue;
+  const on=favoriteOn(id);heart.textContent=on?'♥':'♡';heart.setAttribute('aria-pressed',String(on));
+ }
+}
+async function toggleFavorite(id){
+ let state=favoriteChanges.get(id);
+ if(!state){const on=member.stars.includes(id);state={confirmed:on,desired:on,busy:false};favoriteChanges.set(id,state);}
+ state.desired=!state.desired;paintFavorite(id);
+ if(state.busy)return;
+ state.busy=true;
+ try{
+  while(state.desired!==state.confirmed){
+   const on=state.desired;
+   const data=await giftRequest({action:'favoriteFast',id,on});
+   if(data.saved!==true||data.on!==on)throw Error('Favorite could not be saved.');
+   state.confirmed=on;
+   member.stars=member.stars.filter(x=>x!==id);if(on)member.stars.push(id);
+  }
+ }catch(e){state.desired=state.confirmed;alert(e.message||'Favorite could not be saved.');}
+ finally{state.busy=false;paintFavorite(id);if(onlyFavorites)renderGifts();}
+}
+function tonPriceIcon(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('gb-ton-mark');
+ const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','M5 4.5h14a2 2 0 0 1 1.7 3.05L12 21 3.3 7.55A2 2 0 0 1 5 4.5Z M12 4.5V21');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
+}
 function trait(g,k){return g.traits?.[k] || (k==='collection'?g.slug.split('-')[0]:'')}
 let catalog=[],catalogTraits={},catalogRequest=0,catalogLoaded=false;
 const normGift=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -8,11 +39,11 @@ function controls(){
  const chosen=byId('by-collection').value;
  for(const key of filterKeys){
   const el=byId('by-'+key),last=el.value;
-  const local=offers.filter(g=>!chosen||collectionKey(g)===chosen);
+  const local=marketCardItems().filter(g=>!chosen||collectionKey(g)===chosen);
   const options=new Map();
   if(key==='collection'){
    for(const c of catalog)options.set(c.slug,c.name);
-   for(const g of offers)options.set(collectionKey(g),trait(g,key));
+   for(const g of marketCardItems())options.set(collectionKey(g),trait(g,key));
   }else{
    for(const g of local){const t=trait(g,key);if(t)options.set(t,t)}
    for(const t of catalogTraits[chosen]?.[key]||[])options.set(t,t);
@@ -70,7 +101,7 @@ function colorFamily(v){
 function selectGifts(){
  controls();
  const val=k=>byId(k)?.value||'';
- const filtered=offers.filter(g=>(!onlyFavorites||member.stars.includes(g.id))&&filterKeys.every(k=>!val('by-'+k)||(k==='collection'?collectionKey(g):trait(g,k))===val('by-'+k))&&
+ const filtered=marketCardItems().filter(g=>(!onlyFavorites||favoriteOn(g.id))&&filterKeys.every(k=>!val('by-'+k)||(k==='collection'?collectionKey(g):trait(g,k))===val('by-'+k))&&
  (!val('by-min')||Number(g.price)/1e9>=Number(val('by-min')))&&(!val('by-max')||Number(g.price)/1e9<=Number(val('by-max')))&&
  (!val('by-rarity')||(g.traits?.rarity!=null&&g.traits.rarity<=Number(val('by-rarity'))))&&
  (!val('by-number')||g.slug.split('-').at(-1)===val('by-number'))&&(!val('by-color')||colorFamily(g.traits?.color)===val('by-color')));
@@ -126,6 +157,8 @@ async function syncMember(action='hub',opts={}){
   if(version!==hubSeq)return;
   if(!Array.isArray(data.bids))throw Error('Reopen GemBay in Telegram.');
   member=data;
+  if(!Array.isArray(member.stars))member.stars=[];
+  for(const [id,state] of favoriteChanges){const on=member.stars.includes(id);if(!state.busy&&on===state.confirmed&&state.desired===state.confirmed){favoriteChanges.delete(id);continue;}member.stars=member.stars.filter(x=>x!==id);if(state.confirmed)member.stars.push(id);}
   window.memberFeeBps=Number(data.feeBps);window.renderMemberTier?.(data.volume);
   byId('invite-stats').textContent=data.friends+' joined · '+formatTon(data.earned)+' earned';
   byId('invite-copy').disabled=!data.link;
@@ -255,45 +288,28 @@ function sapphireLowestVisible(g,list,key){
  const prices=peers.map(x=>nano(x.price));
  return prices.every(p=>p!==null&&p>=current);
 }
-function decorateGift(g,card){
- const art=card.querySelector('.gift-art'),t=g.traits||{};
+function decorateGift(g,card,own=false){
+ card.classList.add('gb-compact-market-card');
+ const art=card.querySelector('.gift-art');
  giftArtwork(g,art);
- sapphireRarityBadge(g,card,art);
- const open=()=>giftDetails(g,false);
+ const open=()=>giftDetails(g,own);
  art.onclick=e=>{if(!e.target.closest('button'))open()};
- const title=card.querySelector('.gift-name');
- title.replaceChildren();
+ const title=card.querySelector('.gift-name');title.replaceChildren();
  const name=adminNode(title,'button',trait(g,'collection'),open);
- name.title=g.slug;
- name.setAttribute('aria-label','View '+g.slug);
+ name.title=g.slug;name.setAttribute('aria-label','View '+g.slug);
  adminNode(title,'span','#'+g.slug.split('-')[1]).className='serial';
- const actions=adminNode(card,'div','');
- actions.className='listing-actions';
- adminNode(actions,'button','Make offer',()=>bidAction('bid',g)).className='make-offer';
- if(g.offer){
-   const share=adminNode(actions,'button','',()=>shareListing(g));
-   share.className='listing-share';
-   share.setAttribute('aria-label','Share '+g.slug);
-   share.title='Share';
-   share.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>';
- }
- const liked=member.stars.includes(g.id);
- const heart=adminNode(art,'button',liked?'♥':'♡',()=>syncMember('favorite',{id:g.id,on:!liked}));
- heart.className='heart';heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(liked));
- const details=[t.model,t.backdrop,t.symbol].filter(Boolean);
- if(t.rarity!=null)details.push('Model '+t.rarity/10+'%');
- const prices=[...offers,...storedGifts].filter(x=>x.price&&trait(x,'collection')===trait(g,'collection')).map(x=>x.price);
+ if(own)adminNode(title,'span','Your listing').className='gb-own-listing';
  card.querySelector('.gift-label').remove();
- if(g.sellerBadge){
-   const mark=adminNode(art,'button','✓',open);mark.className='tb-verified';
-   mark.setAttribute('aria-label','Verified seller · View profile');
- }
- const note=document.createElement('div');
- note.className='traits';
- note.textContent=details.join(' · ');
- if(prices.length)adminNode(note,'strong','Floor '+formatTon(Math.min(...prices)));
- if(sapphireLowestVisible(g,offers,collectionKey))adminNode(note,'span','Lowest visible price').className='gb-sapphire-floor';
- card.querySelector('.gift-name').after(note);
+ const bottom=card.querySelector('.gift-bottom'),price=bottom.querySelector('.buy-button');
+ bottom.querySelector('.gift-price').remove();
+ price.classList.add('gb-ton-price');price.textContent=formatTon(g.price);
+ price.prepend(tonPriceIcon());price.setAttribute('aria-label',own?'View your listing '+g.slug:'Buy '+g.slug+' for '+formatTon(g.price));
+ if(own){price.classList.remove('buy-button');price.classList.add('gb-own-price');}
+ const action=adminNode(bottom,'button',own?'Promote · 2 TON':'Offer',own?()=>alert('Paid promotion is not available yet. No TON will be charged.'):()=>bidAction('bid',g));
+ action.className=own?'gb-promote-preview':'make-offer';action.type='button';
+ if(own){action.setAttribute('aria-disabled','true');action.title='Promotion coming soon · no charge';}
+ const heart=adminNode(art,'button',favoriteOn(g.id)?'♥':'♡',()=>toggleFavorite(g.id));
+ heart.className='heart';heart.dataset.favoriteId=g.id;heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(favoriteOn(g.id)));
 }
 function dispatchAlerts(){giftRequest({action:'flush'}).catch(()=>{})}
 
