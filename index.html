@@ -584,7 +584,7 @@ body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
 body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style>
-<link rel="stylesheet" href="/controls.css?v=profile9flat">
+<link rel="stylesheet" href="/controls.css?v=copperHeader2">
 <link rel="stylesheet" href="/storage.css?v=discovery6">
 <style id="gembay-splash">
 html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer,#deposit-modal),
@@ -3192,9 +3192,8 @@ body:has(#admin.active),body:has(#admin.active) main{background:radial-gradient(
 #admin.active :is(.pending,.verify,.covered,.shortfall,.admin-ticket-badge){box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){#admin.active .gb-admin-galaxy-stars{animation:none}}
 @media(max-width:360px){#admin.active .admin-header{gap:6px;padding:10px 7px}#admin.active .admin-header h1{font-size:17px}}
-/* Shared topbar refresh and TON balance on every tab. Keep existing visibility rules. */
-body .topbar.topbar .right-area :is(#gb-app-refresh,#ton-balance):not([hidden]),
-body:has(#profile.active) .topbar.topbar .right-area .settings-button:not([hidden]){
+/* Shared topbar copper controls on every tab. Excluded from legacy control paint in controls.css. */
+body .topbar.topbar .right-area :is(#gb-app-refresh,#ton-balance,.settings-button):not([hidden]){
   box-sizing:border-box;
   min-height:36px!important;height:36px!important;
   background:var(--gb-reference-copper)!important;border:1px solid #ffcca414!important;
@@ -3211,7 +3210,7 @@ body:has(#profile.active) .topbar.topbar .right-area .settings-button svg{
   width:18px!important;height:18px!important;color:inherit!important;filter:none!important;
 }
 body .topbar.topbar .right-area #ton-balance{padding:5px 10px 5px 5px!important;gap:6px}
-body .topbar.topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important}
+body .topbar.topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important;border-color:#ffcca44d!important}
 body .topbar.topbar #ton-balance-value{color:inherit!important;font-size:inherit!important;line-height:inherit}
 /* Reference Storage tiles: opaque surfaces keep the same shade regardless of page background. */
 #storage.active>.storage-heading>nav>button{
