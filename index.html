@@ -2701,8 +2701,8 @@ body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button{ord
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #gb-app-refresh{order:-2}
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #ton-balance{display:none!important;order:2;margin-left:auto!important;align-items:center;gap:6px;border-radius:999px!important;min-height:36px;padding:5px 11px!important;background:#20364a!important;border:0!important;box-shadow:none!important;white-space:nowrap;font-size:13px}
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #ton-balance .avatar{width:20px!important;height:20px!important}
-body:has(#profile.active.gb-compact-profile) .topbar.topbar :is(.settings-button,#gb-app-refresh){background:#292e34!important;border:0!important;box-shadow:none!important;border-radius:999px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
-body:has(#profile.active.gb-compact-profile) .topbar.topbar :is(.settings-button,#gb-app-refresh) svg{color:#b6c0ce!important;filter:none!important;width:18px!important;height:18px!important}
+body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button{background:#292e34!important;border:0!important;box-shadow:none!important;border-radius:999px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
+body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button svg{color:#b6c0ce!important;filter:none!important;width:18px!important;height:18px!important}
 #profile.active.gb-compact-profile .gb-profile-banner{min-height:76px;background:linear-gradient(178deg,#b3a0ee 0%,#7762d7 39%,#3d35a1 76%,#272258 100%)!important;border:0!important;box-shadow:none!important;justify-content:center;text-align:center}
 #profile.active.gb-compact-profile .gb-profile-banner span{gap:4px}
 #profile.active.gb-compact-profile .gb-profile-banner small{font-size:10px;font-weight:650;color:#ece8ff}
@@ -2948,9 +2948,8 @@ main>.page.active:not(#profile,#admin){background:transparent!important}
 :is(#market,#storage,#sell) .gift-card .gift-bottom{column-gap:7px!important}
 :is(#market,#storage,#sell) .gift-card :is(.listing-actions,.gift-bottom)>button:not(:where(.gb-danger,.danger,.risk,.caution,.warning,.error,.destructive,.cancel-order,.cancel-listing,.delete-button,.remove-button,[data-tone=cancelled],#ton-connect *,.gift-name *,.gift-art *,.gem-owned-name,.heart,.gb-switch>*,.chart-tabs>*,.deposit-source>*,#market-promos *,.storage-discovery-dots *,.gb-activity-top-tabs>*,#admin *,[hidden])){border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important}
 :is(#ton-sheet,#gift-help,#gb-studio,#gift-inspector) .sheet-foot{gap:8px!important}
-body:not(:has(#profile.active,#admin.active)) .topbar :is(#header-tier,#ton-balance,#gb-app-refresh):not([hidden]){background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important}
-body:not(:has(#profile.active,#admin.active)) .topbar :is(#header-tier,#ton-balance){min-height:36px!important}
-body:not(:has(#profile.active,#admin.active)) .topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar #header-tier:not([hidden]){background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important}
+body:not(:has(#profile.active,#admin.active)) .topbar #header-tier{min-height:36px!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier .tier-badge{width:24px!important;height:24px!important;flex-basis:24px!important}
 body:not(:has(#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;border:0!important;box-shadow:var(--gb-compact-rim)!important;border-radius:28px!important;padding:6px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:not(:has(#admin.active)) .bottom-tabs .tab{padding:6px 3px!important;min-height:54px!important;gap:4px!important;border-radius:17px!important;font-size:12px!important}
@@ -3189,5 +3188,23 @@ body:has(#admin.active),body:has(#admin.active) main{background:radial-gradient(
 #admin.active :is(.pending,.verify,.covered,.shortfall,.admin-ticket-badge){box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){#admin.active .gb-admin-galaxy-stars{animation:none}}
 @media(max-width:360px){#admin.active .admin-header{gap:6px;padding:10px 7px}#admin.active .admin-header h1{font-size:17px}}
+/* Shared topbar refresh and TON balance on every tab. Keep existing visibility rules. */
+body .topbar.topbar .right-area :is(#gb-app-refresh,#ton-balance):not([hidden]){
+  box-sizing:border-box;
+  min-height:36px!important;height:36px!important;
+  background:#292e34!important;border:1px solid transparent!important;
+  border-radius:12px!important;box-shadow:var(--gb-compact-rim)!important;
+  color:#f4f8ff!important;font-size:14px!important;line-height:1.15;
+}
+body .topbar.topbar .right-area #gb-app-refresh{
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+  padding:0!important;display:grid;place-items:center;
+}
+body .topbar.topbar .right-area #gb-app-refresh svg{
+  width:18px!important;height:18px!important;color:inherit!important;filter:none!important;
+}
+body .topbar.topbar .right-area #ton-balance{padding:5px 10px 5px 5px!important;gap:6px}
+body .topbar.topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important}
+body .topbar.topbar #ton-balance-value{color:inherit!important;font-size:inherit!important;line-height:inherit}
 </style></body>
 </html>
