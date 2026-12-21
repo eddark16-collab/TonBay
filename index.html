@@ -2148,10 +2148,23 @@ function openBulkSell(){
  e.preventDefault();const chosen=update();if(!chosen||trading)return;
  trading=true;submit.disabled=true;byId('bulk-close').disabled=true;for(const el of form.querySelectorAll('input,button'))el.disabled=true;
  let ok=0;const failed=[];
- try{for(const item of chosen){byId('bulk-result').textContent='Listing '+(ok+failed.length+1)+' / '+chosen.length+'…';try{const result=await giftRequest({action:'list',id:item.g.id,offer:null,nano:item.nano});if(result.result==='ok')ok++;else failed.push(item.g.slug);}catch{failed.push(item.g.slug);}}}
+ try{for(const item of chosen){byId('bulk-result').textContent='Listing '+(ok+failed.length+1)+' / '+chosen.length+'…';try{const result=await requestListingChange(item.g,'list',item.nano);if(result.result==='ok')ok++;else failed.push(item.g.slug);}catch{failed.push(item.g.slug);}}}
  finally{await Promise.allSettled([refreshGifts(),refreshBalance(),syncMember()]);trading=false;byId('bulk-close').disabled=false;if(ok&&!failed.length)window.tonbaySuccess?.('Gifts listed',ok+' gifts added to Market');byId('bulk-result').textContent=ok+' listed. '+(failed.length?'Not confirmed: '+failed.join(', ')+'. Refresh before retrying.':'All selected gifts listed.');}
  };
  d.oncancel=e=>{if(trading)e.preventDefault()};update();d.showModal();
+}
+const priceChangeKeys=new Map();
+async function requestListingChange(gift,action,nano){
+ const payload={action,id:gift.id,offer:action==='list'?null:gift.offer,nano};
+ const result=await giftRequest(payload);
+ if(result.result!=='fee_required')return result;
+ if(result.feeNano!=='100000000')throw Error('Price change fee unavailable. Refresh before retrying.');
+ if(!confirm(gift.slug+' · Change price to '+formatTon(nano)+'?\n\nYour 3 free price changes have been used. This change costs 0.1 TON, deducted from your available GemBay balance.'))return {result:'cancelled'};
+ const id=[gift.id,action,payload.offer,nano].join(':');
+ let key=priceChangeKeys.get(id);if(!key){key=crypto.randomUUID();priceChangeKeys.set(id,key);}
+ const paid=await giftRequest({...payload,priceChangeFee:result.feeNano,confirmedPriceFee:true,requestKey:key});
+ if(['ok','insufficient','stale','invalid'].includes(paid.result))priceChangeKeys.delete(id);
+ return paid;
 }
 function askListingPrice(gift,editing=false){
  const d=byId('sell-price-dialog'),form=byId('sell-price-form'),input=byId('sell-price-input');
@@ -2170,6 +2183,10 @@ function askListingPrice(gift,editing=false){
  selected=n>0n&&n<=10000000000000n?n:null;
  byId('sell-price-fee').textContent=selected===null||!known?'—':formatTon(n*BigInt(rate)/10000n);
  byId('sell-price-net').textContent=selected===null||!known?'—':formatTon(n-n*BigInt(rate)/10000n);
+ const count=gift.priceChanges,prior=gift.lastListPrice??(editing?gift.price:null);
+ const remaining=Number.isInteger(count)&&count>=0?Math.max(0,3-count):null;
+ const changed=selected!==null&&prior!==null&&String(selected)!==String(prior);
+ byId('sell-price-change-policy').textContent=(remaining===null?'3 free price changes per gift; then 0.1 TON.':remaining+' / 3 free price changes remaining.')+(remaining===0&&changed?' This change costs 0.1 TON, confirmed separately.':' Same price is free.');
  byId('sell-price-submit').disabled=selected===null;
  }
  input.oninput=update;update();
@@ -2190,7 +2207,8 @@ async function tradeGift(gift,action) {
   if(action==='buy' && !confirm('Buy '+gift.slug+' for '+formatTon(nano)+'? The buyer receives the gift in GemBay Storage. Gift withdrawals require manual transfer by @Gembaybot.'))return;
   trading=true;
   try {
-    const data=await giftRequest({action,id:gift.id,offer:gift.offer,nano});
+    const data=['list','edit'].includes(action)?await requestListingChange(gift,action,nano):await giftRequest({action,id:gift.id,offer:gift.offer,nano});
+    if(data.result==='cancelled')return;
     if (data.result==='insufficient') {
       if (confirm('Insufficient TON. Open Balance?')) await openDeposit();
     } else if (data.result!=='ok') alert('Listing unavailable. Refreshing…');
@@ -2214,7 +2232,7 @@ const initialMarket=loadMarketplace();
 Promise.allSettled([initialGifts,initialMarket]).then(()=>window.tonbaySplashDone?.());
     lucide.createIcons();
 </script>
-<dialog id="quick-sell-dialog" aria-labelledby="quick-sell-title"><form id="quick-sell-form"><header><strong id="quick-sell-title">Quick Sell</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div id="quick-sell-art" class="gift-art"></div><strong id="quick-sell-name"></strong><div class="sell-price-line"><span>Best active offer</span><strong id="quick-sell-amount">—</strong></div><div class="sell-price-line"><span>Estimated fee</span><strong id="quick-sell-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="quick-sell-net">—</strong></div><small id="quick-sell-status" role="status"></small><button class="buy-button" id="quick-sell-confirm" type="submit" disabled>Accept best offer</button></form></dialog><dialog id="bulk-dialog" aria-labelledby="bulk-title"><form id="bulk-form"><header><strong id="bulk-title">Bulk Sell</strong><button id="bulk-close" type="button" class="balance" onclick="this.closest('dialog').close()">✕</button></header><small id="bulk-count"></small><div class="bulk-common"><input id="bulk-common" inputmode="decimal" placeholder="Same price (TON)"><button type="button" id="bulk-apply" class="category">Apply to selected</button></div><div id="bulk-rows"></div><div class="sell-price-line">Total <strong id="bulk-total">—</strong></div><div class="sell-price-line">Estimated fee <strong id="bulk-fee">—</strong></div><div class="sell-price-line sell-price-net">You receive <strong id="bulk-net">—</strong></div><small>Listings are submitted individually. Some may fail.</small><p id="bulk-result" role="status"></p><button id="bulk-submit" class="buy-button" type="submit">Confirm listings</button></form></dialog><dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · GemBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in GemBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
+<dialog id="quick-sell-dialog" aria-labelledby="quick-sell-title"><form id="quick-sell-form"><header><strong id="quick-sell-title">Quick Sell</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div id="quick-sell-art" class="gift-art"></div><strong id="quick-sell-name"></strong><div class="sell-price-line"><span>Best active offer</span><strong id="quick-sell-amount">—</strong></div><div class="sell-price-line"><span>Estimated fee</span><strong id="quick-sell-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="quick-sell-net">—</strong></div><small id="quick-sell-status" role="status"></small><button class="buy-button" id="quick-sell-confirm" type="submit" disabled>Accept best offer</button></form></dialog><dialog id="bulk-dialog" aria-labelledby="bulk-title"><form id="bulk-form"><header><strong id="bulk-title">Bulk Sell</strong><button id="bulk-close" type="button" class="balance" onclick="this.closest('dialog').close()">✕</button></header><small id="bulk-count"></small><div class="bulk-common"><input id="bulk-common" inputmode="decimal" placeholder="Same price (TON)"><button type="button" id="bulk-apply" class="category">Apply to selected</button></div><div id="bulk-rows"></div><div class="sell-price-line">Total <strong id="bulk-total">—</strong></div><div class="sell-price-line">Estimated fee <strong id="bulk-fee">—</strong></div><div class="sell-price-line sell-price-net">You receive <strong id="bulk-net">—</strong></div><small>Listings are submitted individually. Paid price changes require separate confirmation. Some may fail.</small><p id="bulk-result" role="status"></p><button id="bulk-submit" class="buy-button" type="submit">Confirm listings</button></form></dialog><dialog id="sell-price-dialog" aria-labelledby="sell-price-title"><form id="sell-price-form"><header><strong id="sell-price-title">Create listing</strong><button type="button" class="balance" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></header><div class="sell-price-gift"><div id="sell-price-art" class="gift-art"></div><div><strong id="sell-price-name"></strong><small id="sell-price-traits"></small></div></div><div class="sell-price-line"><span>Collection floor · GemBay</span><strong id="sell-price-floor">—</strong></div><label for="sell-price-input">Listing price (TON)</label><input id="sell-price-input" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="15"><div class="sell-price-line"><span>Trading fee <span id="sell-price-rate"></span></span><strong id="sell-price-fee">—</strong></div><div class="sell-price-line sell-price-net"><span>You receive</span><strong id="sell-price-net">—</strong></div><small>Gift stays in GemBay custody. Withdrawals require manual transfer.</small><small id="sell-price-edit-note" hidden>Changing the price closes existing offers and replaces the listing link.</small><small id="sell-price-change-policy" role="status">3 free price changes; then 0.1 TON.</small><button id="sell-price-submit" class="buy-button" type="submit" disabled>Confirm listing</button></form></dialog>
 <dialog id="filter-picker" aria-labelledby="filter-picker-title"><div class="picker-head"><strong id="filter-picker-title"></strong><button type="button" id="filter-picker-close" aria-label="Close">✕</button></div><input id="filter-picker-search" type="search" placeholder="Search options" aria-label="Search options"><div id="filter-picker-list"></div></dialog>
 <script>
 (function(){

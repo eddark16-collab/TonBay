@@ -147,7 +147,7 @@ module.exports=async(req,res)=>{
     if (action==='read') {
       const fields='select=id,slug,price,offer,delivery,request_id,traits';
       const storage=req.body.storage===true;
-      const [live,rows,market,queue,verification,deals,verified,prizes,ownOpen]=await Promise.all([
+      const [live,rows,market,queue,verification,deals,verified,prizes,ownOpen,priceStates]=await Promise.all([
         custody(),
         db('tonbay_gifts?delivery=neq.delivered&owner_id=eq.'+uid+'&'+fields+(storage?',receipt':'')),
         db('gb_open_listings?owner_id=neq.'+uid+'&'+fields),
@@ -156,12 +156,17 @@ module.exports=async(req,res)=>{
         db('tb_live_deals?seller=eq.'+uid+'&select=item,kind'),
         db('rpc/tb_verified_offers','POST',{}).catch(()=>({})),
         db('tb_held_prizes?sponsor=eq.'+uid+'&select=item'),
-        db('gb_open_listings?owner_id=eq.'+uid+'&select=id,offer')
+        db('gb_open_listings?owner_id=eq.'+uid+'&select=id,offer'),
+        db('gb_price_edit_state?payer=eq.'+uid+'&select=item,last_price,changes').catch(()=>null)
       ]);
       if(storage) await storageDates(live.id,rows);
       else await inventory(live.id);
       for(const g of market)if(verified?.[g.offer])g.sellerBadge=verified[g.offer];
       const mine=rows.map(({receipt,...gift})=>({...gift,deal:prizes.some(h=>h.item===gift.id)?'giveaway':deals.find(d=>d.item===gift.id)?.kind}));
+      if(Array.isArray(priceStates)){
+        const byItem=new Map(priceStates.map(x=>[x.item,x]));
+        for(const g of mine){const state=byItem.get(g.id);g.priceChanges=state?.changes??0;g.lastListPrice=state?String(state.last_price):null;}
+      }
       const ownOffers=new Set(ownOpen.map(g=>g.id+':'+g.offer));
       const ownMarket=mine.filter(g=>g.offer&&ownOffers.has(g.id+':'+g.offer));
       let promotionReady=false;
@@ -307,10 +312,17 @@ module.exports=async(req,res)=>{
       const error=transferError(gift, g.manual_transfer_verified_at);
       if(error) return res.status(409).json({error});
     }
-    const result=await db('rpc/tonbay_trade','POST',{
-      uid,item:id,operation:action,expected:action==='list'?null:offer,nano:action==='cancel'?null:nano
-    });
-    return res.json({enabled:true,result});
+    const approved=req.body.priceChangeFee;
+    let result;
+    if(['list','edit'].includes(action)&&approved!==undefined){
+      if(approved!=='100000000'||req.body.confirmedPriceFee!==true||!uuid(req.body.requestKey))return res.status(400).json({error:'Confirm the 0.1 TON price change fee.'});
+      result=await db('rpc/gb_set_listing_price','POST',{person:uid,item_id:id,op:action,expected:action==='list'?null:offer,new_price:nano,approved_fee:approved,request_key:req.body.requestKey});
+    }else{
+      result=await db('rpc/tonbay_trade','POST',{
+        uid,item:id,operation:action,expected:action==='list'?null:offer,nano:action==='cancel'?null:nano
+      });
+    }
+    return res.json({enabled:true,result,...(result==='fee_required'?{feeNano:'100000000'}:{})});
   } catch (error) {
     if(error.code==='GB423')return res.status(423).json({error:error.message});
     return res.status(503).json({error:'Check Storage and balance before retrying.'});
