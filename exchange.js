@@ -98,6 +98,27 @@ function colorFamily(v){
  let h=(max===r?(g-b)/d:max===g?2+(b-r)/d:4+(r-g)/d)*60;h=(h+360)%360;
  return h<15||h>=345?'Red':h<45?'Orange':h<70?'Yellow':h<165?'Green':h<200?'Cyan':h<255?'Blue':h<290?'Purple':'Pink';
 }
+const promotionRequests=new Map();
+function promoted(g){return Number.isFinite(Date.parse(g.promotedUntil))&&Date.parse(g.promotedUntil)>Date.now();}
+async function promoteListing(g){
+ if(trading||!promotionReady||!ownMarket.some(x=>x.id===g.id&&x.offer===g.offer)||promoted(g))return;
+ if(!confirm('Promote '+g.slug+' for 2 TON?\n\nOne-time charge from your available GemBay balance. Featured first in Recommended for 24 hours. Selling, unlisting or changing the price ends the promotion early. No automatic renewal.'))return;
+ trading=true;
+ try{
+  let key=promotionRequests.get(g.offer);if(!key){key=crypto.randomUUID();promotionRequests.set(g.offer,key);}
+  const data=await giftRequest({action:'promoteListing',id:g.id,offer:g.offer,requestKey:key,confirmed:true});
+  if(data.result==='ok'||data.result==='already'){
+   if(!Number.isFinite(Date.parse(data.expiresAt)))throw Error('Promotion status unavailable. Refresh before retrying.');
+   g.promotedUntil=data.expiresAt;promotionRequests.delete(g.offer);
+   window.tonbaySuccess?.(data.result==='already'?'Already promoted':'Promotion active',g.slug);
+   renderGifts();
+  }else{
+   if(['insufficient','stale','invalid','paused'].includes(data.result))promotionRequests.delete(g.offer);
+   alert(({insufficient:'Insufficient available TON. Promotion costs 2 TON.',stale:'Listing changed. Refresh before promoting.',paused:'Trading is paused. No charge was made.',invalid:'Invalid promotion request.'})[data.result]||'Promotion status unavailable. Refresh before retrying.');
+  }
+ }catch(e){alert('Could not confirm promotion. Refresh balance and Market before retrying.');}
+ finally{await Promise.allSettled([refreshBalance(),refreshGifts()]);trading=false;}
+}
 function selectGifts(){
  controls();
  const val=k=>byId(k)?.value||'';
@@ -108,6 +129,7 @@ function selectGifts(){
  const sort=byId('gift-sort').value;
  const rarity=g=>g.traits?.rarity??Infinity;
  if(sort==='rare')filtered.sort((a,b)=>rarity(a)-rarity(b));
+ else if(sort==='recommended')filtered.sort((a,b)=>Number(promoted(b))-Number(promoted(a))||a.price-b.price);
  else filtered.sort((a,b)=>sort==='desc'?b.price-a.price:a.price-b.price);
  return filtered;
 }
@@ -115,7 +137,7 @@ function resetFilters(){
  ++catalogRequest;
  for(const k of [...filterKeys,'min','max','rarity','number','color'])byId('by-'+k).value='';
  byId('search').value='';
- byId('gift-sort').value='asc';
+ byId('gift-sort').value='recommended';
  onlyFavorites=false;
  byId('fav-toggle').setAttribute('aria-pressed','false');
  renderGifts();
@@ -299,15 +321,16 @@ function decorateGift(g,card,own=false){
  name.title=g.slug;name.setAttribute('aria-label','View '+g.slug);
  adminNode(title,'span','#'+g.slug.split('-')[1]).className='serial';
  if(own)adminNode(title,'span','Your listing').className='gb-own-listing';
+ if(promoted(g)){const badge=adminNode(art,'span','Promoted');badge.className='gb-promoted-badge';}
  card.querySelector('.gift-label').remove();
  const bottom=card.querySelector('.gift-bottom'),price=bottom.querySelector('.buy-button');
  bottom.querySelector('.gift-price').remove();
  price.classList.add('gb-ton-price');price.textContent=formatTon(g.price);
  price.prepend(tonPriceIcon());price.setAttribute('aria-label',own?'View your listing '+g.slug:'Buy '+g.slug+' for '+formatTon(g.price));
  if(own){price.classList.remove('buy-button');price.classList.add('gb-own-price');}
- const action=adminNode(bottom,'button',own?'Promote · 2 TON':'Offer',own?()=>alert('Paid promotion is not available yet. No TON will be charged.'):()=>bidAction('bid',g));
+ const action=adminNode(bottom,'button',own?(promoted(g)?'Promoted':'Promote · 2 TON'):'Offer',own?()=>promoteListing(g):()=>bidAction('bid',g));
  action.className=own?'gb-promote-preview':'make-offer';action.type='button';
- if(own){action.setAttribute('aria-disabled','true');action.title='Promotion coming soon · no charge';}
+ if(own){action.disabled=!promotionReady||promoted(g);action.title=promoted(g)?'Promoted until '+new Date(g.promotedUntil).toLocaleString():'Promote for 24 hours · 2 TON';}
  const heart=adminNode(art,'button',favoriteOn(g.id)?'♥':'♡',()=>toggleFavorite(g.id));
  heart.className='heart';heart.dataset.favoriteId=g.id;heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(favoriteOn(g.id)));
 }

@@ -786,7 +786,7 @@ window.gemBayRevealed = new Promise(resolve => {
     
     <div id="more-filters" hidden><div class="gb-market-filter-actions"><button id="fav-toggle" aria-label="Favorites" aria-pressed="false" onclick="onlyFavorites=!onlyFavorites;this.setAttribute('aria-pressed',String(onlyFavorites));renderGifts()">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22 3 13C-3 6 6-2 12 5 18-2 27 6 21 13Z"/></svg>
-      <span>Favorites</span></button><select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select></div><div class="filter-grid"><select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select><select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select><select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select><select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select>
+      <span>Favorites</span></button><select id="gift-sort" aria-label="Sort gifts" onchange="renderGifts()"><option value="recommended">Recommended</option><option value="asc">Price · Low first</option><option value="desc">Price · High first</option><option value="rare">Rarest model</option></select></div><div class="filter-grid"><select id="by-collection" aria-label="Collection" onchange="changeCollection()"><option value="">Collection</option></select><select id="by-model" aria-label="Model" onchange="renderGifts()"><option value="">Model</option></select><select id="by-backdrop" aria-label="Backdrop" onchange="renderGifts()"><option value="">Backdrop</option></select><select id="by-symbol" aria-label="Symbol" onchange="renderGifts()"><option value="">Symbol</option></select>
       
       
       
@@ -1112,7 +1112,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
   <script src="/insights.js?v=30cleanhero"></script>
-  <script src="/exchange.js?v=21compactfast"></script>
+  <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
@@ -1868,7 +1868,7 @@ if (tg?.initData) refreshBalance().then(state=>{
   if (state.pending.length) checkPayment(state.pending[0].id, 0);
 }).catch(()=>{ byId('deposit-status').textContent='Unavailable'; });
 
-let storedGifts=[], offers=[], ownMarket=[], marketReady=false, trading=false;
+let storedGifts=[], offers=[], ownMarket=[], promotionReady=false, marketReady=false, trading=false;
 let bulkBuyMode=false;
 const bulkBuySelection=new Map();
 function updateBulkBuyBar(){
@@ -2075,6 +2075,7 @@ async function refreshGifts() {
     }
     offers=data.market||[];
     ownMarket=Array.isArray(data.ownMarket)?data.ownMarket:[];
+    promotionReady=data.promotionReady===true;
     controls();
     if(storage) {
       storageStatus(marketReady?'':'Gift deposits unavailable.');
@@ -3295,8 +3296,10 @@ body:has(#storage.active),body:has(#storage.active) main{
 #market.active #gift-grid .gb-compact-market-card .gift-bottom>button.gb-ton-price{background:linear-gradient(145deg,#1c455d,#173043 65%,#172938)!important;border:1px solid #62b9e648!important;color:#e7f5ff!important;box-shadow:inset 0 1px #a4e4ff26!important;white-space:nowrap}
 #market.active #gift-grid .gb-compact-market-card .gb-ton-mark{width:16px!important;height:16px!important;flex:0 0 16px;color:#76d9ff!important}
 #market.active #gift-grid .gb-compact-market-card .gift-bottom>button.make-offer{background:var(--gb-reference-neutral)!important;color:#e0e3eb!important;border:1px solid #d5e1ef12!important}
-#market.active #gift-grid .gb-compact-market-card .gift-bottom>button.gb-promote-preview{background:var(--gb-reference-copper)!important;color:#ffcca4!important;border:1px solid #ffcca414!important;font-size:10px!important;opacity:.8}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom>button.gb-promote-preview{background:var(--gb-reference-copper)!important;color:#ffcca4!important;border:1px solid #ffcca414!important;font-size:10px!important;opacity:1}
 #market.active #gift-grid .gb-compact-market-card .heart{transition:none!important}
 #market.active #gift-grid .gb-compact-market-card .heart[aria-pressed=true]{color:#ff8fad!important;background:#4b294e!important;border-color:#ff94b544!important}
+#market.active #gift-grid .gb-promote-preview:disabled{opacity:.65;cursor:default}
+#market.active #gift-grid .gb-promoted-badge{position:absolute;left:6px;bottom:6px;z-index:2;padding:4px 7px;border-radius:8px;background:#503d35;color:#ffcca4;font:650 10px/1.2 system-ui,sans-serif;pointer-events:none}
 </style></body>
 </html>
