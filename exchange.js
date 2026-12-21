@@ -104,8 +104,8 @@ async function promoteListing(g){
  if(trading||!promotionReady||!ownMarket.some(x=>x.id===g.id&&x.offer===g.offer)||promoted(g))return;
  if(!confirm('Promote '+g.slug+' for 2 TON?\n\nOne-time charge from your available GemBay balance. Featured first in Recommended for 24 hours. Selling, unlisting or changing the price ends the promotion early. No automatic renewal.'))return;
  trading=true;
- let key=promotionRequests.get(g.offer);if(!key){key=crypto.randomUUID();promotionRequests.set(g.offer,key);}
  try{
+  let key=promotionRequests.get(g.offer);if(!key){key=crypto.randomUUID();promotionRequests.set(g.offer,key);}
   const data=await giftRequest({action:'promoteListing',id:g.id,offer:g.offer,requestKey:key,confirmed:true});
   if(data.result==='ok'||data.result==='already'){
    if(!Number.isFinite(Date.parse(data.expiresAt)))throw Error('Promotion status unavailable. Refresh before retrying.');
