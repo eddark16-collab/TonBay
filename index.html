@@ -1112,7 +1112,7 @@ window.gemBayRevealed = new Promise(resolve => {
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
   <script src="/insights.js?v=30cleanhero"></script>
-  <script src="/exchange.js?v=20sapphire"></script>
+  <script src="/exchange.js?v=21compactfast"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
 /* GEMBAY MAIN SCRIPT */
@@ -1357,9 +1357,9 @@ function renderGifts() {
     const illustration=document.createElement('img');
     illustration.className='gb-sapphire-empty-art';illustration.src='/gembay-sapphire.webp';illustration.alt='';illustration.decoding='async';
     empty.append(illustration);
-    adminNode(empty,'strong',onlyFavorites?'No saved listings':offers.length?'No matching gifts':'No gifts listed yet');
-    adminNode(empty,'span',onlyFavorites?'Tap the heart on a gift to save it.':offers.length?'Try another search or clear the filters.':'Your listed collectibles will appear here.');
-    if(offers.length||onlyFavorites)adminNode(empty,'button','Clear filters',resetFilters);
+    adminNode(empty,'strong',onlyFavorites?'No saved listings':marketCardItems().length?'No matching gifts':'No gifts listed yet');
+    adminNode(empty,'span',onlyFavorites?'Tap the heart on a gift to save it.':marketCardItems().length?'Try another search or clear the filters.':'Your listed collectibles will appear here.');
+    if(marketCardItems().length||onlyFavorites)adminNode(empty,'button','Clear filters',resetFilters);
     else adminNode(empty,'button','Open Storage',()=>byId('storage-tab').click());
     grid.appendChild(empty);
   }
@@ -1868,7 +1868,7 @@ if (tg?.initData) refreshBalance().then(state=>{
   if (state.pending.length) checkPayment(state.pending[0].id, 0);
 }).catch(()=>{ byId('deposit-status').textContent='Unavailable'; });
 
-let storedGifts=[], offers=[], marketReady=false, trading=false;
+let storedGifts=[], offers=[], ownMarket=[], marketReady=false, trading=false;
 let bulkBuyMode=false;
 const bulkBuySelection=new Map();
 function updateBulkBuyBar(){
@@ -2030,10 +2030,10 @@ function giftLink(parent,gift) {
 function giftCards(items,grid,search) {
   for (const gift of items) {
     if (![gift.slug,...filterKeys.map(k=>trait(gift,k))].some(v=>String(v).toLowerCase().includes(search))) continue;
-    const card=createCard(gift.slug,'Telegram',formatTon(gift.price),'🎁',null,'Buy',()=>tradeGift(gift,'buy'));
-    decorateGift(gift,card);
-    if(bulkBuyMode&&gift.offer){const label=adminNode(card,'label','Select for purchase');label.className='bulk-buy-select';const check=document.createElement('input');check.type='checkbox';check.checked=bulkBuySelection.has(gift.id);check.onchange=()=>{if(check.checked&&bulkBuySelection.size>=10){check.checked=false;return alert('Select up to 10 gifts.');}if(check.checked)bulkBuySelection.set(gift.id,{id:gift.id,offer:gift.offer,price:String(gift.price),slug:gift.slug});else bulkBuySelection.delete(gift.id);updateBulkBuyBar();};label.prepend(check);}
-    giftLink(card,gift);
+    const own=ownMarket.some(g=>g.id===gift.id);
+    const card=createCard(gift.slug,'Telegram',formatTon(gift.price),'🎁',null,'Buy',()=>own?giftDetails(gift,true):tradeGift(gift,'buy'));
+    decorateGift(gift,card,own);
+    if(bulkBuyMode&&gift.offer&&!own){const label=adminNode(card,'label','Select for purchase');label.className='bulk-buy-select';const check=document.createElement('input');check.type='checkbox';check.checked=bulkBuySelection.has(gift.id);check.onchange=()=>{if(check.checked&&bulkBuySelection.size>=10){check.checked=false;return alert('Select up to 10 gifts.');}if(check.checked)bulkBuySelection.set(gift.id,{id:gift.id,offer:gift.offer,price:String(gift.price),slug:gift.slug});else bulkBuySelection.delete(gift.id);updateBulkBuyBar();};label.prepend(check);}
     grid.append(card);
   }
 }
@@ -2074,6 +2074,7 @@ async function refreshGifts() {
       }
     }
     offers=data.market||[];
+    ownMarket=Array.isArray(data.ownMarket)?data.ownMarket:[];
     controls();
     if(storage) {
       storageStatus(marketReady?'':'Gift deposits unavailable.');
@@ -3283,5 +3284,19 @@ body:has(#storage.active),body:has(#storage.active) main{
 #storage.active #storage-tools :is(button,.storage-sort) svg{color:inherit!important;filter:none!important}
 #storage.active .storage-divider{background:#e0c5b326}
 #storage.active :is(input,select,button,summary):focus-visible,#storage.active .storage-sort:focus-within{outline:2px solid var(--gb-reference-copper-ink)!important;outline-offset:2px}
+/* Compact Telegram gift cards: tap artwork for complete attributes and sharing. */
+#market.active #floor-strip{display:none!important}
+#market.active #gift-grid .gb-compact-market-card{display:flex;flex-direction:column;min-width:0;gap:5px;padding:7px}
+#market.active #gift-grid .gb-compact-market-card .gift-art{margin:0;aspect-ratio:1;cursor:pointer}
+#market.active #gift-grid .gb-compact-market-card .gift-name{margin:1px 2px 0;line-height:1.25}
+#market.active #gift-grid .gb-compact-market-card .gb-own-listing{display:block;color:#ffcca4;font-size:10px;font-weight:550}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:5px!important;align-items:center;margin-top:auto;padding:3px 0 0}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom>button{display:flex!important;align-items:center;justify-content:center;min-width:0;width:100%;height:34px!important;min-height:34px!important;padding:3px 4px!important;gap:4px!important;font:600 clamp(10px,2.8vw,12px)/1.12 system-ui,sans-serif!important;border-radius:10px!important;box-shadow:var(--gb-compact-rim)!important;white-space:normal;text-align:center}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom>button.gb-ton-price{background:linear-gradient(145deg,#1c455d,#173043 65%,#172938)!important;border:1px solid #62b9e648!important;color:#e7f5ff!important;box-shadow:inset 0 1px #a4e4ff26!important;white-space:nowrap}
+#market.active #gift-grid .gb-compact-market-card .gb-ton-mark{width:16px!important;height:16px!important;flex:0 0 16px;color:#76d9ff!important}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom>button.make-offer{background:var(--gb-reference-neutral)!important;color:#e0e3eb!important;border:1px solid #d5e1ef12!important}
+#market.active #gift-grid .gb-compact-market-card .gift-bottom>button.gb-promote-preview{background:var(--gb-reference-copper)!important;color:#ffcca4!important;border:1px solid #ffcca414!important;font-size:10px!important;opacity:.8}
+#market.active #gift-grid .gb-compact-market-card .heart{transition:none!important}
+#market.active #gift-grid .gb-compact-market-card .heart[aria-pressed=true]{color:#ff8fad!important;background:#4b294e!important;border-color:#ff94b544!important}
 </style></body>
 </html>
