@@ -2955,15 +2955,15 @@ main>.page.active:not(#profile,#admin){background:transparent!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier:not([hidden]){background:var(--gb-compact-glass)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:12px!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier{min-height:36px!important}
 body:not(:has(#profile.active,#admin.active)) .topbar #header-tier .tier-badge{width:24px!important;height:24px!important;flex-basis:24px!important}
-body:not(:has(#admin.active)) .bottom-tabs{background:linear-gradient(145deg,#344354c9,#202a37e8)!important;border:0!important;box-shadow:var(--gb-compact-rim)!important;border-radius:28px!important;padding:6px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body .bottom-tabs{background:var(--gb-reference-neutral)!important;border:1px solid #d7c4b417!important;box-shadow:inset 0 1px #e8d3c21c,0 8px 24px #09090d65!important;border-radius:28px!important;padding:6px!important;gap:5px!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body:not(:has(#admin.active)) .bottom-tabs .tab{padding:6px 3px!important;min-height:54px!important;gap:4px!important;border-radius:17px!important;font-size:12px!important}
 body:not(:has(#admin.active)) .bottom-tabs .tab svg{width:24px!important;height:24px!important}
-body:not(:has(#admin.active)) .bottom-tabs.liquid-ready .tab.active{background:transparent!important;box-shadow:none!important}
-body:not(:has(#admin.active)) .bottom-tabs .liquid-nav-lens,body:not(:has(#admin.active)) .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-compact-selected)!important;border-color:transparent!important;box-shadow:var(--gb-compact-rim)!important;border-radius:17px!important}
+body .bottom-tabs.liquid-ready .tab.active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body .bottom-tabs .liquid-nav-lens,body .bottom-tabs:not(.liquid-ready) .tab.active{background:var(--gb-reference-copper)!important;border:1px solid #ffcca414!important;box-shadow:var(--gb-reference-copper-rim)!important;border-radius:17px!important}
 body:not(:has(#admin.active)) .bottom-tabs>.tab{box-sizing:border-box;flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:54px!important;justify-content:center!important;align-items:center!important;line-height:1.15!important}
 body:not(:has(#admin.active)) .bottom-tabs :is(#profile-tab .nav-profile-icon,#activity-tab .activity-nav-icon){width:24px!important;height:24px!important;flex:0 0 24px!important}
 body:not(:has(#admin.active)) .bottom-tabs #profile-tab .nav-profile-icon img{width:24px!important;height:24px!important;border:1px solid #c4d8ec55!important;box-shadow:none!important}
-body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon img{border-color:#d4e6f4!important}
+body .bottom-tabs #profile-tab.active .nav-profile-icon img{border-color:#ffcca4!important}
 @media(max-width:360px){#storage.active #storage-gifts>.gb-storage-direct-actions{gap:5px!important}#market .market-filter-bar .market-filter-rail{gap:5px!important}#storage.active #storage-gifts>.gb-storage-direct-actions>button{font-size:10px!important}}
 </style><style id="gb-activity-copper-glass">
 /* Activity-only visual treatment based on the selected copper Galaxy concept. */
@@ -3237,6 +3237,45 @@ body .topbar.topbar #ton-balance-value{color:inherit!important;font-size:inherit
 #storage.active #storage-gifts>.storage-switch>button[aria-pressed=true] svg,
 #storage.active #storage-gifts>.gb-storage-direct-actions #add-gift svg{
   color:var(--gb-reference-copper-ink)!important;stroke:currentColor!important;filter:none!important;
+}
+/* Copper navigation and Storage chrome share the header's reference palette. */
+body .bottom-tabs>.tab{color:#b9bfce!important;border-color:transparent!important;box-shadow:none!important;filter:none!important;-webkit-tap-highlight-color:transparent}
+body .bottom-tabs>.tab.active{color:var(--gb-reference-copper-ink)!important}
+body .bottom-tabs>.tab :is(svg,.tab-icon,.activity-nav-icon,.nav-profile-icon){color:inherit!important;filter:none!important}
+body .bottom-tabs>.tab:focus-visible{outline:2px solid #ffbc92!important;outline-offset:-2px}
+#storage.active{
+ --st-rim:inset 0 1px #e4d1c21c,inset 0 -1px #0e0e1530;
+ --gb-compact-accent:var(--gb-reference-copper);
+ --gb-compact-selected:var(--gb-reference-copper);
+ --selection-fill:#342d2e;
+ --selection-light:var(--gb-reference-copper);
+ --selection-edge:#ffcca414;
+ --accent-light:var(--gb-reference-copper);
+ --accent-shadow:var(--gb-reference-copper-rim);
+ --control-edge:transparent;
+}
+#storage.active>.storage-heading,#storage.active>.storage-heading>nav,#storage.active #gift-storage,#storage.active #storage-gifts{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#storage.active #storage-gifts>.storage-switch{
+ background:#24262f!important;border:0!important;box-shadow:var(--st-rim)!important;
+}
+#storage.active #storage-gifts>.storage-switch>button{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#storage.active #storage-gifts>.storage-switch>button[aria-pressed=true]{
+ color:var(--gb-reference-copper-ink)!important;
+}
+#storage.active #storage-tools #storage-filter:is([aria-expanded=true],.filtered),
+#storage.active #storage-tools :is(#storage-layout,#storage-group-toggle)[aria-pressed=true]{
+ background:var(--gb-reference-copper)!important;color:var(--gb-reference-copper-ink)!important;
+ border-color:transparent!important;box-shadow:var(--gb-reference-copper-rim)!important;
+}
+#storage.active #storage-more-filters:not([hidden]),#storage.active .gb-storage-collection{
+ background:var(--gb-reference-neutral)!important;border-color:transparent!important;box-shadow:var(--st-rim)!important;
+}
+#storage.active :is(button,input,select,summary):focus-visible,#storage.active .storage-sort:focus-within{
+ outline:2px solid #ffbc92!important;outline-offset:2px;
 }
 </style></body>
 </html>
