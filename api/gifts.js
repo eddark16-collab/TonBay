@@ -164,9 +164,24 @@ module.exports=async(req,res)=>{
       const mine=rows.map(({receipt,...gift})=>({...gift,deal:prizes.some(h=>h.item===gift.id)?'giveaway':deals.find(d=>d.item===gift.id)?.kind}));
       const ownOffers=new Set(ownOpen.map(g=>g.id+':'+g.offer));
       const ownMarket=mine.filter(g=>g.offer&&ownOffers.has(g.id+':'+g.offer));
-      return res.json({enabled:true,mine,market,ownMarket,admin,queue,verification});
+      let promotionReady=false;
+      try{
+        const listings=[...market,...ownMarket];
+        const active=await db('gb_listing_promotions?select=listing,expires_at&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=expires_at.desc&limit=1000');
+        if(!Array.isArray(active))throw Error('Promotion data unavailable');
+        const byOffer=new Map(active.map(x=>[x.listing,x.expires_at]));
+        for(const g of listings)if(byOffer.has(g.offer))g.promotedUntil=byOffer.get(g.offer);
+        promotionReady=true;
+      }catch{}
+      return res.json({enabled:true,mine,market,ownMarket,admin,queue,verification,promotionReady});
     }
     const uuid=require('../lib/community').uuid;
+    if(action==='promoteListing'){
+      const key=req.body.requestKey;
+      if(!uuid(id)||!uuid(offer)||!uuid(key)||req.body.confirmed!==true)return res.status(400).json({error:'Confirm a 2 TON promotion.'});
+      const result=await db('rpc/gb_promote_listing','POST',{person:uid,item_id:id,expected:offer,request_key:key});
+      return res.json(result);
+    }
     const validNano=x=>typeof x==='string' && /^[1-9]\d{0,13}$/.test(x) && BigInt(x)<=10000000000000n;
     if(action==='bulkBuyStatus'||action==='bulkBuy'){
       const flag=process.env.TONBAY_BULK_BUY_ENABLED;
