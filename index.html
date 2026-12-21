@@ -2701,8 +2701,8 @@ body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button{ord
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #gb-app-refresh{order:-2}
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #ton-balance{display:none!important;order:2;margin-left:auto!important;align-items:center;gap:6px;border-radius:999px!important;min-height:36px;padding:5px 11px!important;background:#20364a!important;border:0!important;box-shadow:none!important;white-space:nowrap;font-size:13px}
 body:has(#profile.active.gb-compact-profile) .topbar.topbar #ton-balance .avatar{width:20px!important;height:20px!important}
-body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button{background:#292e34!important;border:0!important;box-shadow:none!important;border-radius:999px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
-body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button svg{color:#b6c0ce!important;filter:none!important;width:18px!important;height:18px!important}
+body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important}
+body:has(#profile.active.gb-compact-profile) .topbar.topbar .settings-button svg{color:inherit!important;filter:none!important;width:18px!important;height:18px!important}
 #profile.active.gb-compact-profile .gb-profile-banner{min-height:76px;background:linear-gradient(178deg,#b3a0ee 0%,#7762d7 39%,#3d35a1 76%,#272258 100%)!important;border:0!important;box-shadow:none!important;justify-content:center;text-align:center}
 #profile.active.gb-compact-profile .gb-profile-banner span{gap:4px}
 #profile.active.gb-compact-profile .gb-profile-banner small{font-size:10px;font-weight:650;color:#ece8ff}
@@ -2893,6 +2893,10 @@ main>.page.active:not(#profile,#admin){background:transparent!important}
 }
 
 :root{
+ --gb-reference-copper:linear-gradient(145deg,#503d35 0%,#342d2e 58%,#282529 100%);
+ --gb-reference-copper-ink:#ffcca4;
+ --gb-reference-copper-rim:inset 0 1px 0 #ffd1b542,inset 0 -1px 0 #f3a06e14;
+ --gb-reference-neutral:linear-gradient(145deg,#303440 0%,#232730 58%,#20242d 100%);
  --gb-compact-glass:radial-gradient(ellipse at 15% 0%,#aec5e01c,transparent 65%),linear-gradient(155deg,#aec5e015,#aec5e008 54%,#aec5e012);
  --gb-compact-rim:inset 0 1px 0 #e9f5ff20,inset 0 -1px 0 #09131e30;
  --gb-compact-accent:linear-gradient(135deg,#246a99,#20577f);
@@ -2966,7 +2970,7 @@ body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon
 #activity.active{
  --act-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
  --act-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
- --act-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --act-copper:var(--gb-reference-copper);
  --act-peach:#ffc094;
  padding-inline:2px!important;
 }
@@ -3014,7 +3018,7 @@ body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon
 #storage.active{
  --st-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
  --st-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
- --st-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --st-copper:var(--gb-reference-copper);
  --st-peach:#ffc094;
  padding-inline:2px!important;
 }
@@ -3057,7 +3061,7 @@ body:not(:has(#admin.active)) .bottom-tabs #profile-tab.active .nav-profile-icon
 :is(#market.active,#profile.active.gb-compact-profile){
  --cp-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
  --cp-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
- --cp-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --cp-copper:var(--gb-reference-copper);
  --cp-peach:#ffc094;
  --cp-nebula:radial-gradient(ellipse at 0% 115%,#ba704f80,transparent 65%),radial-gradient(ellipse at 100% 110%,#a450458c,transparent 60%),linear-gradient(135deg,#352b40,#231c30 58%,#30202c);
  --cp-banner-rim:inset 0 1px #f5dfed26,inset 0 -1px #f7a17c25,0 4px 12px #0a0c131c;
@@ -3145,7 +3149,7 @@ body:has(#admin.active),body:has(#admin.active) main{background:radial-gradient(
 :is(#admin.active,#gift-admin,#gb-studio[data-mode="channel"],#tb-panel[data-mode="review"],#club:is([data-mode="admin"],[data-mode="campaign"])){
  --ga-glass:radial-gradient(ellipse at 12% 0%,#c1c6e018,transparent 65%),linear-gradient(145deg,#a5a8c219,#a5a8c208 58%,#a5a8c215);
  --ga-rim:inset 0 1px #e7e6fa20,inset 0 -1px #0d101830,0 4px 12px #080b1518;
- --ga-copper:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032);
+ --ga-copper:var(--gb-reference-copper);
  --ga-nebula:radial-gradient(ellipse at 0% 115%,#ba704f80,transparent 65%),radial-gradient(ellipse at 100% 110%,#a450458c,transparent 60%),linear-gradient(135deg,#352b40,#231c30 58%,#30202c);
  --ga-bg:var(--ga-glass);--ga-field:#20232c;--ga-edge:#d8d9f018;--ga-text:#f4f3f7;--ga-muted:#b4b6c4;--ga-blue:#ffc094;--ga-radius:13px;--ga-height:44px;--ga-row:52px;
  --gb-admin-surface:var(--ga-glass);--gb-admin-field:var(--ga-field);--gb-admin-border:var(--ga-edge);--gb-admin-text:var(--ga-text);--gb-admin-muted:var(--ga-muted);--gb-admin-accent:var(--ga-blue);--gb-admin-radius:13px;--gb-admin-target:44px;--gb-admin-row:52px;
@@ -3189,22 +3193,51 @@ body:has(#admin.active),body:has(#admin.active) main{background:radial-gradient(
 @media(prefers-reduced-motion:reduce){#admin.active .gb-admin-galaxy-stars{animation:none}}
 @media(max-width:360px){#admin.active .admin-header{gap:6px;padding:10px 7px}#admin.active .admin-header h1{font-size:17px}}
 /* Shared topbar refresh and TON balance on every tab. Keep existing visibility rules. */
-body .topbar.topbar .right-area :is(#gb-app-refresh,#ton-balance):not([hidden]){
+body .topbar.topbar .right-area :is(#gb-app-refresh,#ton-balance):not([hidden]),
+body:has(#profile.active) .topbar.topbar .right-area .settings-button:not([hidden]){
   box-sizing:border-box;
   min-height:36px!important;height:36px!important;
-  background:linear-gradient(145deg,#b56f4b5c,#8e513526 62%,#79433032)!important;border:1px solid transparent!important;
-  border-radius:12px!important;box-shadow:inset 0 1px #ffd1b542,inset 0 -1px #f3a06e14!important;
-  color:#ffcca4!important;font-size:14px!important;line-height:1.15;
+  background:var(--gb-reference-copper)!important;border:1px solid #ffcca414!important;
+  border-radius:12px!important;box-shadow:var(--gb-reference-copper-rim)!important;
+  color:var(--gb-reference-copper-ink)!important;font-size:14px!important;line-height:1.15;
 }
-body .topbar.topbar .right-area #gb-app-refresh{
+body .topbar.topbar .right-area #gb-app-refresh,
+body:has(#profile.active) .topbar.topbar .right-area .settings-button{
   flex:0 0 36px!important;width:36px!important;min-width:36px!important;
   padding:0!important;display:grid;place-items:center;
 }
-body .topbar.topbar .right-area #gb-app-refresh svg{
+body .topbar.topbar .right-area #gb-app-refresh svg,
+body:has(#profile.active) .topbar.topbar .right-area .settings-button svg{
   width:18px!important;height:18px!important;color:inherit!important;filter:none!important;
 }
 body .topbar.topbar .right-area #ton-balance{padding:5px 10px 5px 5px!important;gap:6px}
 body .topbar.topbar #ton-balance #header-avatar{width:24px!important;height:24px!important;flex-basis:24px!important}
 body .topbar.topbar #ton-balance-value{color:inherit!important;font-size:inherit!important;line-height:inherit}
+/* Reference Storage tiles: opaque surfaces keep the same shade regardless of page background. */
+#storage.active>.storage-heading>nav>button{
+  min-height:60px!important;border-radius:18px!important;
+  background:var(--gb-reference-neutral)!important;
+}
+#storage.active>.storage-heading>nav>button[aria-pressed=true]{
+  background:var(--gb-reference-copper)!important;color:var(--gb-reference-copper-ink)!important;
+  box-shadow:var(--gb-reference-copper-rim)!important;
+}
+#storage.active #storage-gifts>.storage-switch::before{
+  background:var(--gb-reference-copper)!important;
+  box-shadow:var(--gb-reference-copper-rim)!important;
+}
+#storage.active #storage-gifts>.gb-storage-direct-actions>button{
+  min-height:48px!important;border-radius:15px!important;
+  background:var(--gb-reference-neutral)!important;
+}
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift{
+  background:var(--gb-reference-copper)!important;color:var(--gb-reference-copper-ink)!important;
+  box-shadow:var(--gb-reference-copper-rim)!important;
+}
+#storage.active>.storage-heading>nav>button[aria-pressed=true] svg,
+#storage.active #storage-gifts>.storage-switch>button[aria-pressed=true] svg,
+#storage.active #storage-gifts>.gb-storage-direct-actions #add-gift svg{
+  color:var(--gb-reference-copper-ink)!important;stroke:currentColor!important;filter:none!important;
+}
 </style></body>
 </html>
