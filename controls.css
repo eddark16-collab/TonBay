@@ -29,7 +29,7 @@
     #tb-stats,.tier-level-button,#profile-tier-badge,
     .storage-heading nav button,
     #profile.gb-compact-profile :is(.gb-profile-banner,.gb-inventory-tile,.gb-profile-balance-row,.gb-wallet-tile,.profile-club-row>button,#gb-sapphire-tier,.gb-unified-action),
-    body:has(#profile.active.gb-compact-profile) .topbar :is(.settings-button,#gb-app-refresh,#ton-balance)
+    .topbar :is(.settings-button,#gb-app-refresh,#ton-balance)
   )) {
   background-color: var(--fill,var(--control-fill)) !important;
   background-image:
@@ -264,12 +264,12 @@ body .bottom-tabs .liquid-nav-lens {
 }
 
 /* Small controls, filters and collection shortcuts. */
-.topbar :is(#header-tier,#ton-balance) {
+.topbar #header-tier {
   border-radius: 24px;
   padding-right: 13px;
   --fill: #1c2c41;
 }
-#ton-balance #header-avatar { border-color: #87c6ff66; }
+#ton-balance #header-avatar { border-color: #ffcca44d; }
 #market .tools :is(#fav-toggle,#filter-control),#market .tools .sort-picker-trigger {
   flex: 0 0 40px;
   display: grid;
