@@ -3438,5 +3438,25 @@ body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-ca
  body #gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:7px!important}
  body #gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){padding-inline:11px!important}
 }
+/* Moving copper edge light: one small composited layer, no animated paint properties. */
+@media(prefers-reduced-motion:no-preference){
+ body dialog#gift-inspector.gb-premium-inspector[open]::before{
+   content:"";position:absolute;inset:0 auto 0 0;width:48%;
+   pointer-events:none;z-index:1;
+   background:
+     radial-gradient(ellipse at 50% 0%,#ffc077a0 0%,#d78a473d 26%,transparent 70%) top center/100% 26px no-repeat,
+     radial-gradient(ellipse at 50% 100%,#ffb66b80 0%,#cf78392b 30%,transparent 70%) bottom center/100% 22px no-repeat;
+   transform:translate3d(-35%,0,0);opacity:.7;will-change:transform,opacity;
+   animation:gb-copper-edge-drift 7s ease-in-out infinite alternate;
+ }
+ @keyframes gb-copper-edge-drift{
+   0%{transform:translate3d(-35%,0,0);opacity:.55}
+   50%{opacity:.95}
+   100%{transform:translate3d(145%,0,0);opacity:.55}
+ }
+ body dialog#gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling)::before{
+   animation-play-state:paused;
+ }
+}
 </style></body>
 </html>
