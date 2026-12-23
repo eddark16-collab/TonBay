@@ -1111,7 +1111,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=34originalasset"></script>
+  <script src="/insights.js?v=35smoothopen"></script>
   <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -3475,6 +3475,29 @@ body #gift-inspector.gb-premium-inspector[open] .gb-premium-hero::before{
  }
  body dialog#gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling)::before,
  body #gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling) .gb-premium-hero::before{animation-play-state:paused}
+}
+/* The native dialog opens immediately; animate only its composited surface.
+   No scale/layout change, animated blur or conflicting global entrance animation. */
+@media(prefers-reduced-motion:no-preference){
+ body dialog#gift-inspector.gb-premium-inspector[open]:not(.gb-sheet-dragging,.gb-sheet-settling){
+   animation:gb-gift-sheet-enter 300ms cubic-bezier(.16,1,.3,1) both!important;
+ }
+ @keyframes gb-gift-sheet-enter{
+   from{transform:translate3d(0,26px,0);opacity:.35}
+   to{transform:translate3d(0,0,0);opacity:1}
+ }
+ body dialog#gift-inspector.gb-premium-inspector[open]:not(.gb-sheet-dragging,.gb-sheet-settling)::backdrop{
+   animation:gb-gift-backdrop-enter 240ms ease-out both;
+ }
+ @keyframes gb-gift-backdrop-enter{from{opacity:0}to{opacity:1}}
+ body dialog#gift-inspector.gb-premium-inspector.gb-gift-opening::before,
+ body dialog#gift-inspector.gb-premium-inspector.gb-gift-opening .gb-premium-hero::before{
+   animation-play-state:paused;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body dialog#gift-inspector.gb-premium-inspector[open],
+ body dialog#gift-inspector.gb-premium-inspector[open]::backdrop{animation:none!important}
 }
 </style></body>
 </html>
