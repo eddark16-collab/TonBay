@@ -188,19 +188,19 @@ async function playOriginalGiftMotion(g,art,dialog){
  document.addEventListener('visibilitychange',visibility);
  dialog.addEventListener('close',closed);
  preference.addEventListener?.('change',reduced);
- watchdog=setTimeout(stop,6500);
+ watchdog=setTimeout(stop,25000);
  try{
    const response=await fetch('/api/gifts?media='+encodeURIComponent(g.id)+'&kind=animation',{signal:controller.signal});
    if(!response.ok)throw Error('Animation unavailable');
    const data=await response.json();
    if(stopped||!dialog.open||!art.isConnected||document.hidden){stop();return;}
    // Accept bounded self-contained Lottie data only; keep the real still as fallback.
-   if(!Array.isArray(data.layers)||data.layers.length>150||!Number.isFinite(data.fr)||data.fr<=0||data.fr>120||!Number.isFinite(data.ip)||!Number.isFinite(data.op)||data.op<=data.ip||(data.op-data.ip)/data.fr>15||data.assets?.some(a=>a.p||a.u))throw Error('Unsupported animation');
+   if(!Array.isArray(data.layers)||data.layers.length>150||!Number.isFinite(data.fr)||data.fr<=0||data.fr>120||!Number.isFinite(data.ip)||!Number.isFinite(data.op)||data.op<=data.ip||(data.op-data.ip)/data.fr>30||data.assets?.some(a=>a.p||a.u))throw Error('Unsupported animation');
    layer=document.createElement('div');layer.className='gb-original-motion';layer.setAttribute('aria-hidden','true');art.append(layer);
    player=window.lottie.loadAnimation({container:layer,renderer:'canvas',loop:false,autoplay:false,animationData:data,rendererSettings:{dpr:Math.min(window.devicePixelRatio||1,1.5),clearCanvas:true,preserveAspectRatio:'xMidYMid meet'}});
    player.addEventListener('DOMLoaded',()=>{
      if(stopped||!dialog.open||!art.isConnected||document.hidden){stop();return;}
-     clearTimeout(watchdog);watchdog=setTimeout(stop,17000);
+     clearTimeout(watchdog);watchdog=setTimeout(stop,Math.ceil((data.op-data.ip)/data.fr*1000)+3000);
      art.classList.add('gb-original-playing');
      player.goToAndPlay(0,true);
    });
