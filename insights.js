@@ -166,55 +166,62 @@ async function giftDetails(g,own){
  const seq=++priceRequest;
  const dialog=byId('gift-inspector'),body=byId('inspector-body');
  body.replaceChildren();
+ dialog.classList.add('gb-premium-inspector');
  byId('inspector-title').textContent=g.slug;
  const hero=adminNode(body,'div','');
- hero.className='gift-detail-hero';
- const art=adminNode(hero,'div','');
- art.className='gift-art deposit-hero';
+ hero.className='gift-detail-hero gb-premium-hero';
+ const side=adminNode(hero,'div','');side.className='gb-detail-side';
+ const telegram=adminNode(side,'a','');telegram.className='gb-detail-icon';telegram.href='https://t.me/nft/'+encodeURIComponent(g.slug);telegram.target='_blank';telegram.rel='noopener';telegram.setAttribute('aria-label','View gift in Telegram');giftDetailIcon(telegram,'send');
+ if(g.offer){const share=adminNode(side,'button','',()=>shareListing(g));share.className='gb-detail-icon';share.setAttribute('aria-label','Share gift');share.title='Share gift';giftDetailIcon(share,'share-2');}
+ const preview=adminNode(hero,'div','');preview.className='gb-detail-preview';
+ const art=adminNode(preview,'div','');art.className='gift-art deposit-hero';
  giftArtwork(g,art);
- hero.prepend(art);
- const rarity=adminNode(hero,'div','');
- rarity.className='gb-rarity-reveal';
- rarity.hidden=true;
+ if(own){const badge=adminNode(art,'span','Your item');badge.className='gb-detail-owned';}
+ const identity=adminNode(preview,'div','');identity.className='gb-detail-identity';
+ adminNode(identity,'strong',trait(g,'collection'));adminNode(identity,'small','#'+g.slug.split('-').at(-1));
+ const right=adminNode(hero,'div','');right.className='gb-detail-side gb-detail-side-right';
+ const info=adminNode(right,'button','');info.className='gb-detail-icon gb-detail-gold';info.setAttribute('aria-label','More gift information');info.title='More gift information';giftDetailIcon(info,'info');
+ const rarity=adminNode(body,'div','');rarity.className='gb-detail-attributes';
  if(!own&&g.sellerBadge){
    const badge=adminNode(body,'details','');badge.className='tb-badge-details';
    adminNode(badge,'summary','✓  Verified seller · '+g.sellerBadge.alias.toUpperCase());
    adminNode(badge,'p',g.sellerBadge.sales+' completed sales · Reviewed by GemBay on '+new Date(g.sellerBadge.since).toLocaleDateString()+'. A badge does not guarantee a sale or transfer.');
  }
- const metrics=adminNode(body,'div','');
- metrics.className='metrics gb-detail-price';
- metric(metrics,g.offer?'Listed price':'Listing price',tonValue(g.price));
- metric(metrics,'Collection floor','…');
- const floor=metrics.lastChild.lastChild;
- giftDetailIcon(metrics.firstChild,'tag');giftDetailIcon(metrics.lastChild,'layers');
+ const metrics=adminNode(body,'div','');metrics.className='gb-detail-listing-price';
+ if(g.offer&&g.price!=null){adminNode(metrics,'span','Listed price');const value=adminNode(metrics,'strong',tonValue(g.price));value.prepend(tonPriceIcon());}else metrics.hidden=true;
+ const collectionRow=adminNode(rarity,'div','');collectionRow.className='gb-detail-attribute';
+ const collectionLabel=adminNode(collectionRow,'span','Collection');giftDetailIcon(collectionLabel,'layers');
+ const collectionValue=adminNode(collectionRow,'div','');collectionValue.className='gb-detail-attribute-value';
+ adminNode(collectionValue,'strong',trait(g,'collection'));
+ const floor=adminNode(collectionValue,'small','GemBay floor: …');floor.className='gb-detail-floor';
  const rarityKeys={model:'rarity',backdrop:'backdropRarity',symbol:'symbolRarity'};
  const missingRarity=[];
  const validRarity=n=>Number.isInteger(n)&&n>=0&&n<=1000;
  const setRarity=(badge,n)=>{
    badge.hidden=!validRarity(n);
-   badge.textContent=validRarity(n)?n/10+'% rarity':'';
+   badge.textContent=validRarity(n)?n/10+'%':'';
    if(validRarity(n)){badge.setAttribute('aria-label',n/10+' percent rarity');badge.dataset.rarityTone=n<=5?'exceptional':n<=20?'rare':'standard';}
  };
- for(const [key,label] of [['model','Skin'],['backdrop','Backdrop'],['symbol','Symbol']]){
+ for(const [key,label,icon] of [['model','Model','box'],['backdrop','Backdrop','image'],['symbol','Symbol','sparkles']]){
    const name=trait(g,key);
    if(!name)continue;
    const line=adminNode(rarity,'div','');
-   line.className='gb-trait-row';
+   line.className='gb-detail-attribute';
    line.dataset.giftTrait=key;
-   adminNode(line,'span',label);
+   const labelNode=adminNode(line,'span',label);giftDetailIcon(labelNode,icon);
+   const value=adminNode(line,'div','');value.className='gb-detail-attribute-value';
    const n=rarityKeys[key]?g.traits?.[rarityKeys[key]]:null;
    if(rarityKeys[key]){
-     const badge=adminNode(line,'small','');
+     const badge=adminNode(value,'small','');
      badge.className='gift-rarity-rate';
      setRarity(badge,n);
      if(!validRarity(n))missingRarity.push({key,name,badge});
    }
-   adminNode(line,'strong',name);
+   adminNode(value,'strong',name);
  }
  // Older gifts may lack trait rarities. Read the existing public catalog;
  // do not invent percentages or overwrite known Telegram metadata.
- rarity.hidden=!rarity.children.length;
- if(!rarity.hidden)hero.classList.add('gb-rarity-ready');
+
  if(missingRarity.length){
    const key=collectionKey(g);
    if(/^[a-z0-9]+$/.test(key)){
@@ -235,26 +242,41 @@ async function giftDetails(g,own){
      }).catch(()=>{});
    }
  }
- const smart=adminNode(body,'button','Smart Trading',()=>openStudio('smart',{id:g.id}));
+ const more=adminNode(body,'details','');more.className='gb-premium-more';
+ adminNode(more,'summary','More information & trading tools');
+ info.onclick=()=>{more.open=!more.open;if(more.open)more.scrollIntoView({block:'nearest',behavior:'auto'});};
+ const smart=adminNode(more,'button','Smart Trading',()=>openStudio('smart',{id:g.id}));
  smart.className='category gb-wide gb-detail-smart';giftDetailIcon(smart,'chart-no-axes-combined');
- const history=adminNode(body,'details','');history.className='gb-compact-more gb-compact-history';
+ const history=adminNode(more,'details','');history.className='gb-compact-more gb-compact-history';
  adminNode(history,'summary','Price history');
  const chart=adminNode(history,'div','Loading sales…');
  chart.className='sale-chart gb-detail-chart';chart.setAttribute('aria-live','polite');
  const actions=byId('inspector-actions');
  actions.replaceChildren();
  if(g.offer){
-  adminNode(actions,'button','Share',()=>shareListing(g));
   if(!own){
    adminNode(actions,'button','Price Alert',()=>setPriceWatch(g));
    adminNode(actions,'button','Offer',()=>{dialog.close();bidAction('bid',g)});
-   adminNode(actions,'button','Buy',()=>{dialog.close();tradeGift(g,'buy')}).className='buy-button';
+   const buy=adminNode(actions,'button',tonValue(g.price),()=>{dialog.close();tradeGift(g,'buy')});buy.className='buy-button gb-detail-buy';buy.prepend(tonPriceIcon());buy.setAttribute('aria-label','Buy '+g.slug+' for '+tonValue(g.price));
   }
  }
  if(own) storageDetails(g,body,actions,dialog);
  addCollectionOfferPanel(g,own,body,dialog);
+ const collectionPanel=body.querySelector('.collection-offer-panel');if(collectionPanel)more.append(collectionPanel);
+ const listed=own&&giftState(g)==='listed';
+ if(listed){
+   const all=[...actions.querySelectorAll('button')];
+   const quick=all.find(b=>b.textContent==='Quick Sell');if(quick)more.append(quick);
+   const unlist=all.find(b=>b.textContent==='Unlist');if(unlist){unlist.textContent='Cancel sale';unlist.classList.add('gb-detail-cancel');actions.prepend(unlist);}
+   const edit=all.find(b=>b.textContent==='Edit Price');if(edit){edit.textContent='';edit.classList.add('gb-detail-edit');edit.setAttribute('aria-label','Edit Price');edit.title='Edit price';giftDetailIcon(edit,'pencil');}
+   const live=ownMarket.find(x=>x.id===g.id&&x.offer===g.offer);
+   const boost=adminNode(actions,'button','',()=>{if(live&&!promoted(live)){dialog.close();promoteListing(live);}});
+   boost.className='gb-detail-promote gb-detail-gold';boost.disabled=!live||!promotionReady||promoted(live);
+   boost.title=live&&promoted(live)?'Already promoted':'Promote for 2 TON / 24 hours';boost.setAttribute('aria-label',boost.title);giftDetailIcon(boost,'crown');
+   const note=adminNode(more,'small',live&&promoted(live)?'Promotion active until '+new Date(live.promotedUntil).toLocaleString():'Promote your sale · 2 TON for 24 hours');note.className='gb-detail-promotion-note';
+ }
  actions.hidden=!actions.children.length;
- actions.dataset.layout=!own&&g.offer?'market':'standard';
+ actions.dataset.layout=listed?'premium-owner':!own&&g.offer?'premium-buyer':'premium-standard';
  for(const button of actions.querySelectorAll('button')){
    const name=button.textContent.trim();
    const glyph=({'Share':'share-2','Price Alert':'bell','Offer':'hand-coins','Buy':'shopping-cart','Quick Sell':'zap','Edit Price':'pencil','Unlist':'x','Sell':'tag','Withdraw gift':'arrow-up-from-line','Cancel request':'x','Manage deal':'settings'})[name];
@@ -267,7 +289,7 @@ async function giftDetails(g,own){
  try{
   const data=await giftRequest({action:'prices',id:g.id});
   if(seq!==priceRequest||!dialog.open)return;
-  floor.textContent=tonValue(data.floor);
+  floor.textContent='GemBay floor: '+tonValue(data.floor);
   chart.replaceChildren();
   const header=adminNode(chart,'div','');header.className='gb-chart-heading';
   const title=adminNode(header,'strong','Sales');giftDetailIcon(title,'chart-no-axes-combined');
@@ -290,7 +312,7 @@ async function giftDetails(g,own){
   refreshPlot();window.lucide?.createIcons?.();
  }catch(e){
   if(seq!==priceRequest||!dialog.open)return;
-  floor.textContent='—';chart.replaceChildren();
+  floor.textContent='GemBay floor: unavailable';chart.replaceChildren();
   const error=adminNode(chart,'div','');error.className='gb-sale-empty';giftDetailIcon(error,'alert-circle');
   adminNode(error,'strong','Price history unavailable');adminNode(error,'small',e.message);
   window.lucide?.createIcons?.();
