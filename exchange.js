@@ -310,8 +310,34 @@ function sapphireLowestVisible(g,list,key){
  const prices=peers.map(x=>nano(x.price));
  return prices.every(p=>p!==null&&p>=current);
 }
+// Small static SVG controls: no icon-library redraw needed when cards refresh.
+function previewCardIcon(button,kind){
+ const paths={crown:'M2 8l5 4 5-8 5 8 5-4-3 12H5L2 8Z',edit:'M4 20l4-.8L21 6l-3-3L5 16l-1 4ZM15 6l3 3',cart:'M2 3h3l3 12h11l3-9H6M9 20h.01M19 20h.01',offer:'M12 2v4M8 5h8M5 13c0-3 3-5 7-5s7 2 7 5v5H5v-5ZM9 13h6',more:'M5 12h.01M12 12h.01M19 12h.01'};
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',paths[kind]);path.setAttribute('fill',kind==='crown'?'currentColor':'none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);button.prepend(svg);
+}
+function previewPromote(g,row){
+ const live=ownMarket.find(x=>x.id===g.id&&x.offer&&x.offer===g.offer);
+ const active=!!live&&promoted(live);
+ const button=adminNode(row,'button','',()=>{const current=ownMarket.find(x=>x.id===g.id&&x.offer&&x.offer===g.offer);if(current&&promotionReady&&!promoted(current))promoteListing(current);});
+ button.className='gb-promote-preview gb-card-crown';
+ button.disabled=!live||!promotionReady||active;
+ button.title=active?'Promoted until '+new Date(live.promotedUntil).toLocaleString():!live?'List your gift first to promote it':!promotionReady?'Promotion unavailable':'Promote for 24 hours · 2 TON';
+ button.setAttribute('aria-label',button.title);previewCardIcon(button,'crown');
+ return button;
+}
+function previewListedActions(g,row){
+ row.replaceChildren();row.classList.add('gb-card-listed-actions');
+ const cancel=adminNode(row,'button','Cancel',()=>tradeGift(g,'cancel'));cancel.className='gb-card-cancel';cancel.setAttribute('aria-label','Cancel sale of '+g.slug);
+ const edit=adminNode(row,'button','',()=>tradeGift(g,'edit'));edit.className='gb-card-edit';edit.title='Edit price';edit.setAttribute('aria-label','Edit price of '+g.slug);previewCardIcon(edit,'edit');
+ previewPromote(g,row);
+}
+function previewListingPrice(g,title,open){
+ const price=adminNode(title,'button',formatTon(g.price),open);price.className='gb-card-listing-price';price.prepend(tonPriceIcon());price.setAttribute('aria-label','View listing '+g.slug+' for '+formatTon(g.price));
+}
 function decorateGift(g,card,own=false){
- card.classList.add('gb-compact-market-card');
+ card.classList.add('gb-compact-market-card','gb-nft-preview-card');
  const art=card.querySelector('.gift-art');
  giftArtwork(g,art);
  const open=()=>giftDetails(g,own);
@@ -319,18 +345,19 @@ function decorateGift(g,card,own=false){
  const title=card.querySelector('.gift-name');title.replaceChildren();
  const name=adminNode(title,'button',trait(g,'collection'),open);
  name.title=g.slug;name.setAttribute('aria-label','View '+g.slug);
- adminNode(title,'span','#'+g.slug.split('-')[1]).className='serial';
- if(own)adminNode(title,'span','Your listing').className='gb-own-listing';
+ adminNode(title,'span','#'+g.slug.split('-').at(-1)).className='serial';
+ if(own){card.classList.add('gb-card-owner');previewListingPrice(g,title,open);}
  if(promoted(g)){const badge=adminNode(art,'span','Promoted');badge.className='gb-promoted-badge';}
  card.querySelector('.gift-label').remove();
  const bottom=card.querySelector('.gift-bottom'),price=bottom.querySelector('.buy-button');
  bottom.querySelector('.gift-price').remove();
- price.classList.add('gb-ton-price');price.textContent=formatTon(g.price);
- price.prepend(tonPriceIcon());price.setAttribute('aria-label',own?'View your listing '+g.slug:'Buy '+g.slug+' for '+formatTon(g.price));
- if(own){price.classList.remove('buy-button');price.classList.add('gb-own-price');}
- const action=adminNode(bottom,'button',own?(promoted(g)?'Promoted':'Promote · 2 TON'):'Offer',own?()=>promoteListing(g):()=>bidAction('bid',g));
- action.className=own?'gb-promote-preview':'make-offer';action.type='button';
- if(own){action.disabled=!promotionReady||promoted(g);action.title=promoted(g)?'Promoted until '+new Date(g.promotedUntil).toLocaleString():'Promote for 24 hours · 2 TON';}
+ if(own)previewListedActions(g,bottom);
+ else{
+   price.classList.add('gb-ton-price');price.textContent=formatTon(g.price);
+   price.prepend(tonPriceIcon());price.setAttribute('aria-label','Buy '+g.slug+' for '+formatTon(g.price));
+   const cart=adminNode(bottom,'button','',()=>tradeGift(g,'buy'));cart.className='gb-card-cart';cart.title='Buy gift';cart.setAttribute('aria-label','Buy '+g.slug);previewCardIcon(cart,'cart');
+   const offer=adminNode(art,'button','',()=>bidAction('bid',g));offer.className='make-offer gb-card-offer';offer.title='Make offer';offer.setAttribute('aria-label','Make offer for '+g.slug);previewCardIcon(offer,'offer');
+ }
  const heart=adminNode(art,'button',favoriteOn(g.id)?'♥':'♡',()=>toggleFavorite(g.id));
  heart.className='heart';heart.dataset.favoriteId=g.id;heart.ariaLabel='Favorite';heart.setAttribute('aria-pressed',String(favoriteOn(g.id)));
 }
