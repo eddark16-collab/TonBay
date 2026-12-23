@@ -516,7 +516,7 @@ for(const id of ['gift-help','storage-picker']){
 
 function storageCard(grid,g) {
   const card=adminNode(grid,'article','');
-  card.className='gift-card';
+  card.className='gift-card gb-nft-preview-card gb-card-owner';
   const open=()=>giftDetails(g,true);
   const art=adminNode(card,'div','');
   art.className='gift-art';
@@ -531,6 +531,13 @@ function storageCard(grid,g) {
   const row=adminNode(card,'div','');
   row.className='gift-bottom';
   const state=giftState(g);
+  if(state==='listed'){
+    previewListingPrice(g,title,open);
+    previewListedActions(g,row);
+    const live=ownMarket.find(x=>x.id===g.id&&x.offer===g.offer);
+    if(live&&promoted(live)){const badge=adminNode(art,'span','Promoted');badge.className='gb-promoted-badge';}
+    return;
+  }
   const primary=adminNode(row,'button','',open);
   primary.className='category';
   if(state==='deal'){
@@ -540,10 +547,6 @@ function storageCard(grid,g) {
     primary.className='buy-button';
     primary.textContent='Sell';
     primary.onclick=()=>tradeGift(g,'list');
-  } else if(state==='listed') {
-    primary.className='buy-button';
-    primary.textContent=formatTon(g.price);
-    primary.setAttribute('aria-label','Listed at '+primary.textContent+' · Manage listing');
   } else if(state==='locked') {
     primary.classList.add('countdown');
     primary.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>';
@@ -557,6 +560,7 @@ function storageCard(grid,g) {
   const more=adminNode(row,'button','…',open);
   more.className='category storage-more';
   more.setAttribute('aria-label','Details and actions for '+g.slug);
+  if(state==='stored')previewPromote(g,row);
 }
 
 function storageDetails(g,body,actions,dialog) {
