@@ -1111,7 +1111,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=30cleanhero"></script>
+  <script src="/insights.js?v=31premiumgift"></script>
   <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -3319,5 +3319,60 @@ body:has(#storage.active),body:has(#storage.active) main{
 #market.active #gift-grid .gb-compact-market-card .heart[aria-pressed=true]{color:#ff8fad!important;background:#4b294e!important;border-color:#ff94b544!important}
 #market.active #gift-grid .gb-promote-preview:disabled{opacity:.65;cursor:default}
 #market.active #gift-grid .gb-promoted-badge{position:absolute;left:6px;bottom:6px;z-index:2;padding:4px 7px;border-radius:8px;background:#503d35;color:#ffcca4;font:650 10px/1.2 system-ui,sans-serif;pointer-events:none}
+/* Premium collectible inspector — warm glass, real artwork and compact actions. */
+body dialog#gift-inspector.gb-premium-inspector{
+ --gd-gold:#f4ce82;--gd-edge:#c3a17a45;--gd-panel:linear-gradient(145deg,#302c2b,#1c1e24 75%);
+ box-sizing:border-box;width:min(440px,calc(100vw - 12px))!important;max-width:none!important;
+ max-height:min(88dvh,780px)!important;margin:auto auto max(6px,env(safe-area-inset-bottom))!important;
+ padding:0!important;border:1px solid var(--gd-edge)!important;border-radius:27px!important;
+ background:radial-gradient(ellipse at 0% 45%,#9a674e1f,transparent 42%),radial-gradient(ellipse at 100% 0%,#d29b5422,transparent 42%),#14161b!important;
+ color:#f6f1eb!important;box-shadow:inset 0 1px #ffdd9b5c,0 0 28px #dba36b0c,0 20px 60px #0009!important;
+}
+body dialog#gift-inspector.gb-premium-inspector::backdrop{background:#08090db5;backdrop-filter:blur(8px)}
+#gift-inspector.gb-premium-inspector>header{flex:none;padding:7px 13px 2px!important;min-height:39px;justify-content:flex-end}
+#gift-inspector.gb-premium-inspector #inspector-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gift-inspector.gb-premium-inspector>header>button{width:36px!important;height:36px!important;min-height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#bcb4b0!important;font-size:25px!important}
+#gift-inspector.gb-premium-inspector #inspector-body{min-height:0;flex:1 1 auto;padding:4px 14px 14px!important;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{display:grid!important;grid-template-columns:38px minmax(0,1fr) 38px!important;gap:10px!important;align-items:start!important;margin:0 0 15px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#gift-inspector.gb-premium-inspector .gb-detail-preview{justify-self:center;width:min(100%,195px);min-width:0;border:1px solid #caa67670;border-radius:17px;overflow:hidden;background:linear-gradient(145deg,#222827,#191b20);box-shadow:0 4px 19px #e5b36c15,inset 0 -1px #f4c8864d}
+#gift-inspector.gb-premium-inspector #inspector-body .gb-detail-preview>.gift-art{position:relative;box-sizing:border-box;width:100%!important;aspect-ratio:1!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:15px 15px 10px 10px!important;display:grid;place-items:center;overflow:hidden}
+#gift-inspector.gb-premium-inspector .gb-detail-preview>.gift-art>.gift-model{width:100%;height:100%;object-fit:contain;max-width:none;max-height:none}
+#gift-inspector.gb-premium-inspector .gb-detail-owned{position:absolute;top:7px;left:7px;z-index:2;background:#102d2670;border:1px solid #fff4;padding:4px 7px;border-radius:7px;font-size:11px;color:#fff;pointer-events:none}
+#gift-inspector.gb-premium-inspector .gb-detail-identity{display:grid;gap:3px;padding:10px 10px 11px}
+#gift-inspector.gb-premium-inspector .gb-detail-identity>strong{font-size:16px;font-weight:700;line-height:1.2}
+#gift-inspector.gb-premium-inspector .gb-detail-identity>small{color:#a9a9b1;font-size:12px}
+#gift-inspector.gb-premium-inspector .gb-detail-side{display:grid;gap:8px;justify-items:center}
+#gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-icon{display:grid!important;place-items:center;width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:11px!important;background:var(--gd-panel)!important;border:1px solid var(--gd-edge)!important;box-shadow:inset 0 1px #e9c69830!important;color:#f0e1ce!important;text-decoration:none!important}
+#gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-icon svg{width:19px;height:19px}
+#gift-inspector.gb-premium-inspector .gb-detail-attributes{display:grid;gap:6px;margin:9px 0}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;align-items:center;min-height:39px;padding:8px 10px;border-radius:10px;background:var(--gd-panel);border:1px solid var(--gd-edge);box-shadow:inset 0 1px #e0bc9620}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute>span{display:flex;align-items:center;gap:7px;min-width:0;color:#c9c2bd;font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute>span>svg{width:17px;height:17px;flex:0 0 17px;color:var(--gd-gold)}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute-value{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 7px;min-width:0;text-align:right}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute-value>strong{font-size:12px;font-weight:600;overflow-wrap:anywhere;min-width:0;color:#f7f1ea}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute-value>.gb-detail-floor{flex-basis:100%;font-size:10px;color:#b8aca0}
+#gift-inspector.gb-premium-inspector .gb-detail-attribute-value>.gift-rarity-rate:not([hidden]){display:inline-block;position:static!important;transform:none!important;padding:3px 6px;border-radius:6px;color:#ffdf8d!important;background:#f4ca6020!important;border:1px solid #e5b95032;font-size:10px;line-height:1.2}
+#gift-inspector.gb-premium-inspector .gb-detail-listing-price:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:8px 4px;color:#bcb5b0;font-size:12px}
+#gift-inspector.gb-premium-inspector .gb-detail-listing-price strong{display:flex;align-items:center;gap:5px;color:#f7e7d4;font-size:15px}
+#gift-inspector.gb-premium-inspector .gb-ton-mark{width:17px;height:17px;flex:none;color:#73ccff}
+#gift-inspector.gb-premium-inspector .storage-info{margin:4px 0!important;color:#c3b9ae!important;font-size:12px!important}
+#gift-inspector.gb-premium-inspector .storage-info:has(>a.gift-external:only-child)>a.gift-external{display:none}
+#gift-inspector.gb-premium-inspector .gb-premium-more{margin:7px 0 0;padding:8px;border:1px solid #ba9c7625;border-radius:10px;background:#1c1d22}
+#gift-inspector.gb-premium-inspector .gb-premium-more>summary{cursor:pointer;font-size:12px;color:#cabfb4;padding:3px}
+#gift-inspector.gb-premium-inspector .gb-premium-more>button{width:100%;margin:7px 0}
+#gift-inspector.gb-premium-inspector .gb-detail-promotion-note{display:block;margin-top:8px;color:#d7bd99;font-size:11px}
+#gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){flex:none;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;padding:10px 14px 13px!important;border-top:1px solid #c5a07926!important;background:#17191ee8!important}
+#gift-inspector.gb-premium-inspector #inspector-actions[data-layout=premium-owner]{grid-template-columns:minmax(0,1fr) 43px 43px}
+#gift-inspector.gb-premium-inspector #inspector-actions[data-layout=premium-buyer]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gift-inspector.gb-premium-inspector #inspector-actions>button{display:flex!important;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:43px!important;border-radius:11px!important;background:var(--gd-panel)!important;border:1px solid var(--gd-edge)!important;box-shadow:inset 0 1px #e9c69830!important;color:#f4e5d3!important;font-size:13px!important;padding:5px 8px!important;line-height:1.2}
+#gift-inspector.gb-premium-inspector #inspector-actions>button:only-child{grid-column:1/-1}
+#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-buy{grid-column:1/-1;grid-row:1;background:linear-gradient(145deg,#245572,#19354b)!important;border-color:#77cfff66!important;color:#eef8ff!important;font-size:16px!important}
+#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-cancel{background:var(--gb-reference-copper)!important;color:#ffdfbc!important}
+#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-edit{padding:0!important}
+#gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-gold,#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold{background:linear-gradient(145deg,#ffe178,#f8b827)!important;border:1px solid #ffdf91!important;box-shadow:inset 0 1px #fff4c3,0 0 12px #ecb74f30!important;color:#262015!important}
+#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold:disabled{opacity:.48}
+#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold>svg,#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-edit>svg{width:21px;height:21px}
+#gift-inspector.gb-premium-inspector :is(button,a,summary):focus-visible{outline:2px solid #f9d58f!important;outline-offset:2px}
+@media(max-width:350px){#gift-inspector.gb-premium-inspector #inspector-body{padding-inline:10px!important}#gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:7px!important}#gift-inspector.gb-premium-inspector .gb-detail-attribute{padding:7px;gap:5px}#gift-inspector.gb-premium-inspector .gb-detail-attribute>span{gap:4px;font-size:9px}}
 </style></body>
 </html>
