@@ -244,6 +244,8 @@ async function giftDetails(g,own){
  }
  const more=adminNode(body,'details','');more.className='gb-premium-more';
  adminNode(more,'summary','More information & trading tools');
+ info.setAttribute('aria-expanded','false');
+ more.ontoggle=()=>info.setAttribute('aria-expanded',String(more.open));
  info.onclick=()=>{more.open=!more.open;if(more.open)more.scrollIntoView({block:'nearest',behavior:'auto'});};
  const smart=adminNode(more,'button','Smart Trading',()=>openStudio('smart',{id:g.id}));
  smart.className='category gb-wide gb-detail-smart';giftDetailIcon(smart,'chart-no-axes-combined');

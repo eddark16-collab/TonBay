@@ -584,7 +584,7 @@ body .bottom-tabs .tab{padding:7px 3px;font-size:12px}
 body .bottom-tabs .tab-icon{font-size:21px}
 @media(max-width:360px){#profile .profile-shortcut{font-size:12px}#sell .sell-summary small{font-size:10px}}
 </style>
-<link rel="stylesheet" href="/controls.css?v=copperHeader2">
+<link rel="stylesheet" href="/controls.css?v=premiumInspector2">
 <link rel="stylesheet" href="/storage.css?v=discovery6">
 <style id="gembay-splash">
 html.gem-splash-active body > :is(main,.topbar,.bottom-tabs,footer,#deposit-modal),
@@ -1111,7 +1111,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=31premiumgift"></script>
+  <script src="/insights.js?v=32premiumfit"></script>
   <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -3374,5 +3374,69 @@ body dialog#gift-inspector.gb-premium-inspector::backdrop{background:#08090db5;b
 #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold>svg,#gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-edit>svg{width:21px;height:21px}
 #gift-inspector.gb-premium-inspector :is(button,a,summary):focus-visible{outline:2px solid #f9d58f!important;outline-offset:2px}
 @media(max-width:350px){#gift-inspector.gb-premium-inspector #inspector-body{padding-inline:10px!important}#gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:7px!important}#gift-inspector.gb-premium-inspector .gb-detail-attribute{padding:7px;gap:5px}#gift-inspector.gb-premium-inspector .gb-detail-attribute>span{gap:4px;font-size:9px}}
+/* Isolate the collectible sheet from mounted shared sheet chrome. */
+body dialog#gift-inspector.gb-premium-inspector{
+  width:min(440px,calc(100vw - 12px))!important;
+  border-radius:29px!important;border:1px solid #b8977280!important;
+  background:
+    radial-gradient(ellipse at 52% -2%,#e2ae6350 0%,#b47d3920 18%,transparent 43%),
+    radial-gradient(ellipse at -16% 57%,#b37e4333,transparent 48%),
+    radial-gradient(ellipse at 116% 38%,#bd843e30,transparent 47%),
+    linear-gradient(155deg,#1b1b20,#111318 57%,#1b191b)!important;
+  box-shadow:inset 0 1px 0 #ffdf9cc0,inset 0 -1px 0 #bc93605c,0 10px 50px #000a!important;
+}
+body #gift-inspector.gb-premium-inspector>header.sheet-head{
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  width:100%!important;box-sizing:border-box!important;margin:0!important;padding:10px 12px 5px!important;
+  min-height:43px!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body #gift-inspector.gb-premium-inspector>header.sheet-head::before,
+body #gift-inspector.gb-premium-inspector>header.sheet-head::after{content:none!important;display:none!important}
+body #gift-inspector.gb-premium-inspector>header.sheet-head>.sheet-close{
+  margin:0 0 0 auto!important;padding:0!important;display:grid!important;place-items:center!important;
+  background:none!important;border:0!important;box-shadow:none!important;color:#c9bfb6!important;
+}
+body #gift-inspector.gb-premium-inspector #inspector-body{
+  margin:0!important;padding:5px 15px 15px!important;box-sizing:border-box!important;width:100%!important;
+}
+body #gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{
+  margin:0 0 18px!important;gap:11px!important;grid-template-columns:39px minmax(0,1fr) 39px!important;
+}
+body #gift-inspector.gb-premium-inspector .gb-detail-preview{
+  width:min(100%,174px);border-color:#d6b57b95;
+  box-shadow:0 7px 20px #dfad5429,0 0 2px #ffda92,inset 0 -1px #ffd08d80;
+  background:linear-gradient(155deg,#252b27,#171c20);
+}
+body #gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-icon{
+  background:linear-gradient(145deg,#443b34,#1e2026 70%)!important;
+  border:1px solid #b5976f80!important;box-shadow:inset 0 1px #ffe1a780,0 3px 12px #0004!important;
+}
+body #gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-gold,
+body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold{
+  background:linear-gradient(145deg,#fff07b,#ffd329 58%,#f4ac19)!important;
+  border-color:#ffec9d!important;color:#201a11!important;
+  box-shadow:inset 0 1px #fff9cb,0 0 13px #ffb82b55!important;
+}
+body #gift-inspector.gb-premium-inspector .gb-detail-attributes{gap:7px;margin:10px 0 0}
+body #gift-inspector.gb-premium-inspector .gb-detail-attribute{
+  background:linear-gradient(145deg,#2c2928,#1c1e23 68%);border-color:#b59b7a45;
+  border-radius:11px;min-height:39px;padding:8px 10px;box-shadow:inset 0 1px #ffdaa61a;
+}
+body #gift-inspector.gb-premium-inspector .gb-detail-listing-price:not([hidden]){margin-top:6px}
+body #gift-inspector.gb-premium-inspector .gb-premium-more:not([open]){display:none}
+body #gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){
+  width:100%!important;box-sizing:border-box!important;margin:0!important;padding:13px 15px 17px!important;
+  gap:8px!important;background:transparent!important;border-top:0!important;
+}
+body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-cancel{
+  background:linear-gradient(145deg,#41362f,#222125 75%)!important;
+  border-color:#bca18180!important;box-shadow:inset 0 1px #ffd99e60,0 2px 10px #e2b67914!important;
+}
+@media(max-width:350px){
+ body #gift-inspector.gb-premium-inspector #inspector-body{padding-inline:11px!important}
+ body #gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:7px!important}
+ body #gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){padding-inline:11px!important}
+}
 </style></body>
 </html>
