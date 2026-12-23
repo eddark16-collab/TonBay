@@ -3479,14 +3479,15 @@ body #gift-inspector.gb-premium-inspector[open] .gb-premium-hero::before{
 /* The native dialog opens immediately; animate only its composited surface.
    No scale/layout change, animated blur or conflicting global entrance animation. */
 @media(prefers-reduced-motion:no-preference){
- body dialog#gift-inspector.gb-premium-inspector[open]:not(.gb-sheet-dragging,.gb-sheet-settling){
+ body dialog#gift-inspector.gb-premium-inspector[open]{animation:none!important}
+ body dialog#gift-inspector.gb-premium-inspector.gb-gift-opening[open]:not(.gb-sheet-dragging,.gb-sheet-settling){
    animation:gb-gift-sheet-enter 300ms cubic-bezier(.16,1,.3,1) both!important;
  }
  @keyframes gb-gift-sheet-enter{
    from{transform:translate3d(0,26px,0);opacity:.35}
    to{transform:translate3d(0,0,0);opacity:1}
  }
- body dialog#gift-inspector.gb-premium-inspector[open]:not(.gb-sheet-dragging,.gb-sheet-settling)::backdrop{
+ body dialog#gift-inspector.gb-premium-inspector.gb-gift-opening[open]:not(.gb-sheet-dragging,.gb-sheet-settling)::backdrop{
    animation:gb-gift-backdrop-enter 240ms ease-out both;
  }
  @keyframes gb-gift-backdrop-enter{from{opacity:0}to{opacity:1}}
