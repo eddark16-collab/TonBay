@@ -1111,7 +1111,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=32premiumfit"></script>
+  <script src="/insights.js?v=33originalmotion"></script>
   <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -3457,6 +3457,36 @@ body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-ca
  body dialog#gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling)::before{
    animation-play-state:paused;
  }
+}
+/* Original sticker plays once on its own bounded canvas; the real still remains the fallback. */
+#gift-inspector.gb-premium-inspector .gb-original-motion{
+ position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1;overflow:hidden;
+}
+#gift-inspector.gb-premium-inspector .gb-original-motion canvas{display:block;max-width:100%;max-height:100%}
+#gift-inspector.gb-premium-inspector .gift-art:not(.gb-original-playing)>.gb-original-motion{visibility:hidden}
+#gift-inspector.gb-premium-inspector .gb-original-playing>.gift-model{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ /* One softly drifting central light behind the artwork and gold accents. */
+ body #gift-inspector.gb-premium-inspector[open] #inspector-body>.gb-premium-hero{position:relative;isolation:isolate}
+ body #gift-inspector.gb-premium-inspector[open] .gb-premium-hero::before{
+   content:"";position:absolute;inset:-14px 10% -7px;z-index:-1;pointer-events:none;
+   background:radial-gradient(ellipse at 48% 50%,#ef9f3d55 0%,#df934637 32%,#a85e2420 54%,transparent 74%);
+   animation:gb-center-amber-drift 8s ease-in-out infinite alternate;
+   will-change:transform,opacity;
+ }
+ @keyframes gb-center-amber-drift{
+   0%{transform:translate3d(-12%,2%,0) scale(.93);opacity:.48}
+   50%{opacity:.86}
+   100%{transform:translate3d(12%,-3%,0) scale(1.06);opacity:.56}
+ }
+ /* Soft moving reflections along the outer frame and side highlights. */
+ body dialog#gift-inspector.gb-premium-inspector[open]::before{
+   background:
+    radial-gradient(ellipse at 50% 0%,#ffc077a0 0%,#d78a473d 26%,transparent 70%) top center/100% 26px no-repeat,
+    radial-gradient(ellipse at 50% 50%,#e69b4824,transparent 70%) center/100% 48% no-repeat,
+    radial-gradient(ellipse at 50% 100%,#ffb66b80 0%,#cf78392b 30%,transparent 70%) bottom center/100% 22px no-repeat;
+ }
+ body #gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling) .gb-premium-hero::before{animation-play-state:paused}
 }
 </style></body>
 </html>
