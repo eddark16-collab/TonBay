@@ -228,7 +228,7 @@ function scheduleGiftEntrance(g,art,dialog){
  const cancel=()=>{if(finished)return;finished=true;cleanup();};
  const start=()=>{
    if(finished)return;finished=true;cleanup();
-   if(dialog.open&&art.isConnected&&window.lottie)void playOriginalGiftMotion(g,art,dialog);
+   if(dialog.open&&art.isConnected&&window.lottie&&!dialog.classList.contains('gb-sheet-dragging')&&!dialog.classList.contains('gb-sheet-settling'))void playOriginalGiftMotion(g,art,dialog);
  };
  const onEnd=e=>{if(e.target===dialog&&e.animationName==='gb-gift-sheet-enter')start();};
  pendingGiftEntrance=cancel;
