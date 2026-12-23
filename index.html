@@ -1111,7 +1111,7 @@ window.gemBayRevealed = new Promise(resolve => {
   </dialog>
   <script src="/panels.js?v=12fullswipe"></script>
   <script src="/admin.js?v=2simple"></script><script src="/support-inbox.js?v=6admin"></script>
-  <script src="/insights.js?v=33originalmotion"></script>
+  <script src="/insights.js?v=34originalasset"></script>
   <script src="/exchange.js?v=22promotion"></script>
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script><script src="/storage.js?v=11actions"></script>
   <script>
@@ -3378,12 +3378,9 @@ body dialog#gift-inspector.gb-premium-inspector::backdrop{background:#08090db5;b
 body dialog#gift-inspector.gb-premium-inspector{
   width:min(440px,calc(100vw - 12px))!important;
   border-radius:29px!important;border:1px solid #b8977280!important;
-  background:
-    radial-gradient(ellipse at 52% -2%,#e2ae6350 0%,#b47d3920 18%,transparent 43%),
-    radial-gradient(ellipse at -16% 57%,#b37e4333,transparent 48%),
-    radial-gradient(ellipse at 116% 38%,#bd843e30,transparent 47%),
-    linear-gradient(155deg,#1b1b20,#111318 57%,#1b191b)!important;
-  box-shadow:inset 0 1px 0 #ffdf9cc0,inset 0 -1px 0 #bc93605c,0 10px 50px #000a!important;
+  isolation:isolate;
+  background:linear-gradient(155deg,#1b1b20,#111318 57%,#1b191b)!important;
+  box-shadow:0 10px 50px #000a!important;
 }
 body #gift-inspector.gb-premium-inspector>header.sheet-head{
   position:relative!important;inset:auto!important;flex:0 0 auto!important;
@@ -3405,7 +3402,7 @@ body #gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{
 }
 body #gift-inspector.gb-premium-inspector .gb-detail-preview{
   width:min(100%,174px);border-color:#d6b57b95;
-  box-shadow:0 7px 20px #dfad5429,0 0 2px #ffda92,inset 0 -1px #ffd08d80;
+  box-shadow:0 3px 10px #0005;
   background:linear-gradient(155deg,#252b27,#171c20);
 }
 body #gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-icon{
@@ -3416,7 +3413,7 @@ body #gift-inspector.gb-premium-inspector .gb-detail-side>.gb-detail-gold,
 body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-gold{
   background:linear-gradient(145deg,#fff07b,#ffd329 58%,#f4ac19)!important;
   border-color:#ffec9d!important;color:#201a11!important;
-  box-shadow:inset 0 1px #fff9cb,0 0 13px #ffb82b55!important;
+  box-shadow:inset 0 1px #fff9cb!important;
 }
 body #gift-inspector.gb-premium-inspector .gb-detail-attributes{gap:7px;margin:10px 0 0}
 body #gift-inspector.gb-premium-inspector .gb-detail-attribute{
@@ -3431,61 +3428,54 @@ body #gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){
 }
 body #gift-inspector.gb-premium-inspector #inspector-actions>button.gb-detail-cancel{
   background:linear-gradient(145deg,#41362f,#222125 75%)!important;
-  border-color:#bca18180!important;box-shadow:inset 0 1px #ffd99e60,0 2px 10px #e2b67914!important;
+  border-color:#bca18180!important;box-shadow:inset 0 1px #ffd99e35!important;
 }
 @media(max-width:350px){
  body #gift-inspector.gb-premium-inspector #inspector-body{padding-inline:11px!important}
  body #gift-inspector.gb-premium-inspector #inspector-body>.gb-premium-hero{grid-template-columns:35px minmax(0,1fr) 35px!important;gap:7px!important}
  body #gift-inspector.gb-premium-inspector #inspector-actions:not([hidden]){padding-inline:11px!important}
 }
-/* Moving copper edge light: one small composited layer, no animated paint properties. */
-@media(prefers-reduced-motion:no-preference){
- body dialog#gift-inspector.gb-premium-inspector[open]::before{
-   content:"";position:absolute;inset:0 auto 0 0;width:48%;
-   pointer-events:none;z-index:1;
-   background:
-     radial-gradient(ellipse at 50% 0%,#ffc077a0 0%,#d78a473d 26%,transparent 70%) top center/100% 26px no-repeat,
-     radial-gradient(ellipse at 50% 100%,#ffb66b80 0%,#cf78392b 30%,transparent 70%) bottom center/100% 22px no-repeat;
-   transform:translate3d(-35%,0,0);opacity:.7;will-change:transform,opacity;
-   animation:gb-copper-edge-drift 7s ease-in-out infinite alternate;
- }
- @keyframes gb-copper-edge-drift{
-   0%{transform:translate3d(-35%,0,0);opacity:.55}
-   50%{opacity:.95}
-   100%{transform:translate3d(145%,0,0);opacity:.55}
- }
- body dialog#gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling)::before{
-   animation-play-state:paused;
- }
-}
-/* Original sticker plays once on its own bounded canvas; the real still remains the fallback. */
+/* All ambient light is on two moving compositor layers; no fixed orange halos. */
 #gift-inspector.gb-premium-inspector .gb-original-motion{
  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1;overflow:hidden;
 }
-#gift-inspector.gb-premium-inspector .gb-original-motion canvas{display:block;max-width:100%;max-height:100%}
+#gift-inspector.gb-premium-inspector .gb-original-motion canvas{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%}
 #gift-inspector.gb-premium-inspector .gift-art:not(.gb-original-playing)>.gb-original-motion{visibility:hidden}
 #gift-inspector.gb-premium-inspector .gb-original-playing>.gift-model{visibility:hidden}
+body dialog#gift-inspector.gb-premium-inspector[open]>:is(header,#inspector-body,#inspector-actions){position:relative;z-index:2}
+body #gift-inspector.gb-premium-inspector[open] #inspector-body>.gb-premium-hero{position:relative;isolation:isolate}
+body dialog#gift-inspector.gb-premium-inspector[open]::before{
+ content:"";position:absolute;inset:-12% auto -12% 0;width:92%;
+ pointer-events:none;z-index:0;
+ background:
+   radial-gradient(ellipse at 40% 13%,#ffbc6d9c 0%,#cc753c50 15%,transparent 43%),
+   radial-gradient(ellipse at 73% 50%,#ee9d4d6b 0%,#a95f342c 34%,transparent 68%),
+   radial-gradient(ellipse at 25% 88%,#ffb76b78 0%,#a9622c32 22%,transparent 52%);
+ transform:translate3d(-24%,0,0);opacity:.85;
+}
+body #gift-inspector.gb-premium-inspector[open] .gb-premium-hero::before{
+ content:"";position:absolute;inset:-24px -6% -17px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,#ffc16a88 0%,#e89b4b65 26%,#b86c3035 48%,transparent 73%);
+ transform:translate3d(-13%,2%,0);opacity:.9;
+}
 @media(prefers-reduced-motion:no-preference){
- /* One softly drifting central light behind the artwork and gold accents. */
- body #gift-inspector.gb-premium-inspector[open] #inspector-body>.gb-premium-hero{position:relative;isolation:isolate}
+ body dialog#gift-inspector.gb-premium-inspector[open]::before{
+  will-change:transform,opacity;animation:gb-copper-edge-drift 7s ease-in-out infinite alternate;
+ }
+ @keyframes gb-copper-edge-drift{
+  0%{transform:translate3d(-35%,-6%,0) rotate(-8deg);opacity:.7}
+  50%{transform:translate3d(7%,5%,0) rotate(5deg);opacity:.95}
+  100%{transform:translate3d(42%,-3%,0) rotate(-5deg);opacity:.72}
+ }
  body #gift-inspector.gb-premium-inspector[open] .gb-premium-hero::before{
-   content:"";position:absolute;inset:-14px 10% -7px;z-index:-1;pointer-events:none;
-   background:radial-gradient(ellipse at 48% 50%,#ef9f3d55 0%,#df934637 32%,#a85e2420 54%,transparent 74%);
-   animation:gb-center-amber-drift 8s ease-in-out infinite alternate;
-   will-change:transform,opacity;
+  will-change:transform,opacity;animation:gb-center-amber-drift 6s ease-in-out infinite alternate;
  }
  @keyframes gb-center-amber-drift{
-   0%{transform:translate3d(-12%,2%,0) scale(.93);opacity:.48}
-   50%{opacity:.86}
-   100%{transform:translate3d(12%,-3%,0) scale(1.06);opacity:.56}
+  0%{transform:translate3d(-19%,2%,0) scale(.94);opacity:.65}
+  50%{opacity:.95}
+  100%{transform:translate3d(19%,-3%,0) scale(1.08);opacity:.72}
  }
- /* Soft moving reflections along the outer frame and side highlights. */
- body dialog#gift-inspector.gb-premium-inspector[open]::before{
-   background:
-    radial-gradient(ellipse at 50% 0%,#ffc077a0 0%,#d78a473d 26%,transparent 70%) top center/100% 26px no-repeat,
-    radial-gradient(ellipse at 50% 50%,#e69b4824,transparent 70%) center/100% 48% no-repeat,
-    radial-gradient(ellipse at 50% 100%,#ffb66b80 0%,#cf78392b 30%,transparent 70%) bottom center/100% 22px no-repeat;
- }
+ body dialog#gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling)::before,
  body #gift-inspector.gb-premium-inspector:is(.gb-sheet-dragging,.gb-sheet-settling) .gb-premium-hero::before{animation-play-state:paused}
 }
 </style></body>
