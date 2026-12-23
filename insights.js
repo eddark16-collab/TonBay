@@ -209,10 +209,40 @@ async function playOriginalGiftMotion(g,art,dialog){
    player.addEventListener('error',stop);
  }catch{stop();}
 }
+// Let the sheet settle before allocating the original animation canvas.
+let pendingGiftEntrance=null;
+function cancelGiftEntrance(){
+ pendingGiftEntrance?.();
+}
+function scheduleGiftEntrance(g,art,dialog){
+ cancelGiftEntrance();
+ if(!dialog.open||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(typeof requestAnimationFrame!=='function'||typeof dialog.addEventListener!=='function')return;
+ let timer,finished=false;
+ const cleanup=()=>{
+   clearTimeout(timer);dialog.removeEventListener('animationend',onEnd);
+   dialog.removeEventListener('close',cancel);
+   dialog.classList.remove('gb-gift-opening');
+   if(pendingGiftEntrance===cancel)pendingGiftEntrance=null;
+ };
+ const cancel=()=>{if(finished)return;finished=true;cleanup();};
+ const start=()=>{
+   if(finished)return;finished=true;cleanup();
+   if(dialog.open&&art.isConnected&&window.lottie)void playOriginalGiftMotion(g,art,dialog);
+ };
+ const onEnd=e=>{if(e.target===dialog&&e.animationName==='gb-gift-sheet-enter')start();};
+ pendingGiftEntrance=cancel;
+ dialog.classList.add('gb-gift-opening');
+ dialog.addEventListener('animationend',onEnd);
+ dialog.addEventListener('close',cancel);
+ // Fallback when an animationend event is suppressed (e.g. an interrupted swipe).
+ timer=setTimeout(start,340);
+}
 async function giftDetails(g,own){
  if(!own){rememberRecentGift(g);renderDiscovery();}
  const seq=++priceRequest;
  const dialog=byId('gift-inspector'),body=byId('inspector-body');
+ if(typeof cancelGiftEntrance==='function')cancelGiftEntrance();
  if(window.lottie)stopOriginalGiftMotion();
  body.replaceChildren();
  dialog.classList.add('gb-premium-inspector');
@@ -336,7 +366,7 @@ async function giftDetails(g,own){
  window.lucide?.createIcons?.();
  if(!dialog.open)dialog.showModal();
  body.scrollTop=0;
- if(window.lottie)void playOriginalGiftMotion(g,art,dialog);
+ if(typeof scheduleGiftEntrance==='function')scheduleGiftEntrance(g,art,dialog);
  try{
   const data=await giftRequest({action:'prices',id:g.id});
   if(seq!==priceRequest||!dialog.open)return;
